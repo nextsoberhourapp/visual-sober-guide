@@ -20,6 +20,7 @@ import { Route as HourRouteImport } from './routes/hour'
 import { Route as LeaveRouteImport } from './routes/leave'
 import { Route as MocktailsRouteImport } from './routes/mocktails'
 import { Route as MyselfRouteImport } from './routes/myself'
+import { Route as PickRouteImport } from './routes/pick'
 import { Route as PlusRouteImport } from './routes/plus'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ProgressRouteImport } from './routes/progress'
@@ -82,6 +83,11 @@ const MyselfRoute = MyselfRouteImport.update({
   path: '/myself',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PickRoute = PickRouteImport.update({
+  id: '/pick',
+  path: '/pick',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PlusRoute = PlusRouteImport.update({
   id: '/plus',
   path: '/plus',
@@ -125,6 +131,7 @@ export interface FileRoutesByFullPath {
   '/leave': typeof LeaveRoute
   '/mocktails': typeof MocktailsRoute
   '/myself': typeof MyselfRoute
+  '/pick': typeof PickRoute
   '/plus': typeof PlusRoute
   '/profile': typeof ProfileRoute
   '/progress': typeof ProgressRoute
@@ -144,6 +151,7 @@ export interface FileRoutesByTo {
   '/leave': typeof LeaveRoute
   '/mocktails': typeof MocktailsRoute
   '/myself': typeof MyselfRoute
+  '/pick': typeof PickRoute
   '/plus': typeof PlusRoute
   '/profile': typeof ProfileRoute
   '/progress': typeof ProgressRoute
@@ -164,6 +172,7 @@ export interface FileRoutesById {
   '/leave': typeof LeaveRoute
   '/mocktails': typeof MocktailsRoute
   '/myself': typeof MyselfRoute
+  '/pick': typeof PickRoute
   '/plus': typeof PlusRoute
   '/profile': typeof ProfileRoute
   '/progress': typeof ProgressRoute
@@ -185,6 +194,7 @@ export interface FileRouteTypes {
     | '/leave'
     | '/mocktails'
     | '/myself'
+    | '/pick'
     | '/plus'
     | '/profile'
     | '/progress'
@@ -204,6 +214,7 @@ export interface FileRouteTypes {
     | '/leave'
     | '/mocktails'
     | '/myself'
+    | '/pick'
     | '/plus'
     | '/profile'
     | '/progress'
@@ -223,6 +234,7 @@ export interface FileRouteTypes {
     | '/leave'
     | '/mocktails'
     | '/myself'
+    | '/pick'
     | '/plus'
     | '/profile'
     | '/progress'
@@ -243,6 +255,7 @@ export interface RootRouteChildren {
   LeaveRoute: typeof LeaveRoute
   MocktailsRoute: typeof MocktailsRoute
   MyselfRoute: typeof MyselfRoute
+  PickRoute: typeof PickRoute
   PlusRoute: typeof PlusRoute
   ProfileRoute: typeof ProfileRoute
   ProgressRoute: typeof ProgressRoute
@@ -330,6 +343,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MyselfRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/pick': {
+      id: '/pick'
+      path: '/pick'
+      fullPath: '/pick'
+      preLoaderRoute: typeof PickRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/plus': {
       id: '/plus'
       path: '/plus'
@@ -387,6 +407,7 @@ const rootRouteChildren: RootRouteChildren = {
   LeaveRoute: LeaveRoute,
   MocktailsRoute: MocktailsRoute,
   MyselfRoute: MyselfRoute,
+  PickRoute: PickRoute,
   PlusRoute: PlusRoute,
   ProfileRoute: ProfileRoute,
   ProgressRoute: ProgressRoute,

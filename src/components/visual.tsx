@@ -40,6 +40,7 @@ export function SectionTitle({
 
 type PhotoCardProps = {
   to: string;
+  search?: Record<string, unknown>;
   image: string;
   title: string;
   caption?: string;
@@ -50,6 +51,7 @@ type PhotoCardProps = {
 
 export function PhotoCard({
   to,
+  search,
   image,
   title,
   caption,
@@ -59,6 +61,7 @@ export function PhotoCard({
 }: PhotoCardProps) {
   return (
     <Link      to={to as never}
+      search={search as never}
       className={cn(
         "group relative block overflow-hidden rounded-2xl shadow-soft",
         tall ? "aspect-[3/4]" : "aspect-square",
@@ -89,17 +92,20 @@ export function PhotoCard({
 
 export function IconTile({
   to,
+  search,
   icon: Icon,
   label,
   tone = "calm",
 }: {
   to: string;
+  search?: Record<string, unknown>;
   icon: LucideIcon;
   label: string;
   tone?: "calm" | "warm" | "plain";
 }) {
   return (
     <Link      to={to as never}
+      search={search as never}
       className="flex flex-col items-center gap-2 rounded-2xl bg-surface p-3 text-center"
     >
       <span
@@ -120,14 +126,22 @@ export function IconTile({
 export function ImageRow({
   items,
 }: {
-  items: { image: string; title: string; caption?: string }[];
+  items: {
+    image: string;
+    title: string;
+    caption?: string;
+    to?: string;
+    search?: Record<string, unknown>;
+  }[];
 }) {
   return (
     <div className="no-scrollbar flex snap-x gap-3 overflow-x-auto px-5 pb-1">
       {items.map((it) => (
-        <figure
+        <Link
           key={it.title}
-          className="relative w-40 shrink-0 snap-start overflow-hidden rounded-2xl shadow-soft"
+          to={(it.to ?? "/pick") as never}
+          search={it.search as never}
+          className="relative block w-40 shrink-0 snap-start overflow-hidden rounded-2xl shadow-soft"
         >
           <img
             src={it.image}
@@ -136,13 +150,13 @@ export function ImageRow({
             className="h-44 w-full object-cover"
           />
           <div className="absolute inset-0 scrim" />
-          <figcaption className="absolute inset-x-0 bottom-0 p-3">
+          <div className="absolute inset-x-0 bottom-0 p-3">
             <p className="text-sm leading-tight font-semibold">{it.title}</p>
             {it.caption ? (
               <p className="text-[11px] text-muted-foreground">{it.caption}</p>
             ) : null}
-          </figcaption>
-        </figure>
+          </div>
+        </Link>
       ))}
     </div>
   );
@@ -177,17 +191,20 @@ export function ActionButton({
 
 export function LinkButton({
   to,
+  search,
   children,
   tone = "calm",
   icon: Icon,
 }: {
   to: string;
+  search?: Record<string, unknown>;
   children: ReactNode;
   tone?: "calm" | "warm" | "quiet";
   icon?: LucideIcon;
 }) {
   return (
     <Link      to={to as never}
+      search={search as never}
       className={cn(
         "flex w-full items-center justify-center gap-2 rounded-full px-5 py-3.5 text-sm font-semibold transition-transform active:scale-[0.98]",
         tone === "calm" && "grad-calm text-primary-foreground shadow-glow",
