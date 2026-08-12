@@ -6,9 +6,12 @@ import gameday from "@/assets/gameday.jpg";
 import faith from "@/assets/faith.jpg";
 import support from "@/assets/support.jpg";
 import myself from "@/assets/myself.jpg";
+import bowling from "@/assets/bowling.jpg";
+import art from "@/assets/art.jpg";
 import {
   ImageRow,
   LinkButton,
+  MoreOptions,
   PhotoCard,
   Screen,
   SectionTitle,
@@ -64,15 +67,25 @@ function Activities() {
         <PhotoCard to="/activities" image={gameday} title="Watch something" icon={Film} />
         <PhotoCard to="/mocktails" image={mocktails} title="Cook or eat" icon={Utensils} />
         <PhotoCard to="/activities" image={activities} title="Get outside" icon={Sparkles} />
-        <PhotoCard to="/activities" image={support} title="Music" icon={Music} />
+        <PhotoCard to="/activities" image={art} title="Make something" icon={Music} />
         <PhotoCard to="/activities" image={myself} title="Gym" icon={Dumbbell} />
       </div>
+
+      <MoreOptions>
+        <ImageRow
+          items={[
+            { image: bowling, title: "Go bowling", caption: "60 min" },
+            { image: art, title: "Paint an hour", caption: "45 min" },
+            { image: support, title: "Call a friend", caption: "15 min" },
+          ]}
+        />
+      </MoreOptions>
 
       <SectionTitle>Picked for you</SectionTitle>
       <ImageRow
         items={[
           { image: activities, title: "Evening walk", caption: "Your usual 8pm dip" },
-          { image: gameday, title: "Watch the game", caption: "Sober seats" },
+          { image: bowling, title: "Bowling league", caption: "Friday nights" },
           { image: faith, title: "Quiet time", caption: "Sunday mornings" },
         ]}
       />

@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, type LucideIcon } from "lucide-react";
+import { ArrowLeft, ChevronDown, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
@@ -198,5 +198,23 @@ export function LinkButton({
       {Icon ? <Icon className="size-4.5" /> : null}
       {children}
     </Link>
+  );
+}
+
+export function MoreOptions({
+  children,
+  label = "More options",
+}: {
+  children: ReactNode;
+  label?: string;
+}) {
+  return (
+    <details className="group px-5 pt-4">
+      <summary className="flex cursor-pointer list-none items-center justify-center gap-1.5 rounded-full bg-surface px-4 py-2.5 text-xs font-semibold tracking-wide uppercase">
+        {label}
+        <ChevronDown className="size-4 transition-transform group-open:rotate-180" />
+      </summary>
+      <div className="pt-3">{children}</div>
+    </details>
   );
 }

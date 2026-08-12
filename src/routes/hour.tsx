@@ -13,6 +13,7 @@ import {
   SectionTitle,
   TopBar,
 } from "@/components/visual";
+import { VoiceBar } from "@/components/VoiceBar";
 
 export const Route = createFileRoute("/hour")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -72,6 +73,10 @@ function Hour() {
           </p>
         </div>
       </section>
+
+      <div className="pt-4">
+        <VoiceBar text="Breathe in for four. Out for six. This hour passes with you sober." />
+      </div>
 
       <div className="mt-4 px-5">
         <div className="h-2 w-full overflow-hidden rounded-full bg-surface-2">

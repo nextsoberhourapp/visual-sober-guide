@@ -12,6 +12,8 @@ import {
   Map,
   Car,
   Mic,
+  Heart,
+  Flame,
 } from "lucide-react";
 import hero from "@/assets/hero.jpg";
 import stay from "@/assets/stay.jpg";
@@ -24,7 +26,15 @@ import activities from "@/assets/activities.jpg";
 import triggers from "@/assets/triggers.jpg";
 import progress from "@/assets/progress.jpg";
 import story from "@/assets/story.jpg";
-import { PhotoCard, IconTile, Screen, SectionTitle } from "@/components/visual";
+import dating from "@/assets/dating.jpg";
+import flexImg from "@/assets/flex.jpg";
+import {
+  PhotoCard,
+  IconTile,
+  MoreOptions,
+  Screen,
+  SectionTitle,
+} from "@/components/visual";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -115,6 +125,13 @@ function Index() {
         <PhotoCard to="/faith" image={faith} title="Faith & quiet" icon={Church} />
         <PhotoCard to="/mocktails" image={mocktails} title="Drink ideas" icon={CupSoda} />
       </div>
+
+      <MoreOptions>
+        <div className="grid grid-cols-2 gap-3">
+          <PhotoCard to="/confidence" image={dating} title="Dating & confidence" icon={Heart} />
+          <PhotoCard to="/flex" image={flexImg} title="Sober flex" icon={Flame} />
+        </div>
+      </MoreOptions>
 
       <SectionTitle>Quick help</SectionTitle>
       <div className="grid grid-cols-4 gap-3 px-5">

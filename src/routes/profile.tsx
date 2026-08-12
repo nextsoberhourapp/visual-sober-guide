@@ -1,10 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Bell, Church, Trophy, CupSoda, Mic, Crown, Map } from "lucide-react";
+import { Bell, Church, Trophy, CupSoda, Mic, Crown, Map, Heart } from "lucide-react";
 import story from "@/assets/story.jpg";
 import faith from "@/assets/faith.jpg";
 import gameday from "@/assets/gameday.jpg";
 import mocktails from "@/assets/mocktails.jpg";
 import blueprint from "@/assets/blueprint.jpg";
+import dating from "@/assets/dating.jpg";
 import {
   LinkButton,
   PhotoCard,
@@ -12,6 +13,7 @@ import {
   SectionTitle,
   TopBar,
 } from "@/components/visual";
+import { VoiceBar } from "@/components/VoiceBar";
 
 export const Route = createFileRoute("/profile")({
   head: () => ({
@@ -53,7 +55,11 @@ function Profile() {
         <PhotoCard to="/faith" image={faith} title="Faith" icon={Church} />
         <PhotoCard to="/mocktails" image={mocktails} title="Drink ideas" icon={CupSoda} />
         <PhotoCard to="/blueprint" image={blueprint} title="Plan ahead" icon={Map} />
+        <PhotoCard to="/confidence" image={dating} title="Dating & confidence" icon={Heart} />
       </div>
+
+      <SectionTitle>Voice</SectionTitle>
+      <VoiceBar text="Pick your voice. Turn autoplay on or off. The text always stays." />
 
       <SectionTitle>Settings</SectionTitle>
       <div className="grid gap-2.5 px-5">
