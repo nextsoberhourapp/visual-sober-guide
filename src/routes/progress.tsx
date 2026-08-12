@@ -90,7 +90,17 @@ function Progress() {
       </div>
 
       <div className="grid gap-2.5 px-5 pt-6">
-        <ActionButton icon={Share2}>Share my proof</ActionButton>
+        <ActionButton
+          icon={Share2}
+          onClick={() => {
+            const text = "20 hours sober, one hour at a time.";
+            if (typeof navigator !== "undefined" && navigator.share) {
+              void navigator.share({ text });
+            } else {
+              navigator.clipboard?.writeText(text);
+            }
+          }}
+        >Share my proof</ActionButton>
         <LinkButton to="/flex" tone="warm" icon={Flame}>
           Sober flex
         </LinkButton>

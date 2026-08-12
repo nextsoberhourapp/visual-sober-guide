@@ -7,6 +7,7 @@ import faith from "@/assets/faith.jpg";
 import {
   ActionButton,
   IconTile,
+  LinkButton,
   ImageRow,
   Screen,
   SectionTitle,
@@ -48,10 +49,10 @@ function Support() {
       </section>
 
       <div className="mt-4 grid grid-cols-4 gap-3 px-5">
-        <IconTile to="/support" icon={PhoneCall} label="Call" />
-        <IconTile to="/support" icon={MessageSquare} label="Text" tone="plain" />
-        <IconTile to="/support" icon={Car} label="Ride" tone="warm" />
-        <IconTile to="/support" icon={Share2} label="Share" tone="plain" />
+        <IconTile to="/companion" icon={PhoneCall} label="Call" />
+        <IconTile to="/companion" icon={MessageSquare} label="Text" tone="plain" />
+        <IconTile to="/leave" icon={Car} label="Ride" tone="warm" />
+        <IconTile to="/blueprint" icon={Share2} label="Share" tone="plain" />
       </div>
 
       <SectionTitle>Your people</SectionTitle>
@@ -61,9 +62,13 @@ function Support() {
           { name: "Coach Mike", role: "Sponsor" },
           { name: "Pastor Ruiz", role: "Faith" },
         ].map((p) => (
-          <div
+          <button
             key={p.name}
-            className="flex items-center gap-3 rounded-2xl bg-surface p-3"
+            type="button"
+            onClick={() => {
+              window.location.href = "tel:";
+            }}
+            className="flex w-full items-center gap-3 rounded-2xl bg-surface p-3 text-left"
           >
             <img
               src={story}
@@ -78,27 +83,39 @@ function Support() {
             <span className="flex size-9 items-center justify-center rounded-full grad-calm text-primary-foreground">
               <PhoneCall className="size-4" />
             </span>
-          </div>
+          </button>
         ))}
       </div>
 
       <SectionTitle>Get home safe</SectionTitle>
       <ImageRow
         items={[
-          { image: leave, title: "Rideshare", caption: "2 min away" },
-          { image: support, title: "Call a friend" },
-          { image: faith, title: "Faith line", caption: "24/7" },
+          { image: leave, title: "Rideshare", caption: "2 min away", to: "/leave" },
+          { image: support, title: "Call a friend", to: "/companion" },
+          { image: faith, title: "Faith line", caption: "24/7", to: "/faith" },
         ]}
       />
 
       <div className="grid gap-2.5 px-5 pt-6">
-        <ActionButton tone="warm" icon={Car}>
+        <ActionButton
+          tone="warm"
+          icon={Car}
+          onClick={() => {
+            window.location.href = "https://m.uber.com/looking";
+          }}
+        >
           Book a safe ride
         </ActionButton>
-        <ActionButton tone="quiet" icon={Users}>
+        <LinkButton to="/profile" tone="quiet" icon={Users}>
           Add a trusted contact
-        </ActionButton>
-        <ActionButton tone="quiet" icon={LifeBuoy}>
+        </LinkButton>
+        <ActionButton
+          tone="quiet"
+          icon={LifeBuoy}
+          onClick={() => {
+            window.location.href = "tel:988";
+          }}
+        >
           Crisis help line
         </ActionButton>
       </div>

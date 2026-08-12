@@ -7,8 +7,8 @@ import mocktails from "@/assets/mocktails.jpg";
 import activities from "@/assets/activities.jpg";
 import faith from "@/assets/faith.jpg";
 import {
-  ActionButton,
   ImageRow,
+  LinkButton,
   Screen,
   SectionTitle,
   TopBar,
@@ -88,21 +88,22 @@ function Hour() {
       </div>
 
       <div className="mt-5 grid gap-2.5 px-5">
-        <ActionButton icon={Wind}>Breathe with me</ActionButton>
+        <LinkButton to="/pick" search={{ k: "quiet" }} icon={Wind}>
+          Breathe with me
+        </LinkButton>
         <div className="grid grid-cols-2 gap-2.5">
-          <ActionButton tone="warm" icon={Mic}>
+          <LinkButton to="/companion" tone="warm" icon={Mic}>
             Voice support
-          </ActionButton>
-          <ActionButton tone="quiet" icon={Bell}>
+          </LinkButton>
+          <LinkButton to="/profile" tone="quiet" icon={Bell}>
             Remind me later
-          </ActionButton>
+          </LinkButton>
         </div>
       </div>
 
       <SectionTitle>Talk it out</SectionTitle>
       <Link
-        to="/hour"
-        search={{ m }}
+        to="/companion"
         className="relative mx-5 flex items-center gap-4 overflow-hidden rounded-2xl bg-surface p-4"
       >
         <img
@@ -124,9 +125,27 @@ function Hour() {
       </SectionTitle>
       <ImageRow
         items={[
-          { image: mocktails, title: "Cold, fizzy, fast", caption: "2 min" },
-          { image: activities, title: "Step outside", caption: "10 min" },
-          { image: faith, title: "Sit quiet", caption: "5 min" },
+          {
+            image: mocktails,
+            title: "Cold, fizzy, fast",
+            caption: "2 min",
+            to: "/pick",
+            search: { k: "drink" },
+          },
+          {
+            image: activities,
+            title: "Step outside",
+            caption: "10 min",
+            to: "/pick",
+            search: { k: "outside" },
+          },
+          {
+            image: faith,
+            title: "Sit quiet",
+            caption: "5 min",
+            to: "/pick",
+            search: { k: "quiet" },
+          },
         ]}
       />
 

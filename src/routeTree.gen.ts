@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ActivitiesRouteImport } from './routes/activities'
 import { Route as BlueprintRouteImport } from './routes/blueprint'
+import { Route as CompanionRouteImport } from './routes/companion'
 import { Route as ConfidenceRouteImport } from './routes/confidence'
 import { Route as FaithRouteImport } from './routes/faith'
 import { Route as FlexRouteImport } from './routes/flex'
@@ -20,6 +21,7 @@ import { Route as HourRouteImport } from './routes/hour'
 import { Route as LeaveRouteImport } from './routes/leave'
 import { Route as MocktailsRouteImport } from './routes/mocktails'
 import { Route as MyselfRouteImport } from './routes/myself'
+import { Route as PickRouteImport } from './routes/pick'
 import { Route as PlusRouteImport } from './routes/plus'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ProgressRouteImport } from './routes/progress'
@@ -40,6 +42,11 @@ const ActivitiesRoute = ActivitiesRouteImport.update({
 const BlueprintRoute = BlueprintRouteImport.update({
   id: '/blueprint',
   path: '/blueprint',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompanionRoute = CompanionRouteImport.update({
+  id: '/companion',
+  path: '/companion',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ConfidenceRoute = ConfidenceRouteImport.update({
@@ -82,6 +89,11 @@ const MyselfRoute = MyselfRouteImport.update({
   path: '/myself',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PickRoute = PickRouteImport.update({
+  id: '/pick',
+  path: '/pick',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PlusRoute = PlusRouteImport.update({
   id: '/plus',
   path: '/plus',
@@ -117,6 +129,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/activities': typeof ActivitiesRoute
   '/blueprint': typeof BlueprintRoute
+  '/companion': typeof CompanionRoute
   '/confidence': typeof ConfidenceRoute
   '/faith': typeof FaithRoute
   '/flex': typeof FlexRoute
@@ -125,6 +138,7 @@ export interface FileRoutesByFullPath {
   '/leave': typeof LeaveRoute
   '/mocktails': typeof MocktailsRoute
   '/myself': typeof MyselfRoute
+  '/pick': typeof PickRoute
   '/plus': typeof PlusRoute
   '/profile': typeof ProfileRoute
   '/progress': typeof ProgressRoute
@@ -136,6 +150,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/activities': typeof ActivitiesRoute
   '/blueprint': typeof BlueprintRoute
+  '/companion': typeof CompanionRoute
   '/confidence': typeof ConfidenceRoute
   '/faith': typeof FaithRoute
   '/flex': typeof FlexRoute
@@ -144,6 +159,7 @@ export interface FileRoutesByTo {
   '/leave': typeof LeaveRoute
   '/mocktails': typeof MocktailsRoute
   '/myself': typeof MyselfRoute
+  '/pick': typeof PickRoute
   '/plus': typeof PlusRoute
   '/profile': typeof ProfileRoute
   '/progress': typeof ProgressRoute
@@ -156,6 +172,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/activities': typeof ActivitiesRoute
   '/blueprint': typeof BlueprintRoute
+  '/companion': typeof CompanionRoute
   '/confidence': typeof ConfidenceRoute
   '/faith': typeof FaithRoute
   '/flex': typeof FlexRoute
@@ -164,6 +181,7 @@ export interface FileRoutesById {
   '/leave': typeof LeaveRoute
   '/mocktails': typeof MocktailsRoute
   '/myself': typeof MyselfRoute
+  '/pick': typeof PickRoute
   '/plus': typeof PlusRoute
   '/profile': typeof ProfileRoute
   '/progress': typeof ProgressRoute
@@ -177,6 +195,7 @@ export interface FileRouteTypes {
     | '/'
     | '/activities'
     | '/blueprint'
+    | '/companion'
     | '/confidence'
     | '/faith'
     | '/flex'
@@ -185,6 +204,7 @@ export interface FileRouteTypes {
     | '/leave'
     | '/mocktails'
     | '/myself'
+    | '/pick'
     | '/plus'
     | '/profile'
     | '/progress'
@@ -196,6 +216,7 @@ export interface FileRouteTypes {
     | '/'
     | '/activities'
     | '/blueprint'
+    | '/companion'
     | '/confidence'
     | '/faith'
     | '/flex'
@@ -204,6 +225,7 @@ export interface FileRouteTypes {
     | '/leave'
     | '/mocktails'
     | '/myself'
+    | '/pick'
     | '/plus'
     | '/profile'
     | '/progress'
@@ -215,6 +237,7 @@ export interface FileRouteTypes {
     | '/'
     | '/activities'
     | '/blueprint'
+    | '/companion'
     | '/confidence'
     | '/faith'
     | '/flex'
@@ -223,6 +246,7 @@ export interface FileRouteTypes {
     | '/leave'
     | '/mocktails'
     | '/myself'
+    | '/pick'
     | '/plus'
     | '/profile'
     | '/progress'
@@ -235,6 +259,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ActivitiesRoute: typeof ActivitiesRoute
   BlueprintRoute: typeof BlueprintRoute
+  CompanionRoute: typeof CompanionRoute
   ConfidenceRoute: typeof ConfidenceRoute
   FaithRoute: typeof FaithRoute
   FlexRoute: typeof FlexRoute
@@ -243,6 +268,7 @@ export interface RootRouteChildren {
   LeaveRoute: typeof LeaveRoute
   MocktailsRoute: typeof MocktailsRoute
   MyselfRoute: typeof MyselfRoute
+  PickRoute: typeof PickRoute
   PlusRoute: typeof PlusRoute
   ProfileRoute: typeof ProfileRoute
   ProgressRoute: typeof ProgressRoute
@@ -272,6 +298,13 @@ declare module '@tanstack/react-router' {
       path: '/blueprint'
       fullPath: '/blueprint'
       preLoaderRoute: typeof BlueprintRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/companion': {
+      id: '/companion'
+      path: '/companion'
+      fullPath: '/companion'
+      preLoaderRoute: typeof CompanionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/confidence': {
@@ -330,6 +363,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MyselfRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/pick': {
+      id: '/pick'
+      path: '/pick'
+      fullPath: '/pick'
+      preLoaderRoute: typeof PickRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/plus': {
       id: '/plus'
       path: '/plus'
@@ -379,6 +419,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ActivitiesRoute: ActivitiesRoute,
   BlueprintRoute: BlueprintRoute,
+  CompanionRoute: CompanionRoute,
   ConfidenceRoute: ConfidenceRoute,
   FaithRoute: FaithRoute,
   FlexRoute: FlexRoute,
@@ -387,6 +428,7 @@ const rootRouteChildren: RootRouteChildren = {
   LeaveRoute: LeaveRoute,
   MocktailsRoute: MocktailsRoute,
   MyselfRoute: MyselfRoute,
+  PickRoute: PickRoute,
   PlusRoute: PlusRoute,
   ProfileRoute: ProfileRoute,
   ProgressRoute: ProgressRoute,

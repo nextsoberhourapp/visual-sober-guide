@@ -49,18 +49,18 @@ function Faith() {
 
       <SectionTitle>Choose a way in</SectionTitle>
       <div className="grid grid-cols-2 gap-3 px-5">
-        <PhotoCard to="/hour" image={faith} title="Short prayer" icon={Church} />
-        <PhotoCard to="/hour" image={progress} title="Verse for now" icon={BookOpen} />
-        <PhotoCard to="/hour" image={activities} title="Gratitude" icon={Sun} />
+        <PhotoCard to="/pick" search={{ k: "faith" }} image={faith} title="Short prayer" icon={Church} />
+        <PhotoCard to="/pick" search={{ k: "faith" }} image={progress} title="Verse for now" icon={BookOpen} />
+        <PhotoCard to="/pick" search={{ k: "quiet" }} image={activities} title="Gratitude" icon={Sun} />
         <PhotoCard to="/support" image={support} title="Call a mentor" icon={HeartHandshake} />
       </div>
 
       <SectionTitle>Faith-based activities</SectionTitle>
       <ImageRow
         items={[
-          { image: faith, title: "Sit in a pew", caption: "15 min" },
-          { image: activities, title: "Serve someone", caption: "30 min" },
-          { image: progress, title: "Walk & pray", caption: "20 min" },
+          { image: faith, title: "Sit in a pew", caption: "15 min", to: "/pick", search: { k: "faith" } },
+          { image: activities, title: "Serve someone", caption: "30 min", to: "/pick", search: { k: "faith" } },
+          { image: progress, title: "Walk & pray", caption: "20 min", to: "/pick", search: { k: "faith" } },
         ]}
       />
 

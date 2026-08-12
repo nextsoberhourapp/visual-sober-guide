@@ -60,9 +60,9 @@ function Blueprint() {
       <SectionTitle>Coming up</SectionTitle>
       <ImageRow
         items={[
-          { image: gameday, title: "Saturday game", caption: "Plan ready" },
-          { image: activities, title: "Work dinner", caption: "Add a plan" },
-          { image: support, title: "Wedding", caption: "Add a plan" },
+          { image: gameday, title: "Saturday game", caption: "Plan ready", to: "/gameday" },
+          { image: activities, title: "Work dinner", caption: "Add a plan", to: "/pick", search: { k: "social" } },
+          { image: support, title: "Wedding", caption: "Add a plan", to: "/pick", search: { k: "social" } },
         ]}
       />
 

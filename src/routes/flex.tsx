@@ -59,7 +59,17 @@ function Flex() {
       </div>
 
       <div className="grid gap-2.5 px-5 pt-5">
-        <ActionButton icon={Share2}>Share my flex</ActionButton>
+        <ActionButton
+          icon={Share2}
+          onClick={() => {
+            const text = "20 hours sober, one hour at a time.";
+            if (typeof navigator !== "undefined" && navigator.share) {
+              void navigator.share({ text });
+            } else {
+              navigator.clipboard?.writeText(text);
+            }
+          }}
+        >Share my flex</ActionButton>
       </div>
 
       <MoreOptions>

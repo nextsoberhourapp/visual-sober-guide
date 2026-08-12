@@ -49,23 +49,23 @@ function Myself() {
 
       <SectionTitle>Pick one. Two minutes.</SectionTitle>
       <div className="grid grid-cols-2 gap-3 px-5">
-        <PhotoCard to="/hour" image={progress} title="Box breathing" icon={Wind} />
-        <PhotoCard to="/activities" image={activities} title="Walk outside" icon={Footprints} />
-        <PhotoCard to="/mocktails" image={mocktails} title="Cold drink" icon={Droplets} />
-        <PhotoCard to="/progress" image={progress} title="Ride the wave" icon={Timer} />
+        <PhotoCard to="/pick" search={{ k: "quiet" }} image={progress} title="Box breathing" icon={Wind} />
+        <PhotoCard to="/pick" search={{ k: "outside" }} image={activities} title="Walk outside" icon={Footprints} />
+        <PhotoCard to="/pick" search={{ k: "drink" }} image={mocktails} title="Cold drink" icon={Droplets} />
+        <PhotoCard to="/pick" search={{ k: "quiet" }} image={progress} title="Ride the wave" icon={Timer} />
       </div>
 
       <SectionTitle>The urge fades</SectionTitle>
       <ImageRow
         items={[
-          { image: progress, title: "Peaks at 8 min" },
-          { image: myself, title: "Gone by 20" },
-          { image: activities, title: "You're still here" },
+          { image: progress, title: "Peaks at 8 min", to: "/hour", search: { m: 15 } },
+          { image: myself, title: "Gone by 20", to: "/hour", search: { m: 30 } },
+          { image: activities, title: "You're still here", to: "/progress" },
         ]}
       />
 
       <div className="px-5 pt-6">
-        <LinkButton to="/hour" icon={Timer}>
+        <LinkButton to="/hour" search={{ m: 15 }} icon={Timer}>
           Start a 15-minute hour
         </LinkButton>
       </div>
