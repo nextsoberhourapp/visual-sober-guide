@@ -1,0 +1,98 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { Check, Crown, Mic, Sparkles, Map } from "lucide-react";
+import hero from "@/assets/hero.jpg";
+import companion from "@/assets/companion.jpg";
+import activities from "@/assets/activities.jpg";
+import blueprint from "@/assets/blueprint.jpg";
+import { ActionButton, ImageRow, Screen, SectionTitle, TopBar } from "@/components/visual";
+
+export const Route = createFileRoute("/plus")({
+  head: () => ({
+    meta: [
+      { title: "Sober Hour Plus — Unlimited Support" },
+      {
+        name: "description",
+        content:
+          "Unlimited AI companion and voice support, personalized activities and saved blueprints.",
+      },
+      { property: "og:title", content: "Sober Hour Plus" },
+      { property: "og:description", content: "7 days free, cancel anytime." },
+    ],
+  }),
+  component: Plus,
+});
+
+const plans = [
+  { name: "Monthly", price: "$7.99", note: "billed monthly" },
+  { name: "Yearly", price: "$49", note: "save 48%", best: true },
+];
+
+function Plus() {
+  return (
+    <Screen>
+      <TopBar title="Sober Hour Plus" />
+
+      <section className="relative mx-5 overflow-hidden rounded-3xl">
+        <img
+          src={hero}
+          alt="Alcohol-free drink at sunset"
+          loading="lazy"
+          className="h-52 w-full object-cover"
+        />
+        <div className="absolute inset-0 scrim" />
+        <div className="absolute inset-x-0 bottom-0 flex items-center gap-2 p-4">
+          <Crown className="size-5 text-accent" />
+          <p className="text-lg font-semibold">7 days free</p>
+        </div>
+      </section>
+
+      <SectionTitle>What you get</SectionTitle>
+      <ImageRow
+        items={[
+          { image: companion, title: "Unlimited AI" },
+          { image: activities, title: "Personal picks" },
+          { image: blueprint, title: "Saved plans" },
+        ]}
+      />
+
+      <div className="mt-4 grid gap-2.5 px-5">
+        {[
+          { icon: Mic, t: "Voice support, any hour" },
+          { icon: Sparkles, t: "Activities picked for you" },
+          { icon: Map, t: "Unlimited blueprints" },
+        ].map(({ icon: Icon, t }) => (
+          <div key={t} className="flex items-center gap-3 rounded-2xl bg-surface p-3.5">
+            <Icon className="size-5 text-primary" />
+            <span className="flex-1 text-sm">{t}</span>
+            <Check className="size-4 text-accent" />
+          </div>
+        ))}
+      </div>
+
+      <SectionTitle>Pick a plan</SectionTitle>
+      <div className="grid grid-cols-2 gap-3 px-5">
+        {plans.map((p) => (
+          <button
+            key={p.name}
+            className={
+              p.best
+                ? "rounded-2xl grad-warm p-4 text-left text-accent-foreground"
+                : "rounded-2xl bg-surface p-4 text-left"
+            }
+          >
+            <p className="text-xs font-semibold uppercase">{p.name}</p>
+            <p className="mt-1 font-display text-2xl font-semibold">{p.price}</p>
+            <p className="text-[11px] opacity-80">{p.note}</p>
+          </button>
+        ))}
+      </div>
+
+      <div className="px-5 pt-6">
+        <ActionButton icon={Crown}>Start free trial</ActionButton>
+        <p className="pt-3 text-center text-[11px] text-muted-foreground">
+          Cancel anytime.
+        </p>
+      </div>
+    </Screen>
+  );
+}

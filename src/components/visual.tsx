@@ -1,0 +1,202 @@
+import { Link } from "@tanstack/react-router";
+import { ArrowLeft, type LucideIcon } from "lucide-react";
+import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
+
+export function Screen({ children }: { children: ReactNode }) {
+  return (
+    <main className="mx-auto min-h-screen w-full max-w-md pb-28">{children}</main>
+  );
+}
+
+export function TopBar({ title, back = "/" }: { title: string; back?: string }) {
+  return (
+    <header className="sticky top-0 z-30 flex items-center gap-3 bg-background/85 px-5 py-4 backdrop-blur-md">
+      <Link        to={back}
+        aria-label="Go back"
+        className="flex size-10 items-center justify-center rounded-full bg-surface-2 text-foreground"
+      >
+        <ArrowLeft className="size-5" />
+      </Link>
+      <h1 className="text-lg font-semibold">{title}</h1>
+    </header>
+  );
+}
+
+export function SectionTitle({
+  children,
+  action,
+}: {
+  children: ReactNode;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="flex items-end justify-between px-5 pt-7 pb-3">
+      <h2 className="text-base font-semibold tracking-tight">{children}</h2>
+      {action}
+    </div>
+  );
+}
+
+type PhotoCardProps = {
+  to: string;
+  image: string;
+  title: string;
+  caption?: string;
+  icon?: LucideIcon;
+  tall?: boolean;
+  className?: string;
+};
+
+export function PhotoCard({
+  to,
+  image,
+  title,
+  caption,
+  icon: Icon,
+  tall,
+  className,
+}: PhotoCardProps) {
+  return (
+    <Link      to={to as never}
+      className={cn(
+        "group relative block overflow-hidden rounded-2xl shadow-soft",
+        tall ? "aspect-[3/4]" : "aspect-square",
+        className,
+      )}
+    >
+      <img
+        src={image}
+        alt=""
+        loading="lazy"
+        className="absolute inset-0 size-full object-cover transition-transform duration-500 group-active:scale-105"
+      />
+      <div className="absolute inset-0 scrim" />
+      {Icon ? (
+        <span className="absolute top-3 left-3 flex size-9 items-center justify-center rounded-full bg-background/55 backdrop-blur-sm">
+          <Icon className="size-4.5 text-primary" />
+        </span>
+      ) : null}
+      <div className="absolute inset-x-0 bottom-0 p-3.5">
+        <p className="text-[15px] leading-tight font-semibold">{title}</p>
+        {caption ? (
+          <p className="mt-0.5 text-xs text-muted-foreground">{caption}</p>
+        ) : null}
+      </div>
+    </Link>
+  );
+}
+
+export function IconTile({
+  to,
+  icon: Icon,
+  label,
+  tone = "calm",
+}: {
+  to: string;
+  icon: LucideIcon;
+  label: string;
+  tone?: "calm" | "warm" | "plain";
+}) {
+  return (
+    <Link      to={to as never}
+      className="flex flex-col items-center gap-2 rounded-2xl bg-surface p-3 text-center"
+    >
+      <span
+        className={cn(
+          "flex size-11 items-center justify-center rounded-full",
+          tone === "calm" && "grad-calm text-primary-foreground",
+          tone === "warm" && "grad-warm text-accent-foreground",
+          tone === "plain" && "bg-surface-2 text-foreground",
+        )}
+      >
+        <Icon className="size-5" />
+      </span>
+      <span className="text-[11px] leading-tight font-medium">{label}</span>
+    </Link>
+  );
+}
+
+export function ImageRow({
+  items,
+}: {
+  items: { image: string; title: string; caption?: string }[];
+}) {
+  return (
+    <div className="no-scrollbar flex snap-x gap-3 overflow-x-auto px-5 pb-1">
+      {items.map((it) => (
+        <figure
+          key={it.title}
+          className="relative w-40 shrink-0 snap-start overflow-hidden rounded-2xl shadow-soft"
+        >
+          <img
+            src={it.image}
+            alt=""
+            loading="lazy"
+            className="h-44 w-full object-cover"
+          />
+          <div className="absolute inset-0 scrim" />
+          <figcaption className="absolute inset-x-0 bottom-0 p-3">
+            <p className="text-sm leading-tight font-semibold">{it.title}</p>
+            {it.caption ? (
+              <p className="text-[11px] text-muted-foreground">{it.caption}</p>
+            ) : null}
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  );
+}
+
+export function ActionButton({
+  children,
+  onClick,
+  tone = "calm",
+  icon: Icon,
+}: {
+  children: ReactNode;
+  onClick?: () => void;
+  tone?: "calm" | "warm" | "quiet";
+  icon?: LucideIcon;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className={cn(
+        "flex w-full items-center justify-center gap-2 rounded-full px-5 py-3.5 text-sm font-semibold transition-transform active:scale-[0.98]",
+        tone === "calm" && "grad-calm text-primary-foreground shadow-glow",
+        tone === "warm" && "grad-warm text-accent-foreground",
+        tone === "quiet" && "bg-surface-2 text-foreground",
+      )}
+    >
+      {Icon ? <Icon className="size-4.5" /> : null}
+      {children}
+    </button>
+  );
+}
+
+export function LinkButton({
+  to,
+  children,
+  tone = "calm",
+  icon: Icon,
+}: {
+  to: string;
+  children: ReactNode;
+  tone?: "calm" | "warm" | "quiet";
+  icon?: LucideIcon;
+}) {
+  return (
+    <Link      to={to as never}
+      className={cn(
+        "flex w-full items-center justify-center gap-2 rounded-full px-5 py-3.5 text-sm font-semibold transition-transform active:scale-[0.98]",
+        tone === "calm" && "grad-calm text-primary-foreground shadow-glow",
+        tone === "warm" && "grad-warm text-accent-foreground",
+        tone === "quiet" && "bg-surface-2 text-foreground",
+      )}
+    >
+      {Icon ? <Icon className="size-4.5" /> : null}
+      {children}
+    </Link>
+  );
+}

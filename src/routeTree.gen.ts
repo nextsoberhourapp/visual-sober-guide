@@ -10,33 +10,219 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ActivitiesRouteImport } from './routes/activities'
+import { Route as BlueprintRouteImport } from './routes/blueprint'
+import { Route as FaithRouteImport } from './routes/faith'
+import { Route as GamedayRouteImport } from './routes/gameday'
+import { Route as HourRouteImport } from './routes/hour'
+import { Route as LeaveRouteImport } from './routes/leave'
+import { Route as MocktailsRouteImport } from './routes/mocktails'
+import { Route as MyselfRouteImport } from './routes/myself'
+import { Route as PlusRouteImport } from './routes/plus'
+import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as ProgressRouteImport } from './routes/progress'
+import { Route as StoriesRouteImport } from './routes/stories'
+import { Route as SupportRouteImport } from './routes/support'
+import { Route as TriggersRouteImport } from './routes/triggers'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ActivitiesRoute = ActivitiesRouteImport.update({
+  id: '/activities',
+  path: '/activities',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlueprintRoute = BlueprintRouteImport.update({
+  id: '/blueprint',
+  path: '/blueprint',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FaithRoute = FaithRouteImport.update({
+  id: '/faith',
+  path: '/faith',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GamedayRoute = GamedayRouteImport.update({
+  id: '/gameday',
+  path: '/gameday',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HourRoute = HourRouteImport.update({
+  id: '/hour',
+  path: '/hour',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LeaveRoute = LeaveRouteImport.update({
+  id: '/leave',
+  path: '/leave',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MocktailsRoute = MocktailsRouteImport.update({
+  id: '/mocktails',
+  path: '/mocktails',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MyselfRoute = MyselfRouteImport.update({
+  id: '/myself',
+  path: '/myself',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlusRoute = PlusRouteImport.update({
+  id: '/plus',
+  path: '/plus',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProgressRoute = ProgressRouteImport.update({
+  id: '/progress',
+  path: '/progress',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StoriesRoute = StoriesRouteImport.update({
+  id: '/stories',
+  path: '/stories',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SupportRoute = SupportRouteImport.update({
+  id: '/support',
+  path: '/support',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TriggersRoute = TriggersRouteImport.update({
+  id: '/triggers',
+  path: '/triggers',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/activities': typeof ActivitiesRoute
+  '/blueprint': typeof BlueprintRoute
+  '/faith': typeof FaithRoute
+  '/gameday': typeof GamedayRoute
+  '/hour': typeof HourRoute
+  '/leave': typeof LeaveRoute
+  '/mocktails': typeof MocktailsRoute
+  '/myself': typeof MyselfRoute
+  '/plus': typeof PlusRoute
+  '/profile': typeof ProfileRoute
+  '/progress': typeof ProgressRoute
+  '/stories': typeof StoriesRoute
+  '/support': typeof SupportRoute
+  '/triggers': typeof TriggersRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/activities': typeof ActivitiesRoute
+  '/blueprint': typeof BlueprintRoute
+  '/faith': typeof FaithRoute
+  '/gameday': typeof GamedayRoute
+  '/hour': typeof HourRoute
+  '/leave': typeof LeaveRoute
+  '/mocktails': typeof MocktailsRoute
+  '/myself': typeof MyselfRoute
+  '/plus': typeof PlusRoute
+  '/profile': typeof ProfileRoute
+  '/progress': typeof ProgressRoute
+  '/stories': typeof StoriesRoute
+  '/support': typeof SupportRoute
+  '/triggers': typeof TriggersRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/activities': typeof ActivitiesRoute
+  '/blueprint': typeof BlueprintRoute
+  '/faith': typeof FaithRoute
+  '/gameday': typeof GamedayRoute
+  '/hour': typeof HourRoute
+  '/leave': typeof LeaveRoute
+  '/mocktails': typeof MocktailsRoute
+  '/myself': typeof MyselfRoute
+  '/plus': typeof PlusRoute
+  '/profile': typeof ProfileRoute
+  '/progress': typeof ProgressRoute
+  '/stories': typeof StoriesRoute
+  '/support': typeof SupportRoute
+  '/triggers': typeof TriggersRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/activities'
+    | '/blueprint'
+    | '/faith'
+    | '/gameday'
+    | '/hour'
+    | '/leave'
+    | '/mocktails'
+    | '/myself'
+    | '/plus'
+    | '/profile'
+    | '/progress'
+    | '/stories'
+    | '/support'
+    | '/triggers'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/activities'
+    | '/blueprint'
+    | '/faith'
+    | '/gameday'
+    | '/hour'
+    | '/leave'
+    | '/mocktails'
+    | '/myself'
+    | '/plus'
+    | '/profile'
+    | '/progress'
+    | '/stories'
+    | '/support'
+    | '/triggers'
+  id:
+    | '__root__'
+    | '/'
+    | '/activities'
+    | '/blueprint'
+    | '/faith'
+    | '/gameday'
+    | '/hour'
+    | '/leave'
+    | '/mocktails'
+    | '/myself'
+    | '/plus'
+    | '/profile'
+    | '/progress'
+    | '/stories'
+    | '/support'
+    | '/triggers'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ActivitiesRoute: typeof ActivitiesRoute
+  BlueprintRoute: typeof BlueprintRoute
+  FaithRoute: typeof FaithRoute
+  GamedayRoute: typeof GamedayRoute
+  HourRoute: typeof HourRoute
+  LeaveRoute: typeof LeaveRoute
+  MocktailsRoute: typeof MocktailsRoute
+  MyselfRoute: typeof MyselfRoute
+  PlusRoute: typeof PlusRoute
+  ProfileRoute: typeof ProfileRoute
+  ProgressRoute: typeof ProgressRoute
+  StoriesRoute: typeof StoriesRoute
+  SupportRoute: typeof SupportRoute
+  TriggersRoute: typeof TriggersRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +234,123 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/activities': {
+      id: '/activities'
+      path: '/activities'
+      fullPath: '/activities'
+      preLoaderRoute: typeof ActivitiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blueprint': {
+      id: '/blueprint'
+      path: '/blueprint'
+      fullPath: '/blueprint'
+      preLoaderRoute: typeof BlueprintRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/faith': {
+      id: '/faith'
+      path: '/faith'
+      fullPath: '/faith'
+      preLoaderRoute: typeof FaithRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gameday': {
+      id: '/gameday'
+      path: '/gameday'
+      fullPath: '/gameday'
+      preLoaderRoute: typeof GamedayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hour': {
+      id: '/hour'
+      path: '/hour'
+      fullPath: '/hour'
+      preLoaderRoute: typeof HourRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/leave': {
+      id: '/leave'
+      path: '/leave'
+      fullPath: '/leave'
+      preLoaderRoute: typeof LeaveRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mocktails': {
+      id: '/mocktails'
+      path: '/mocktails'
+      fullPath: '/mocktails'
+      preLoaderRoute: typeof MocktailsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/myself': {
+      id: '/myself'
+      path: '/myself'
+      fullPath: '/myself'
+      preLoaderRoute: typeof MyselfRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/plus': {
+      id: '/plus'
+      path: '/plus'
+      fullPath: '/plus'
+      preLoaderRoute: typeof PlusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/progress': {
+      id: '/progress'
+      path: '/progress'
+      fullPath: '/progress'
+      preLoaderRoute: typeof ProgressRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/stories': {
+      id: '/stories'
+      path: '/stories'
+      fullPath: '/stories'
+      preLoaderRoute: typeof StoriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/support': {
+      id: '/support'
+      path: '/support'
+      fullPath: '/support'
+      preLoaderRoute: typeof SupportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/triggers': {
+      id: '/triggers'
+      path: '/triggers'
+      fullPath: '/triggers'
+      preLoaderRoute: typeof TriggersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ActivitiesRoute: ActivitiesRoute,
+  BlueprintRoute: BlueprintRoute,
+  FaithRoute: FaithRoute,
+  GamedayRoute: GamedayRoute,
+  HourRoute: HourRoute,
+  LeaveRoute: LeaveRoute,
+  MocktailsRoute: MocktailsRoute,
+  MyselfRoute: MyselfRoute,
+  PlusRoute: PlusRoute,
+  ProfileRoute: ProfileRoute,
+  ProgressRoute: ProgressRoute,
+  StoriesRoute: StoriesRoute,
+  SupportRoute: SupportRoute,
+  TriggersRoute: TriggersRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,0 +1,83 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { Bell, Church, Trophy, CupSoda, Mic, Crown, Map } from "lucide-react";
+import story from "@/assets/story.jpg";
+import faith from "@/assets/faith.jpg";
+import gameday from "@/assets/gameday.jpg";
+import mocktails from "@/assets/mocktails.jpg";
+import blueprint from "@/assets/blueprint.jpg";
+import {
+  LinkButton,
+  PhotoCard,
+  Screen,
+  SectionTitle,
+  TopBar,
+} from "@/components/visual";
+
+export const Route = createFileRoute("/profile")({
+  head: () => ({
+    meta: [
+      { title: "Your Setup — Preferences & Profile" },
+      {
+        name: "description",
+        content:
+          "Choose what shows up first: game day, faith, drink ideas, voice support and reminders.",
+      },
+      { property: "og:title", content: "Your Setup" },
+      { property: "og:description", content: "Tune the app to your night." },
+    ],
+  }),
+  component: Profile,
+});
+
+function Profile() {
+  return (
+    <Screen>
+      <TopBar title="You" />
+
+      <section className="flex items-center gap-4 px-5">
+        <img
+          src={story}
+          alt="Your profile"
+          loading="lazy"
+          className="size-16 rounded-full object-cover"
+        />
+        <div>
+          <p className="text-lg font-semibold">Alex</p>
+          <p className="text-xs text-muted-foreground">6-day streak · 20 hours</p>
+        </div>
+      </section>
+
+      <SectionTitle>Show me more of</SectionTitle>
+      <div className="grid grid-cols-2 gap-3 px-5">
+        <PhotoCard to="/gameday" image={gameday} title="Game day" icon={Trophy} />
+        <PhotoCard to="/faith" image={faith} title="Faith" icon={Church} />
+        <PhotoCard to="/mocktails" image={mocktails} title="Drink ideas" icon={CupSoda} />
+        <PhotoCard to="/blueprint" image={blueprint} title="Plan ahead" icon={Map} />
+      </div>
+
+      <SectionTitle>Settings</SectionTitle>
+      <div className="grid gap-2.5 px-5">
+        {[
+          { icon: Bell, label: "Remind me later", value: "8:00 PM" },
+          { icon: Mic, label: "Voice support", value: "On" },
+          { icon: Crown, label: "Plan", value: "Free" },
+        ].map(({ icon: Icon, label, value }) => (
+          <div
+            key={label}
+            className="flex items-center gap-3 rounded-2xl bg-surface p-4"
+          >
+            <Icon className="size-5 text-primary" />
+            <span className="flex-1 text-sm font-medium">{label}</span>
+            <span className="text-xs text-muted-foreground">{value}</span>
+          </div>
+        ))}
+      </div>
+
+      <div className="px-5 pt-6">
+        <LinkButton to="/plus" tone="warm" icon={Crown}>
+          Go Plus
+        </LinkButton>
+      </div>
+    </Screen>
+  );
+}

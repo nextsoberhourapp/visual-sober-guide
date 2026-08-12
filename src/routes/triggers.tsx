@@ -1,0 +1,68 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { CloudLightning, Users, Frown, Clock3, PartyPopper } from "lucide-react";
+import triggers from "@/assets/triggers.jpg";
+import gameday from "@/assets/gameday.jpg";
+import support from "@/assets/support.jpg";
+import myself from "@/assets/myself.jpg";
+import activities from "@/assets/activities.jpg";
+import {
+  LinkButton,
+  PhotoCard,
+  Screen,
+  SectionTitle,
+  TopBar,
+} from "@/components/visual";
+
+export const Route = createFileRoute("/triggers")({
+  head: () => ({
+    meta: [
+      { title: "Triggers — Name It, Then Beat It" },
+      {
+        name: "description",
+        content:
+          "Tap the picture that matches your trigger and get a short, specific move for the next hour.",
+      },
+      { property: "og:title", content: "Triggers" },
+      { property: "og:description", content: "Name it in one tap." },
+    ],
+  }),
+  component: Triggers,
+});
+
+function Triggers() {
+  return (
+    <Screen>
+      <TopBar title="Triggers" />
+
+      <section className="relative mx-5 overflow-hidden rounded-3xl">
+        <img
+          src={triggers}
+          alt="Rainy window with city lights"
+          loading="lazy"
+          className="h-56 w-full object-cover"
+        />
+        <div className="absolute inset-0 scrim" />
+        <div className="absolute inset-x-0 bottom-0 flex items-center gap-2 p-4">
+          <CloudLightning className="size-5 text-primary" />
+          <p className="text-lg font-semibold">What set this off?</p>
+        </div>
+      </section>
+
+      <SectionTitle>Tap what fits</SectionTitle>
+      <div className="grid grid-cols-2 gap-3 px-5">
+        <PhotoCard to="/myself" image={triggers} title="Stress" icon={CloudLightning} />
+        <PhotoCard to="/support" image={support} title="Lonely" icon={Frown} />
+        <PhotoCard to="/gameday" image={gameday} title="Crowd" icon={Users} />
+        <PhotoCard to="/activities" image={activities} title="Celebrating" icon={PartyPopper} />
+        <PhotoCard to="/hour" image={myself} title="Boredom" icon={Clock3} />
+        <PhotoCard to="/hour" image={triggers} title="End of day" icon={Clock3} />
+      </div>
+
+      <div className="px-5 pt-6">
+        <LinkButton to="/hour" icon={CloudLightning}>
+          Ride it out for 15 minutes
+        </LinkButton>
+      </div>
+    </Screen>
+  );
+}
