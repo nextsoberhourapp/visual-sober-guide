@@ -1,24 +1,165 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import {
+  Anchor,
+  DoorOpen,
+  HandHeart,
+  Trophy,
+  Clock,
+  Sparkles,
+  Church,
+  CupSoda,
+  CloudLightning,
+  Map,
+  Car,
+  Mic,
+} from "lucide-react";
+import hero from "@/assets/hero.jpg";
+import stay from "@/assets/stay.jpg";
+import leave from "@/assets/leave.jpg";
+import myself from "@/assets/myself.jpg";
+import gameday from "@/assets/gameday.jpg";
+import faith from "@/assets/faith.jpg";
+import mocktails from "@/assets/mocktails.jpg";
+import activities from "@/assets/activities.jpg";
+import triggers from "@/assets/triggers.jpg";
+import progress from "@/assets/progress.jpg";
+import story from "@/assets/story.jpg";
+import { PhotoCard, IconTile, Screen, SectionTitle } from "@/components/visual";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Next Sober Hour — Get Through the Next Hour" },
+      {
+        name: "description",
+        content:
+          "A calm, visual companion that helps adults get through the next 15, 30, or 60 minutes without alcohol.",
+      },
+      { property: "og:title", content: "Next Sober Hour — Get Through the Next Hour" },
+      {
+        property: "og:description",
+        content: "Tap a picture. Start your hour. Stay steady.",
+      },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
+const minutes = [15, 30, 60] as const;
+
 function Index() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <Screen>
+      <section className="relative h-[54svh] min-h-80 w-full overflow-hidden">
+        <img
+          src={hero}
+          alt="Adult holding an alcohol-free drink at sunset"
+          width={1024}
+          height={768}
+          className="absolute inset-0 size-full object-cover"
+        />
+        <div className="absolute inset-0 scrim" />
+        <div className="absolute inset-x-0 bottom-0 p-5">
+          <p className="text-xs font-semibold tracking-[0.18em] text-primary uppercase">
+            Next Sober Hour
+          </p>
+          <h1 className="mt-2 text-3xl leading-[1.1] font-semibold">
+            Just the next hour.
+          </h1>
+          <div className="mt-4 flex gap-2.5">
+            {minutes.map((m) => (
+              <Link
+                key={m}
+                to="/hour"
+                search={{ m }}
+                className="flex-1 rounded-2xl bg-background/60 py-3 text-center backdrop-blur-md transition-transform active:scale-95"
+              >
+                <span className="block text-xl font-semibold">{m}</span>
+                <span className="text-[11px] text-muted-foreground">min</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <SectionTitle>What's happening right now?</SectionTitle>
+      <div className="grid grid-cols-2 gap-3 px-5">
+        <PhotoCard
+          to="/hour"
+          image={stay}
+          title="Help me stay sober"
+          caption="Steady me now"
+          icon={Anchor}
+          tall
+        />
+        <div className="grid gap-3">
+          <PhotoCard
+            to="/leave"
+            image={leave}
+            title="I need to leave"
+            icon={DoorOpen}
+          />
+          <PhotoCard
+            to="/myself"
+            image={myself}
+            title="I can handle this"
+            icon={HandHeart}
+          />
+        </div>
+      </div>
+
+      <SectionTitle>Where you are</SectionTitle>
+      <div className="grid grid-cols-2 gap-3 px-5">
+        <PhotoCard to="/gameday" image={gameday} title="Game day" icon={Trophy} />
+        <PhotoCard to="/triggers" image={triggers} title="Triggers" icon={CloudLightning} />
+        <PhotoCard to="/faith" image={faith} title="Faith & quiet" icon={Church} />
+        <PhotoCard to="/mocktails" image={mocktails} title="Drink ideas" icon={CupSoda} />
+      </div>
+
+      <SectionTitle>Quick help</SectionTitle>
+      <div className="grid grid-cols-4 gap-3 px-5">
+        <IconTile to="/hour" icon={Mic} label="Voice" />
+        <IconTile to="/support" icon={Car} label="Safe ride" tone="warm" />
+        <IconTile to="/activities" icon={Sparkles} label="Do this" />
+        <IconTile to="/blueprint" icon={Map} label="Plan ahead" tone="plain" />
+      </div>
+
+      <SectionTitle>Your hour</SectionTitle>
+      <div className="grid gap-3 px-5">
+        <PhotoCard
+          to="/progress"
+          image={progress}
+          title="Proof of the hour"
+          caption="See your streak"
+          icon={Clock}
+          className="aspect-[16/9]"
+        />
+        <PhotoCard
+          to="/stories"
+          image={story}
+          title="Real sober stories"
+          caption="90 seconds each"
+          className="aspect-[16/9]"
+        />
+        <PhotoCard
+          to="/activities"
+          image={activities}
+          title="Something to do instead"
+          className="aspect-[16/9]"
+        />
+      </div>
+
+      <div className="px-5 pt-6">
+        <Link
+          to="/plus"
+          className="flex items-center justify-between rounded-2xl bg-surface p-4"
+        >
+          <span className="text-sm font-semibold">Unlock Sober Hour Plus</span>
+          <span className="rounded-full grad-warm px-3 py-1 text-xs font-semibold text-accent-foreground">
+            Try free
+          </span>
+        </Link>
+      </div>
+    </Screen>
   );
 }
