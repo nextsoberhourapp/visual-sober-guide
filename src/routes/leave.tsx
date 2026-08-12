@@ -82,6 +82,7 @@ function LeavePage() {
           (t) => (
             <button
               key={t}
+              onClick={() => navigator.clipboard?.writeText(t)}
               className="flex items-center justify-between rounded-2xl bg-surface p-4 text-left text-sm"
             >
               {t}

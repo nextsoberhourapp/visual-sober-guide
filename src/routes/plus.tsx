@@ -4,7 +4,7 @@ import hero from "@/assets/hero.jpg";
 import companion from "@/assets/companion.jpg";
 import activities from "@/assets/activities.jpg";
 import blueprint from "@/assets/blueprint.jpg";
-import { ActionButton, ImageRow, Screen, SectionTitle, TopBar } from "@/components/visual";
+import { ImageRow, LinkButton, Screen, SectionTitle, TopBar } from "@/components/visual";
 
 export const Route = createFileRoute("/plus")({
   head: () => ({
@@ -88,7 +88,9 @@ function Plus() {
       </div>
 
       <div className="px-5 pt-6">
-        <ActionButton icon={Crown}>Start free trial</ActionButton>
+        <LinkButton to="/profile" icon={Crown}>
+          Start free trial
+        </LinkButton>
         <p className="pt-3 text-center text-[11px] text-muted-foreground">
           Cancel anytime.
         </p>
