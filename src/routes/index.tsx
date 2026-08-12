@@ -135,9 +135,9 @@ function Index() {
 
       <SectionTitle>Quick help</SectionTitle>
       <div className="grid grid-cols-4 gap-3 px-5">
-        <IconTile to="/hour" icon={Mic} label="Voice" />
+        <IconTile to="/companion" icon={Mic} label="Voice" />
         <IconTile to="/support" icon={Car} label="Safe ride" tone="warm" />
-        <IconTile to="/activities" icon={Sparkles} label="Do this" />
+        <IconTile to="/pick" icon={Sparkles} label="Do this" />
         <IconTile to="/blueprint" icon={Map} label="Plan ahead" tone="plain" />
       </div>
 

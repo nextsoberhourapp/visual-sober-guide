@@ -48,18 +48,18 @@ function Mocktails() {
 
       <SectionTitle>Make it in 2 minutes</SectionTitle>
       <div className="grid grid-cols-2 gap-3 px-5">
-        <PhotoCard to="/mocktails" image={mocktails} title="Berry spritz" icon={CupSoda} />
-        <PhotoCard to="/mocktails" image={hero} title="Citrus fizz" icon={Leaf} />
-        <PhotoCard to="/mocktails" image={mocktails} title="Ginger mule" icon={Flame} />
-        <PhotoCard to="/activities" image={activities} title="Snack instead" icon={Leaf} />
+        <PhotoCard to="/pick" search={{ k: "drink" }} image={mocktails} title="Berry spritz" icon={CupSoda} />
+        <PhotoCard to="/pick" search={{ k: "drink" }} image={hero} title="Citrus fizz" icon={Leaf} />
+        <PhotoCard to="/pick" search={{ k: "drink" }} image={mocktails} title="Ginger mule" icon={Flame} />
+        <PhotoCard to="/pick" search={{ k: "creative" }} image={activities} title="Snack instead" icon={Leaf} />
       </div>
 
       <SectionTitle>Order at the bar</SectionTitle>
       <ImageRow
         items={[
-          { image: mocktails, title: "Soda + bitters" },
-          { image: hero, title: "Club soda + lime" },
-          { image: mocktails, title: "NA beer" },
+          { image: mocktails, title: "Soda + bitters", to: "/pick", search: { k: "drink" } },
+          { image: hero, title: "Club soda + lime", to: "/pick", search: { k: "drink" } },
+          { image: mocktails, title: "Iced ginger tonic", to: "/pick", search: { k: "drink" } },
         ]}
       />
 

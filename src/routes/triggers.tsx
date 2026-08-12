@@ -50,16 +50,16 @@ function Triggers() {
 
       <SectionTitle>Tap what fits</SectionTitle>
       <div className="grid grid-cols-2 gap-3 px-5">
-        <PhotoCard to="/myself" image={triggers} title="Stress" icon={CloudLightning} />
+        <PhotoCard to="/pick" search={{ k: "quiet" }} image={triggers} title="Stress" icon={CloudLightning} />
         <PhotoCard to="/support" image={support} title="Lonely" icon={Frown} />
         <PhotoCard to="/gameday" image={gameday} title="Crowd" icon={Users} />
-        <PhotoCard to="/activities" image={activities} title="Celebrating" icon={PartyPopper} />
-        <PhotoCard to="/hour" image={myself} title="Boredom" icon={Clock3} />
-        <PhotoCard to="/hour" image={triggers} title="End of day" icon={Clock3} />
+        <PhotoCard to="/pick" search={{ k: "social" }} image={activities} title="Celebrating" icon={PartyPopper} />
+        <PhotoCard to="/pick" search={{ k: "creative" }} image={myself} title="Boredom" icon={Clock3} />
+        <PhotoCard to="/pick" search={{ k: "outside" }} image={triggers} title="End of day" icon={Clock3} />
       </div>
 
       <div className="px-5 pt-6">
-        <LinkButton to="/hour" icon={CloudLightning}>
+        <LinkButton to="/hour" search={{ m: 15 }} icon={CloudLightning}>
           Ride it out for 15 minutes
         </LinkButton>
       </div>

@@ -51,15 +51,15 @@ function GameDay() {
       <SectionTitle>Order this</SectionTitle>
       <ImageRow
         items={[
-          { image: mocktails, title: "Soda + lime", caption: "Looks the same" },
-          { image: mocktails, title: "NA beer", caption: "Cold, familiar" },
-          { image: activities, title: "Coffee run", caption: "Halftime" },
+          { image: mocktails, title: "Soda + lime", caption: "Looks the same", to: "/mocktails" },
+          { image: mocktails, title: "Frozen lemonade", caption: "Cold, sharp", to: "/mocktails" },
+          { image: activities, title: "Coffee run", caption: "Halftime", to: "/pick", search: { k: "gameday" } },
         ]}
       />
 
       <SectionTitle>Pick your spot</SectionTitle>
       <div className="grid grid-cols-2 gap-3 px-5">
-        <PhotoCard to="/hour" image={gameday} title="Stay in the seats" icon={Timer} />
+        <PhotoCard to="/pick" search={{ k: "gameday" }} image={gameday} title="Stay in the seats" icon={Timer} />
         <PhotoCard to="/support" image={support} title="Text a buddy" icon={Users} />
         <PhotoCard to="/mocktails" image={mocktails} title="Drink swap" icon={CupSoda} />
         <PhotoCard to="/leave" image={activities} title="Leave at the 4th" icon={Trophy} />

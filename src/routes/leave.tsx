@@ -6,6 +6,7 @@ import myself from "@/assets/myself.jpg";
 import {
   ActionButton,
   ImageRow,
+  LinkButton,
   Screen,
   SectionTitle,
   TopBar,
@@ -48,12 +49,28 @@ function LeavePage() {
       </section>
 
       <div className="mt-4 grid gap-2.5 px-5">
-        <ActionButton icon={Car}>Get a safe ride</ActionButton>
+        <LinkButton to="/support" icon={Car}>
+          Get a safe ride
+        </LinkButton>
         <div className="grid grid-cols-2 gap-2.5">
-          <ActionButton tone="warm" icon={PhoneCall}>
+          <LinkButton to="/support" tone="warm" icon={PhoneCall}>
             Call my person
-          </ActionButton>
-          <ActionButton tone="quiet" icon={MapPin}>
+          </LinkButton>
+          <ActionButton
+            tone="quiet"
+            icon={MapPin}
+            onClick={() => {
+              if (typeof navigator !== "undefined" && navigator.share) {
+                void navigator.share({
+                  title: "My location",
+                  text: "I'm heading out — here's where I am.",
+                });
+              } else {
+                window.location.href =
+                  "sms:?&body=I'm heading out. Sharing my location.";
+              }
+            }}
+          >
             Share location
           </ActionButton>
         </div>
@@ -77,14 +94,14 @@ function LeavePage() {
       <SectionTitle>After you go</SectionTitle>
       <ImageRow
         items={[
-          { image: support, title: "Call someone", caption: "5 min" },
-          { image: myself, title: "Walk it off", caption: "10 min" },
+          { image: support, title: "Call someone", caption: "5 min", to: "/support" },
+          { image: myself, title: "Walk it off", caption: "10 min", to: "/pick", search: { k: "outside" } },
         ]}
       />
 
       <div className="grid grid-cols-3 gap-3 px-5 pt-6">
         <IconTile to="/support" icon={PhoneCall} label="Contacts" />
-        <IconTile to="/hour" icon={Car} label="Start hour" tone="warm" />
+        <IconTile to="/hour" search={{ m: 15 }} icon={Car} label="Start hour" tone="warm" />
         <IconTile to="/blueprint" icon={MapPin} label="Exit plan" tone="plain" />
       </div>
     </Screen>

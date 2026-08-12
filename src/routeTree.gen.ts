@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ActivitiesRouteImport } from './routes/activities'
 import { Route as BlueprintRouteImport } from './routes/blueprint'
+import { Route as CompanionRouteImport } from './routes/companion'
 import { Route as ConfidenceRouteImport } from './routes/confidence'
 import { Route as FaithRouteImport } from './routes/faith'
 import { Route as FlexRouteImport } from './routes/flex'
@@ -41,6 +42,11 @@ const ActivitiesRoute = ActivitiesRouteImport.update({
 const BlueprintRoute = BlueprintRouteImport.update({
   id: '/blueprint',
   path: '/blueprint',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompanionRoute = CompanionRouteImport.update({
+  id: '/companion',
+  path: '/companion',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ConfidenceRoute = ConfidenceRouteImport.update({
@@ -123,6 +129,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/activities': typeof ActivitiesRoute
   '/blueprint': typeof BlueprintRoute
+  '/companion': typeof CompanionRoute
   '/confidence': typeof ConfidenceRoute
   '/faith': typeof FaithRoute
   '/flex': typeof FlexRoute
@@ -143,6 +150,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/activities': typeof ActivitiesRoute
   '/blueprint': typeof BlueprintRoute
+  '/companion': typeof CompanionRoute
   '/confidence': typeof ConfidenceRoute
   '/faith': typeof FaithRoute
   '/flex': typeof FlexRoute
@@ -164,6 +172,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/activities': typeof ActivitiesRoute
   '/blueprint': typeof BlueprintRoute
+  '/companion': typeof CompanionRoute
   '/confidence': typeof ConfidenceRoute
   '/faith': typeof FaithRoute
   '/flex': typeof FlexRoute
@@ -186,6 +195,7 @@ export interface FileRouteTypes {
     | '/'
     | '/activities'
     | '/blueprint'
+    | '/companion'
     | '/confidence'
     | '/faith'
     | '/flex'
@@ -206,6 +216,7 @@ export interface FileRouteTypes {
     | '/'
     | '/activities'
     | '/blueprint'
+    | '/companion'
     | '/confidence'
     | '/faith'
     | '/flex'
@@ -226,6 +237,7 @@ export interface FileRouteTypes {
     | '/'
     | '/activities'
     | '/blueprint'
+    | '/companion'
     | '/confidence'
     | '/faith'
     | '/flex'
@@ -247,6 +259,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ActivitiesRoute: typeof ActivitiesRoute
   BlueprintRoute: typeof BlueprintRoute
+  CompanionRoute: typeof CompanionRoute
   ConfidenceRoute: typeof ConfidenceRoute
   FaithRoute: typeof FaithRoute
   FlexRoute: typeof FlexRoute
@@ -285,6 +298,13 @@ declare module '@tanstack/react-router' {
       path: '/blueprint'
       fullPath: '/blueprint'
       preLoaderRoute: typeof BlueprintRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/companion': {
+      id: '/companion'
+      path: '/companion'
+      fullPath: '/companion'
+      preLoaderRoute: typeof CompanionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/confidence': {
@@ -399,6 +419,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ActivitiesRoute: ActivitiesRoute,
   BlueprintRoute: BlueprintRoute,
+  CompanionRoute: CompanionRoute,
   ConfidenceRoute: ConfidenceRoute,
   FaithRoute: FaithRoute,
   FlexRoute: FlexRoute,
