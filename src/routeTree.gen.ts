@@ -12,7 +12,9 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ActivitiesRouteImport } from './routes/activities'
 import { Route as BlueprintRouteImport } from './routes/blueprint'
+import { Route as ConfidenceRouteImport } from './routes/confidence'
 import { Route as FaithRouteImport } from './routes/faith'
+import { Route as FlexRouteImport } from './routes/flex'
 import { Route as GamedayRouteImport } from './routes/gameday'
 import { Route as HourRouteImport } from './routes/hour'
 import { Route as LeaveRouteImport } from './routes/leave'
@@ -40,9 +42,19 @@ const BlueprintRoute = BlueprintRouteImport.update({
   path: '/blueprint',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ConfidenceRoute = ConfidenceRouteImport.update({
+  id: '/confidence',
+  path: '/confidence',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FaithRoute = FaithRouteImport.update({
   id: '/faith',
   path: '/faith',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FlexRoute = FlexRouteImport.update({
+  id: '/flex',
+  path: '/flex',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GamedayRoute = GamedayRouteImport.update({
@@ -105,7 +117,9 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/activities': typeof ActivitiesRoute
   '/blueprint': typeof BlueprintRoute
+  '/confidence': typeof ConfidenceRoute
   '/faith': typeof FaithRoute
+  '/flex': typeof FlexRoute
   '/gameday': typeof GamedayRoute
   '/hour': typeof HourRoute
   '/leave': typeof LeaveRoute
@@ -122,7 +136,9 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/activities': typeof ActivitiesRoute
   '/blueprint': typeof BlueprintRoute
+  '/confidence': typeof ConfidenceRoute
   '/faith': typeof FaithRoute
+  '/flex': typeof FlexRoute
   '/gameday': typeof GamedayRoute
   '/hour': typeof HourRoute
   '/leave': typeof LeaveRoute
@@ -140,7 +156,9 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/activities': typeof ActivitiesRoute
   '/blueprint': typeof BlueprintRoute
+  '/confidence': typeof ConfidenceRoute
   '/faith': typeof FaithRoute
+  '/flex': typeof FlexRoute
   '/gameday': typeof GamedayRoute
   '/hour': typeof HourRoute
   '/leave': typeof LeaveRoute
@@ -159,7 +177,9 @@ export interface FileRouteTypes {
     | '/'
     | '/activities'
     | '/blueprint'
+    | '/confidence'
     | '/faith'
+    | '/flex'
     | '/gameday'
     | '/hour'
     | '/leave'
@@ -176,7 +196,9 @@ export interface FileRouteTypes {
     | '/'
     | '/activities'
     | '/blueprint'
+    | '/confidence'
     | '/faith'
+    | '/flex'
     | '/gameday'
     | '/hour'
     | '/leave'
@@ -193,7 +215,9 @@ export interface FileRouteTypes {
     | '/'
     | '/activities'
     | '/blueprint'
+    | '/confidence'
     | '/faith'
+    | '/flex'
     | '/gameday'
     | '/hour'
     | '/leave'
@@ -211,7 +235,9 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ActivitiesRoute: typeof ActivitiesRoute
   BlueprintRoute: typeof BlueprintRoute
+  ConfidenceRoute: typeof ConfidenceRoute
   FaithRoute: typeof FaithRoute
+  FlexRoute: typeof FlexRoute
   GamedayRoute: typeof GamedayRoute
   HourRoute: typeof HourRoute
   LeaveRoute: typeof LeaveRoute
@@ -248,11 +274,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlueprintRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/confidence': {
+      id: '/confidence'
+      path: '/confidence'
+      fullPath: '/confidence'
+      preLoaderRoute: typeof ConfidenceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/faith': {
       id: '/faith'
       path: '/faith'
       fullPath: '/faith'
       preLoaderRoute: typeof FaithRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/flex': {
+      id: '/flex'
+      path: '/flex'
+      fullPath: '/flex'
+      preLoaderRoute: typeof FlexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/gameday': {
@@ -339,7 +379,9 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ActivitiesRoute: ActivitiesRoute,
   BlueprintRoute: BlueprintRoute,
+  ConfidenceRoute: ConfidenceRoute,
   FaithRoute: FaithRoute,
+  FlexRoute: FlexRoute,
   GamedayRoute: GamedayRoute,
   HourRoute: HourRoute,
   LeaveRoute: LeaveRoute,

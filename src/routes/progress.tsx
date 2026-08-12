@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Share2, Flame, Clock } from "lucide-react";
+import { Share2, Flame, Clock }  from "lucide-react";
 import progress from "@/assets/progress.jpg";
 import myself from "@/assets/myself.jpg";
 import gameday from "@/assets/gameday.jpg";
@@ -91,6 +91,9 @@ function Progress() {
 
       <div className="grid gap-2.5 px-5 pt-6">
         <ActionButton icon={Share2}>Share my proof</ActionButton>
+        <LinkButton to="/flex" tone="warm" icon={Flame}>
+          Sober flex
+        </LinkButton>
         <LinkButton to="/hour" tone="quiet" icon={Clock}>
           Start another hour
         </LinkButton>
