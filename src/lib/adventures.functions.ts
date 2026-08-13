@@ -101,6 +101,7 @@ export const generateAdventures = createServerFn({ method: "POST" })
       });
 
       const out = await result.output;
+      console.log("generateAdventures ok", out.adventures.length);
       return {
         adventures: out.adventures.slice(0, 5).map((a, i) => ({
           ...a,
