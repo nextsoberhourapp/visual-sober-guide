@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
 import { Check, Crown, Mic, Sparkles, Map } from "lucide-react";
+
 import hero from "@/assets/hero.jpg";
 import companion from "@/assets/companion.jpg";
 import activities from "@/assets/activities.jpg";
