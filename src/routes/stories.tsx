@@ -30,29 +30,43 @@ const stories = [
 ];
 
 function Stories() {
+  const [playing, setPlaying] = useState<string | null>(null);
+
   return (
     <Screen>
       <TopBar title="Sober stories" />
 
       <SectionTitle>90 seconds each</SectionTitle>
       <div className="grid gap-3 px-5">
-        {stories.map((s) => (
-          <button
-            key={s.name}
-            className="relative overflow-hidden rounded-2xl text-left shadow-soft"
-          >
-            <img src={s.img} alt="" loading="lazy" className="h-44 w-full object-cover" />
-            <div className="absolute inset-0 scrim" />
-            <span className="absolute top-3 right-3 flex size-10 items-center justify-center rounded-full bg-background/60 backdrop-blur-sm">
-              <Play className="size-4 text-primary" />
-            </span>
-            <div className="absolute inset-x-0 bottom-0 p-4">
-              <p className="text-base font-semibold">"{s.line}"</p>
-              <p className="text-xs text-muted-foreground">{s.name}</p>
-            </div>
-          </button>
-        ))}
+        {stories.map((s) => {
+          const isPlaying = playing === s.name;
+          return (
+            <button
+              key={s.name}
+              type="button"
+              aria-pressed={isPlaying}
+              aria-label={isPlaying ? `Pause ${s.name}` : `Play ${s.name}`}
+              onClick={() => setPlaying(isPlaying ? null : s.name)}
+              className="relative overflow-hidden rounded-2xl text-left shadow-soft"
+            >
+              <img src={s.img} alt="" loading="lazy" className="h-44 w-full object-cover" />
+              <div className="absolute inset-0 scrim" />
+              <span className="absolute top-3 right-3 flex size-10 items-center justify-center rounded-full bg-background/60 backdrop-blur-sm">
+                {isPlaying ? (
+                  <Pause className="size-4 text-primary" />
+                ) : (
+                  <Play className="size-4 text-primary" />
+                )}
+              </span>
+              <div className="absolute inset-x-0 bottom-0 p-4">
+                <p className="text-base font-semibold">"{s.line}"</p>
+                <p className="text-xs text-muted-foreground">{s.name}</p>
+              </div>
+            </button>
+          );
+        })}
       </div>
+
 
       <div className="px-5 pt-6">
         <LinkButton to="/hour">Start my own hour</LinkButton>
