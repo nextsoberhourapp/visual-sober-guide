@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouter } from "@tanstack/react-router";
 import { ArrowLeft, ChevronDown, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
@@ -10,10 +10,21 @@ export function Screen({ children }: { children: ReactNode }) {
 }
 
 export function TopBar({ title, back = "/" }: { title: string; back?: string }) {
+  const router = useRouter();
+
   return (
     <header className="sticky top-0 z-30 flex items-center gap-3 bg-background/85 px-5 py-4 backdrop-blur-md">
-      <Link        to={back}
+      <Link
+        to={back}
         aria-label="Go back"
+        onClick={(e) => {
+          // Prefer real history back so the user returns where they came from;
+          // fall back to the `back` link when there is no in-app history.
+          if (typeof window !== "undefined" && window.history.length > 1) {
+            e.preventDefault();
+            router.history.back();
+          }
+        }}
         className="flex size-10 items-center justify-center rounded-full bg-surface-2 text-foreground"
       >
         <ArrowLeft className="size-5" />
@@ -22,6 +33,7 @@ export function TopBar({ title, back = "/" }: { title: string; back?: string }) 
     </header>
   );
 }
+
 
 export function SectionTitle({
   children,

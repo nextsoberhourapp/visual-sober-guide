@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
 import { Check, Crown, Mic, Sparkles, Map } from "lucide-react";
+
 import hero from "@/assets/hero.jpg";
 import companion from "@/assets/companion.jpg";
 import activities from "@/assets/activities.jpg";
@@ -28,6 +30,10 @@ const plans = [
 ];
 
 function Plus() {
+  const [selected, setSelected] = useState(
+    plans.find((p) => p.best)?.name ?? plans[0]!.name,
+  );
+
   return (
     <Screen>
       <TopBar title="Sober Hour Plus" />
@@ -74,12 +80,16 @@ function Plus() {
         {plans.map((p) => (
           <button
             key={p.name}
+            type="button"
+            aria-pressed={selected === p.name}
+            onClick={() => setSelected(p.name)}
             className={
-              p.best
+              selected === p.name
                 ? "rounded-2xl grad-warm p-4 text-left text-accent-foreground"
                 : "rounded-2xl bg-surface p-4 text-left"
             }
           >
+
             <p className="text-xs font-semibold uppercase">{p.name}</p>
             <p className="mt-1 font-display text-2xl font-semibold">{p.price}</p>
             <p className="text-[11px] opacity-80">{p.note}</p>
