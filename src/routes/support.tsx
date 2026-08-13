@@ -57,17 +57,9 @@ function Support() {
 
       <SectionTitle>Your people</SectionTitle>
       <div className="grid gap-2.5 px-5">
-        {[
-          { name: "Jess", role: "Sister" },
-          { name: "Coach Mike", role: "Sponsor" },
-          { name: "Pastor Ruiz", role: "Faith" },
-        ].map((p) => (
-          <button
-            key={p.name}
-            type="button"
-            onClick={() => {
-              window.location.href = "tel:";
-            }}
+        {contacts.map((p) => (
+          <div
+            key={p.id}
             className="flex w-full items-center gap-3 rounded-2xl bg-surface p-3 text-left"
           >
             <img
@@ -78,14 +70,59 @@ function Support() {
             />
             <div className="flex-1">
               <p className="text-sm font-semibold">{p.name}</p>
-              <p className="text-xs text-muted-foreground">{p.role}</p>
+              <p className="text-xs text-muted-foreground">
+                {p.phone ? `${p.role} · ${p.phone}` : `${p.role} · add a number`}
+              </p>
             </div>
-            <span className="flex size-9 items-center justify-center rounded-full grad-calm text-primary-foreground">
-              <PhoneCall className="size-4" />
-            </span>
-          </button>
+            {p.phone ? (
+              <div className="flex items-center gap-2">
+                <a
+                  href={smsHref(p.phone, "Hey — I'm white-knuckling it right now. Can you talk?")}
+                  aria-label={`Text ${p.name}`}
+                  className="flex size-9 items-center justify-center rounded-full bg-surface-2 text-foreground"
+                >
+                  <MessageSquare className="size-4" />
+                </a>
+                <a
+                  href={telHref(p.phone)}
+                  aria-label={`Call ${p.name}`}
+                  className="flex size-9 items-center justify-center rounded-full grad-calm text-primary-foreground"
+                >
+                  <PhoneCall className="size-4" />
+                </a>
+              </div>
+            ) : (
+              <Link
+                to="/profile"
+                className="rounded-full bg-surface-2 px-3 py-2 text-xs font-semibold"
+              >
+                Add number
+              </Link>
+            )}
+          </div>
         ))}
       </div>
+
+      <div className="px-5 pt-3">
+        <ActionButton
+          tone="quiet"
+          icon={Share2}
+          onClick={() => {
+            const first = contacts.find((c) => c.phone);
+            const text = "I'm heading out — checking in so you know where I am.";
+            if (typeof navigator !== "undefined" && navigator.share) {
+              void navigator.share({ title: "Checking in", text });
+            } else if (first) {
+              window.location.href = smsHref(first.phone, text);
+            } else {
+              window.location.href = "/profile";
+            }
+          }}
+        >
+          Share where I am
+        </ActionButton>
+      </div>
+
 
       <SectionTitle>Get home safe</SectionTitle>
       <ImageRow
