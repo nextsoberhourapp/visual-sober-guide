@@ -30,6 +30,10 @@ const plans = [
 ];
 
 function Plus() {
+  const [selected, setSelected] = useState(
+    plans.find((p) => p.best)?.name ?? plans[0]!.name,
+  );
+
   return (
     <Screen>
       <TopBar title="Sober Hour Plus" />
