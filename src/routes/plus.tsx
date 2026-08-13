@@ -80,12 +80,16 @@ function Plus() {
         {plans.map((p) => (
           <button
             key={p.name}
+            type="button"
+            aria-pressed={selected === p.name}
+            onClick={() => setSelected(p.name)}
             className={
-              p.best
+              selected === p.name
                 ? "rounded-2xl grad-warm p-4 text-left text-accent-foreground"
                 : "rounded-2xl bg-surface p-4 text-left"
             }
           >
+
             <p className="text-xs font-semibold uppercase">{p.name}</p>
             <p className="mt-1 font-display text-2xl font-semibold">{p.price}</p>
             <p className="text-[11px] opacity-80">{p.note}</p>
