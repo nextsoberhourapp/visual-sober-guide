@@ -32,11 +32,14 @@ export type Suggestion = {
   mobility: "easy" | "active";
 };
 
+export type Body = "seated" | "light" | "athletic";
+
 export type Profile = {
   name: string;
   interests: Category[];
   mood: "low" | "steady" | "wired";
   energy: "low" | "med" | "high";
+  body: Body;
   minutes: 15 | 30 | 60;
   budget: "free" | "cheap";
   social: "alone" | "people";
@@ -52,6 +55,7 @@ export const defaultProfile: Profile = {
   interests: ["drink", "outside", "gameday", "faith"],
   mood: "steady",
   energy: "med",
+  body: "light",
   minutes: 15,
   budget: "cheap",
   social: "alone",
@@ -61,6 +65,7 @@ export const defaultProfile: Profile = {
   liked: [],
   rejected: [],
 };
+
 
 const KEY = "nsh.profile";
 
@@ -387,4 +392,31 @@ export const categoryLabels: Record<Category, string> = {
   move: "Get moving",
   gameday: "Game day",
   faith: "Faith & quiet",
+};
+
+/** One representative photo per category, so AI-invented ideas always show an image. */
+export const categoryImages: Record<Category, string> = {
+  drink: mocktails,
+  outside: activities,
+  quiet: progress,
+  creative: art,
+  social: bowling,
+  move: myself,
+  gameday: gameday,
+  faith: faith,
+};
+
+export const bodyLabels: Record<Body, string> = {
+  seated: "Seated friendly",
+  light: "Light movement",
+  athletic: "Full athletic",
+};
+
+export type Adventure = {
+  id: string;
+  title: string;
+  why: string;
+  firstStep: string;
+  cat: Category;
+  minutes: number;
 };

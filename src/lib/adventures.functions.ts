@@ -1,0 +1,123 @@
+import { createServerFn } from "@tanstack/react-start";
+import { NoObjectGeneratedError, Output, streamText } from "ai";
+import { z } from "zod";
+
+const cats = [
+  "drink",
+  "outside",
+  "quiet",
+  "creative",
+  "social",
+  "move",
+  "gameday",
+  "faith",
+] as const;
+
+const Input = z.object({
+  mood: z.string(),
+  energy: z.string(),
+  body: z.string(),
+  minutes: z.number(),
+  budget: z.string(),
+  social: z.string(),
+  mobility: z.string(),
+  spiritual: z.boolean(),
+  triggers: z.array(z.string()),
+  liked: z.array(z.string()),
+  rejected: z.array(z.string()),
+  cat: z.string().nullable(),
+});
+
+const Schema = z.object({
+  adventures: z.array(
+    z.object({
+      title: z.string(),
+      why: z.string(),
+      firstStep: z.string(),
+      cat: z.enum(cats),
+      minutes: z.number(),
+    }),
+  ),
+});
+
+const bodyRule: Record<string, string> = {
+  seated: "Can be done sitting down. No standing, no stairs, no gear, no stamina needed.",
+  light: "Gentle movement only: short walk, standing, hands busy. No sweat required.",
+  athletic: "Physical is welcome: sweat, distance, effort. Still make it fun, not a chore.",
+};
+
+export const generateAdventures = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => Input.parse(input))
+  .handler(async ({ data }) => {
+    const key = process.env["LOVABLE_API_KEY"];
+    if (!key) return { adventures: [], error: "unavailable" as const };
+
+    const { createLovableAiGatewayProvider } = await import("./ai-gateway.server");
+    const gateway = createLovableAiGatewayProvider(key, undefined, {
+      structuredOutputs: true,
+    });
+
+    const system = [
+      "You invent small real-world adventures for an adult who wants to get through the next",
+      "few minutes without drinking alcohol. It is happening right now, in the moment of temptation.",
+      "Tone: supportive, calm, modern, direct, never preachy, never judgmental, never clinical.",
+      "Each idea should feel like a small adventure worth doing, not a chore or a therapy exercise.",
+      "Rules:",
+      "- Never mention alcohol, bars, drinking, sobriety statistics, relapse or willpower.",
+      "- Never suggest non-alcoholic beer, wine or spirits, or anything that mimics a drink ritual.",
+      "- Every idea must be startable within 60 seconds from home or wherever the person is.",
+      "- Be specific and unusual. No generic 'go for a walk' or 'take deep breaths' unless you make it vivid and concrete.",
+      "- Fit the stated time exactly. Fit the stated body and energy level. Never suggest anything the body level rules out.",
+      "- title: max 5 words, punchy. why: one short line about how it helps right now. firstStep: one concrete action.",
+      "- Return exactly 5 ideas, all different from each other.",
+    ].join("\n");
+
+    const prompt = [
+      `Time available: ${data.minutes} minutes.`,
+      `Energy right now: ${data.energy}. Mood: ${data.mood}.`,
+      `Body and movement: ${data.body}. ${bodyRule[data.body] ?? ""}`,
+      `Alone or with people: ${data.social}. Mobility: ${data.mobility}. Budget: ${data.budget}.`,
+      data.spiritual
+        ? "Faith matters to them; one idea may be quietly spiritual."
+        : "Not spiritual; no faith or prayer ideas.",
+      data.triggers.length ? `Common triggers: ${data.triggers.join(", ")}.` : "",
+      data.cat ? `They chose this kind of thing: ${data.cat}. Stay in that lane.` : "",
+      data.liked.length ? `They liked before: ${data.liked.join(", ")}.` : "",
+      data.rejected.length
+        ? `They rejected these, never repeat or echo them: ${data.rejected.join(", ")}.`
+        : "",
+      "Give 5 fresh ideas.",
+    ]
+      .filter(Boolean)
+      .join("\n");
+
+    try {
+      const result = streamText({
+        model: gateway("google/gemini-3.6-flash"),
+        system,
+        prompt,
+        temperature: 1,
+        output: Output.object({ schema: Schema }),
+      });
+
+      const out = await result.output;
+      return {
+        adventures: out.adventures.slice(0, 5).map((a, i) => ({
+          ...a,
+          id: `ai-${Date.now()}-${i}`,
+          cat: data.cat && (cats as readonly string[]).includes(data.cat) ? (data.cat as (typeof cats)[number]) : a.cat,
+        })),
+        error: null,
+      };
+    } catch (error) {
+      if (NoObjectGeneratedError.isInstance(error)) {
+        console.error("generateAdventures: no object", error.text?.slice(0, 500));
+        return { adventures: [], error: "unavailable" as const };
+      }
+      const message = error instanceof Error ? error.message : "";
+      if (message.includes("429")) return { adventures: [], error: "busy" as const };
+      if (message.includes("402")) return { adventures: [], error: "credits" as const };
+      console.error("generateAdventures failed", error);
+      return { adventures: [], error: "unavailable" as const };
+    }
+  });

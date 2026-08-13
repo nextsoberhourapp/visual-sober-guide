@@ -1,6 +1,8 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
-import { Check, RefreshCw, Shuffle, LifeBuoy, Car } from "lucide-react";
+import { Check, RefreshCw, Shuffle, LifeBuoy, Car, Sparkles } from "lucide-react";
 import {
   ActionButton,
   PhotoCard,
@@ -8,7 +10,9 @@ import {
   SectionTitle,
   TopBar,
 } from "@/components/visual";
+import { generateAdventures } from "@/lib/adventures.functions";
 import {
+  categoryImages,
   categoryLabels,
   defaultProfile,
   loadProfile,
@@ -50,15 +54,26 @@ export const Route = createFileRoute("/pick")({
   component: Pick,
 });
 
+type Card = {
+  id: string;
+  title: string;
+  caption: string;
+  image: string;
+  firstStep?: string;
+};
+
 function Pick() {
   const { k } = Route.useSearch();
   const navigate = useNavigate();
   const [profile, setProfile] = useState<Profile>(defaultProfile);
+  const [ready, setReady] = useState(false);
   const [i, setI] = useState(0);
+  const [batch, setBatch] = useState(0);
   const [choosing, setChoosing] = useState(false);
 
   useEffect(() => {
     setProfile(loadProfile());
+    setReady(true);
   }, []);
 
   useEffect(() => {
@@ -66,10 +81,76 @@ function Pick() {
     setChoosing(false);
   }, [k]);
 
-  const list = useMemo(() => rankedFor(profile, k), [profile, k]);
-  const current = list.length ? list[i % list.length]! : undefined;
+  const askAi = useServerFn(generateAdventures);
 
+  const ai = useQuery({
+    enabled: ready,
+    queryKey: [
+      "adventures",
+      k ?? "any",
+      batch,
+      profile.mood,
+      profile.energy,
+      profile.body,
+      profile.minutes,
+      profile.budget,
+      profile.social,
+      profile.mobility,
+      profile.spiritual,
+      profile.rejected.length,
+      profile.liked.length,
+    ],
+    staleTime: 5 * 60 * 1000,
+    retry: false,
+    queryFn: () =>
+      askAi({
+        data: {
+          mood: profile.mood,
+          energy: profile.energy,
+          body: profile.body,
+          minutes: profile.minutes,
+          budget: profile.budget,
+          social: profile.social,
+          mobility: profile.mobility,
+          spiritual: profile.spiritual,
+          triggers: profile.triggers,
+          liked: profile.liked.slice(-8),
+          rejected: profile.rejected.slice(-12),
+          cat: k ?? null,
+        },
+      }),
+  });
+
+  const fallback = useMemo(() => rankedFor(profile, k), [profile, k]);
+
+  const cards: Card[] = useMemo(() => {
+    const fromAi = (ai.data?.adventures ?? []).map((a) => ({
+      id: a.title,
+      title: a.title,
+      caption: a.why,
+      firstStep: a.firstStep,
+      image: categoryImages[a.cat] ?? categoryImages.outside,
+    }));
+    const fromList = fallback.map((s) => ({
+      id: s.id,
+      title: s.title,
+      caption: s.caption,
+      image: s.image,
+    }));
+    return fromAi.length ? [...fromAi, ...fromList] : fromList;
+  }, [ai.data, fallback]);
+
+  const current = cards.length ? cards[i % cards.length]! : undefined;
   const others = cats.filter((c) => c !== k).slice(0, 3);
+
+  const showAnother = () => {
+    const next = i + 1;
+    setI(next);
+    if (ai.data?.adventures?.length && next >= ai.data.adventures.length) {
+      setBatch((b) => b + 1);
+      setI(0);
+    }
+  };
 
   return (
     <Screen>
@@ -85,6 +166,12 @@ function Pick() {
               className="h-64 w-full object-cover"
             />
             <div className="absolute inset-0 scrim" />
+            {ai.isFetching && (
+              <span className="absolute top-3 right-3 flex items-center gap-1.5 rounded-full bg-background/60 px-3 py-1.5 text-[11px] font-semibold backdrop-blur-sm">
+                <Sparkles className="size-3.5 animate-pulse text-primary" />
+                Finding your adventure
+              </span>
+            )}
             <div className="absolute inset-x-0 bottom-0 p-4">
               <p className="text-xl font-semibold">{current.title}</p>
               <p className="mt-0.5 text-xs text-muted-foreground">
@@ -92,6 +179,16 @@ function Pick() {
               </p>
             </div>
           </section>
+
+          {current.firstStep && (
+            <p className="mx-5 mt-3 rounded-2xl bg-surface p-4 text-sm">
+              <span className="text-xs font-semibold tracking-wide text-primary">
+                START HERE
+              </span>
+              <br />
+              {current.firstStep}
+            </p>
+          )}
 
           <div className="mt-4 grid gap-2.5 px-5">
             <ActionButton
@@ -107,11 +204,7 @@ function Pick() {
               TRY THIS
             </ActionButton>
             <div className="grid grid-cols-2 gap-2.5">
-              <ActionButton
-                tone="quiet"
-                icon={RefreshCw}
-                onClick={() => setI((n) => n + 1)}
-              >
+              <ActionButton tone="quiet" icon={RefreshCw} onClick={showAnother}>
                 SHOW ME ANOTHER
               </ActionButton>
               <ActionButton
@@ -120,6 +213,8 @@ function Pick() {
                 onClick={() => {
                   markRejected(current.id);
                   setProfile(loadProfile());
+                  setI(0);
+                  setBatch((b) => b + 1);
                   setChoosing(true);
                 }}
               >
