@@ -34,6 +34,13 @@ export type Suggestion = {
 
 export type Body = "seated" | "light" | "athletic";
 
+export type Contact = {
+  id: string;
+  name: string;
+  role: string;
+  phone: string;
+};
+
 export type Profile = {
   name: string;
   interests: Category[];
@@ -48,6 +55,7 @@ export type Profile = {
   triggers: string[];
   liked: string[];
   rejected: string[];
+  contacts: Contact[];
 };
 
 export const defaultProfile: Profile = {
@@ -64,7 +72,27 @@ export const defaultProfile: Profile = {
   triggers: ["End of day", "Crowd"],
   liked: [],
   rejected: [],
+  contacts: [
+    { id: "c1", name: "Jess", role: "Sister", phone: "" },
+    { id: "c2", name: "Coach Mike", role: "Sponsor", phone: "" },
+    { id: "c3", name: "Pastor Ruiz", role: "Faith", phone: "" },
+  ],
 };
+
+export function saveContacts(contacts: Contact[]) {
+  saveProfile({ ...loadProfile(), contacts });
+}
+
+/** Digits-only phone for tel:/sms: links. */
+export function telHref(phone: string) {
+  return `tel:${phone.replace(/[^\d+]/g, "")}`;
+}
+
+export function smsHref(phone: string, body?: string) {
+  const n = phone.replace(/[^\d+]/g, "");
+  return body ? `sms:${n}?&body=${encodeURIComponent(body)}` : `sms:${n}`;
+}
+
 
 
 const KEY = "nsh.profile";

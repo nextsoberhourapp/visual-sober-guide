@@ -6,7 +6,7 @@ import {
   saveProfile,
   type Profile as ProfileData,
 } from "@/lib/profile";
-import { Bell, Church, Trophy, CupSoda, Mic, Crown, Map, Heart } from "lucide-react";
+import { Bell, Church, Trophy, CupSoda, Mic, Crown, Map, Heart, PhoneCall } from "lucide-react";
 
 import story from "@/assets/story.jpg";
 import faith from "@/assets/faith.jpg";
@@ -169,7 +169,36 @@ function Profile() {
       </div>
 
 
+      <SectionTitle>Trusted contacts</SectionTitle>
+      <div className="grid gap-2.5 px-5">
+        {(p.contacts ?? []).map((c) => (
+          <div key={c.id} className="rounded-2xl bg-surface p-4">
+            <div className="flex items-center gap-2">
+              <PhoneCall className="size-4 text-primary" />
+              <p className="flex-1 text-sm font-semibold">{c.name}</p>
+              <span className="text-xs text-muted-foreground">{c.role}</span>
+            </div>
+            <input
+              type="tel"
+              inputMode="tel"
+              value={c.phone}
+              placeholder="Add phone number"
+              aria-label={`Phone number for ${c.name}`}
+              onChange={(e) =>
+                update({
+                  contacts: (p.contacts ?? []).map((x) =>
+                    x.id === c.id ? { ...x, phone: e.target.value } : x,
+                  ),
+                })
+              }
+              className="mt-3 w-full rounded-xl bg-surface-2 px-3 py-2 text-sm outline-none placeholder:text-muted-foreground"
+            />
+          </div>
+        ))}
+      </div>
+
       <SectionTitle>Show me more of</SectionTitle>
+
       <div className="grid grid-cols-2 gap-3 px-5">
         <PhotoCard to="/gameday" image={gameday} title="Game day" icon={Trophy} />
         <PhotoCard to="/faith" image={faith} title="Faith" icon={Church} />
