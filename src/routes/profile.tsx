@@ -1,5 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import {
+  defaultProfile,
+  loadProfile,
+  saveProfile,
+  type Profile as ProfileData,
+} from "@/lib/profile";
 import { Bell, Church, Trophy, CupSoda, Mic, Crown, Map, Heart } from "lucide-react";
+
 import story from "@/assets/story.jpg";
 import faith from "@/assets/faith.jpg";
 import gameday from "@/assets/gameday.jpg";
