@@ -107,6 +107,68 @@ function Profile() {
         </div>
       </section>
 
+      <SectionTitle>Your adventure setup</SectionTitle>
+      <div className="grid gap-4">
+        <Chips
+          label="ENERGY RIGHT NOW"
+          value={p.energy}
+          options={[
+            { v: "low" as const, l: "Low" },
+            { v: "med" as const, l: "Medium" },
+            { v: "high" as const, l: "High" },
+          ]}
+          onPick={(energy) => update({ energy })}
+        />
+        <Chips
+          label="BODY & MOVEMENT"
+          value={p.body}
+          options={[
+            { v: "seated" as const, l: "Seated friendly" },
+            { v: "light" as const, l: "Light movement" },
+            { v: "athletic" as const, l: "Full athletic" },
+          ]}
+          onPick={(body) => update({ body })}
+        />
+        <Chips
+          label="TIME"
+          value={p.minutes}
+          options={[
+            { v: 15 as const, l: "15 min" },
+            { v: 30 as const, l: "30 min" },
+            { v: 60 as const, l: "60 min" },
+          ]}
+          onPick={(minutes) => update({ minutes })}
+        />
+        <Chips
+          label="ALONE OR WITH PEOPLE"
+          value={p.social}
+          options={[
+            { v: "alone" as const, l: "Alone" },
+            { v: "people" as const, l: "With people" },
+          ]}
+          onPick={(social) => update({ social })}
+        />
+        <Chips
+          label="BUDGET"
+          value={p.budget}
+          options={[
+            { v: "free" as const, l: "Free" },
+            { v: "cheap" as const, l: "Cheap" },
+          ]}
+          onPick={(budget) => update({ budget })}
+        />
+        <Chips
+          label="FAITH IDEAS"
+          value={p.spiritual}
+          options={[
+            { v: true, l: "On" },
+            { v: false, l: "Off" },
+          ]}
+          onPick={(spiritual) => update({ spiritual })}
+        />
+      </div>
+
+
       <SectionTitle>Show me more of</SectionTitle>
       <div className="grid grid-cols-2 gap-3 px-5">
         <PhotoCard to="/gameday" image={gameday} title="Game day" icon={Trophy} />
