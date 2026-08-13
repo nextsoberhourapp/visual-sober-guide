@@ -34,6 +34,9 @@ export const Route = createFileRoute("/support")({
 });
 
 function Support() {
+  const [contacts, setContacts] = useState<Contact[]>(defaultProfile.contacts);
+  useEffect(() => setContacts(loadProfile().contacts ?? []), []);
+
   return (
     <Screen>
       <TopBar title="Support" />
