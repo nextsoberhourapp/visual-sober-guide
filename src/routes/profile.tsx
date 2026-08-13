@@ -31,10 +31,60 @@ export const Route = createFileRoute("/profile")({
   component: Profile,
 });
 
+function Chips<T extends string | number | boolean>({
+  label,
+  value,
+  options,
+  onPick,
+}: {
+  label: string;
+  value: T;
+  options: { v: T; l: string }[];
+  onPick: (v: T) => void;
+}) {
+  return (
+    <div className="px-5">
+      <p className="pb-2 text-xs font-semibold tracking-wide text-muted-foreground">
+        {label}
+      </p>
+      <div className="flex flex-wrap gap-2">
+        {options.map((o) => (
+          <button
+            key={String(o.v)}
+            type="button"
+            aria-pressed={value === o.v}
+            onClick={() => onPick(o.v)}
+            className={
+              value === o.v
+                ? "rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground"
+                : "rounded-full bg-surface px-4 py-2 text-xs font-semibold"
+            }
+          >
+            {o.l}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function Profile() {
+  const [p, setP] = useState<ProfileData>(defaultProfile);
+
+  useEffect(() => {
+    setP(loadProfile());
+  }, []);
+
+  const update = (patch: Partial<ProfileData>) => {
+    const next = { ...p, ...patch };
+    setP(next);
+    saveProfile(next);
+  };
+
   return (
     <Screen>
       <TopBar title="You" />
+
 
       <section className="flex items-center gap-4 px-5">
         <img
