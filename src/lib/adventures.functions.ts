@@ -53,7 +53,9 @@ export const generateAdventures = createServerFn({ method: "POST" })
     if (!key) return { adventures: [], error: "unavailable" as const };
 
     const { createLovableAiGatewayProvider } = await import("./ai-gateway.server");
-    const gateway = createLovableAiGatewayProvider(key);
+    const gateway = createLovableAiGatewayProvider(key, undefined, {
+      structuredOutputs: true,
+    });
 
     const system = [
       "You invent small real-world adventures for an adult who wants to get through the next",
@@ -109,6 +111,7 @@ export const generateAdventures = createServerFn({ method: "POST" })
       };
     } catch (error) {
       if (NoObjectGeneratedError.isInstance(error)) {
+        console.error("generateAdventures: no object", error.text?.slice(0, 500));
         return { adventures: [], error: "unavailable" as const };
       }
       const message = error instanceof Error ? error.message : "";
