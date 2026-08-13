@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Play } from "lucide-react";
+import { useState } from "react";
+import { Play, Pause } from "lucide-react";
+
 import story from "@/assets/story.jpg";
 import myself from "@/assets/myself.jpg";
 import gameday from "@/assets/gameday.jpg";
