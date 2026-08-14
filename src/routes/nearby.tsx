@@ -11,6 +11,7 @@ import {
   Shuffle,
   Info,
   Check,
+  Heart,
 
 } from "lucide-react";
 import {
@@ -21,6 +22,12 @@ import {
   WhyChip,
 } from "@/components/visual";
 import { findNearby, type NearbyPlace } from "@/lib/nearby.functions";
+import {
+  isSavedSpot,
+  loadSavedSpots,
+  toggleSavedSpot,
+  type SavedSpot,
+} from "@/lib/spots";
 import {
   defaultProfile,
   loadProfile,
@@ -95,8 +102,26 @@ function Nearby() {
     "idle" | "loading" | "ok" | "needs_connection" | "key_restricted" | "error"
   >("idle");
   const [places, setPlaces] = useState<NearbyPlace[]>([]);
+  const [saved, setSaved] = useState<SavedSpot[]>([]);
 
-  useEffect(() => setProfile(loadProfile()), []);
+  useEffect(() => {
+    setProfile(loadProfile());
+    setSaved(loadSavedSpots());
+  }, []);
+
+  const toggleSave = (p: NearbyPlace) =>
+    setSaved(
+      toggleSavedSpot({
+        id: p.id,
+        name: p.name,
+        photo: p.photo,
+        address: p.address,
+        phone: p.phone,
+        mapsUri: p.mapsUri,
+        website: p.website,
+        description: p.description,
+      }),
+    );
 
   const ask = useServerFn(findNearby);
   const query = useMemo(() => pickQuery(profile, seed), [profile, seed]);
@@ -223,7 +248,26 @@ function Nearby() {
                 </div>
               )}
               <div className="p-4">
-                <p className="text-base font-semibold">{p.name}</p>
+                <div className="flex items-start justify-between gap-3">
+                  <p className="text-base font-semibold">{p.name}</p>
+                  <button
+                    type="button"
+                    aria-label={
+                      isSavedSpot(p.id, saved) ? "Remove saved spot" : "Save this spot"
+                    }
+                    aria-pressed={isSavedSpot(p.id, saved)}
+                    onClick={() => toggleSave(p)}
+                    className="rounded-full bg-surface-2 p-2"
+                  >
+                    <Heart
+                      className={
+                        isSavedSpot(p.id, saved)
+                          ? "size-4 fill-accent text-accent"
+                          : "size-4 text-muted-foreground"
+                      }
+                    />
+                  </button>
+                </div>
                 <p className="mt-0.5 text-xs text-muted-foreground">
                   {[
                     p.description,
@@ -305,6 +349,60 @@ function Nearby() {
             </article>
           ))}
         </div>
+      )}
+
+      {saved.length > 0 && (
+        <>
+          <SectionTitle>Saved sober spots</SectionTitle>
+          <div className="flex gap-3 overflow-x-auto px-5 pb-1">
+            {saved.map((s) => (
+              <div
+                key={s.id}
+                className="w-40 shrink-0 overflow-hidden rounded-3xl bg-surface"
+              >
+                {s.photo ? (
+                  <img src={s.photo} alt="" loading="lazy" className="h-20 w-full object-cover" />
+                ) : (
+                  <div className="h-20 w-full grad-calm" />
+                )}
+                <div className="p-3">
+                  <p className="truncate text-xs font-semibold">{s.name}</p>
+                  <div className="mt-2 flex items-center gap-2">
+                    <a
+                      href={
+                        s.mapsUri ??
+                        `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(s.address ?? s.name)}`
+                      }
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={`Directions to ${s.name}`}
+                      className="rounded-xl bg-surface-2 p-2"
+                    >
+                      <Navigation className="size-4 text-primary" />
+                    </a>
+                    {s.phone && (
+                      <a
+                        href={`tel:${s.phone.replace(/[^\d+]/g, "")}`}
+                        aria-label={`Call ${s.name}`}
+                        className="rounded-xl bg-surface-2 p-2"
+                      >
+                        <Phone className="size-4 text-accent" />
+                      </a>
+                    )}
+                    <button
+                      type="button"
+                      aria-label={`Remove ${s.name}`}
+                      onClick={() => setSaved(toggleSavedSpot(s))}
+                      className="ml-auto rounded-xl bg-surface-2 p-2"
+                    >
+                      <Heart className="size-4 fill-accent text-accent" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </>
       )}
 
       {coords && (
