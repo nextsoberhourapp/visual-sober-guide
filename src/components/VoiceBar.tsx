@@ -1,65 +1,85 @@
-import { useState } from "react";
-import { Play, Pause, Volume2, VolumeX } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { Play, Pause, Volume2, VolumeX, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-const voices = ["Calm", "Warm", "Steady"] as const;
+import { useVoice, voiceNames } from "@/lib/voice";
 
 export function VoiceBar({ text }: { text: string }) {
-  const [playing, setPlaying] = useState(false);
-  const [muted, setMuted] = useState(false);
-  const [autoplay, setAutoplay] = useState(true);
-  const [voice, setVoice] = useState<(typeof voices)[number]>("Calm");
+  const v = useVoice();
+  const spoken = useRef("");
+
+  useEffect(() => {
+    if (!v.autoplay || v.muted || spoken.current === text) return;
+    spoken.current = text;
+    void v.speak(text);
+    // Autoplay once per line; browsers may block until the first tap.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [text, v.autoplay, v.muted]);
 
   return (
     <div className="mx-5 rounded-2xl bg-surface p-3">
       <div className="flex items-center gap-3">
         <button
           type="button"
-          aria-label={playing ? "Pause voice" : "Listen"}
-          onClick={() => setPlaying((p) => !p)}
+          aria-label={v.speaking ? "Pause voice" : "Listen"}
+          onClick={() => v.toggle(text)}
           className="flex size-10 shrink-0 items-center justify-center rounded-full grad-calm text-primary-foreground"
         >
-          {playing ? <Pause className="size-4.5" /> : <Play className="size-4.5" />}
+          {v.loading ? (
+            <Loader2 className="size-4.5 animate-spin" />
+          ) : v.speaking ? (
+            <Pause className="size-4.5" />
+          ) : (
+            <Play className="size-4.5" />
+          )}
         </button>
         <p className="flex-1 text-sm leading-snug">{text}</p>
         <button
           type="button"
-          aria-label={muted ? "Unmute voice" : "Mute voice"}
-          onClick={() => setMuted((m) => !m)}
+          aria-label={v.muted ? "Unmute voice" : "Mute voice"}
+          onClick={() => {
+            if (!v.muted) v.setMuted(true);
+            else v.setMuted(false);
+          }}
           className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-2 text-foreground"
         >
-          {muted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
+          {v.muted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
         </button>
       </div>
 
       <div className="mt-3 flex items-center gap-1.5">
-        {voices.map((v) => (
+        {voiceNames.map((name) => (
           <button
-            key={v}
+            key={name}
             type="button"
-            onClick={() => setVoice(v)}
+            onClick={() => v.setVoice(name)}
             className={cn(
               "rounded-full px-3 py-1.5 text-[11px] font-semibold",
-              voice === v
+              v.voice === name
                 ? "grad-calm text-primary-foreground"
                 : "bg-surface-2 text-muted-foreground",
             )}
           >
-            {v}
+            {name}
           </button>
         ))}
         <button
           type="button"
-          onClick={() => setAutoplay((a) => !a)}
-          aria-pressed={autoplay}
+          onClick={() => v.setAutoplay(!v.autoplay)}
+          aria-pressed={v.autoplay}
           className={cn(
             "ml-auto rounded-full px-3 py-1.5 text-[11px] font-semibold",
-            autoplay ? "grad-warm text-accent-foreground" : "bg-surface-2 text-muted-foreground",
+            v.autoplay ? "grad-warm text-accent-foreground" : "bg-surface-2 text-muted-foreground",
           )}
         >
-          Autoplay {autoplay ? "on" : "off"}
+          Autoplay {v.autoplay ? "on" : "off"}
         </button>
       </div>
+
+      {v.failed ? (
+        <p className="mt-2 text-[11px] text-muted-foreground">
+          Voice is unavailable right now — the text above still says it all.
+        </p>
+      ) : null}
     </div>
   );
 }
