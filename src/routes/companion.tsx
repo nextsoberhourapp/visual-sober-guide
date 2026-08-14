@@ -53,6 +53,7 @@ function Companion() {
   ]);
   const [text, setText] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
+  const voice = useVoice();
 
   useEffect(() => {
     setProfile(loadProfile());
@@ -67,10 +68,11 @@ function Companion() {
     if (!v) return;
     setMsgs((m) => [...m, { from: "you", text: v }]);
     setText("");
-    setTimeout(
-      () => setMsgs((m) => [...m, { from: "ai", text: reply(v, profile) }]),
-      450,
-    );
+    setTimeout(() => {
+      const answer = reply(v, profile);
+      setMsgs((m) => [...m, { from: "ai", text: answer }]);
+      if (voice.autoplay && !voice.muted) void voice.speak(answer);
+    }, 450);
   }
 
   const quick = ["I want a drink", "I'm bored", "I feel alone"];
@@ -97,20 +99,34 @@ function Companion() {
       </div>
 
       <div className="mt-4 grid gap-2.5 px-5">
-        {msgs.map((m, i) => (
-          <div
-            key={i}
-            className={
-              m.from === "ai"
-                ? "max-w-[85%] rounded-2xl bg-surface p-3.5 text-sm"
-                : "ml-auto max-w-[85%] rounded-2xl grad-calm p-3.5 text-sm text-primary-foreground"
-            }
-          >
-            {m.text}
-          </div>
-        ))}
+        {msgs.map((m, i) =>
+          m.from === "ai" ? (
+            <div
+              key={i}
+              className="flex max-w-[85%] items-start gap-2 rounded-2xl bg-surface p-3.5 text-sm"
+            >
+              <p className="flex-1">{m.text}</p>
+              <button
+                type="button"
+                aria-label="Play this reply"
+                onClick={() => void voice.speak(m.text)}
+                className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-surface-2 text-muted-foreground"
+              >
+                <Volume2 className="size-3.5" />
+              </button>
+            </div>
+          ) : (
+            <div
+              key={i}
+              className="ml-auto max-w-[85%] rounded-2xl grad-calm p-3.5 text-sm text-primary-foreground"
+            >
+              {m.text}
+            </div>
+          ),
+        )}
         <div ref={endRef} />
       </div>
+
 
       <div className="mt-3 flex gap-2 overflow-x-auto px-5 no-scrollbar">
         {quick.map((q) => (
