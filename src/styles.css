@@ -188,19 +188,19 @@
     opacity: 0.55;
   }
   50% {
-    transform: scale(1.12);
-    opacity: 0.95;
+    transform: scale(1.08);
+    opacity: 0.8;
   }
 }
 
 @utility animate-breathe {
-  animation: breathe 8s ease-in-out infinite;
+  animation: breathe 10s ease-in-out infinite;
 }
 
 @keyframes card-swap {
   0% {
     opacity: 0;
-    transform: translateX(14px) scale(0.985);
+    transform: translateX(6px) scale(0.99);
   }
   100% {
     opacity: 1;
@@ -209,13 +209,13 @@
 }
 
 @utility animate-card-swap {
-  animation: card-swap 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: card-swap 0.55s cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
 
 @keyframes rise-in {
   0% {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(6px);
   }
   100% {
     opacity: 1;
@@ -224,20 +224,25 @@
 }
 
 @utility animate-rise-in {
-  animation: rise-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: rise-in 0.45s cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
 
 @keyframes shimmer-sweep {
   0% {
     transform: translateX(-120%);
+    opacity: 0.35;
+  }
+  55% {
+    opacity: 0.55;
   }
   100% {
     transform: translateX(220%);
+    opacity: 0.35;
   }
 }
 
 @utility animate-shimmer-sweep {
-  animation: shimmer-sweep 1.6s ease-in-out infinite;
+  animation: shimmer-sweep 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
