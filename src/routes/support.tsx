@@ -49,7 +49,7 @@ function Support() {
         <img
           src={support}
           alt="Two adults talking, one on the phone"
-          loading="lazy"
+          loading="lazy" decoding="async"
           className="h-52 w-full object-cover"
         />
         <div className="absolute inset-0 scrim" />
@@ -75,7 +75,7 @@ function Support() {
             <img
               src={avatars[i % avatars.length]}
               alt=""
-              loading="lazy"
+              loading="lazy" decoding="async"
               className="size-11 rounded-full object-cover"
             />
 

@@ -35,7 +35,7 @@ function Faith() {
         <img
           src={faith}
           alt="Candle and open book in morning light"
-          loading="lazy"
+          loading="lazy" decoding="async"
           className="h-44 w-full object-cover"
         />
         <div className="absolute inset-0 scrim-warm" />

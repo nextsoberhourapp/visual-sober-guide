@@ -39,7 +39,7 @@ function LeavePage() {
         <img
           src={leave}
           alt="Car door open on a quiet street at night"
-          loading="lazy"
+          loading="lazy" decoding="async"
           className="h-56 w-full object-cover"
         />
         <div className="absolute inset-0 scrim" />

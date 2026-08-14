@@ -209,7 +209,7 @@ function Pick() {
             <img
               src={current.image}
               alt=""
-              loading="lazy"
+              loading="lazy" decoding="async"
               className="h-64 w-full object-cover"
             />
             <div className="absolute inset-0 scrim" />
@@ -379,7 +379,7 @@ function Pick() {
                     <img
                       src={c.image}
                       alt=""
-                      loading="lazy"
+                      loading="lazy" decoding="async"
                       className="aspect-square w-full object-cover"
                     />
                     <div className="absolute inset-0 scrim" />

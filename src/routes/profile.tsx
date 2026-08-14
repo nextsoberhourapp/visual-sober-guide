@@ -98,7 +98,7 @@ function Profile() {
         <img
           src={story}
           alt="Your profile"
-          loading="lazy"
+          loading="lazy" decoding="async"
           className="size-16 rounded-full object-cover"
         />
         <div>

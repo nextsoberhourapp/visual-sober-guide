@@ -136,7 +136,7 @@ function Mocktails() {
               <img
                 src={custom.image}
                 alt=""
-                loading="lazy"
+                loading="lazy" decoding="async"
                 className="h-36 w-full object-cover"
               />
               <div className="p-4">
@@ -184,7 +184,7 @@ function Mocktails() {
             <img
               src={current?.image ?? mocktails}
               alt=""
-              loading="lazy"
+              loading="lazy" decoding="async"
               className="h-56 w-full object-cover"
             />
             <div className="absolute inset-0 scrim" />
@@ -227,7 +227,7 @@ function Mocktails() {
                 <img
                   src={d.image}
                   alt=""
-                  loading="lazy"
+                  loading="lazy" decoding="async"
                   className="aspect-square w-full object-cover"
                 />
                 <div className="absolute inset-0 scrim" />
@@ -252,7 +252,7 @@ function Mocktails() {
                     <img
                       src={d.image}
                       alt=""
-                      loading="lazy"
+                      loading="lazy" decoding="async"
                       className="aspect-square w-full object-cover"
                     />
                     <div className="absolute inset-0 scrim" />

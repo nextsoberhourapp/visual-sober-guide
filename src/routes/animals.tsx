@@ -297,7 +297,7 @@ function Animals() {
         <img
           src={animalsImg}
           alt="Adult at home with a dog and a cat"
-          loading="lazy"
+          loading="lazy" decoding="async"
           width={1024}
           height={768}
           className="h-52 w-full object-cover"
@@ -338,7 +338,7 @@ function Animals() {
             <img
               src={current.image}
               alt=""
-              loading="lazy"
+              loading="lazy" decoding="async"
               className="h-60 w-full object-cover"
             />
             <div className="absolute inset-0 scrim" />
@@ -429,7 +429,7 @@ function Animals() {
                     <img
                       src={c.image}
                       alt=""
-                      loading="lazy"
+                      loading="lazy" decoding="async"
                       className="aspect-square w-full object-cover"
                     />
                     <div className="absolute inset-0 scrim" />
@@ -515,7 +515,7 @@ function Animals() {
             <article key={p.id} className="overflow-hidden rounded-3xl bg-surface">
               {p.photo && (
                 <div className="relative">
-                  <img src={p.photo} alt="" loading="lazy" className="h-40 w-full object-cover" />
+                  <img src={p.photo} alt="" loading="lazy" decoding="async" className="h-40 w-full object-cover" />
                   <div className="absolute inset-0 scrim" />
                 </div>
               )}

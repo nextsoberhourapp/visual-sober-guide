@@ -38,7 +38,7 @@ function GameDay() {
         <img
           src={gameday}
           alt="Stadium crowd under floodlights"
-          loading="lazy"
+          loading="lazy" decoding="async"
           className="h-56 w-full object-cover"
         />
         <div className="absolute inset-0 scrim" />

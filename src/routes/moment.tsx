@@ -314,7 +314,7 @@ function Moment() {
                 <img
                   src={current.image}
                   alt=""
-                  loading="lazy"
+                  loading="lazy" decoding="async"
                   className="h-64 w-full object-cover"
                 />
                 <div className="absolute inset-0 scrim-warm" />

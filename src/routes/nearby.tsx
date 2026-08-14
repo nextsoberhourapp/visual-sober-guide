@@ -241,7 +241,7 @@ function Nearby() {
                   <img
                     src={p.photo}
                     alt=""
-                    loading="lazy"
+                    loading="lazy" decoding="async"
                     className="h-40 w-full object-cover"
                   />
                   <div className="absolute inset-0 scrim" />
@@ -361,7 +361,7 @@ function Nearby() {
                 className="w-40 shrink-0 overflow-hidden rounded-3xl bg-surface"
               >
                 {s.photo ? (
-                  <img src={s.photo} alt="" loading="lazy" className="h-20 w-full object-cover" />
+                  <img src={s.photo} alt="" loading="lazy" decoding="async" className="h-20 w-full object-cover" />
                 ) : (
                   <div className="h-20 w-full grad-calm" />
                 )}
