@@ -1,0 +1,351 @@
+import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { useEffect, useMemo, useState } from "react";
+import {
+  ArrowLeft,
+  Clock,
+  MapPin,
+  Navigation,
+  Phone,
+  RefreshCw,
+  Shuffle,
+  Info,
+  Check,
+} from "lucide-react";
+import { ActionButton, Screen, SectionTitle, TopBar } from "@/components/visual";
+import { findNearby, type NearbyPlace } from "@/lib/nearby.functions";
+import {
+  defaultProfile,
+  loadProfile,
+  markLiked,
+  markRejected,
+  saveProfile,
+  timeOptions,
+  type Profile,
+} from "@/lib/profile";
+
+export const Route = createFileRoute("/nearby")({
+  head: () => ({
+    meta: [
+      { title: "Fun Near You — Sober Places Nearby" },
+      {
+        name: "description",
+        content:
+          "Real verified places near you to enjoy without alcohol: art, music, food, parks, arcades and more.",
+      },
+      { property: "og:title", content: "Fun Near You" },
+      {
+        property: "og:description",
+        content: "Verified sober-friendly places close by, three at a time.",
+      },
+    ],
+  }),
+  component: Nearby,
+});
+
+const ideas = [
+  "comedy club",
+  "museum",
+  "art gallery",
+  "live music venue",
+  "open mic",
+  "bowling alley",
+  "roller skating rink",
+  "arcade",
+  "escape room",
+  "pottery or art class",
+  "dessert shop",
+  "coffee shop",
+  "park",
+  "climbing gym",
+  "bookstore",
+  "night market",
+];
+
+function pickQuery(profile: Profile, n: number) {
+  const pool = profile.interests.includes("move")
+    ? ideas
+    : ideas.filter((i) => i !== "climbing gym");
+  const filtered = pool.filter(
+    (i) => !profile.rejected.some((r) => r.toLowerCase().includes(i)),
+  );
+  const list = filtered.length ? filtered : pool;
+  return list[n % list.length]!;
+}
+
+function Nearby() {
+  const navigate = useNavigate();
+  const router = useRouter();
+  const [profile, setProfile] = useState<Profile>(defaultProfile);
+  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [denied, setDenied] = useState(false);
+  const [seed, setSeed] = useState(0);
+  const [page, setPage] = useState(0);
+  const [showTime, setShowTime] = useState(false);
+  const [state, setState] = useState<
+    "idle" | "loading" | "ok" | "needs_connection" | "key_restricted" | "error"
+  >("idle");
+  const [places, setPlaces] = useState<NearbyPlace[]>([]);
+
+  useEffect(() => setProfile(loadProfile()), []);
+
+  const ask = useServerFn(findNearby);
+  const query = useMemo(() => pickQuery(profile, seed), [profile, seed]);
+
+  const requestLocation = () => {
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      setDenied(true);
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (p) => setCoords({ lat: p.coords.latitude, lng: p.coords.longitude }),
+      () => setDenied(true),
+      { timeout: 10000 },
+    );
+  };
+
+  useEffect(() => {
+    if (!coords) return;
+    let live = true;
+    setState("loading");
+    ask({ data: { lat: coords.lat, lng: coords.lng, query, radiusMeters: 16000 } })
+      .then((r) => {
+        if (!live) return;
+        setPlaces(r.places);
+        setState(r.status === "ok" ? "ok" : r.status);
+        setPage(0);
+      })
+      .catch(() => live && setState("error"));
+    return () => {
+      live = false;
+    };
+  }, [coords, query, ask]);
+
+  const options = places.slice(page * 3, page * 3 + 3);
+
+  const another = () => {
+    const pages = Math.max(1, Math.ceil(places.length / 3));
+    const next = (page + 1) % pages;
+    setPage(next);
+    if (next === 0) setSeed((s) => s + 1);
+  };
+
+  const pickTime = (t: number) => {
+    const next = { ...profile, minutes: t };
+    setProfile(next);
+    saveProfile(next);
+  };
+
+  const goBack = () => {
+    if (typeof window !== "undefined" && window.history.length > 1) {
+      router.history.back();
+      return;
+    }
+    navigate({ to: "/" });
+  };
+
+  return (
+    <Screen>
+      <TopBar title="Fun near you" />
+
+      {!coords && !denied && (
+        <div className="mx-5 rounded-3xl bg-surface p-5">
+          <p className="text-base font-semibold">Show me real places close by</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            We only use your location to find verified spots near you.
+          </p>
+          <div className="mt-4">
+            <ActionButton icon={MapPin} onClick={requestLocation}>
+              USE MY LOCATION
+            </ActionButton>
+          </div>
+        </div>
+      )}
+
+      {denied && (
+        <p className="mx-5 rounded-2xl bg-surface p-4 text-sm text-muted-foreground">
+          Location is off, so we can&apos;t show verified nearby places. Turn it on in your
+          browser settings, or head back for ideas you can do right where you are.
+        </p>
+      )}
+
+      {state === "loading" && (
+        <p className="mx-5 text-sm text-muted-foreground">Looking for {query} near you…</p>
+      )}
+
+      {state === "needs_connection" && (
+        <div className="mx-5 rounded-2xl bg-surface p-4 text-sm">
+          <p className="font-semibold">Google Maps isn&apos;t connected yet</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Real nearby places need the Google Maps Platform connection (Places API New,
+            with the server key allowed to call it). Until then we won&apos;t show made-up
+            places.
+          </p>
+        </div>
+      )}
+
+      {(state === "error" || state === "key_restricted") && (
+        <p className="mx-5 rounded-2xl bg-surface p-4 text-sm text-muted-foreground">
+          {state === "key_restricted"
+            ? "Google denied the request — the Maps key needs Places API access."
+            : "Couldn't reach Google right now. Try again in a moment."}
+        </p>
+      )}
+
+      {state === "ok" && options.length === 0 && (
+        <p className="mx-5 text-sm text-muted-foreground">
+          Nothing open nearby for that. Try SHOW ME ANOTHER.
+        </p>
+      )}
+
+      {options.length > 0 && (
+        <div className="mt-1 grid gap-4 px-5">
+          {options.map((p) => (
+            <article key={p.id} className="overflow-hidden rounded-3xl bg-surface">
+              {p.photo && (
+                <div className="relative">
+                  <img
+                    src={p.photo}
+                    alt=""
+                    loading="lazy"
+                    className="h-40 w-full object-cover"
+                  />
+                  <div className="absolute inset-0 scrim" />
+                </div>
+              )}
+              <div className="p-4">
+                <p className="text-base font-semibold">{p.name}</p>
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  {[
+                    p.description,
+                    p.distanceMiles != null ? `${p.distanceMiles} mi` : null,
+                    p.cost,
+                    p.rating ? `${p.rating}★` : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+                {p.address && (
+                  <p className="mt-1 text-xs text-muted-foreground">{p.address}</p>
+                )}
+                {p.hours && <p className="mt-1 text-xs text-muted-foreground">{p.hours}</p>}
+                <div className="mt-3 grid grid-cols-3 gap-2">
+                  <a
+                    href={
+                      p.mapsUri ??
+                      `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(p.address)}`
+                    }
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex flex-col items-center gap-1 rounded-2xl bg-surface-2 py-3 text-[11px] font-semibold"
+                  >
+                    <Navigation className="size-4 text-primary" />
+                    DIRECTIONS
+                  </a>
+                  {p.phone ? (
+                    <a
+                      href={`tel:${p.phone.replace(/[^\d+]/g, "")}`}
+                      className="flex flex-col items-center gap-1 rounded-2xl bg-surface-2 py-3 text-[11px] font-semibold"
+                    >
+                      <Phone className="size-4 text-accent" />
+                      CALL
+                    </a>
+                  ) : (
+                    <span className="flex flex-col items-center gap-1 rounded-2xl bg-surface-2 py-3 text-[11px] font-semibold text-muted-foreground">
+                      <Phone className="size-4" />
+                      NO PHONE
+                    </span>
+                  )}
+                  <a
+                    href={p.website ?? p.mapsUri ?? "#"}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex flex-col items-center gap-1 rounded-2xl bg-surface-2 py-3 text-[11px] font-semibold"
+                  >
+                    <Info className="size-4 text-primary" />
+                    MORE INFO
+                  </a>
+                </div>
+                <div className="mt-2 grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      markLiked(p.name);
+                      setProfile(loadProfile());
+                    }}
+                    className="flex items-center justify-center gap-1.5 rounded-2xl bg-surface-2 py-2.5 text-[11px] font-semibold"
+                  >
+                    <Check className="size-4 text-primary" />
+                    TRY THIS
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      markRejected(p.name);
+                      setProfile(loadProfile());
+                      setPlaces((list) => list.filter((x) => x.id !== p.id));
+                    }}
+                    className="flex items-center justify-center gap-1.5 rounded-2xl bg-surface-2 py-2.5 text-[11px] font-semibold"
+                  >
+                    <Shuffle className="size-4 text-accent" />
+                    NOT THIS
+                  </button>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+
+      {coords && (
+        <>
+          <SectionTitle>Keep looking</SectionTitle>
+          <div className="grid gap-2.5 px-5">
+            <div className="grid grid-cols-2 gap-2.5">
+              <ActionButton tone="quiet" icon={RefreshCw} onClick={another}>
+                SHOW ME ANOTHER
+              </ActionButton>
+              <ActionButton
+                tone="warm"
+                icon={Shuffle}
+                onClick={() => setSeed((s) => s + 1 + Math.floor(Math.random() * 5))}
+              >
+                SURPRISE ME
+              </ActionButton>
+            </div>
+            <div className="grid grid-cols-2 gap-2.5">
+              <ActionButton
+                tone="quiet"
+                icon={Clock}
+                onClick={() => setShowTime((v) => !v)}
+              >
+                CHANGE TIME
+              </ActionButton>
+              <ActionButton tone="quiet" icon={ArrowLeft} onClick={goBack}>
+                BACK
+              </ActionButton>
+            </div>
+            {showTime && (
+              <div className="flex flex-wrap gap-2">
+                {timeOptions.map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => pickTime(t)}
+                    className={
+                      t === profile.minutes
+                        ? "rounded-full grad-calm px-4 py-2 text-xs font-semibold text-primary-foreground"
+                        : "rounded-full bg-surface-2 px-4 py-2 text-xs font-semibold text-foreground"
+                    }
+                  >
+                    {t} min
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </>
+      )}
+    </Screen>
+  );
+}
