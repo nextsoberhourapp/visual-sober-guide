@@ -68,7 +68,7 @@ export const Route = createFileRoute("/animals")({
       },
     ],
   }),
-  component: Animals;
+  component: Animals,
 });
 
 type Card = {
