@@ -27,6 +27,10 @@ const Input = z.object({
   liked: z.array(z.string()),
   rejected: z.array(z.string()),
   cat: z.string().nullable(),
+  place: z.string().nullable().default(null),
+  urge: z.string().nullable().default(null),
+  alcoholNear: z.string().nullable().default(null),
+  supportTone: z.string().nullable().default(null),
 });
 
 
