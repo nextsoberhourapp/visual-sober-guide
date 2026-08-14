@@ -200,7 +200,7 @@ export function SpiritualFlow({
             <img
               src={intent.image}
               alt=""
-              loading="lazy"
+              loading="lazy" decoding="async"
               width={1024}
               height={768}
               className="h-52 w-full object-cover"

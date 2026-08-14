@@ -47,7 +47,7 @@ function Progress() {
         <img
           src={progress}
           alt="Sunrise over calm water"
-          loading="lazy"
+          loading="lazy" decoding="async"
           className="h-52 w-full object-cover"
         />
         <div className="absolute inset-0 scrim" />
@@ -80,7 +80,7 @@ function Progress() {
           { img: myself, label: "After work" },
         ].map((c) => (
           <figure key={c.label} className="relative overflow-hidden rounded-2xl">
-            <img src={c.img} alt="" loading="lazy" className="h-24 w-full object-cover" />
+            <img src={c.img} alt="" loading="lazy" decoding="async" className="h-24 w-full object-cover" />
             <div className="absolute inset-0 scrim" />
             <figcaption className="absolute inset-x-0 bottom-0 p-2 text-[11px] font-semibold">
               {c.label}

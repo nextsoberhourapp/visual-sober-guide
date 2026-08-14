@@ -58,7 +58,7 @@ export const Route = createFileRoute("/api/voice")({
         return new Response(upstream.body, {
           headers: {
             "Content-Type": "audio/mpeg",
-            "Cache-Control": "no-store",
+            "Cache-Control": "public, max-age=86400, immutable",
           },
         });
       },

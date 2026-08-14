@@ -51,7 +51,7 @@ function Stories() {
               onClick={() => setPlaying(isPlaying ? null : s.name)}
               className="relative overflow-hidden rounded-2xl text-left shadow-soft"
             >
-              <img src={s.img} alt="" loading="lazy" className="h-44 w-full object-cover" />
+              <img src={s.img} alt="" loading="lazy" decoding="async" className="h-44 w-full object-cover" />
               <div className="absolute inset-0 scrim" />
               <span className="absolute top-3 right-3 flex size-10 items-center justify-center rounded-full bg-background/60 backdrop-blur-sm">
                 {isPlaying ? (

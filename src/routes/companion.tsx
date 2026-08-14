@@ -85,7 +85,7 @@ function Companion() {
         <img
           src={companion}
           alt="A calm face at a kitchen table"
-          loading="lazy"
+          loading="lazy" decoding="async"
           className="h-44 w-full object-cover"
         />
         <div className="absolute inset-0 scrim" />

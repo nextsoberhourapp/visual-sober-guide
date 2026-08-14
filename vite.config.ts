@@ -36,7 +36,7 @@ export default defineConfig({
             format: "webp",
             quality: "72",
             w: String(widthFor(url.pathname)),
-avif: "",
+
           });
         },
       }),

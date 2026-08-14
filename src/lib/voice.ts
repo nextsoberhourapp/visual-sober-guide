@@ -20,7 +20,9 @@ export function chunkForSpeech(text: string, maxChars = 900): string[] {
 }
 
 const cache = new Map<string, string>();
+const inflight = new Map<string, Promise<string>>();
 let currentAudio: HTMLAudioElement | null = null;
+let currentFetch: AbortController | null = null;
 const listeners = new Set<() => void>();
 
 function notify() {
@@ -28,6 +30,10 @@ function notify() {
 }
 
 export function stopVoice() {
+  if (currentFetch) {
+    currentFetch.abort();
+    currentFetch = null;
+  }
   if (currentAudio) {
     currentAudio.pause();
     currentAudio = null;
@@ -39,16 +45,32 @@ async function fetchClip(text: string, voice: VoiceName): Promise<string> {
   const key = `${voice}::${text}`;
   const hit = cache.get(key);
   if (hit) return hit;
-  const res = await fetch("/api/voice", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ text, voice }),
-  });
-  if (!res.ok) throw new Error(`voice ${res.status}`);
-  const url = URL.createObjectURL(await res.blob());
-  cache.set(key, url);
-  return url;
+  const pending = inflight.get(key);
+  if (pending) return pending;
+
+  const controller = new AbortController();
+  currentFetch = controller;
+  const req = (async () => {
+    const res = await fetch("/api/voice", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text, voice }),
+      signal: controller.signal,
+    });
+    if (!res.ok) throw new Error(`voice ${res.status}`);
+    const url = URL.createObjectURL(await res.blob());
+    cache.set(key, url);
+    return url;
+  })();
+  inflight.set(key, req);
+  try {
+    return await req;
+  } finally {
+    inflight.delete(key);
+    if (currentFetch === controller) currentFetch = null;
+  }
 }
+
 
 function playUrl(url: string): Promise<void> {
   return new Promise((resolve, reject) => {
@@ -129,8 +151,10 @@ export function useVoice(): VoiceState {
           setLoading(false);
           await playUrl(url);
         }
-      } catch {
-        if (mounted.current) setFailed(true);
+      } catch (err) {
+        const aborted = err instanceof DOMException && err.name === "AbortError";
+        if (mounted.current && !aborted) setFailed(true);
+
       } finally {
         if (mounted.current) setLoading(false);
       }

@@ -91,7 +91,7 @@ export function ListCard({
       <img
         src={image}
         alt=""
-        loading="lazy"
+        loading="lazy" decoding="async"
         className="size-[3.25rem] shrink-0 rounded-xl object-cover"
       />
       <span className="min-w-0">
@@ -141,7 +141,7 @@ export function PhotoCard({
       <img
         src={image}
         alt=""
-        loading="lazy"
+        loading="lazy" decoding="async"
         className="absolute inset-0 size-full object-cover transition-transform duration-500 group-active:scale-[1.02]"
       />
       <div className={cn("absolute inset-0", scrimClass)} />
@@ -216,7 +216,7 @@ export function ImageRow({
           <img
             src={it.image}
             alt=""
-            loading="lazy"
+            loading="lazy" decoding="async"
             className="h-44 w-full object-cover"
           />
           <div className="absolute inset-0 scrim" />

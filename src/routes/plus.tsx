@@ -42,7 +42,7 @@ function Plus() {
         <img
           src={hero}
           alt="Alcohol-free drink at sunset"
-          loading="lazy"
+          loading="lazy" decoding="async"
           className="h-52 w-full object-cover"
         />
         <div className="absolute inset-0 scrim" />

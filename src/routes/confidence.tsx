@@ -41,7 +41,7 @@ function Confidence() {
         <img
           src={dating}
           alt="Two adults on a rooftop date with alcohol-free drinks"
-          loading="lazy"
+          loading="lazy" decoding="async"
           width={1024}
           height={768}
           className="h-56 w-full object-cover"

@@ -62,7 +62,7 @@ function Hour() {
         <img
           src={stay}
           alt="A calm moment by a window"
-          loading="lazy"
+          loading="lazy" decoding="async"
           className="h-64 w-full object-cover"
         />
         <div className="absolute inset-0 scrim" />
@@ -135,7 +135,7 @@ function Hour() {
         <img
           src={companion}
           alt="Sober companion"
-          loading="lazy"
+          loading="lazy" decoding="async"
           className="size-14 rounded-full object-cover"
         />
         <div className="flex-1">
