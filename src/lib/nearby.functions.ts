@@ -112,9 +112,11 @@ export const findNearby = createServerFn({ method: "POST" })
     }
 
     const json = (await res.json()) as { places?: any[] };
+    const nameBlocked = /\b(bar|tavern|pub|brewery|brewing|winery|distillery|liquor|spirits|saloon|lounge|cocktail|casino)\b/i;
     const raw = (json.places ?? []).filter((p) => {
       const types: string[] = p.types ?? [];
-      return !types.some((t) => BLOCKED.includes(t));
+      if (types.some((t) => BLOCKED.includes(t))) return false;
+      return !nameBlocked.test(p.displayName?.text ?? "");
     });
 
     const places: NearbyPlace[] = await Promise.all(
