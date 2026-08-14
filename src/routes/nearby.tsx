@@ -11,6 +11,8 @@ import {
   Shuffle,
   Info,
   Check,
+  Sparkles,
+
 } from "lucide-react";
 import { ActionButton, Screen, SectionTitle, TopBar } from "@/components/visual";
 import { findNearby, type NearbyPlace } from "@/lib/nearby.functions";
@@ -21,7 +23,9 @@ import {
   markRejected,
   saveProfile,
   timeOptions,
+  whyLine,
   type Profile,
+
 } from "@/lib/profile";
 
 export const Route = createFileRoute("/nearby")({
