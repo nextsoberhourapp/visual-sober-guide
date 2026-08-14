@@ -59,7 +59,7 @@ export function SectionTitle({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex items-end justify-between px-5 pt-8 pb-3">
+    <div className="flex items-end justify-between px-4 pt-8 pb-2.5">
       <h2 className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
         {children}
       </h2>
@@ -86,13 +86,13 @@ export function ListCard({
     <Link
       to={to as never}
       search={search as never}
-      className="flex items-center gap-3 rounded-2xl bg-surface p-2.5 transition-transform active:scale-[0.99]"
+      className="flex min-h-[4.5rem] items-center gap-3 rounded-2xl bg-surface p-3 transition-transform active:scale-[0.99]"
     >
       <img
         src={image}
         alt=""
         loading="lazy"
-        className="size-14 shrink-0 rounded-xl object-cover"
+        className="size-[3.25rem] shrink-0 rounded-xl object-cover"
       />
       <span className="min-w-0">
         <span className="block truncate text-sm font-semibold">{title}</span>
@@ -176,7 +176,7 @@ export function IconTile({
   return (
     <Link      to={to as never}
       search={search as never}
-      className="flex flex-col items-center gap-2 rounded-2xl bg-surface p-3 text-center"
+      className="flex min-h-[5.25rem] flex-col items-center justify-center gap-2 rounded-2xl bg-surface p-2.5 text-center"
     >
       <span
         className={cn(
@@ -296,8 +296,8 @@ export function MoreOptions({
   label?: string;
 }) {
   return (
-    <details className="group px-5 pt-4">
-      <summary className="flex cursor-pointer list-none items-center justify-center gap-1.5 rounded-full bg-surface px-4 py-2.5 text-xs font-semibold tracking-wide uppercase">
+    <details className="group px-4 pt-4">
+      <summary className="flex cursor-pointer list-none min-h-11 items-center justify-center gap-1.5 rounded-full bg-surface px-4 py-3 text-xs font-semibold tracking-wide uppercase">
         {label}
         <ChevronDown className="size-4 transition-transform group-open:rotate-180" />
       </summary>
