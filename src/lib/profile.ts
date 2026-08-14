@@ -85,6 +85,8 @@ export const defaultProfile: Profile = {
     { id: "c2", name: "Coach Mike", role: "Sponsor", phone: "" },
     { id: "c3", name: "Pastor Ruiz", role: "Faith", phone: "" },
   ],
+  voice: "Calm",
+  autoplay: true,
 };
 
 export function saveContacts(contacts: Contact[]) {
