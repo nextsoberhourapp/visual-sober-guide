@@ -133,7 +133,10 @@ function Profile() {
           label="TIME"
           value={p.minutes}
           options={[
+            { v: 5 as const, l: "5 min" },
+            { v: 10 as const, l: "10 min" },
             { v: 15 as const, l: "15 min" },
+            { v: 20 as const, l: "20 min" },
             { v: 30 as const, l: "30 min" },
             { v: 60 as const, l: "60 min" },
           ]}
