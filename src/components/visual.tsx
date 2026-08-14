@@ -247,7 +247,7 @@ export function ActionButton({
     <button
       onClick={onClick}
       className={cn(
-        "flex w-full items-center justify-center gap-2 rounded-full px-5 py-3.5 text-sm font-semibold transition-transform active:scale-[0.98]",
+        "flex w-full items-center justify-center gap-2 rounded-full px-5 py-3.5 text-sm font-semibold transition-transform duration-200 active:scale-[0.99]",
         tone === "calm" && "grad-calm text-primary-foreground shadow-glow",
         tone === "warm" && "grad-warm text-accent-foreground",
         tone === "quiet" && "bg-surface-2 text-foreground",
