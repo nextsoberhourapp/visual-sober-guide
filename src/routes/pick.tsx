@@ -33,6 +33,8 @@ import {
   rankedFor,
   saveProfile,
   timeOptions,
+  whyLine,
+
   type Category,
   type Profile,
 } from "@/lib/profile";
