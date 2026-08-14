@@ -131,7 +131,7 @@ export function SpiritualFlow({
                 key={t.value}
                 type="button"
                 onClick={() => chooseTradition(t.value)}
-                className="flex min-h-[5.5rem] flex-col items-start justify-center gap-2.5 rounded-2xl bg-surface p-4 text-left transition-transform active:scale-95"
+                className="flex min-h-[5.5rem] flex-col items-start justify-center gap-2.5 rounded-2xl bg-surface p-4 text-left transition-transform duration-200 active:scale-[0.99]"
               >
                 <Icon className="size-6 text-primary" />
                 <span className="text-sm font-semibold">{t.label}</span>
