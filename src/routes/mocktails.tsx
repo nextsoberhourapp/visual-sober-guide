@@ -1,73 +1,285 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { CupSoda, Flame, Leaf } from "lucide-react";
+import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
+import { ArrowLeft, Check, CupSoda, RefreshCw, Sparkles, Wand2 } from "lucide-react";
 import mocktails from "@/assets/mocktails.jpg";
-import hero from "@/assets/hero.jpg";
-import activities from "@/assets/activities.jpg";
 import {
-  ImageRow,
-  LinkButton,
-  PhotoCard,
+  ActionButton,
   Screen,
   SectionTitle,
   TopBar,
 } from "@/components/visual";
+import {
+  bases,
+  buildAroma,
+  buildDrink,
+  drinks,
+  finishes,
+  freshAdds,
+  loadDrinkTrigger,
+  saveDrinkTrigger,
+  simpleDrinks,
+  type Drink,
+} from "@/lib/drinks";
+import { loadProfile } from "@/lib/profile";
 
 export const Route = createFileRoute("/mocktails")({
   head: () => ({
     meta: [
-      { title: "Drink Ideas — Mocktails & Alcohol-Free Picks" },
+      { title: "Alcohol-Free Drink Ideas — Order or Build Anywhere" },
       {
         name: "description",
         content:
-          "Simple alcohol-free drinks and snacks you can order or make in two minutes.",
+          "Simple alcohol-free drink ideas you can order or build anywhere, plus a card to show your server.",
       },
-      { property: "og:title", content: "Drink Ideas" },
-      { property: "og:description", content: "Something cold in your hand, fast." },
+      { property: "og:title", content: "Alcohol-Free Drink Ideas" },
+      {
+        property: "og:description",
+        content: "Something cold in your hand, fast.",
+      },
     ],
   }),
   component: Mocktails,
 });
 
 function Mocktails() {
+  const navigate = useNavigate();
+  const router = useRouter();
+  const [trigger, setTrigger] = useState(false);
+  const [page, setPage] = useState(0);
+  const [sel, setSel] = useState(0);
+  const [server, setServer] = useState<Drink | null>(null);
+  const [build, setBuild] = useState(false);
+  const [base, setBase] = useState<string | null>(null);
+  const [fresh, setFresh] = useState<string | null>(null);
+  const [finish, setFinish] = useState<string | null>(null);
+
+  useEffect(() => {
+    setTrigger(loadDrinkTrigger());
+  }, []);
+
+  const list = useMemo(() => (trigger ? simpleDrinks : drinks), [trigger]);
+  const pages = Math.max(1, Math.ceil(list.length / 3));
+  const trio = list.slice(page * 3, page * 3 + 3);
+  const current = trio[Math.min(sel, trio.length - 1)];
+
+  const custom =
+    base && fresh && finish ? buildDrink(base, fresh, finish) : null;
+
+  const another = () => {
+    setPage((p) => (p + 1) % pages);
+    setSel(0);
+    setServer(null);
+  };
+
+  const goBack = () => {
+    if (server) return setServer(null);
+    if (build) return setBuild(false);
+    if (typeof window !== "undefined" && window.history.length > 1) {
+      router.history.back();
+      return;
+    }
+    navigate({ to: "/" });
+  };
+
+  const tryThis = () =>
+    navigate({ to: "/hour", search: { m: loadProfile().minutes } });
+
   return (
     <Screen>
-      <TopBar title="Drink ideas" />
+      <TopBar title="Alcohol-free drink ideas" />
 
-      <section className="relative mx-5 overflow-hidden rounded-3xl">
-        <img
-          src={mocktails}
-          alt="Three colorful mocktails"
-          loading="lazy"
-          className="h-56 w-full object-cover"
-        />
-        <div className="absolute inset-0 scrim" />
-        <p className="absolute inset-x-0 bottom-0 p-4 text-lg font-semibold">
-          Something cold in your hand.
-        </p>
-      </section>
+      {server ? (
+        <>
+          <section className="mx-5 rounded-3xl bg-surface p-6">
+            <p className="text-xs font-semibold tracking-wide text-primary uppercase">
+              Show the server
+            </p>
+            <p className="mt-3 text-2xl leading-snug font-semibold">
+              {server.server}
+            </p>
+          </section>
+          <div className="mt-4 grid gap-2.5 px-5">
+            <ActionButton icon={Check} onClick={tryThis}>
+              TRY THIS
+            </ActionButton>
+            <ActionButton tone="quiet" icon={ArrowLeft} onClick={goBack}>
+              BACK
+            </ActionButton>
+          </div>
+        </>
+      ) : build ? (
+        <>
+          <SectionTitle>1. Pick a base</SectionTitle>
+          <Chips options={bases} value={base} onPick={setBase} />
+          <SectionTitle>2. Add something fresh</SectionTitle>
+          <Chips options={freshAdds} value={fresh} onPick={setFresh} />
+          <SectionTitle>3. Pick a finish</SectionTitle>
+          <Chips options={finishes} value={finish} onPick={setFinish} />
 
-      <SectionTitle>Make it in 2 minutes</SectionTitle>
-      <div className="grid grid-cols-2 gap-3 px-5">
-        <PhotoCard to="/pick" search={{ k: "drink" }} image={mocktails} title="Berry spritz" icon={CupSoda} />
-        <PhotoCard to="/pick" search={{ k: "drink" }} image={hero} title="Citrus fizz" icon={Leaf} />
-        <PhotoCard to="/pick" search={{ k: "drink" }} image={mocktails} title="Ginger mule" icon={Flame} />
-        <PhotoCard to="/pick" search={{ k: "creative" }} image={activities} title="Snack instead" icon={Leaf} />
-      </div>
+          {custom && (
+            <section className="mx-5 mt-5 overflow-hidden rounded-3xl bg-surface">
+              <img
+                src={custom.image}
+                alt=""
+                loading="lazy"
+                className="h-36 w-full object-cover"
+              />
+              <div className="p-4">
+                <p className="text-lg font-semibold">{custom.name}</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {custom.build}
+                </p>
+                <p className="mt-2 text-xs text-muted-foreground">
+                  {buildAroma(fresh!)}
+                </p>
+              </div>
+            </section>
+          )}
 
-      <SectionTitle>Order at the bar</SectionTitle>
-      <ImageRow
-        items={[
-          { image: mocktails, title: "Soda + bitters", to: "/pick", search: { k: "drink" } },
-          { image: hero, title: "Club soda + lime", to: "/pick", search: { k: "drink" } },
-          { image: mocktails, title: "Iced ginger tonic", to: "/pick", search: { k: "drink" } },
-        ]}
-      />
+          <div className="mt-4 grid gap-2.5 px-5">
+            {custom && (
+              <>
+                <ActionButton icon={Check} onClick={tryThis}>
+                  TRY THIS
+                </ActionButton>
+                <ActionButton
+                  tone="quiet"
+                  icon={Sparkles}
+                  onClick={() => setServer(custom)}
+                >
+                  SHOW THE SERVER
+                </ActionButton>
+              </>
+            )}
+            <ActionButton tone="quiet" icon={ArrowLeft} onClick={goBack}>
+              BACK
+            </ActionButton>
+          </div>
+        </>
+      ) : (
+        <>
+          <section className="relative mx-5 overflow-hidden rounded-3xl">
+            <img
+              src={current?.image ?? mocktails}
+              alt=""
+              loading="lazy"
+              className="h-56 w-full object-cover"
+            />
+            <div className="absolute inset-0 scrim" />
+            <div className="absolute inset-x-0 bottom-0 p-4">
+              <p className="text-xl font-semibold">{current?.name}</p>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                {current?.build}
+              </p>
+            </div>
+          </section>
 
-      <div className="px-5 pt-6">
-        <LinkButton to="/hour" icon={CupSoda}>
-          Pour one and start the hour
-        </LinkButton>
-      </div>
+          <div className="mt-4 grid grid-cols-3 gap-3 px-5">
+            {trio.map((d, n) => (
+              <button
+                key={d.id}
+                type="button"
+                onClick={() => setSel(n)}
+                className="relative overflow-hidden rounded-2xl text-left"
+              >
+                <img
+                  src={d.image}
+                  alt=""
+                  loading="lazy"
+                  className="aspect-square w-full object-cover"
+                />
+                <div className="absolute inset-0 scrim" />
+                <span className="absolute inset-x-0 bottom-0 line-clamp-2 p-2 text-[11px] font-semibold">
+                  {d.name}
+                </span>
+              </button>
+            ))}
+          </div>
+
+          <div className="mt-4 grid gap-2.5 px-5">
+            <ActionButton icon={Check} onClick={tryThis}>
+              TRY THIS
+            </ActionButton>
+            <ActionButton
+              tone="quiet"
+              icon={Sparkles}
+              onClick={() => current && setServer(current)}
+            >
+              SHOW THE SERVER
+            </ActionButton>
+            <div className="grid grid-cols-2 gap-2.5">
+              <ActionButton tone="quiet" icon={RefreshCw} onClick={another}>
+                SHOW ME ANOTHER
+              </ActionButton>
+              <ActionButton
+                tone="warm"
+                icon={Wand2}
+                onClick={() => setBuild(true)}
+              >
+                BUILD MY OWN DRINK
+              </ActionButton>
+            </div>
+            <ActionButton tone="quiet" icon={ArrowLeft} onClick={goBack}>
+              BACK
+            </ActionButton>
+          </div>
+
+          <div className="px-5 pt-5">
+            <button
+              type="button"
+              onClick={() => {
+                const v = !trigger;
+                setTrigger(v);
+                saveDrinkTrigger(v);
+                setPage(0);
+                setSel(0);
+              }}
+              className={
+                trigger
+                  ? "flex w-full items-center gap-2 rounded-2xl grad-calm px-4 py-3 text-xs font-semibold text-primary-foreground"
+                  : "flex w-full items-center gap-2 rounded-2xl bg-surface-2 px-4 py-3 text-xs font-semibold text-foreground"
+              }
+            >
+              <CupSoda className="size-4" />
+              DRINK-LIKE OPTIONS TRIGGER ME
+            </button>
+            <p className="mt-2 text-[11px] text-muted-foreground">
+              {trigger
+                ? "Showing simple options only. Saved."
+                : "Switch to simple options like tea, lemonade, juice or coffee."}
+            </p>
+          </div>
+        </>
+      )}
     </Screen>
+  );
+}
+
+function Chips({
+  options,
+  value,
+  onPick,
+}: {
+  options: readonly string[];
+  value: string | null;
+  onPick: (v: string) => void;
+}) {
+  return (
+    <div className="flex flex-wrap gap-2 px-5">
+      {options.map((o) => (
+        <button
+          key={o}
+          type="button"
+          onClick={() => onPick(o)}
+          className={
+            o === value
+              ? "rounded-full grad-calm px-4 py-2 text-xs font-semibold text-primary-foreground"
+              : "rounded-full bg-surface-2 px-4 py-2 text-xs font-semibold text-foreground"
+          }
+        >
+          {o}
+        </button>
+      ))}
+    </div>
   );
 }
