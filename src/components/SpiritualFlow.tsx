@@ -75,7 +75,7 @@ export function SpiritualFlow({
 
   const ai = useQuery({
     enabled: ready && !!intent,
-    queryKey: ["faith", tradition, intent?.value, mins, batch],
+    queryKey: ["faith", tradition, intent?.value, mins, profile.energy, profile.body, profile.cause, batch],
     staleTime: 5 * 60 * 1000,
     retry: false,
     queryFn: () =>
@@ -100,6 +100,7 @@ export function SpiritualFlow({
           supportTone: "spiritual",
           faithTradition: tradition || "spiritual but not religious",
           faithIntent: intent?.value ?? null,
+          cause: profile.cause || null,
         },
       }),
   });
