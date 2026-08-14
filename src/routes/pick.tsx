@@ -202,7 +202,10 @@ function Pick() {
 
       {current ? (
         <>
-          <section className="relative mx-5 overflow-hidden rounded-3xl">
+          <section
+            key={`${current.id}-${i}-${batch}`}
+            className="relative mx-5 animate-card-swap overflow-hidden rounded-3xl"
+          >
             <img
               src={current.image}
               alt=""
@@ -211,23 +214,60 @@ function Pick() {
             />
             <div className="absolute inset-0 scrim" />
             {ai.isFetching && (
-              <span className="absolute top-3 right-3 flex items-center gap-1.5 rounded-full bg-background/60 px-3 py-1.5 text-[11px] font-semibold backdrop-blur-sm">
-                <Sparkles className="size-3.5 animate-pulse text-primary" />
-                Finding your adventure
-              </span>
+              <>
+                <span className="absolute top-3 right-3 flex items-center gap-1.5 rounded-full bg-background/60 px-3 py-1.5 text-[11px] font-semibold backdrop-blur-sm">
+                  <Sparkles className="size-3.5 animate-pulse text-primary" />
+                  Finding your adventure
+                </span>
+                <span className="pointer-events-none absolute inset-y-0 left-0 w-1/3 animate-shimmer-sweep bg-gradient-to-r from-transparent via-foreground/10 to-transparent" />
+              </>
             )}
             <div className="absolute inset-x-0 bottom-0 p-4">
-              <p className="text-xl font-semibold">{current.title}</p>
-              <p className="mt-0.5 text-xs text-muted-foreground">
+              <p className="animate-rise-in text-xl font-semibold">
+                {current.title}
+              </p>
+              <p
+                className="mt-0.5 animate-rise-in text-xs text-muted-foreground"
+                style={{ animationDelay: "70ms" }}
+              >
                 {current.caption}
               </p>
               <WhyChip tags={whyTags(profile, k ? { cat: k } : undefined)} />
             </div>
+            <div className="absolute inset-x-0 top-0 h-1 bg-foreground/10">
+              <div
+                className="h-full grad-calm transition-[width] duration-500 ease-out"
+                style={{
+                  width: `${((i % Math.max(cards.length, 1)) + 1) * (100 / Math.max(cards.length, 1))}%`,
+                }}
+              />
+            </div>
           </section>
 
+          <div className="mt-2 flex items-center justify-between px-5">
+            <div className="flex items-center gap-1.5">
+              {cards.slice(0, 8).map((c, n) => (
+                <span
+                  key={c.id}
+                  className={
+                    n === i % Math.max(cards.length, 1)
+                      ? "h-1.5 w-5 rounded-full bg-primary transition-all duration-300"
+                      : "h-1.5 w-1.5 rounded-full bg-foreground/20 transition-all duration-300"
+                  }
+                />
+              ))}
+            </div>
+            <span className="text-[11px] font-semibold text-muted-foreground">
+              {(i % Math.max(cards.length, 1)) + 1} of {cards.length}
+            </span>
+          </div>
 
           {current.firstStep && (
-            <p className="mx-5 mt-3 rounded-2xl bg-surface p-4 text-sm">
+            <p
+              key={`${current.id}-step`}
+              className="mx-5 mt-3 animate-rise-in rounded-2xl bg-surface p-4 text-sm"
+              style={{ animationDelay: "120ms" }}
+            >
               <span className="text-xs font-semibold tracking-wide text-primary">
                 START HERE
               </span>
@@ -323,13 +363,18 @@ function Pick() {
               >
                 Your picks
               </SectionTitle>
-              <div className="grid grid-cols-3 gap-3 px-5">
+              <div key={`page-${page}-${batch}`} className="grid grid-cols-3 gap-3 px-5">
                 {options.map((c, n) => (
                   <button
                     key={c.id}
                     type="button"
                     onClick={() => setI(page * 3 + n)}
-                    className="relative overflow-hidden rounded-2xl text-left"
+                    style={{ animationDelay: `${n * 70}ms` }}
+                    className={
+                      page * 3 + n === i % Math.max(cards.length, 1)
+                        ? "relative animate-rise-in overflow-hidden rounded-2xl text-left ring-2 ring-primary transition-transform duration-300 active:scale-95"
+                        : "relative animate-rise-in overflow-hidden rounded-2xl text-left opacity-80 transition-transform duration-300 active:scale-95"
+                    }
                   >
                     <img
                       src={c.image}

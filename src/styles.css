@@ -196,3 +196,55 @@
 @utility animate-breathe {
   animation: breathe 8s ease-in-out infinite;
 }
+
+@keyframes card-swap {
+  0% {
+    opacity: 0;
+    transform: translateX(14px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@utility animate-card-swap {
+  animation: card-swap 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes rise-in {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@utility animate-rise-in {
+  animation: rise-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes shimmer-sweep {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+@utility animate-shimmer-sweep {
+  animation: shimmer-sweep 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-card-swap,
+  .animate-rise-in,
+  .animate-shimmer-sweep,
+  .animate-breathe {
+    animation: none !important;
+  }
+}
