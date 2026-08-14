@@ -216,7 +216,7 @@ function Pick() {
             {ai.isFetching && (
               <>
                 <span className="absolute top-3 right-3 flex items-center gap-1.5 rounded-full bg-background/60 px-3 py-1.5 text-[11px] font-semibold backdrop-blur-sm">
-                  <Sparkles className="size-3.5 animate-pulse text-primary" />
+                  <Sparkles className="size-3.5 text-primary" />
                   Finding your adventure
                 </span>
                 <span className="pointer-events-none absolute inset-y-0 left-0 w-1/3 animate-shimmer-sweep bg-gradient-to-r from-transparent via-foreground/10 to-transparent" />
@@ -372,8 +372,8 @@ function Pick() {
                     style={{ animationDelay: `${n * 70}ms` }}
                     className={
                       page * 3 + n === i % Math.max(cards.length, 1)
-                        ? "relative animate-rise-in overflow-hidden rounded-2xl text-left ring-2 ring-primary transition-transform duration-300 active:scale-95"
-                        : "relative animate-rise-in overflow-hidden rounded-2xl text-left opacity-80 transition-transform duration-300 active:scale-95"
+                        ? "relative animate-rise-in overflow-hidden rounded-2xl text-left ring-2 ring-primary transition-transform duration-200 active:scale-[0.99]"
+                        : "relative animate-rise-in overflow-hidden rounded-2xl text-left opacity-80 transition-transform duration-200 active:scale-[0.99]"
                     }
                   >
                     <img

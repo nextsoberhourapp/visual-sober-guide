@@ -131,7 +131,7 @@ export function SpiritualFlow({
                 key={t.value}
                 type="button"
                 onClick={() => chooseTradition(t.value)}
-                className="flex min-h-[5.5rem] flex-col items-start justify-center gap-2.5 rounded-2xl bg-surface p-4 text-left transition-transform active:scale-95"
+                className="flex min-h-[5.5rem] flex-col items-start justify-center gap-2.5 rounded-2xl bg-surface p-4 text-left transition-transform duration-200 active:scale-[0.99]"
               >
                 <Icon className="size-6 text-primary" />
                 <span className="text-sm font-semibold">{t.label}</span>
@@ -180,11 +180,11 @@ export function SpiritualFlow({
                 setIntent(o);
                 setI(0);
               }}
-              className={
+                className={
                 on
-                  ? "relative flex min-h-[5.5rem] flex-col items-start justify-center gap-2.5 overflow-hidden rounded-2xl bg-surface p-4 text-left ring-2 ring-primary transition-transform active:scale-95"
-                  : "relative flex min-h-[5.5rem] flex-col items-start justify-center gap-2.5 overflow-hidden rounded-2xl bg-surface p-4 text-left transition-transform active:scale-95"
-              }
+                  ? "relative flex min-h-[5.5rem] flex-col items-start justify-center gap-2.5 overflow-hidden rounded-2xl bg-surface p-4 text-left ring-2 ring-primary transition-transform duration-200 active:scale-[0.99]"
+                  : "relative flex min-h-[5.5rem] flex-col items-start justify-center gap-2.5 overflow-hidden rounded-2xl bg-surface p-4 text-left transition-transform duration-200 active:scale-[0.99]"
+                }
             >
               <Icon className={on ? "size-6 text-primary" : "size-6 text-muted-foreground"} />
               <span className="text-sm font-semibold">{o.label}</span>
@@ -207,7 +207,7 @@ export function SpiritualFlow({
             <div className="absolute inset-0 scrim-warm" />
             {ai.isFetching && (
               <span className="absolute top-3 right-3 flex items-center gap-1.5 rounded-full bg-background/60 px-3 py-1.5 text-[11px] font-semibold backdrop-blur-sm">
-                <Sparkles className="size-3.5 animate-pulse text-primary" />
+                <Sparkles className="size-3.5 text-primary" />
                 Finding something quiet
               </span>
             )}
@@ -235,9 +235,6 @@ export function SpiritualFlow({
                       style={{ animationDelay: `${n * 90}ms` }}
                     >
                       <span className="relative flex size-9 shrink-0 items-center justify-center rounded-full grad-calm text-sm font-semibold text-primary-foreground">
-                        {n === 0 && (
-                          <span className="absolute inset-0 animate-breathe rounded-full bg-primary/40" />
-                        )}
                         <span className="relative">{n + 1}</span>
                       </span>
                       <span className="text-sm leading-snug">{s}</span>

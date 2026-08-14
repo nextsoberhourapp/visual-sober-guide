@@ -320,7 +320,7 @@ function Moment() {
                 <div className="absolute inset-0 scrim-warm" />
                 {ai.isFetching && (
                   <span className="absolute top-3 right-3 flex items-center gap-1.5 rounded-full bg-background/60 px-3 py-1.5 text-[11px] font-semibold backdrop-blur-sm">
-                    <Sparkles className="size-3.5 animate-pulse text-primary" />
+                    <Sparkles className="size-3.5 text-primary" />
                     Building your adventure
                   </span>
                 )}
@@ -397,7 +397,7 @@ function Moment() {
                     key={t}
                     type="button"
                     onClick={() => answer({ minutes: t })}
-                    className="rounded-2xl bg-surface py-5 text-center transition-transform active:scale-95"
+                    className="rounded-2xl bg-surface py-5 text-center transition-transform duration-200 active:scale-[0.99]"
                   >
                     <span className="block text-xl font-semibold">{t}</span>
                     <span className="text-[11px] text-muted-foreground">min</span>
@@ -477,8 +477,8 @@ function Question({
               onClick={() => onPick(o)}
               className={
                 o.alert
-                  ? "flex flex-col items-start gap-3 rounded-2xl bg-destructive/15 p-4 text-left transition-transform active:scale-95"
-                  : "flex flex-col items-start gap-3 rounded-2xl bg-surface p-4 text-left transition-transform active:scale-95"
+                  ? "flex flex-col items-start gap-3 rounded-2xl bg-destructive/15 p-4 text-left transition-transform duration-200 active:scale-[0.99]"
+                  : "flex flex-col items-start gap-3 rounded-2xl bg-surface p-4 text-left transition-transform duration-200 active:scale-[0.99]"
               }
             >
               <Icon

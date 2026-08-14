@@ -86,7 +86,7 @@ export function ListCard({
     <Link
       to={to as never}
       search={search as never}
-      className="flex min-h-[4.5rem] items-center gap-3 rounded-2xl bg-surface p-3 transition-transform active:scale-[0.99]"
+      className="flex min-h-[4.5rem] items-center gap-3 rounded-2xl bg-surface p-3 transition-transform duration-200 active:scale-[0.99]"
     >
       <img
         src={image}
@@ -142,7 +142,7 @@ export function PhotoCard({
         src={image}
         alt=""
         loading="lazy"
-        className="absolute inset-0 size-full object-cover transition-transform duration-500 group-active:scale-105"
+        className="absolute inset-0 size-full object-cover transition-transform duration-500 group-active:scale-[1.02]"
       />
       <div className={cn("absolute inset-0", scrimClass)} />
       {Icon ? (
@@ -247,7 +247,7 @@ export function ActionButton({
     <button
       onClick={onClick}
       className={cn(
-        "flex w-full items-center justify-center gap-2 rounded-full px-5 py-3.5 text-sm font-semibold transition-transform active:scale-[0.98]",
+        "flex w-full items-center justify-center gap-2 rounded-full px-5 py-3.5 text-sm font-semibold transition-transform duration-200 active:scale-[0.99]",
         tone === "calm" && "grad-calm text-primary-foreground shadow-glow",
         tone === "warm" && "grad-warm text-accent-foreground",
         tone === "quiet" && "bg-surface-2 text-foreground",
@@ -276,7 +276,7 @@ export function LinkButton({
     <Link      to={to as never}
       search={search as never}
       className={cn(
-        "flex w-full items-center justify-center gap-2 rounded-full px-5 py-3.5 text-sm font-semibold transition-transform active:scale-[0.98]",
+        "flex w-full items-center justify-center gap-2 rounded-full px-5 py-3.5 text-sm font-semibold transition-transform duration-200 active:scale-[0.99]",
         tone === "calm" && "grad-calm text-primary-foreground shadow-glow",
         tone === "warm" && "grad-warm text-accent-foreground",
         tone === "quiet" && "bg-surface-2 text-foreground",

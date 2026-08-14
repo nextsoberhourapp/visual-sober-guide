@@ -344,7 +344,7 @@ function Animals() {
             <div className="absolute inset-0 scrim" />
             {ai.isFetching && (
               <span className="absolute top-3 right-3 flex items-center gap-1.5 rounded-full bg-background/60 px-3 py-1.5 text-[11px] font-semibold backdrop-blur-sm">
-                <Sparkles className="size-3.5 animate-pulse text-primary" />
+                <Sparkles className="size-3.5 text-primary" />
                 Finding animal ideas
               </span>
             )}

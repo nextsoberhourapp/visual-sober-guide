@@ -125,8 +125,8 @@ function Index() {
                 search={{ m }}
                 className={
                   m === 15
-                    ? "flex-1 rounded-2xl bg-destructive min-h-14 py-3 text-center text-destructive-foreground shadow-lg shadow-destructive/20 transition-transform active:scale-95"
-                    : "flex-1 rounded-2xl bg-background/60 min-h-14 py-3 text-center text-foreground backdrop-blur-md transition-transform active:scale-95"
+                    ? "flex-1 rounded-2xl bg-destructive min-h-14 py-3 text-center text-destructive-foreground shadow-lg shadow-destructive/20 transition-transform duration-200 active:scale-[0.99]"
+                    : "flex-1 rounded-2xl bg-background/60 min-h-14 py-3 text-center text-foreground backdrop-blur-md transition-transform duration-200 active:scale-[0.99]"
                 }
               >
                 <span className="block text-xl font-semibold">{m}</span>
