@@ -151,8 +151,10 @@ export function useVoice(): VoiceState {
           setLoading(false);
           await playUrl(url);
         }
-      } catch {
-        if (mounted.current) setFailed(true);
+      } catch (err) {
+        const aborted = err instanceof DOMException && err.name === "AbortError";
+        if (mounted.current && !aborted) setFailed(true);
+
       } finally {
         if (mounted.current) setLoading(false);
       }
