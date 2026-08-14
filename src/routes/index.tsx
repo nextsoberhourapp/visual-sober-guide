@@ -177,6 +177,18 @@ function Index() {
           </span>
         </Link>
       </div>
+
+      <div className="px-5 pt-3">
+        <Link
+          to="/guide"
+          className="flex items-center justify-between rounded-2xl bg-surface p-4"
+        >
+          <span className="text-sm font-semibold">How this app works</span>
+          <span className="text-xs text-muted-foreground">App guide</span>
+        </Link>
+      </div>
     </Screen>
   );
 }
+
+

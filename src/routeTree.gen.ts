@@ -17,6 +17,7 @@ import { Route as ConfidenceRouteImport } from './routes/confidence'
 import { Route as FaithRouteImport } from './routes/faith'
 import { Route as FlexRouteImport } from './routes/flex'
 import { Route as GamedayRouteImport } from './routes/gameday'
+import { Route as GuideRouteImport } from './routes/guide'
 import { Route as HourRouteImport } from './routes/hour'
 import { Route as LeaveRouteImport } from './routes/leave'
 import { Route as MocktailsRouteImport } from './routes/mocktails'
@@ -67,6 +68,11 @@ const FlexRoute = FlexRouteImport.update({
 const GamedayRoute = GamedayRouteImport.update({
   id: '/gameday',
   path: '/gameday',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuideRoute = GuideRouteImport.update({
+  id: '/guide',
+  path: '/guide',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HourRoute = HourRouteImport.update({
@@ -134,6 +140,7 @@ export interface FileRoutesByFullPath {
   '/faith': typeof FaithRoute
   '/flex': typeof FlexRoute
   '/gameday': typeof GamedayRoute
+  '/guide': typeof GuideRoute
   '/hour': typeof HourRoute
   '/leave': typeof LeaveRoute
   '/mocktails': typeof MocktailsRoute
@@ -155,6 +162,7 @@ export interface FileRoutesByTo {
   '/faith': typeof FaithRoute
   '/flex': typeof FlexRoute
   '/gameday': typeof GamedayRoute
+  '/guide': typeof GuideRoute
   '/hour': typeof HourRoute
   '/leave': typeof LeaveRoute
   '/mocktails': typeof MocktailsRoute
@@ -177,6 +185,7 @@ export interface FileRoutesById {
   '/faith': typeof FaithRoute
   '/flex': typeof FlexRoute
   '/gameday': typeof GamedayRoute
+  '/guide': typeof GuideRoute
   '/hour': typeof HourRoute
   '/leave': typeof LeaveRoute
   '/mocktails': typeof MocktailsRoute
@@ -200,6 +209,7 @@ export interface FileRouteTypes {
     | '/faith'
     | '/flex'
     | '/gameday'
+    | '/guide'
     | '/hour'
     | '/leave'
     | '/mocktails'
@@ -221,6 +231,7 @@ export interface FileRouteTypes {
     | '/faith'
     | '/flex'
     | '/gameday'
+    | '/guide'
     | '/hour'
     | '/leave'
     | '/mocktails'
@@ -242,6 +253,7 @@ export interface FileRouteTypes {
     | '/faith'
     | '/flex'
     | '/gameday'
+    | '/guide'
     | '/hour'
     | '/leave'
     | '/mocktails'
@@ -264,6 +276,7 @@ export interface RootRouteChildren {
   FaithRoute: typeof FaithRoute
   FlexRoute: typeof FlexRoute
   GamedayRoute: typeof GamedayRoute
+  GuideRoute: typeof GuideRoute
   HourRoute: typeof HourRoute
   LeaveRoute: typeof LeaveRoute
   MocktailsRoute: typeof MocktailsRoute
@@ -333,6 +346,13 @@ declare module '@tanstack/react-router' {
       path: '/gameday'
       fullPath: '/gameday'
       preLoaderRoute: typeof GamedayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guide': {
+      id: '/guide'
+      path: '/guide'
+      fullPath: '/guide'
+      preLoaderRoute: typeof GuideRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/hour': {
@@ -424,6 +444,7 @@ const rootRouteChildren: RootRouteChildren = {
   FaithRoute: FaithRoute,
   FlexRoute: FlexRoute,
   GamedayRoute: GamedayRoute,
+  GuideRoute: GuideRoute,
   HourRoute: HourRoute,
   LeaveRoute: LeaveRoute,
   MocktailsRoute: MocktailsRoute,
