@@ -127,12 +127,22 @@ export const generateAdventures = createServerFn({ method: "POST" })
       data.supportTone ? `Tone they asked for: ${data.supportTone}. Match it.` : "",
       data.faithIntent
         ? [
-            "This is a spiritual request. Every idea must be faith or reflection based.",
+            "SPIRITUAL REQUEST. Every idea must be faith, reflection or service based.",
             `Faith background: ${data.faithTradition || "spiritual but not religious"}. Respect it, never convert or preach.`,
             `What they need: ${data.faithIntent}.`,
+            `Sacred text rule: ${sourceRule[data.faithTradition ?? ""] ?? sourceRule["Spiritual, not religious"]}`,
+            "Give ONE short passage per idea (max 25 words) in `quote`, and its exact source in `quoteSource`.",
+            "Only widely known, correctly attributed passages. If you are not certain of the wording or the citation, set quote and quoteSource to null. Never invent or paraphrase-and-cite.",
+            "The activity must MATCH the passage: stillness -> quiet reflection; creation -> walk, hike, sky-watching, camping; service -> volunteering or an act of kindness; making/hands -> painting, drawing, building, crafts.",
+            `Energy tier: ${energyRule[data.energy] ?? ""}`,
+            "Across the 5 ideas mix: one still/seated, one creative or arts-and-crafts, one outdoors or movement, one act of service, one free choice.",
+            data.cause
+              ? `A cause they care about: ${data.cause}. Point service and giving ideas at that cause specifically.`
+              : "If they have no stated cause, keep service ideas small and local (a neighbor, a shelter, a park).",
+            "Make them unique and interesting, never generic 'pray for 5 minutes' or 'read your Bible'. Concrete, vivid, doable right now.",
             "Absolutely no drinks, mocktails, recipes, food rituals or kitchen ideas.",
           ].join("\n")
-        : "",
+        : "For non-spiritual ideas, set quote and quoteSource to null.",
       data.liked.length ? `They liked before: ${data.liked.join(", ")}.` : "",
       data.rejected.length
         ? `They rejected these, never repeat or echo them: ${data.rejected.join(", ")}.`
