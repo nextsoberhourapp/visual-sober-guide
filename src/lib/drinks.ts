@@ -200,12 +200,6 @@ export function buildDrink(base: string, fresh: string, finish: string): Drink {
   const parts = [base, fresh, finish === "No sweetener" ? "" : finish].filter(
     Boolean,
   );
-  const aroma =
-    fresh === "Rosemary"
-      ? " Add or gently clap a fresh rosemary sprig to release the aroma."
-      : fresh === "Mint" || fresh === "Basil"
-        ? ` Add a fresh ${fresh.toLowerCase()} sprig on top for aroma.`
-        : "";
   return {
     id: "custom",
     name: `${base} + ${fresh.toLowerCase()}`,
@@ -213,10 +207,9 @@ export function buildDrink(base: string, fresh: string, finish: string): Drink {
     server: `${parts.join(" + ")} over ice. No alcohol, please.`,
     image: mocktails,
     drinkLike: false,
-  } as Drink & { aroma?: string } as Drink & { aroma?: string } extends never
-    ? Drink
-    : Drink & { aroma?: string } as Drink;
+  };
 }
+
 
 export function buildAroma(fresh: string) {
   if (fresh === "Rosemary")
