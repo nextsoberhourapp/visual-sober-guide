@@ -372,8 +372,8 @@ function Pick() {
                     style={{ animationDelay: `${n * 70}ms` }}
                     className={
                       page * 3 + n === i % Math.max(cards.length, 1)
-                        ? "relative animate-rise-in overflow-hidden rounded-2xl text-left ring-2 ring-primary transition-transform duration-300 active:scale-95"
-                        : "relative animate-rise-in overflow-hidden rounded-2xl text-left opacity-80 transition-transform duration-300 active:scale-95"
+                        ? "relative animate-rise-in overflow-hidden rounded-2xl text-left ring-2 ring-primary transition-transform duration-200 active:scale-[0.99]"
+                        : "relative animate-rise-in overflow-hidden rounded-2xl text-left opacity-80 transition-transform duration-200 active:scale-[0.99]"
                     }
                   >
                     <img
