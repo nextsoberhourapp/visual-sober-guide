@@ -142,7 +142,7 @@ export function PhotoCard({
         src={image}
         alt=""
         loading="lazy"
-        className="absolute inset-0 size-full object-cover transition-transform duration-500 group-active:scale-105"
+        className="absolute inset-0 size-full object-cover transition-transform duration-500 group-active:scale-[1.02]"
       />
       <div className={cn("absolute inset-0", scrimClass)} />
       {Icon ? (
