@@ -235,9 +235,6 @@ export function SpiritualFlow({
                       style={{ animationDelay: `${n * 90}ms` }}
                     >
                       <span className="relative flex size-9 shrink-0 items-center justify-center rounded-full grad-calm text-sm font-semibold text-primary-foreground">
-                        {n === 0 && (
-                          <span className="absolute inset-0 animate-breathe rounded-full bg-primary/40" />
-                        )}
                         <span className="relative">{n + 1}</span>
                       </span>
                       <span className="text-sm leading-snug">{s}</span>
