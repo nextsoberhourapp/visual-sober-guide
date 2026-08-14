@@ -70,12 +70,12 @@ function Index() {
   return (
     <Screen>
       {/* Zone 1 — Right now */}
-      <div className="no-scrollbar flex gap-2 overflow-x-auto px-5 pt-4 pb-1">
+      <div className="no-scrollbar flex gap-2 overflow-x-auto px-4 pt-4 pb-1">
         <a
           href="https://m.uber.com/ul/"
           target="_blank"
           rel="noreferrer"
-          className="flex shrink-0 items-center gap-1.5 rounded-full bg-surface px-3.5 py-2 text-xs font-semibold"
+          className="flex shrink-0 items-center gap-1.5 min-h-11 rounded-full bg-surface px-4 py-2.5 text-xs font-semibold"
         >
           <Car className="size-3.5 text-muted-foreground" /> Uber
         </a>
@@ -83,25 +83,25 @@ function Index() {
           href="https://ride.lyft.com/"
           target="_blank"
           rel="noreferrer"
-          className="flex shrink-0 items-center gap-1.5 rounded-full bg-surface px-3.5 py-2 text-xs font-semibold"
+          className="flex shrink-0 items-center gap-1.5 min-h-11 rounded-full bg-surface px-4 py-2.5 text-xs font-semibold"
         >
           <Car className="size-3.5 text-muted-foreground" /> Lyft
         </a>
         <Link
           to="/support"
-          className="flex shrink-0 items-center gap-1.5 rounded-full bg-surface px-3.5 py-2 text-xs font-semibold"
+          className="flex shrink-0 items-center gap-1.5 min-h-11 rounded-full bg-surface px-4 py-2.5 text-xs font-semibold"
         >
           <Phone className="size-3.5 text-muted-foreground" /> Safe person
         </Link>
         <a
           href="tel:988"
-          className="flex shrink-0 items-center gap-1.5 rounded-full bg-destructive/15 px-3.5 py-2 text-xs font-semibold text-destructive"
+          className="flex shrink-0 items-center gap-1.5 min-h-11 rounded-full bg-destructive/15 px-4 py-2.5 text-xs font-semibold text-destructive"
         >
           <span className="size-1.5 rounded-full bg-destructive" /> 988
         </a>
       </div>
 
-      <section className="relative mx-5 mt-3 h-[52svh] min-h-72 overflow-hidden rounded-3xl ring-2 ring-destructive/40 ring-offset-2 ring-offset-background">
+      <section className="relative mx-4 mt-3 h-[46svh] max-h-[26rem] min-h-64 overflow-hidden rounded-3xl ring-2 ring-destructive/40 ring-offset-2 ring-offset-background">
         <img
           src={hero}
           alt="Adult pausing to think during a moment of temptation"
@@ -110,14 +110,14 @@ function Index() {
           className="absolute inset-0 size-full object-cover"
         />
         <div className="absolute inset-0 scrim-warm" />
-        <div className="absolute inset-x-0 bottom-0 p-5">
+        <div className="absolute inset-x-0 bottom-0 p-4">
           <p className="text-xs font-semibold tracking-[0.18em] text-primary uppercase">
             Right now
           </p>
-          <h1 className="mt-2 text-3xl leading-[1.1] font-semibold">
+          <h1 className="mt-1.5 text-[1.75rem] leading-[1.15] font-semibold">
             I want to drink right now.
           </h1>
-          <div className="mt-4 flex gap-2.5">
+          <div className="mt-4 flex gap-2">
             {minutes.map((m) => (
               <Link
                 key={m}
@@ -125,8 +125,8 @@ function Index() {
                 search={{ m }}
                 className={
                   m === 15
-                    ? "flex-1 rounded-2xl bg-destructive py-3 text-center text-destructive-foreground shadow-lg shadow-destructive/20 transition-transform active:scale-95"
-                    : "flex-1 rounded-2xl bg-background/60 py-3 text-center text-foreground backdrop-blur-md transition-transform active:scale-95"
+                    ? "flex-1 rounded-2xl bg-destructive min-h-14 py-3 text-center text-destructive-foreground shadow-lg shadow-destructive/20 transition-transform active:scale-95"
+                    : "flex-1 rounded-2xl bg-background/60 min-h-14 py-3 text-center text-foreground backdrop-blur-md transition-transform active:scale-95"
                 }
               >
                 <span className="block text-xl font-semibold">{m}</span>
@@ -147,7 +147,7 @@ function Index() {
 
       {/* Zone 2 — In the moment */}
       <SectionTitle>In the moment</SectionTitle>
-      <div className="grid grid-cols-2 gap-3 px-5">
+      <div className="grid grid-cols-2 gap-2.5 px-4">
         <PhotoCard
           to="/blueprint"
           image={blueprintImg}
@@ -177,7 +177,7 @@ function Index() {
 
       {/* Zone 3 — Scenarios */}
       <SectionTitle>Scenarios</SectionTitle>
-      <div className="grid grid-cols-2 gap-3 px-5">
+      <div className="grid grid-cols-2 gap-2.5 px-4">
         <PhotoCard to="/gameday" image={gameday} title="Game day" icon={Trophy} scrimClass="scrim-warm" />
         <PhotoCard to="/triggers" image={triggers} title="Triggers" icon={CloudLightning} scrimClass="scrim-warm" />
         <PhotoCard to="/faith" image={faith} title="Faith & quiet" icon={Church} scrimClass="scrim-warm" />
@@ -192,7 +192,7 @@ function Index() {
 
       {/* Zone 4 — Support & activity */}
       <SectionTitle>Support & activity</SectionTitle>
-      <div className="grid gap-3 px-5">
+      <div className="grid gap-2.5 px-4">
         <PhotoCard
           to="/companion"
           image={companionImg}
@@ -217,7 +217,7 @@ function Index() {
           caption="You control every move"
         />
       </div>
-      <div className="grid grid-cols-4 gap-3 px-5 pt-3">
+      <div className="grid grid-cols-4 gap-2.5 px-4 pt-2.5">
         <IconTile to="/activities" icon={Sparkles} label="Activities" />
         <IconTile to="/nearby" icon={Map} label="Near me" tone="plain" />
         <IconTile to="/support" icon={Car} label="Safe ride" tone="plain" />
@@ -238,11 +238,11 @@ function Index() {
 
       {/* Zone 5 — Me */}
       <SectionTitle>Me</SectionTitle>
-      <div className="grid grid-cols-2 gap-3 px-5">
+      <div className="grid grid-cols-2 gap-2.5 px-4">
         <PhotoCard to="/profile" image={myselfImg} title="My profile" icon={User} scrimClass="scrim-warm" />
         <PhotoCard to="/progress" image={progress} title="My progress" icon={Clock} scrimClass="scrim-warm" />
       </div>
-      <div className="grid gap-2.5 px-5 pt-3">
+      <div className="grid gap-2.5 px-4 pt-2.5">
         <ListCard to="/flex" image={flexImg} title="Sober flex" caption="Share my story" />
         <ListCard to="/stories" image={story} title="Real sober stories" caption="90 seconds each" />
       </div>
@@ -255,7 +255,7 @@ function Index() {
       </MoreOptions>
 
       {/* Footer — guide + disclaimer */}
-      <div className="px-5 pt-8">
+      <div className="px-4 pt-8">
         <Link
           to="/guide"
           className="flex items-center justify-between rounded-2xl bg-surface px-4 py-3.5"
@@ -267,7 +267,7 @@ function Index() {
         </Link>
       </div>
 
-      <div className="px-5 pt-3">
+      <div className="px-4 pt-3">
         <div className="rounded-2xl border-l-2 border-destructive/60 bg-surface p-4">
           <p className="text-[11px] font-semibold tracking-wide text-destructive uppercase">
             Medical disclaimer
