@@ -5,8 +5,12 @@ import { defaultProfile, loadProfile, smsHref, telHref, type Contact } from "@/l
 
 import support from "@/assets/support.jpg";
 import leave from "@/assets/leave.jpg";
-import story from "@/assets/story.jpg";
+import avatar1 from "@/assets/avatar1.jpg";
+import avatar2 from "@/assets/avatar2.jpg";
+import avatar3 from "@/assets/avatar3.jpg";
 import faith from "@/assets/faith.jpg";
+
+const avatars = [avatar1, avatar2, avatar3];
 import {
   ActionButton,
   IconTile,
@@ -63,17 +67,18 @@ function Support() {
 
       <SectionTitle>Your people</SectionTitle>
       <div className="grid gap-2.5 px-5">
-        {contacts.map((p) => (
+        {contacts.map((p, i) => (
           <div
             key={p.id}
             className="flex w-full items-center gap-3 rounded-2xl bg-surface p-3 text-left"
           >
             <img
-              src={story}
+              src={avatars[i % avatars.length]}
               alt=""
               loading="lazy"
               className="size-11 rounded-full object-cover"
             />
+
             <div className="flex-1">
               <p className="text-sm font-semibold">{p.name}</p>
               <p className="text-xs text-muted-foreground">

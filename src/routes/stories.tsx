@@ -3,9 +3,9 @@ import { useState } from "react";
 import { Play, Pause } from "lucide-react";
 
 import story from "@/assets/story.jpg";
-import myself from "@/assets/myself.jpg";
-import gameday from "@/assets/gameday.jpg";
-import faith from "@/assets/faith.jpg";
+import avatar1 from "@/assets/avatar1.jpg";
+import avatar2 from "@/assets/avatar2.jpg";
+import avatar3 from "@/assets/avatar3.jpg";
 import { LinkButton, Screen, SectionTitle, TopBar } from "@/components/visual";
 
 export const Route = createFileRoute("/stories")({
@@ -26,9 +26,9 @@ export const Route = createFileRoute("/stories")({
 
 const stories = [
   { img: story, name: "Dana, 44", line: "I left at halftime. Best call I made." },
-  { img: myself, name: "Marcus, 38", line: "Walked the block. Urge gone." },
-  { img: gameday, name: "Ray, 51", line: "Sober seats, still loud." },
-  { img: faith, name: "Ana, 33", line: "One quiet minute saved my night." },
+  { img: avatar1, name: "Marcus, 38", line: "Walked the block. Urge gone." },
+  { img: avatar3, name: "Ray, 51", line: "Sober seats, still loud." },
+  { img: avatar2, name: "Amina, 33", line: "One quiet minute saved my night." },
 ];
 
 function Stories() {
