@@ -109,8 +109,11 @@ function Index() {
           alt="Adult pausing to think during a moment of temptation"
           width={1024}
           height={768}
+          decoding="async"
+          fetchPriority="high"
           className="absolute inset-0 size-full object-cover"
         />
+
         <div className="absolute inset-0 scrim-warm" />
         <div className="absolute inset-x-0 bottom-0 p-4">
           <p className="text-xs font-semibold tracking-[0.18em] text-primary uppercase">
