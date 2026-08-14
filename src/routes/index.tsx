@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   DoorOpen,
-  HandHeart,
   Trophy,
   Clock,
   Sparkles,
@@ -11,15 +10,10 @@ import {
   Map,
   Car,
   Mic,
-  Heart,
-  Flame,
-  PawPrint,
   Phone,
   MessageSquare,
   BookOpen,
   User,
-  CalendarClock,
-  Sun,
   Users,
 } from "lucide-react";
 import hero from "@/assets/home/hero-home.jpg";
