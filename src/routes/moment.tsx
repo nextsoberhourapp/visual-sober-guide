@@ -28,6 +28,7 @@ import {
   HelpCircle,
 } from "lucide-react";
 import { Screen, ActionButton } from "@/components/visual";
+import { SpiritualFlow } from "@/components/SpiritualFlow";
 import { generateAdventures } from "@/lib/adventures.functions";
 import {
   categoryImages,
@@ -297,6 +298,13 @@ function Moment() {
               KEEP GOING
             </ActionButton>
           </div>
+        </div>
+      ) : done && answers.tone === "spiritual" ? (
+        <div className="mt-5">
+          <SpiritualFlow
+            minutes={minutes}
+            onContinue={(mins) => navigate({ to: "/hour", search: { m: mins } })}
+          />
         </div>
       ) : done ? (
         <div className="mt-4">
