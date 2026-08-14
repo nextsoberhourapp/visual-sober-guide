@@ -125,17 +125,17 @@ function Index() {
 
       <SectionTitle>Where you are</SectionTitle>
       <div className="grid grid-cols-2 gap-3 px-5">
-        <PhotoCard to="/gameday" image={gameday} title="Game day" icon={Trophy} />
-        <PhotoCard to="/triggers" image={triggers} title="Triggers" icon={CloudLightning} />
-        <PhotoCard to="/faith" image={faith} title="Faith & quiet" icon={Church} />
-        <PhotoCard to="/mocktails" image={mocktails} title="Drink ideas" icon={CupSoda} />
+        <PhotoCard to="/gameday" image={gameday} title="Game day" icon={Trophy} scrimClass="scrim-warm" />
+        <PhotoCard to="/triggers" image={triggers} title="Triggers" icon={CloudLightning} scrimClass="scrim-warm" />
+        <PhotoCard to="/faith" image={faith} title="Faith & quiet" icon={Church} scrimClass="scrim-warm" />
+        <PhotoCard to="/mocktails" image={mocktails} title="Drink ideas" icon={CupSoda} scrimClass="scrim-warm" />
       </div>
 
       <MoreOptions>
         <div className="grid grid-cols-2 gap-3">
-          <PhotoCard to="/confidence" image={dating} title="Dating & confidence" icon={Heart} />
-          <PhotoCard to="/flex" image={flexImg} title="Sober flex" icon={Flame} />
-          <PhotoCard to="/animals" image={animalsImg} title="Animal lovers" icon={PawPrint} />
+          <PhotoCard to="/confidence" image={dating} title="Dating & confidence" icon={Heart} scrimClass="scrim-warm" />
+          <PhotoCard to="/flex" image={flexImg} title="Sober flex" icon={Flame} scrimClass="scrim-warm" />
+          <PhotoCard to="/animals" image={animalsImg} title="Animal lovers" icon={PawPrint} scrimClass="scrim-warm" />
         </div>
       </MoreOptions>
 
@@ -156,6 +156,7 @@ function Index() {
           caption="See your streak"
           icon={Clock}
           className="aspect-[16/9]"
+          scrimClass="scrim-warm"
         />
         <PhotoCard
           to="/stories"
@@ -163,12 +164,14 @@ function Index() {
           title="Real sober stories"
           caption="90 seconds each"
           className="aspect-[16/9]"
+          scrimClass="scrim-warm"
         />
         <PhotoCard
           to="/activities"
           image={activities}
           title="Something to do instead"
           className="aspect-[16/9]"
+          scrimClass="scrim-warm"
         />
       </div>
 
