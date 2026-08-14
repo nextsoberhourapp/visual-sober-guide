@@ -227,6 +227,19 @@ export function SpiritualFlow({
 
           {current ? (
             <>
+              {current.quote ? (
+                <figure className="mt-3 animate-fade-in rounded-2xl bg-surface-2 p-4">
+                  <blockquote className="text-sm leading-snug italic">
+                    “{current.quote}”
+                  </blockquote>
+                  {current.quoteSource ? (
+                    <figcaption className="mt-1.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+                      {current.quoteSource}
+                    </figcaption>
+                  ) : null}
+                </figure>
+              ) : null}
+
               <ol className="mt-3 grid gap-2">
                 {(current.steps?.length ? current.steps : [current.firstStep]).map(
                   (s, n) => (
