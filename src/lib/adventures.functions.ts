@@ -71,7 +71,8 @@ export const generateAdventures = createServerFn({ method: "POST" })
       "- Be specific and unusual. No generic 'go for a walk' or 'take deep breaths' unless you make it vivid and concrete.",
       "- Fit the stated time exactly. Fit the stated body and energy level. Never suggest anything the body level rules out.",
       "- title: max 5 words, punchy. why: one short line about how it helps right now. firstStep: one concrete action.",
-      "- Return exactly 5 ideas, all different from each other.",
+      "- Lean into their stated interests and personality. Fun and adventurous first, never homework or coping worksheets.",
+      "- Return exactly 5 ideas, all different from each other, and different from anything they already saw.",
     ].join("\n");
 
     const prompt = [
@@ -82,7 +83,8 @@ export const generateAdventures = createServerFn({ method: "POST" })
       data.spiritual
         ? "Faith matters to them; one idea may be quietly spiritual."
         : "Not spiritual; no faith or prayer ideas.",
-      data.triggers.length ? `Common triggers: ${data.triggers.join(", ")}.` : "",
+      data.triggers.length ? `Common triggers, avoid these settings: ${data.triggers.join(", ")}.` : "",
+      data.interests.length ? `Things they are into: ${data.interests.join(", ")}. Lean into these.` : "",
       data.cat ? `They chose this kind of thing: ${data.cat}. Stay in that lane.` : "",
       data.liked.length ? `They liked before: ${data.liked.join(", ")}.` : "",
       data.rejected.length
