@@ -44,6 +44,7 @@ import flexImg from "@/assets/flex.jpg";
 import animalsImg from "@/assets/animals.jpg";
 import {
   PhotoCard,
+  ListCard,
   IconTile,
   MoreOptions,
   Screen,
@@ -74,7 +75,7 @@ const minutes = [15, 30, 60] as const;
 function Index() {
   return (
     <Screen>
-      {/* 1. Emergency strip */}
+      {/* Zone 1 — Right now */}
       <div className="no-scrollbar flex gap-2 overflow-x-auto px-5 pt-4 pb-1">
         <a
           href="https://m.uber.com/ul/"
@@ -82,7 +83,7 @@ function Index() {
           rel="noreferrer"
           className="flex shrink-0 items-center gap-1.5 rounded-full bg-surface px-3.5 py-2 text-xs font-semibold"
         >
-          <Car className="size-3.5 text-primary" /> Uber
+          <Car className="size-3.5 text-muted-foreground" /> Uber
         </a>
         <a
           href="https://ride.lyft.com/"
@@ -90,13 +91,13 @@ function Index() {
           rel="noreferrer"
           className="flex shrink-0 items-center gap-1.5 rounded-full bg-surface px-3.5 py-2 text-xs font-semibold"
         >
-          <Car className="size-3.5 text-primary" /> Lyft
+          <Car className="size-3.5 text-muted-foreground" /> Lyft
         </a>
         <Link
           to="/support"
           className="flex shrink-0 items-center gap-1.5 rounded-full bg-surface px-3.5 py-2 text-xs font-semibold"
         >
-          <Phone className="size-3.5 text-primary" /> Safe person
+          <Phone className="size-3.5 text-muted-foreground" /> Safe person
         </Link>
         <a
           href="tel:988"
@@ -106,11 +107,10 @@ function Index() {
         </a>
       </div>
 
-      {/* 2. Right now */}
       <section className="relative mx-5 mt-3 h-[52svh] min-h-72 overflow-hidden rounded-3xl ring-2 ring-destructive/40 ring-offset-2 ring-offset-background">
         <img
           src={hero}
-          alt="Adult holding an alcohol-free drink at sunset"
+          alt="Adult pausing to think during a moment of temptation"
           width={1024}
           height={768}
           className="absolute inset-0 size-full object-cover"
@@ -136,15 +136,23 @@ function Index() {
                 }
               >
                 <span className="block text-xl font-semibold">{m}</span>
-                <span className={m === 15 ? "text-[11px] text-destructive-foreground/80" : "text-[11px] text-muted-foreground"}>min</span>
+                <span
+                  className={
+                    m === 15
+                      ? "text-[11px] text-destructive-foreground/80"
+                      : "text-[11px] text-muted-foreground"
+                  }
+                >
+                  min
+                </span>
               </Link>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 3. Before I go in / leave */}
-      <SectionTitle>Quick options</SectionTitle>
+      {/* Zone 2 — In the moment */}
+      <SectionTitle>In the moment</SectionTitle>
       <div className="grid grid-cols-2 gap-3 px-5">
         <PhotoCard
           to="/blueprint"
@@ -161,58 +169,35 @@ function Index() {
           scrimClass="scrim-warm"
         />
       </div>
-
       <MoreOptions>
-        <div className="grid grid-cols-2 gap-3">
-          <PhotoCard
-            to="/myself"
-            image={myselfHome}
-            title="I can handle this"
-            icon={HandHeart}
-            scrimClass="scrim-warm"
-          />
-          <PhotoCard
+        <div className="grid gap-2.5">
+          <ListCard to="/myself" image={myselfHome} title="I can handle this" />
+          <ListCard
             to="/hour"
             search={{ m: 15 }}
             image={outsideImg}
             title="Remind me later"
-            icon={CalendarClock}
-            scrimClass="scrim-warm"
           />
         </div>
       </MoreOptions>
 
-      {/* 4. Different by design */}
-      <div className="px-5 pt-5">
-        <Link
-          to="/guide"
-          className="flex items-center justify-between rounded-2xl bg-surface p-4"
-        >
-          <span className="text-sm font-semibold">
-            What makes Next Sober Hour different?
-          </span>
-          <span className="text-xs text-muted-foreground">App guide</span>
-        </Link>
-      </div>
-
-      {/* 5. Scenarios */}
-      <SectionTitle>Scenarios for right now</SectionTitle>
+      {/* Zone 3 — Scenarios */}
+      <SectionTitle>Scenarios</SectionTitle>
       <div className="grid grid-cols-2 gap-3 px-5">
         <PhotoCard to="/gameday" image={gameday} title="Game day" icon={Trophy} scrimClass="scrim-warm" />
         <PhotoCard to="/triggers" image={triggers} title="Triggers" icon={CloudLightning} scrimClass="scrim-warm" />
         <PhotoCard to="/faith" image={faith} title="Faith & quiet" icon={Church} scrimClass="scrim-warm" />
         <PhotoCard to="/mocktails" image={mocktails} title="Drink ideas" icon={CupSoda} scrimClass="scrim-warm" />
       </div>
-
       <MoreOptions>
-        <div className="grid grid-cols-2 gap-3">
-          <PhotoCard to="/confidence" image={dating} title="Dating & confidence" icon={Heart} scrimClass="scrim-warm" />
-          <PhotoCard to="/animals" image={animalsImg} title="Animal lovers" icon={PawPrint} scrimClass="scrim-warm" />
+        <div className="grid gap-2.5">
+          <ListCard to="/confidence" image={dating} title="Dating & confidence" />
+          <ListCard to="/animals" image={animalsImg} title="Animal lovers" />
         </div>
       </MoreOptions>
 
-      {/* 6-7. AI companion + voice */}
-      <SectionTitle>My sober support companion</SectionTitle>
+      {/* Zone 4 — Support & activity */}
+      <SectionTitle>Support & activity</SectionTitle>
       <div className="grid gap-3 px-5">
         <PhotoCard
           to="/companion"
@@ -224,34 +209,6 @@ function Index() {
           scrimClass="scrim-warm"
         />
         <PhotoCard
-          to="/companion"
-          image={supportImg}
-          title="Start voice guide"
-          caption="You control every move"
-          icon={Mic}
-          className="aspect-[16/9]"
-          scrimClass="scrim-warm"
-        />
-      </div>
-
-      {/* 8. Prepare ahead */}
-      <SectionTitle>Prepare ahead</SectionTitle>
-      <div className="grid gap-3 px-5">
-        <PhotoCard
-          to="/blueprint"
-          image={blueprintImg}
-          title="My tempting hour blueprint"
-          caption="Build my plan"
-          icon={Map}
-          className="aspect-[16/9]"
-          scrimClass="scrim-warm"
-        />
-      </div>
-
-      {/* 9. My sober activity */}
-      <SectionTitle>Not craving — just restless?</SectionTitle>
-      <div className="grid gap-3 px-5">
-        <PhotoCard
           to="/pick"
           image={activities}
           title="Find me something to do"
@@ -259,86 +216,66 @@ function Index() {
           className="aspect-[16/9]"
           scrimClass="scrim-warm"
         />
+        <ListCard
+          to="/companion"
+          image={supportImg}
+          title="Start voice guide"
+          caption="You control every move"
+        />
       </div>
       <div className="grid grid-cols-4 gap-3 px-5 pt-3">
         <IconTile to="/activities" icon={Sparkles} label="Activities" />
         <IconTile to="/nearby" icon={Map} label="Near me" tone="plain" />
-        <IconTile to="/support" icon={Car} label="Safe ride" tone="warm" />
+        <IconTile to="/support" icon={Car} label="Safe ride" tone="plain" />
         <IconTile to="/support" icon={Users} label="My people" tone="plain" />
       </div>
+      <MoreOptions>
+        <div className="grid gap-2.5">
+          <ListCard
+            to="/blueprint"
+            image={blueprintImg}
+            title="My tempting hour blueprint"
+            caption="Prepare ahead"
+          />
+          <ListCard to="/blueprint" image={outsideImg} title="Plan my evening" />
+          <ListCard to="/blueprint" image={gymImg} title="Plan my sober day" />
+        </div>
+      </MoreOptions>
 
-      {/* 10. Plans + progress */}
-      <SectionTitle>Plan and progress</SectionTitle>
-      <div className="grid gap-3 px-5">
-        <PhotoCard
-          to="/blueprint"
-          image={outsideImg}
-          title="Plan my evening"
-          caption="Tonight, hour by hour"
-          icon={CalendarClock}
-          className="aspect-[16/9]"
-          scrimClass="scrim-warm"
-        />
-        <PhotoCard
-          to="/blueprint"
-          image={gymImg}
-          title="Plan my sober day"
-          caption="Wake to sleep"
-          icon={Sun}
-          className="aspect-[16/9]"
-          scrimClass="scrim-warm"
-        />
-        <PhotoCard
-          to="/progress"
-          image={progress}
-          title="View my progress"
-          caption="Blocks you finished"
-          icon={Clock}
-          className="aspect-[16/9]"
-          scrimClass="scrim-warm"
-        />
-      </div>
-
-      {/* 11. Profile + dating */}
-      <SectionTitle>Make it mine</SectionTitle>
+      {/* Zone 5 — Me */}
+      <SectionTitle>Me</SectionTitle>
       <div className="grid grid-cols-2 gap-3 px-5">
-        <PhotoCard to="/profile" image={myselfImg} title="My profile" caption="Personalize" icon={User} scrimClass="scrim-warm" />
-        <PhotoCard to="/confidence" image={dating} title="Dating & intimacy" caption="Optional · 18+" icon={Heart} scrimClass="scrim-warm" />
+        <PhotoCard to="/profile" image={myselfImg} title="My profile" icon={User} scrimClass="scrim-warm" />
+        <PhotoCard to="/progress" image={progress} title="My progress" icon={Clock} scrimClass="scrim-warm" />
+      </div>
+      <div className="grid gap-2.5 px-5 pt-3">
+        <ListCard to="/flex" image={flexImg} title="Sober flex" caption="Share my story" />
+        <ListCard to="/stories" image={story} title="Real sober stories" caption="90 seconds each" />
+      </div>
+      <MoreOptions>
+        <div className="grid gap-2.5">
+          <ListCard to="/support" image={supportImg} title="Find a meeting" caption="Local & online" />
+          <ListCard to="/plus" image={artImg} title="Start free 7-day trial" caption="Cancel anytime" />
+          <ListCard to="/confidence" image={dating} title="Dating & intimacy" caption="Optional · 18+" />
+        </div>
+      </MoreOptions>
+
+      {/* Footer — guide + disclaimer */}
+      <div className="px-5 pt-8">
+        <Link
+          to="/guide"
+          className="flex items-center justify-between rounded-2xl bg-surface px-4 py-3.5"
+        >
+          <span className="text-sm font-medium text-muted-foreground">
+            What makes Next Sober Hour different?
+          </span>
+          <span className="text-xs text-muted-foreground">Guide</span>
+        </Link>
       </div>
 
-      {/* 12. Your story */}
-      <SectionTitle>Your story</SectionTitle>
-      <div className="grid gap-3 px-5">
-        <PhotoCard
-          to="/flex"
-          image={flexImg}
-          title="Sober flex"
-          caption="Share my story"
-          icon={Flame}
-          className="aspect-[16/9]"
-          scrimClass="scrim-warm"
-        />
-        <PhotoCard
-          to="/stories"
-          image={story}
-          title="Real sober stories"
-          caption="90 seconds each"
-          className="aspect-[16/9]"
-          scrimClass="scrim-warm"
-        />
-      </div>
-
-      {/* 13. Meeting + trial */}
-      <SectionTitle>Next step</SectionTitle>
-      <div className="grid grid-cols-2 gap-3 px-5">
-        <PhotoCard to="/support" image={supportImg} title="Find a meeting" caption="Local & online" icon={Users} scrimClass="scrim-warm" />
-        <PhotoCard to="/plus" image={artImg} title="Start free 7-day trial" caption="Cancel anytime" icon={Sparkles} scrimClass="scrim-warm" />
-      </div>
-
-      {/* 14. Medical disclaimer */}
-      <div className="px-5 pt-6">
-        <div className="rounded-2xl border-l-2 border-destructive bg-surface p-4">
-          <p className="text-xs font-semibold tracking-wide text-destructive uppercase">
+      <div className="px-5 pt-3">
+        <div className="rounded-2xl border-l-2 border-destructive/60 bg-surface p-4">
+          <p className="text-[11px] font-semibold tracking-wide text-destructive uppercase">
             Medical disclaimer
           </p>
           <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
