@@ -11,6 +11,9 @@ import bowling from "@/assets/bowling.jpg";
 import art from "@/assets/art.jpg";
 import gymImg from "@/assets/gym.jpg";
 import outsideImg from "@/assets/outside.jpg";
+import dogpark from "@/assets/dogpark.jpg";
+import catcafe from "@/assets/catcafe.jpg";
+import flex from "@/assets/flex.jpg";
 import {
   ImageRow,
   LinkButton,
