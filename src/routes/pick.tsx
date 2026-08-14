@@ -10,7 +10,9 @@ import {
   Car,
   Sparkles,
   Clock,
+  MapPin,
   ArrowLeft,
+
 } from "lucide-react";
 import { useRouter } from "@tanstack/react-router";
 import {

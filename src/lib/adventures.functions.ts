@@ -23,10 +23,12 @@ const Input = z.object({
   mobility: z.string(),
   spiritual: z.boolean(),
   triggers: z.array(z.string()),
+  interests: z.array(z.string()).default([]),
   liked: z.array(z.string()),
   rejected: z.array(z.string()),
   cat: z.string().nullable(),
 });
+
 
 const Schema = z.object({
   adventures: z.array(
