@@ -31,6 +31,8 @@ const Input = z.object({
   urge: z.string().nullable().default(null),
   alcoholNear: z.string().nullable().default(null),
   supportTone: z.string().nullable().default(null),
+  faithTradition: z.string().nullable().default(null),
+  faithIntent: z.string().nullable().default(null),
 });
 
 
@@ -40,6 +42,7 @@ const Schema = z.object({
       title: z.string(),
       why: z.string(),
       firstStep: z.string(),
+      steps: z.array(z.string()),
       cat: z.enum(cats),
       minutes: z.number(),
     }),
@@ -75,6 +78,7 @@ export const generateAdventures = createServerFn({ method: "POST" })
       "- Be specific and unusual. No generic 'go for a walk' or 'take deep breaths' unless you make it vivid and concrete.",
       "- Fit the stated time exactly. Fit the stated body and energy level. Never suggest anything the body level rules out.",
       "- title: max 5 words, punchy. why: one short line about how it helps right now. firstStep: one concrete action.",
+      "- steps: exactly 3 very short imperative steps (max 9 words each) that walk through the idea in order.",
       "- Lean into their stated interests and personality. Fun and adventurous first, never homework or coping worksheets.",
       "- Return exactly 5 ideas, all different from each other, and different from anything they already saw.",
     ].join("\n");
@@ -96,6 +100,14 @@ export const generateAdventures = createServerFn({ method: "POST" })
         ? `Alcohol proximity: ${data.alcoholNear}. If it is close or offered, prefer ideas that move them away from it.`
         : "",
       data.supportTone ? `Tone they asked for: ${data.supportTone}. Match it.` : "",
+      data.faithIntent
+        ? [
+            "This is a spiritual request. Every idea must be faith or reflection based.",
+            `Faith background: ${data.faithTradition || "spiritual but not religious"}. Respect it, never convert or preach.`,
+            `What they need: ${data.faithIntent}.`,
+            "Absolutely no drinks, mocktails, recipes, food rituals or kitchen ideas.",
+          ].join("\n")
+        : "",
       data.liked.length ? `They liked before: ${data.liked.join(", ")}.` : "",
       data.rejected.length
         ? `They rejected these, never repeat or echo them: ${data.rejected.join(", ")}.`
@@ -119,7 +131,11 @@ export const generateAdventures = createServerFn({ method: "POST" })
         adventures: out.adventures.slice(0, 5).map((a, i) => ({
           ...a,
           id: `ai-${Date.now()}-${i}`,
-          cat: data.cat && (cats as readonly string[]).includes(data.cat) ? (data.cat as (typeof cats)[number]) : a.cat,
+          cat: data.faithIntent
+            ? ("faith" as const)
+            : data.cat && (cats as readonly string[]).includes(data.cat)
+              ? (data.cat as (typeof cats)[number])
+              : a.cat,
         })),
         error: null,
       };

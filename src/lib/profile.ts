@@ -52,6 +52,7 @@ export type Profile = {
   social: "alone" | "people";
   mobility: "easy" | "active";
   spiritual: boolean;
+  tradition: string;
   triggers: string[];
   liked: string[];
   rejected: string[];
@@ -71,6 +72,7 @@ export const defaultProfile: Profile = {
   social: "alone",
   mobility: "easy",
   spiritual: true,
+  tradition: "",
   triggers: ["End of day", "Crowd"],
   liked: [],
   rejected: [],
