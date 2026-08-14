@@ -33,6 +33,7 @@ const Input = z.object({
   supportTone: z.string().nullable().default(null),
   faithTradition: z.string().nullable().default(null),
   faithIntent: z.string().nullable().default(null),
+  cause: z.string().nullable().default(null),
 });
 
 
@@ -45,9 +46,33 @@ const Schema = z.object({
       steps: z.array(z.string()),
       cat: z.enum(cats),
       minutes: z.number(),
+      quote: z.string().nullable(),
+      quoteSource: z.string().nullable(),
     }),
   ),
 });
+
+const sourceRule: Record<string, string> = {
+  Christian:
+    "Use the Bible (Psalms, Proverbs, Gospels, Epistles). Cite book chapter:verse.",
+  Catholic:
+    "Use the Bible, and occasionally a well-known saint or line of liturgy. Cite book chapter:verse, or the saint's name.",
+  Jewish:
+    "Use the Tanakh (Torah, Psalms, Proverbs) or Pirkei Avot. Cite the book and chapter:verse.",
+  Muslim:
+    "Use the Quran or a well-known authentic hadith. Cite surah:ayah, or the hadith collection.",
+  Buddhist:
+    "Use the Dhammapada or a well-known sutta. Cite the text and verse number.",
+  "Spiritual, not religious":
+    "No religious scripture. Use a short line of well-known poetry, nature writing or universal wisdom, with the author named. No God language.",
+  Other: "Do not include any quote. Set quote and quoteSource to null.",
+};
+
+const energyRule: Record<string, string> = {
+  low: "Low energy: still, seated or barely moving. Candle, breath prayer, journaling, gratitude list, listening.",
+  med: "Medium energy: a slow walk, sketching, tidying something for someone, a short errand of kindness.",
+  high: "High energy: hike, sunrise walk, camping prep, trail time, physical service or building something.",
+};
 
 const bodyRule: Record<string, string> = {
   seated: "Can be done sitting down. No standing, no stairs, no gear, no stamina needed.",
@@ -102,12 +127,22 @@ export const generateAdventures = createServerFn({ method: "POST" })
       data.supportTone ? `Tone they asked for: ${data.supportTone}. Match it.` : "",
       data.faithIntent
         ? [
-            "This is a spiritual request. Every idea must be faith or reflection based.",
+            "SPIRITUAL REQUEST. Every idea must be faith, reflection or service based.",
             `Faith background: ${data.faithTradition || "spiritual but not religious"}. Respect it, never convert or preach.`,
             `What they need: ${data.faithIntent}.`,
+            `Sacred text rule: ${sourceRule[data.faithTradition ?? ""] ?? sourceRule["Spiritual, not religious"]}`,
+            "Give ONE short passage per idea (max 25 words) in `quote`, and its exact source in `quoteSource`.",
+            "Only widely known, correctly attributed passages. If you are not certain of the wording or the citation, set quote and quoteSource to null. Never invent or paraphrase-and-cite.",
+            "The activity must MATCH the passage: stillness -> quiet reflection; creation -> walk, hike, sky-watching, camping; service -> volunteering or an act of kindness; making/hands -> painting, drawing, building, crafts.",
+            `Energy tier: ${energyRule[data.energy] ?? ""}`,
+            "Across the 5 ideas mix: one still/seated, one creative or arts-and-crafts, one outdoors or movement, one act of service, one free choice.",
+            data.cause
+              ? `A cause they care about: ${data.cause}. Point service and giving ideas at that cause specifically.`
+              : "If they have no stated cause, keep service ideas small and local (a neighbor, a shelter, a park).",
+            "Make them unique and interesting, never generic 'pray for 5 minutes' or 'read your Bible'. Concrete, vivid, doable right now.",
             "Absolutely no drinks, mocktails, recipes, food rituals or kitchen ideas.",
           ].join("\n")
-        : "",
+        : "For non-spiritual ideas, set quote and quoteSource to null.",
       data.liked.length ? `They liked before: ${data.liked.join(", ")}.` : "",
       data.rejected.length
         ? `They rejected these, never repeat or echo them: ${data.rejected.join(", ")}.`
@@ -130,6 +165,8 @@ export const generateAdventures = createServerFn({ method: "POST" })
       return {
         adventures: out.adventures.slice(0, 5).map((a, i) => ({
           ...a,
+          quote: a.quote ? a.quote.trim().slice(0, 180) : null,
+          quoteSource: a.quoteSource ? a.quoteSource.trim().slice(0, 60) : null,
           id: `ai-${Date.now()}-${i}`,
           cat: data.faithIntent
             ? ("faith" as const)

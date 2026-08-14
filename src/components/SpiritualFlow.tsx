@@ -75,7 +75,7 @@ export function SpiritualFlow({
 
   const ai = useQuery({
     enabled: ready && !!intent,
-    queryKey: ["faith", tradition, intent?.value, mins, batch],
+    queryKey: ["faith", tradition, intent?.value, mins, profile.energy, profile.body, profile.cause, batch],
     staleTime: 5 * 60 * 1000,
     retry: false,
     queryFn: () =>
@@ -100,6 +100,7 @@ export function SpiritualFlow({
           supportTone: "spiritual",
           faithTradition: tradition || "spiritual but not religious",
           faithIntent: intent?.value ?? null,
+          cause: profile.cause || null,
         },
       }),
   });
@@ -226,6 +227,19 @@ export function SpiritualFlow({
 
           {current ? (
             <>
+              {current.quote ? (
+                <figure className="mt-3 animate-fade-in rounded-2xl bg-surface-2 p-4">
+                  <blockquote className="text-sm leading-snug italic">
+                    “{current.quote}”
+                  </blockquote>
+                  {current.quoteSource ? (
+                    <figcaption className="mt-1.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+                      {current.quoteSource}
+                    </figcaption>
+                  ) : null}
+                </figure>
+              ) : null}
+
               <ol className="mt-3 grid gap-2">
                 {(current.steps?.length ? current.steps : [current.firstStep]).map(
                   (s, n) => (
