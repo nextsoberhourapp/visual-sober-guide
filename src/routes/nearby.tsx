@@ -11,6 +11,8 @@ import {
   Shuffle,
   Info,
   Check,
+  Sparkles,
+
 } from "lucide-react";
 import { ActionButton, Screen, SectionTitle, TopBar } from "@/components/visual";
 import { findNearby, type NearbyPlace } from "@/lib/nearby.functions";
@@ -21,7 +23,9 @@ import {
   markRejected,
   saveProfile,
   timeOptions,
+  whyLine,
   type Profile,
+
 } from "@/lib/profile";
 
 export const Route = createFileRoute("/nearby")({
@@ -224,6 +228,10 @@ function Nearby() {
                   ]
                     .filter(Boolean)
                     .join(" · ")}
+                </p>
+                <p className="mt-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-primary">
+                  <Sparkles className="size-3.5 shrink-0" />
+                  {whyLine(profile)}
                 </p>
                 {p.address && (
                   <p className="mt-1 text-xs text-muted-foreground">{p.address}</p>

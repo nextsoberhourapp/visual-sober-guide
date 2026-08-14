@@ -450,3 +450,37 @@ export type Adventure = {
   cat: Category;
   minutes: number;
 };
+
+/**
+ * Very short "Why you'll like this" chip built from the saved profile and triggers.
+ * Max three tags, no sentences — meant to be scanned, not read.
+ */
+export function whyLine(
+  p: Profile,
+  s?: {
+    minutes?: number;
+    energy?: Suggestion["energy"];
+    social?: Suggestion["social"];
+    cost?: Suggestion["cost"];
+    cat?: Category;
+  },
+): string {
+  const tags: string[] = [];
+  const mins = s?.minutes && s.minutes <= p.minutes ? s.minutes : p.minutes;
+  tags.push(`Fits ${mins} min`);
+
+  if (s?.cat && p.interests.includes(s.cat)) tags.push("Your kind of thing");
+  else if (p.body === "seated") tags.push("No standing needed");
+  else if (p.energy === "low") tags.push("Low energy ok");
+  else if (p.energy === "high") tags.push("Burns energy");
+
+  if (tags.length < 3) {
+    if (p.social === "alone") tags.push("Solo friendly");
+    else tags.push("Good with people");
+  }
+
+  const crowdTrigger = p.triggers.some((t) => /crowd|party|bar/i.test(t));
+  if (crowdTrigger && p.social === "alone") tags[tags.length - 1] = "Away from crowds";
+
+  return tags.slice(0, 3).join(" · ");
+}

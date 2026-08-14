@@ -33,6 +33,8 @@ import {
   rankedFor,
   saveProfile,
   timeOptions,
+  whyLine,
+
   type Category,
   type Profile,
 } from "@/lib/profile";
@@ -218,8 +220,13 @@ function Pick() {
               <p className="mt-0.5 text-xs text-muted-foreground">
                 {current.caption}
               </p>
+              <p className="mt-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-primary">
+                <Sparkles className="size-3.5 shrink-0" />
+                {whyLine(profile, k ? { cat: k } : undefined)}
+              </p>
             </div>
           </section>
+
 
           {current.firstStep && (
             <p className="mx-5 mt-3 rounded-2xl bg-surface p-4 text-sm">
