@@ -70,7 +70,7 @@ function Index() {
           height={768}
           className="absolute inset-0 size-full object-cover"
         />
-        <div className="absolute inset-0 scrim" />
+        <div className="absolute inset-0 scrim-warm" />
         <div className="absolute inset-x-0 bottom-0 p-5">
           <p className="text-xs font-semibold tracking-[0.18em] text-primary uppercase">
             Next Sober Hour

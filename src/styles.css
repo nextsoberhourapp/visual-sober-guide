@@ -154,6 +154,10 @@
   background-image: var(--scrim);
 }
 
+@utility scrim-warm {
+  background-image: var(--scrim-warm);
+}
+
 @utility grad-calm {
   background-image: var(--gradient-calm);
 }
