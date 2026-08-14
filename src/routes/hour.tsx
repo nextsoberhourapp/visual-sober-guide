@@ -67,18 +67,17 @@ function Hour() {
         />
         <div className="absolute inset-0 scrim" />
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <div className="absolute size-40 rounded-full grad-calm blur-2xl animate-breathe" />
           <p className="relative font-display text-5xl font-semibold tabular-nums">
             {mm}:{ss}
           </p>
           <p className="relative mt-1 text-xs text-muted-foreground">
-            You're {Math.round(pct * 100)}% through
+            Adventure in progress
           </p>
         </div>
       </section>
 
       <div className="pt-4">
-        <VoiceBar text="Breathe in for four. Out for six. This hour passes with you sober." />
+        <VoiceBar text="You're in it now. Stay with the next small move. This time passes with you sober." />
       </div>
 
       <div className="mt-4 px-5">
