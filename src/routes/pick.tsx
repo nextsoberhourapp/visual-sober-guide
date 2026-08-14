@@ -10,7 +10,9 @@ import {
   Car,
   Sparkles,
   Clock,
+  MapPin,
   ArrowLeft,
+
 } from "lucide-react";
 import { useRouter } from "@tanstack/react-router";
 import {
@@ -113,6 +115,7 @@ function Pick() {
       profile.social,
       profile.mobility,
       profile.spiritual,
+      profile.interests.join(","),
       profile.rejected.length,
       profile.liked.length,
     ],
@@ -130,6 +133,7 @@ function Pick() {
           mobility: profile.mobility,
           spiritual: profile.spiritual,
           triggers: profile.triggers,
+          interests: profile.interests,
           liked: profile.liked.slice(-8),
           rejected: profile.rejected.slice(-12),
           cat: k ?? null,
@@ -242,14 +246,33 @@ function Pick() {
             </ActionButton>
             <div className="grid grid-cols-2 gap-2.5">
               <ActionButton tone="quiet" icon={RefreshCw} onClick={showAnother}>
-                ANOTHER OPTION
+                SHOW ME ANOTHER
               </ActionButton>
+              <ActionButton
+                tone="warm"
+                icon={Shuffle}
+                onClick={() => {
+                  markRejected(current.id);
+                  setProfile(loadProfile());
+                  setI(0);
+                  setPage(0);
+                  setBatch((b) => b + 1);
+                  setChoosing(true);
+                }}
+              >
+                SURPRISE ME
+              </ActionButton>
+            </div>
+            <div className="grid grid-cols-2 gap-2.5">
               <ActionButton
                 tone="quiet"
                 icon={Clock}
                 onClick={() => setShowTime((v) => !v)}
               >
                 CHANGE TIME
+              </ActionButton>
+              <ActionButton tone="quiet" icon={ArrowLeft} onClick={goBack}>
+                BACK
               </ActionButton>
             </div>
             {showTime && (
@@ -270,24 +293,14 @@ function Pick() {
                 ))}
               </div>
             )}
-            <div className="grid grid-cols-2 gap-2.5">
-              <ActionButton tone="quiet" icon={ArrowLeft} onClick={goBack}>
-                BACK
-              </ActionButton>
-              <ActionButton
-                tone="warm"
-                icon={Shuffle}
-                onClick={() => {
-                  markRejected(current.id);
-                  setProfile(loadProfile());
-                  setI(0);
-                  setBatch((b) => b + 1);
-                  setChoosing(true);
-                }}
-              >
-                SOMETHING DIFFERENT
-              </ActionButton>
-            </div>
+            <Link
+              to="/nearby"
+              className="flex items-center gap-3 rounded-2xl bg-surface p-4 text-sm font-semibold"
+            >
+              <MapPin className="size-5 text-primary" />
+              Real places near me
+            </Link>
+
           </div>
 
           {options.length > 1 && (
