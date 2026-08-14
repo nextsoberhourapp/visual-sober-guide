@@ -21,6 +21,7 @@ import {
   Screen,
   SectionTitle,
   TopBar,
+  WhyChip,
 } from "@/components/visual";
 import { generateAdventures } from "@/lib/adventures.functions";
 import {
@@ -33,7 +34,7 @@ import {
   rankedFor,
   saveProfile,
   timeOptions,
-  whyLine,
+  whyTags,
 
   type Category,
   type Profile,
@@ -220,10 +221,7 @@ function Pick() {
               <p className="mt-0.5 text-xs text-muted-foreground">
                 {current.caption}
               </p>
-              <p className="mt-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-primary">
-                <Sparkles className="size-3.5 shrink-0" />
-                {whyLine(profile, k ? { cat: k } : undefined)}
-              </p>
+              <WhyChip tags={whyTags(profile, k ? { cat: k } : undefined)} />
             </div>
           </section>
 
