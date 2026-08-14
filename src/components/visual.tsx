@@ -59,10 +59,50 @@ export function SectionTitle({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex items-end justify-between px-5 pt-7 pb-3">
-      <h2 className="text-base font-semibold tracking-tight">{children}</h2>
+    <div className="flex items-end justify-between px-5 pt-8 pb-3">
+      <h2 className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
+        {children}
+      </h2>
       {action}
     </div>
+  );
+}
+
+/** Compact image row item: small thumbnail + title, for secondary destinations. */
+export function ListCard({
+  to,
+  search,
+  image,
+  title,
+  caption,
+}: {
+  to: string;
+  search?: Record<string, unknown>;
+  image: string;
+  title: string;
+  caption?: string;
+}) {
+  return (
+    <Link
+      to={to as never}
+      search={search as never}
+      className="flex items-center gap-3 rounded-2xl bg-surface p-2.5 transition-transform active:scale-[0.99]"
+    >
+      <img
+        src={image}
+        alt=""
+        loading="lazy"
+        className="size-14 shrink-0 rounded-xl object-cover"
+      />
+      <span className="min-w-0">
+        <span className="block truncate text-sm font-semibold">{title}</span>
+        {caption ? (
+          <span className="block truncate text-xs text-muted-foreground">
+            {caption}
+          </span>
+        ) : null}
+      </span>
+    </Link>
   );
 }
 
