@@ -67,17 +67,18 @@ function Support() {
 
       <SectionTitle>Your people</SectionTitle>
       <div className="grid gap-2.5 px-5">
-        {contacts.map((p) => (
+        {contacts.map((p, i) => (
           <div
             key={p.id}
             className="flex w-full items-center gap-3 rounded-2xl bg-surface p-3 text-left"
           >
             <img
-              src={story}
+              src={avatars[i % avatars.length]}
               alt=""
               loading="lazy"
               className="size-11 rounded-full object-cover"
             />
+
             <div className="flex-1">
               <p className="text-sm font-semibold">{p.name}</p>
               <p className="text-xs text-muted-foreground">
