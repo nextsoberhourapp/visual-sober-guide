@@ -5,8 +5,12 @@ import { defaultProfile, loadProfile, smsHref, telHref, type Contact } from "@/l
 
 import support from "@/assets/support.jpg";
 import leave from "@/assets/leave.jpg";
-import story from "@/assets/story.jpg";
+import avatar1 from "@/assets/avatar1.jpg";
+import avatar2 from "@/assets/avatar2.jpg";
+import avatar3 from "@/assets/avatar3.jpg";
 import faith from "@/assets/faith.jpg";
+
+const avatars = [avatar1, avatar2, avatar3];
 import {
   ActionButton,
   IconTile,
