@@ -33,6 +33,7 @@ const Input = z.object({
   supportTone: z.string().nullable().default(null),
   faithTradition: z.string().nullable().default(null),
   faithIntent: z.string().nullable().default(null),
+  cause: z.string().nullable().default(null),
 });
 
 
@@ -45,9 +46,33 @@ const Schema = z.object({
       steps: z.array(z.string()),
       cat: z.enum(cats),
       minutes: z.number(),
+      quote: z.string().nullable(),
+      quoteSource: z.string().nullable(),
     }),
   ),
 });
+
+const sourceRule: Record<string, string> = {
+  Christian:
+    "Use the Bible (Psalms, Proverbs, Gospels, Epistles). Cite book chapter:verse.",
+  Catholic:
+    "Use the Bible, and occasionally a well-known saint or line of liturgy. Cite book chapter:verse, or the saint's name.",
+  Jewish:
+    "Use the Tanakh (Torah, Psalms, Proverbs) or Pirkei Avot. Cite the book and chapter:verse.",
+  Muslim:
+    "Use the Quran or a well-known authentic hadith. Cite surah:ayah, or the hadith collection.",
+  Buddhist:
+    "Use the Dhammapada or a well-known sutta. Cite the text and verse number.",
+  "Spiritual, not religious":
+    "No religious scripture. Use a short line of well-known poetry, nature writing or universal wisdom, with the author named. No God language.",
+  Other: "Do not include any quote. Set quote and quoteSource to null.",
+};
+
+const energyRule: Record<string, string> = {
+  low: "Low energy: still, seated or barely moving. Candle, breath prayer, journaling, gratitude list, listening.",
+  med: "Medium energy: a slow walk, sketching, tidying something for someone, a short errand of kindness.",
+  high: "High energy: hike, sunrise walk, camping prep, trail time, physical service or building something.",
+};
 
 const bodyRule: Record<string, string> = {
   seated: "Can be done sitting down. No standing, no stairs, no gear, no stamina needed.",
