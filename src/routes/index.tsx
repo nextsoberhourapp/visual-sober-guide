@@ -103,6 +103,7 @@ function Index() {
           caption="Steady me now"
           icon={Anchor}
           tall
+          scrimClass="scrim-warm"
         />
         <div className="grid gap-3">
           <PhotoCard
@@ -110,12 +111,14 @@ function Index() {
             image={leave}
             title="I need to leave"
             icon={DoorOpen}
+            scrimClass="scrim-warm"
           />
           <PhotoCard
             to="/myself"
             image={myself}
             title="I can handle this"
             icon={HandHeart}
+            scrimClass="scrim-warm"
           />
         </div>
       </div>
