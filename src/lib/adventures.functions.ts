@@ -90,6 +90,12 @@ export const generateAdventures = createServerFn({ method: "POST" })
       data.triggers.length ? `Common triggers, avoid these settings: ${data.triggers.join(", ")}.` : "",
       data.interests.length ? `Things they are into: ${data.interests.join(", ")}. Lean into these.` : "",
       data.cat ? `They chose this kind of thing: ${data.cat}. Stay in that lane.` : "",
+      data.place ? `Where they are right now: ${data.place}. Ideas must work in that exact place.` : "",
+      data.urge ? `How strong the urge is: ${data.urge}. Stronger urge means simpler, faster, more absorbing ideas.` : "",
+      data.alcoholNear
+        ? `Alcohol proximity: ${data.alcoholNear}. If it is close or offered, prefer ideas that move them away from it.`
+        : "",
+      data.supportTone ? `Tone they asked for: ${data.supportTone}. Match it.` : "",
       data.liked.length ? `They liked before: ${data.liked.join(", ")}.` : "",
       data.rejected.length
         ? `They rejected these, never repeat or echo them: ${data.rejected.join(", ")}.`
