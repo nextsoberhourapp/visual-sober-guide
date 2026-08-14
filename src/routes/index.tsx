@@ -127,7 +127,7 @@ function Index() {
             {minutes.map((m) => (
               <Link
                 key={m}
-                to="/hour"
+                to="/moment"
                 search={{ m }}
                 className={
                   m === 15
