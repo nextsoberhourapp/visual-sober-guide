@@ -363,13 +363,18 @@ function Pick() {
               >
                 Your picks
               </SectionTitle>
-              <div className="grid grid-cols-3 gap-3 px-5">
+              <div key={`page-${page}-${batch}`} className="grid grid-cols-3 gap-3 px-5">
                 {options.map((c, n) => (
                   <button
                     key={c.id}
                     type="button"
                     onClick={() => setI(page * 3 + n)}
-                    className="relative overflow-hidden rounded-2xl text-left"
+                    style={{ animationDelay: `${n * 70}ms` }}
+                    className={
+                      page * 3 + n === i % Math.max(cards.length, 1)
+                        ? "relative animate-rise-in overflow-hidden rounded-2xl text-left ring-2 ring-primary transition-transform duration-300 active:scale-95"
+                        : "relative animate-rise-in overflow-hidden rounded-2xl text-left opacity-80 transition-transform duration-300 active:scale-95"
+                    }
                   >
                     <img
                       src={c.image}
