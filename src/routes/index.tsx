@@ -60,7 +60,7 @@ export const Route = createFileRoute("/")({
         content: "Tap a picture. Start your hour. Stay steady.",
       },
     ],
-    links: [{ rel: "preload", as: "image", href: hero, fetchpriority: "high" }],
+    links: [{ rel: "preload", as: "image", href: hero, fetchPriority: "high" }],
   }),
 
   component: Index,
