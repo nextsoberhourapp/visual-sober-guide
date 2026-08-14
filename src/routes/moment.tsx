@@ -477,8 +477,8 @@ function Question({
               onClick={() => onPick(o)}
               className={
                 o.alert
-                  ? "flex flex-col items-start gap-3 rounded-2xl bg-destructive/15 p-4 text-left transition-transform active:scale-95"
-                  : "flex flex-col items-start gap-3 rounded-2xl bg-surface p-4 text-left transition-transform active:scale-95"
+                  ? "flex flex-col items-start gap-3 rounded-2xl bg-destructive/15 p-4 text-left transition-transform duration-200 active:scale-[0.99]"
+                  : "flex flex-col items-start gap-3 rounded-2xl bg-surface p-4 text-left transition-transform duration-200 active:scale-[0.99]"
               }
             >
               <Icon
