@@ -2,7 +2,17 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
-import { Check, RefreshCw, Shuffle, LifeBuoy, Car, Sparkles } from "lucide-react";
+import {
+  Check,
+  RefreshCw,
+  Shuffle,
+  LifeBuoy,
+  Car,
+  Sparkles,
+  Clock,
+  ArrowLeft,
+} from "lucide-react";
+import { useRouter } from "@tanstack/react-router";
 import {
   ActionButton,
   PhotoCard,
@@ -19,6 +29,8 @@ import {
   markLiked,
   markRejected,
   rankedFor,
+  saveProfile,
+  timeOptions,
   type Category,
   type Profile,
 } from "@/lib/profile";
@@ -65,6 +77,9 @@ type Card = {
 function Pick() {
   const { k } = Route.useSearch();
   const navigate = useNavigate();
+  const router = useRouter();
+  const [page, setPage] = useState(0);
+  const [showTime, setShowTime] = useState(false);
   const [profile, setProfile] = useState<Profile>(defaultProfile);
   const [ready, setReady] = useState(false);
   const [i, setI] = useState(0);
@@ -78,6 +93,7 @@ function Pick() {
 
   useEffect(() => {
     setI(0);
+    setPage(0);
     setChoosing(false);
   }, [k]);
 
@@ -144,13 +160,34 @@ function Pick() {
   const others = cats.filter((c) => c !== k).slice(0, 3);
 
   const showAnother = () => {
-    const next = i + 1;
+    if (!cards.length) return;
+    const next = (i + 1) % cards.length;
     setI(next);
-    if (ai.data?.adventures?.length && next >= ai.data.adventures.length) {
-      setBatch((b) => b + 1);
-      setI(0);
-    }
+    setPage(Math.floor(next / 3));
   };
+
+  const moreOptions = () => {
+    const pages = Math.max(1, Math.ceil(cards.length / 3));
+    const next = (page + 1) % pages;
+    setPage(next);
+    if (next === 0) setBatch((b) => b + 1);
+  };
+
+  const pickTime = (t: number) => {
+    const next = { ...profile, minutes: t };
+    setProfile(next);
+    saveProfile(next);
+  };
+
+  const goBack = () => {
+    if (typeof window !== "undefined" && window.history.length > 1) {
+      router.history.back();
+      return;
+    }
+    navigate({ to: "/" });
+  };
+
+  const options = cards.slice(page * 3, page * 3 + 3);
 
   return (
     <Screen>
@@ -205,7 +242,37 @@ function Pick() {
             </ActionButton>
             <div className="grid grid-cols-2 gap-2.5">
               <ActionButton tone="quiet" icon={RefreshCw} onClick={showAnother}>
-                SHOW ME ANOTHER
+                ANOTHER OPTION
+              </ActionButton>
+              <ActionButton
+                tone="quiet"
+                icon={Clock}
+                onClick={() => setShowTime((v) => !v)}
+              >
+                CHANGE TIME
+              </ActionButton>
+            </div>
+            {showTime && (
+              <div className="flex flex-wrap gap-2">
+                {timeOptions.map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => pickTime(t)}
+                    className={
+                      t === profile.minutes
+                        ? "rounded-full grad-calm px-4 py-2 text-xs font-semibold text-primary-foreground"
+                        : "rounded-full bg-surface-2 px-4 py-2 text-xs font-semibold text-foreground"
+                    }
+                  >
+                    {t} min
+                  </button>
+                ))}
+              </div>
+            )}
+            <div className="grid grid-cols-2 gap-2.5">
+              <ActionButton tone="quiet" icon={ArrowLeft} onClick={goBack}>
+                BACK
               </ActionButton>
               <ActionButton
                 tone="warm"
@@ -222,6 +289,45 @@ function Pick() {
               </ActionButton>
             </div>
           </div>
+
+          {options.length > 1 && (
+            <>
+              <SectionTitle
+                action={
+                  <button
+                    type="button"
+                    onClick={moreOptions}
+                    className="text-xs font-semibold tracking-wide text-primary uppercase"
+                  >
+                    More options
+                  </button>
+                }
+              >
+                Your picks
+              </SectionTitle>
+              <div className="grid grid-cols-3 gap-3 px-5">
+                {options.map((c, n) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => setI(page * 3 + n)}
+                    className="relative overflow-hidden rounded-2xl text-left"
+                  >
+                    <img
+                      src={c.image}
+                      alt=""
+                      loading="lazy"
+                      className="aspect-square w-full object-cover"
+                    />
+                    <div className="absolute inset-0 scrim" />
+                    <span className="absolute inset-x-0 bottom-0 line-clamp-2 p-2 text-[11px] font-semibold">
+                      {c.title}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
         </>
       ) : (
         <p className="px-5 text-sm text-muted-foreground">
