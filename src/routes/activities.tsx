@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Footprints, Dumbbell, Film, Utensils, Music, Sparkles } from "lucide-react";
+import { Footprints, Dumbbell, Film, Utensils, Music, Sparkles, PawPrint } from "lucide-react";
 import activities from "@/assets/activities.jpg";
+import animalsImg from "@/assets/animals.jpg";
 import mocktails from "@/assets/mocktails.jpg";
 import gameday from "@/assets/gameday.jpg";
 import faith from "@/assets/faith.jpg";
@@ -68,6 +69,7 @@ function Activities() {
         <PhotoCard to="/mocktails" image={mocktails} title="Cook or eat" icon={Utensils} />
         <PhotoCard to="/pick" search={{ k: "outside" }} image={activities} title="Get outside" icon={Sparkles} />
         <PhotoCard to="/pick" search={{ k: "creative" }} image={art} title="Make something" icon={Music} />
+        <PhotoCard to="/animals" image={animalsImg} title="Animal lovers" icon={PawPrint} />
         <PhotoCard to="/pick" search={{ k: "move" }} image={myself} title="Gym" icon={Dumbbell} />
       </div>
 
