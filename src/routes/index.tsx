@@ -177,9 +177,7 @@ function Index() {
           </span>
         </Link>
       </div>
-    </Screen>
-  );
-}
+
       <div className="px-5 pt-3">
         <Link
           to="/guide"
@@ -189,4 +187,8 @@ function Index() {
           <span className="text-xs text-muted-foreground">App guide</span>
         </Link>
       </div>
+    </Screen>
+  );
+}
+
 
