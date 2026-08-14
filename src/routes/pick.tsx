@@ -222,7 +222,7 @@ function Pick() {
               </p>
               <p className="mt-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-primary">
                 <Sparkles className="size-3.5 shrink-0" />
-                {whyLine(profile, { cat: k })}
+                {whyLine(profile, k ? { cat: k } : undefined)}
               </p>
             </div>
           </section>
