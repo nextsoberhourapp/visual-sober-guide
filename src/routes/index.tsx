@@ -16,17 +16,17 @@ import {
   Flame,
   PawPrint,
 } from "lucide-react";
-import hero from "@/assets/hero.jpg";
-import stay from "@/assets/stay.jpg";
-import leave from "@/assets/leave.jpg";
-import myself from "@/assets/myself.jpg";
-import gameday from "@/assets/gameday.jpg";
-import faith from "@/assets/faith.jpg";
-import mocktails from "@/assets/mocktails.jpg";
-import activities from "@/assets/activities.jpg";
-import triggers from "@/assets/triggers.jpg";
-import progress from "@/assets/progress.jpg";
-import story from "@/assets/story.jpg";
+import hero from "@/assets/home/hero-home.jpg";
+import stay from "@/assets/home/stay-home.jpg";
+import leave from "@/assets/home/leave-home.jpg";
+import myself from "@/assets/home/myself-home.jpg";
+import gameday from "@/assets/home/gameday-home.jpg";
+import faith from "@/assets/home/faith-home.jpg";
+import mocktails from "@/assets/home/mocktails-home.jpg";
+import activities from "@/assets/home/activities-home.jpg";
+import triggers from "@/assets/home/triggers-home.jpg";
+import progress from "@/assets/home/progress-home.jpg";
+import story from "@/assets/home/story-home.jpg";
 import dating from "@/assets/dating.jpg";
 import flexImg from "@/assets/flex.jpg";
 import animalsImg from "@/assets/animals.jpg";
