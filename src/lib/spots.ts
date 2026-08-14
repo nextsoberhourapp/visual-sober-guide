@@ -1,12 +1,12 @@
 export type SavedSpot = {
   id: string;
   name: string;
-  photo?: string;
-  address?: string;
-  phone?: string;
-  mapsUri?: string;
-  website?: string;
-  description?: string;
+  photo?: string | null;
+  address?: string | null;
+  phone?: string | null;
+  mapsUri?: string | null;
+  website?: string | null;
+  description?: string | null;
 };
 
 const SPOT_KEY = "nsh.savedSpots";
