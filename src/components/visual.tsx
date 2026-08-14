@@ -1,7 +1,23 @@
 import { Link, useRouter } from "@tanstack/react-router";
-import { ArrowLeft, ChevronDown, type LucideIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import {
+  ArrowLeft,
+  ChevronDown,
+  Clock,
+  ShieldCheck,
+  Users,
+  Zap,
+  type LucideIcon,
+} from "lucide-react";
+import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import type { WhyTag } from "@/lib/profile";
+
+const whyIcons: Record<WhyTag["kind"], LucideIcon> = {
+  time: Clock,
+  trigger: ShieldCheck,
+  energy: Zap,
+  social: Users,
+};
 
 export function Screen({ children }: { children: ReactNode }) {
   return (
@@ -245,5 +261,39 @@ export function MoreOptions({
       </summary>
       <div className="pt-3">{children}</div>
     </details>
+  );
+}
+
+/** Tappable "why you'll like this" chip: shows one icon tag at a time, tap to cycle. */
+export function WhyChip({ tags }: { tags: WhyTag[] }) {
+  const [n, setN] = useState(0);
+  if (!tags.length) return null;
+  const tag = tags[n % tags.length]!;
+  const Icon = whyIcons[tag.kind];
+  return (
+    <button
+      type="button"
+      aria-label="Why you'll like this"
+      onClick={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setN((v) => v + 1);
+      }}
+      className="mt-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-primary"
+    >
+      <Icon className="size-3.5 shrink-0" />
+      {tag.label}
+      <span className="flex gap-1 pl-1">
+        {tags.map((t, i) => (
+          <span
+            key={t.kind}
+            className={cn(
+              "size-1 rounded-full",
+              i === n % tags.length ? "bg-primary" : "bg-primary/30",
+            )}
+          />
+        ))}
+      </span>
+    </button>
   );
 }

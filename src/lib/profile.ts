@@ -451,11 +451,16 @@ export type Adventure = {
   minutes: number;
 };
 
+export type WhyTag = {
+  kind: "time" | "trigger" | "energy" | "social";
+  label: string;
+};
+
 /**
- * Very short "Why you'll like this" chip built from the saved profile and triggers.
- * Max three tags, no sentences — meant to be scanned, not read.
+ * 2-3 tiny "Why you'll like this" tags from the saved profile and triggers.
+ * Icon + two or three words each — meant to be scanned, not read.
  */
-export function whyLine(
+export function whyTags(
   p: Profile,
   s?: {
     minutes?: number;
@@ -464,23 +469,40 @@ export function whyLine(
     cost?: Suggestion["cost"];
     cat?: Category;
   },
-): string {
-  const tags: string[] = [];
+): WhyTag[] {
+  const tags: WhyTag[] = [];
   const mins = s?.minutes && s.minutes <= p.minutes ? s.minutes : p.minutes;
-  tags.push(`Fits ${mins} min`);
+  tags.push({ kind: "time", label: `Fits ${mins} min` });
 
-  if (s?.cat && p.interests.includes(s.cat)) tags.push("Your kind of thing");
-  else if (p.body === "seated") tags.push("No standing needed");
-  else if (p.energy === "low") tags.push("Low energy ok");
-  else if (p.energy === "high") tags.push("Burns energy");
+  if (s?.cat && p.interests.includes(s.cat))
+    tags.push({ kind: "energy", label: "Your kind of thing" });
+  else if (p.body === "seated")
+    tags.push({ kind: "energy", label: "No standing needed" });
+  else if (p.energy === "low")
+    tags.push({ kind: "energy", label: "Low energy ok" });
+  else if (p.energy === "high")
+    tags.push({ kind: "energy", label: "Burns energy" });
+  else tags.push({ kind: "energy", label: "Easy pace" });
 
-  if (tags.length < 3) {
-    if (p.social === "alone") tags.push("Solo friendly");
-    else tags.push("Good with people");
-  }
+  const trigger = p.triggers.find((t) => /crowd|party|bar/i.test(t));
+  if (trigger) tags.push({ kind: "trigger", label: `Skips ${trigger.toLowerCase()}` });
+  else if (p.triggers.length)
+    tags.push({ kind: "trigger", label: "Trigger safe" });
 
-  const crowdTrigger = p.triggers.some((t) => /crowd|party|bar/i.test(t));
-  if (crowdTrigger && p.social === "alone") tags[tags.length - 1] = "Away from crowds";
+  tags.push({
+    kind: "social",
+    label: p.social === "alone" ? "Solo friendly" : "Good with people",
+  });
 
-  return tags.slice(0, 3).join(" · ");
+  return tags.slice(0, 3);
+}
+
+/** Same tags as one scannable line. */
+export function whyLine(
+  p: Profile,
+  s?: Parameters<typeof whyTags>[1],
+): string {
+  return whyTags(p, s)
+    .map((t) => t.label)
+    .join(" \u00b7 ");
 }

@@ -11,10 +11,15 @@ import {
   Shuffle,
   Info,
   Check,
-  Sparkles,
 
 } from "lucide-react";
-import { ActionButton, Screen, SectionTitle, TopBar } from "@/components/visual";
+import {
+  ActionButton,
+  Screen,
+  SectionTitle,
+  TopBar,
+  WhyChip,
+} from "@/components/visual";
 import { findNearby, type NearbyPlace } from "@/lib/nearby.functions";
 import {
   defaultProfile,
@@ -23,7 +28,7 @@ import {
   markRejected,
   saveProfile,
   timeOptions,
-  whyLine,
+  whyTags,
   type Profile,
 
 } from "@/lib/profile";
@@ -229,10 +234,7 @@ function Nearby() {
                     .filter(Boolean)
                     .join(" · ")}
                 </p>
-                <p className="mt-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-primary">
-                  <Sparkles className="size-3.5 shrink-0" />
-                  {whyLine(profile)}
-                </p>
+                <WhyChip tags={whyTags(profile)} />
                 {p.address && (
                   <p className="mt-1 text-xs text-muted-foreground">{p.address}</p>
                 )}
