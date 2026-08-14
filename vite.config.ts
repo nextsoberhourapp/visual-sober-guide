@@ -5,11 +5,41 @@
 //     React/TanStack dedupe, error logger plugins, and sandbox detection (port/host/strictPort).
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { imagetools } from "vite-imagetools";
+
+/**
+ * Every image import is converted to a right-sized WebP at build time.
+ * Avatars and small tiles get tiny variants; heroes get a larger one.
+ * Explicit query params in an import always win.
+ */
+function widthFor(pathname: string): number {
+  if (/avatar\d*\.(jpe?g|png)$/i.test(pathname)) return 160;
+  if (/(hero|home\/)/i.test(pathname)) return 900;
+  return 640;
+}
 
 export default defineConfig({
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },
+  },
+  vite: {
+    plugins: [
+      imagetools({
+        defaultDirectives: (url) => {
+          if (!/\.(jpe?g|png)$/i.test(url.pathname)) return new URLSearchParams();
+          if (url.searchParams.has("format") || url.searchParams.has("w")) {
+            return new URLSearchParams();
+          }
+          return new URLSearchParams({
+            format: "webp",
+            quality: "72",
+            w: String(widthFor(url.pathname)),
+avif: "",
+          });
+        },
+      }),
+    ],
   },
 });
