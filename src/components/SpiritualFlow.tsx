@@ -1,0 +1,297 @@
+import { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { useQuery } from "@tanstack/react-query";
+import {
+  Check,
+  Church,
+  Compass,
+  HandHeart,
+  HeartHandshake,
+  RefreshCw,
+  Sparkles,
+  Star,
+  Sun,
+  Moon,
+  Feather,
+  BookOpen,
+  type LucideIcon,
+} from "lucide-react";
+import { ActionButton } from "@/components/visual";
+import { generateAdventures } from "@/lib/adventures.functions";
+import { defaultProfile, loadProfile, saveProfile, type Profile } from "@/lib/profile";
+import encourageImg from "@/assets/faith/encourage.jpg";
+import prayImg from "@/assets/faith/pray.jpg";
+import guidanceImg from "@/assets/faith/guidance.jpg";
+import serveImg from "@/assets/faith/serve.jpg";
+
+const traditions: { value: string; label: string; icon: LucideIcon }[] = [
+  { value: "Christian", label: "Christian", icon: Church },
+  { value: "Catholic", label: "Catholic", icon: BookOpen },
+  { value: "Jewish", label: "Jewish", icon: Star },
+  { value: "Muslim", label: "Muslim", icon: Moon },
+  { value: "Buddhist", label: "Buddhist", icon: Feather },
+  { value: "Spiritual, not religious", label: "Spiritual", icon: Sun },
+];
+
+type Intent = {
+  value: string;
+  label: string;
+  icon: LucideIcon;
+  image: string;
+};
+
+const intents: Intent[] = [
+  { value: "encouragement", label: "Encourage me", icon: HeartHandshake, image: encourageImg },
+  { value: "prayer or reflection", label: "Pray or reflect", icon: HandHeart, image: prayImg },
+  { value: "spiritual guidance", label: "Spiritual guidance", icon: Compass, image: guidanceImg },
+  { value: "a faith-based activity", label: "Faith-based activity", icon: Sparkles, image: serveImg },
+];
+
+export function SpiritualFlow({
+  minutes,
+  onContinue,
+}: {
+  minutes?: number;
+  onContinue: (mins: number) => void;
+}) {
+  const navigate = useNavigate();
+  const [profile, setProfile] = useState<Profile>(defaultProfile);
+  const [ready, setReady] = useState(false);
+  const [tradition, setTradition] = useState<string>("");
+  const [intent, setIntent] = useState<Intent | null>(null);
+  const [batch, setBatch] = useState(0);
+  const [i, setI] = useState(0);
+
+  useEffect(() => {
+    const p = loadProfile();
+    setProfile(p);
+    setTradition(p.tradition ?? "");
+    setReady(true);
+  }, []);
+
+  const mins = minutes ?? profile.minutes;
+  const askAi = useServerFn(generateAdventures);
+
+  const ai = useQuery({
+    enabled: ready && !!intent,
+    queryKey: ["faith", tradition, intent?.value, mins, batch],
+    staleTime: 5 * 60 * 1000,
+    retry: false,
+    queryFn: () =>
+      askAi({
+        data: {
+          mood: profile.mood,
+          energy: profile.energy,
+          body: profile.body,
+          minutes: mins,
+          budget: profile.budget,
+          social: profile.social,
+          mobility: profile.mobility,
+          spiritual: true,
+          triggers: profile.triggers,
+          interests: profile.interests,
+          liked: profile.liked.slice(-8),
+          rejected: profile.rejected.slice(-12),
+          cat: "faith",
+          place: null,
+          urge: null,
+          alcoholNear: null,
+          supportTone: "spiritual",
+          faithTradition: tradition || "spiritual but not religious",
+          faithIntent: intent?.value ?? null,
+        },
+      }),
+  });
+
+  const items = useMemo(() => ai.data?.adventures ?? [], [ai.data]);
+  const current = items.length ? items[i % items.length]! : undefined;
+
+  const chooseTradition = (t: string) => {
+    setTradition(t);
+    const next = { ...loadProfile(), tradition: t, spiritual: true };
+    setProfile(next);
+    saveProfile(next);
+  };
+
+  if (!tradition) {
+    return (
+      <div className="animate-fade-in px-4">
+        <h1 className="text-2xl leading-tight font-semibold">
+          What's your faith background?
+        </h1>
+        <p className="mt-1.5 text-sm text-muted-foreground">
+          One tap. We keep it respectful.
+        </p>
+        <div className="mt-5 grid grid-cols-2 gap-2.5">
+          {traditions.map((t) => {
+            const Icon = t.icon;
+            return (
+              <button
+                key={t.value}
+                type="button"
+                onClick={() => chooseTradition(t.value)}
+                className="flex min-h-[5.5rem] flex-col items-start justify-center gap-2.5 rounded-2xl bg-surface p-4 text-left transition-transform active:scale-95"
+              >
+                <Icon className="size-6 text-primary" />
+                <span className="text-sm font-semibold">{t.label}</span>
+              </button>
+            );
+          })}
+          <button
+            type="button"
+            onClick={() => chooseTradition("Other")}
+            className="col-span-2 min-h-12 rounded-2xl bg-surface-2 py-3.5 text-sm font-semibold"
+          >
+            Other / prefer not to say
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="animate-fade-in px-4">
+      <div className="flex items-center justify-between">
+        <p className="text-[11px] font-semibold tracking-[0.18em] text-primary uppercase">
+          {tradition}
+        </p>
+        <button
+          type="button"
+          onClick={() => {
+            setTradition("");
+            setIntent(null);
+          }}
+          className="min-h-11 px-2 text-xs font-semibold text-muted-foreground underline"
+        >
+          Change
+        </button>
+      </div>
+
+      <div className="mt-2 grid grid-cols-2 gap-2.5">
+        {intents.map((o) => {
+          const Icon = o.icon;
+          const on = intent?.value === o.value;
+          return (
+            <button
+              key={o.value}
+              type="button"
+              onClick={() => {
+                setIntent(o);
+                setI(0);
+              }}
+              className={
+                on
+                  ? "relative flex min-h-[5.5rem] flex-col items-start justify-center gap-2.5 overflow-hidden rounded-2xl bg-surface p-4 text-left ring-2 ring-primary transition-transform active:scale-95"
+                  : "relative flex min-h-[5.5rem] flex-col items-start justify-center gap-2.5 overflow-hidden rounded-2xl bg-surface p-4 text-left transition-transform active:scale-95"
+              }
+            >
+              <Icon className={on ? "size-6 text-primary" : "size-6 text-muted-foreground"} />
+              <span className="text-sm font-semibold">{o.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {intent && (
+        <div className="mt-4 animate-fade-in">
+          <section className="relative overflow-hidden rounded-3xl">
+            <img
+              src={intent.image}
+              alt=""
+              loading="lazy"
+              width={1024}
+              height={768}
+              className="h-52 w-full object-cover"
+            />
+            <div className="absolute inset-0 scrim-warm" />
+            {ai.isFetching && (
+              <span className="absolute top-3 right-3 flex items-center gap-1.5 rounded-full bg-background/60 px-3 py-1.5 text-[11px] font-semibold backdrop-blur-sm">
+                <Sparkles className="size-3.5 animate-pulse text-primary" />
+                Finding something quiet
+              </span>
+            )}
+            <div className="absolute inset-x-0 bottom-0 p-4">
+              <p className="text-[11px] font-semibold tracking-[0.18em] text-primary uppercase">
+                Your {mins} min
+              </p>
+              <h2 className="mt-1 text-2xl leading-tight font-semibold">
+                {current?.title ?? "Finding something quiet…"}
+              </h2>
+              {current?.why ? (
+                <p className="mt-1 text-xs text-muted-foreground">{current.why}</p>
+              ) : null}
+            </div>
+          </section>
+
+          {current ? (
+            <>
+              <ol className="mt-3 grid gap-2">
+                {(current.steps?.length ? current.steps : [current.firstStep]).map(
+                  (s, n) => (
+                    <li
+                      key={`${current.title}-${n}`}
+                      className="flex animate-fade-in items-center gap-3 rounded-2xl bg-surface p-3"
+                      style={{ animationDelay: `${n * 90}ms` }}
+                    >
+                      <span className="relative flex size-9 shrink-0 items-center justify-center rounded-full grad-calm text-sm font-semibold text-primary-foreground">
+                        {n === 0 && (
+                          <span className="absolute inset-0 animate-breathe rounded-full bg-primary/40" />
+                        )}
+                        <span className="relative">{n + 1}</span>
+                      </span>
+                      <span className="text-sm leading-snug">{s}</span>
+                    </li>
+                  ),
+                )}
+              </ol>
+
+              <div className="mt-3 flex flex-wrap gap-2">
+                <span className="rounded-full bg-surface-2 px-3 py-1.5 text-[11px] font-medium text-muted-foreground">
+                  {current.minutes || mins} min
+                </span>
+                <span className="rounded-full bg-surface-2 px-3 py-1.5 text-[11px] font-medium text-muted-foreground">
+                  {tradition}
+                </span>
+                <span className="rounded-full bg-surface-2 px-3 py-1.5 text-[11px] font-medium text-muted-foreground">
+                  {intent.label}
+                </span>
+              </div>
+
+              <div className="mt-4 grid gap-2.5">
+                <ActionButton icon={Check} onClick={() => onContinue(mins)}>
+                  CONTINUE TO MY PLAN
+                </ActionButton>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <ActionButton
+                    tone="quiet"
+                    icon={RefreshCw}
+                    onClick={() => {
+                      if (items.length > 1) setI((n) => n + 1);
+                      else setBatch((b) => b + 1);
+                    }}
+                  >
+                    SHOW ME ANOTHER
+                  </ActionButton>
+                  <ActionButton
+                    tone="quiet"
+                    icon={HeartHandshake}
+                    onClick={() => navigate({ to: "/support" })}
+                  >
+                    CALL A MENTOR
+                  </ActionButton>
+                </div>
+              </div>
+            </>
+          ) : (
+            !ai.isFetching && (
+              <p className="mt-3 text-sm text-muted-foreground">
+                Nothing came through. Tap Show me another.
+              </p>
+            )
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
