@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, Check, CupSoda, RefreshCw, Sparkles, Wand2 } from "lucide-react";
+import { ArrowLeft, Check, CupSoda, Heart, RefreshCw, Sparkles, Wand2 } from "lucide-react";
 import mocktails from "@/assets/mocktails.jpg";
 import {
   ActionButton,
@@ -14,6 +14,10 @@ import {
   buildDrink,
   drinks,
   finishes,
+  drinkKey,
+  isFavoriteDrink,
+  loadFavoriteDrinks,
+  toggleFavoriteDrink,
   freshAdds,
   loadDrinkTrigger,
   saveDrinkTrigger,
@@ -52,10 +56,14 @@ function Mocktails() {
   const [base, setBase] = useState<string | null>(null);
   const [fresh, setFresh] = useState<string | null>(null);
   const [finish, setFinish] = useState<string | null>(null);
+  const [favs, setFavs] = useState<Drink[]>([]);
 
   useEffect(() => {
     setTrigger(loadDrinkTrigger());
+    setFavs(loadFavoriteDrinks());
   }, []);
+
+  const toggleFav = (d: Drink) => setFavs(toggleFavoriteDrink(d));
 
   const list = useMemo(() => (trigger ? simpleDrinks : drinks), [trigger]);
   const pages = Math.max(1, Math.ceil(list.length / 3));
@@ -101,6 +109,13 @@ function Mocktails() {
           <div className="mt-4 grid gap-2.5 px-5">
             <ActionButton icon={Check} onClick={tryThis}>
               TRY THIS
+            </ActionButton>
+            <ActionButton
+              tone="quiet"
+              icon={Heart}
+              onClick={() => toggleFav(server)}
+            >
+              {isFavoriteDrink(server, favs) ? "SAVED" : "SAVE THIS DRINK"}
             </ActionButton>
             <ActionButton tone="quiet" icon={ArrowLeft} onClick={goBack}>
               BACK
@@ -149,6 +164,13 @@ function Mocktails() {
                 >
                   SHOW THE SERVER
                 </ActionButton>
+                <ActionButton
+                  tone="quiet"
+                  icon={Heart}
+                  onClick={() => toggleFav(custom)}
+                >
+                  {isFavoriteDrink(custom, favs) ? "SAVED" : "SAVE THIS DRINK"}
+                </ActionButton>
               </>
             )}
             <ActionButton tone="quiet" icon={ArrowLeft} onClick={goBack}>
@@ -166,6 +188,26 @@ function Mocktails() {
               className="h-56 w-full object-cover"
             />
             <div className="absolute inset-0 scrim" />
+            {current && (
+              <button
+                type="button"
+                aria-label={
+                  isFavoriteDrink(current, favs)
+                    ? "Remove from saved drinks"
+                    : "Save this drink"
+                }
+                onClick={() => toggleFav(current)}
+                className="absolute top-3 right-3 rounded-full bg-surface/80 p-2.5 backdrop-blur"
+              >
+                <Heart
+                  className={
+                    isFavoriteDrink(current, favs)
+                      ? "size-5 fill-primary text-primary"
+                      : "size-5 text-foreground"
+                  }
+                />
+              </button>
+            )}
             <div className="absolute inset-x-0 bottom-0 p-4">
               <p className="text-xl font-semibold">{current?.name}</p>
               <p className="mt-0.5 text-xs text-muted-foreground">
@@ -195,6 +237,33 @@ function Mocktails() {
               </button>
             ))}
           </div>
+
+          {favs.length > 0 && (
+            <>
+              <SectionTitle>Saved drinks</SectionTitle>
+              <div className="flex gap-3 overflow-x-auto px-5 pb-1">
+                {favs.map((d) => (
+                  <button
+                    key={drinkKey(d)}
+                    type="button"
+                    onClick={() => setServer(d)}
+                    className="relative w-32 shrink-0 overflow-hidden rounded-2xl text-left"
+                  >
+                    <img
+                      src={d.image}
+                      alt=""
+                      loading="lazy"
+                      className="aspect-square w-full object-cover"
+                    />
+                    <div className="absolute inset-0 scrim" />
+                    <span className="absolute inset-x-0 bottom-0 line-clamp-2 p-2 text-[11px] font-semibold">
+                      {d.name}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
 
           <div className="mt-4 grid gap-2.5 px-5">
             <ActionButton icon={Check} onClick={tryThis}>
