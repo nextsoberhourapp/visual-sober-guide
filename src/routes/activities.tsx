@@ -9,6 +9,8 @@ import support from "@/assets/support.jpg";
 import myself from "@/assets/myself.jpg";
 import bowling from "@/assets/bowling.jpg";
 import art from "@/assets/art.jpg";
+import gymImg from "@/assets/gym.jpg";
+import outsideImg from "@/assets/outside.jpg";
 import {
   ImageRow,
   LinkButton,
@@ -67,10 +69,10 @@ function Activities() {
         <PhotoCard to="/pick" search={{ k: "move" }} image={myself} title="Get moving" icon={Footprints} />
         <PhotoCard to="/pick" search={{ k: "gameday" }} image={gameday} title="Watch something" icon={Film} />
         <PhotoCard to="/mocktails" image={mocktails} title="Cook or eat" icon={Utensils} />
-        <PhotoCard to="/pick" search={{ k: "outside" }} image={activities} title="Get outside" icon={Sparkles} />
+        <PhotoCard to="/pick" search={{ k: "outside" }} image={outsideImg} title="Get outside" icon={Sparkles} />
         <PhotoCard to="/pick" search={{ k: "creative" }} image={art} title="Make something" icon={Music} />
         <PhotoCard to="/animals" image={animalsImg} title="Animal lovers" icon={PawPrint} />
-        <PhotoCard to="/pick" search={{ k: "move" }} image={myself} title="Gym" icon={Dumbbell} />
+        <PhotoCard to="/pick" search={{ k: "move" }} image={gymImg} title="Gym" icon={Dumbbell} />
       </div>
 
       <MoreOptions>
