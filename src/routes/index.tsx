@@ -14,6 +14,7 @@ import {
   Mic,
   Heart,
   Flame,
+  PawPrint,
 } from "lucide-react";
 import hero from "@/assets/hero.jpg";
 import stay from "@/assets/stay.jpg";
@@ -28,6 +29,7 @@ import progress from "@/assets/progress.jpg";
 import story from "@/assets/story.jpg";
 import dating from "@/assets/dating.jpg";
 import flexImg from "@/assets/flex.jpg";
+import animalsImg from "@/assets/animals.jpg";
 import {
   PhotoCard,
   IconTile,
@@ -130,6 +132,7 @@ function Index() {
         <div className="grid grid-cols-2 gap-3">
           <PhotoCard to="/confidence" image={dating} title="Dating & confidence" icon={Heart} />
           <PhotoCard to="/flex" image={flexImg} title="Sober flex" icon={Flame} />
+          <PhotoCard to="/animals" image={animalsImg} title="Animal lovers" icon={PawPrint} />
         </div>
       </MoreOptions>
 
