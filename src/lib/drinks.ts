@@ -240,3 +240,69 @@ export function saveDrinkTrigger(v: boolean) {
     /* ignore */
   }
 }
+
+/* ---------------- Saved favorites ---------------- */
+
+const FAV_KEY = "nsh.drinkFavorites";
+
+const imageBank: Record<string, string> = {
+  mocktails,
+  hero,
+  activities,
+};
+
+function imageKey(src: string) {
+  const found = Object.keys(imageBank).find((k) => imageBank[k] === src);
+  return found ?? "mocktails";
+}
+
+type StoredDrink = Omit<Drink, "image"> & { img: string };
+
+export function loadFavoriteDrinks(): Drink[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(FAV_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as StoredDrink[];
+    if (!Array.isArray(parsed)) return [];
+    return parsed.map(({ img, ...d }) => ({
+      ...d,
+      image: imageBank[img] ?? mocktails,
+    }));
+  } catch {
+    return [];
+  }
+}
+
+function persist(list: Drink[]) {
+  if (typeof window === "undefined") return;
+  try {
+    const stored: StoredDrink[] = list.map(({ image, ...d }) => ({
+      ...d,
+      img: imageKey(image),
+    }));
+    window.localStorage.setItem(FAV_KEY, JSON.stringify(stored));
+  } catch {
+    /* ignore */
+  }
+}
+
+/** Stable id so a rebuilt custom drink matches an already saved one. */
+export function drinkKey(d: Drink) {
+  return d.id === "custom" ? `custom:${d.build.toLowerCase()}` : d.id;
+}
+
+export function isFavoriteDrink(d: Drink, favs: Drink[]) {
+  return favs.some((f) => drinkKey(f) === drinkKey(d));
+}
+
+/** Adds or removes the drink and returns the new list. */
+export function toggleFavoriteDrink(d: Drink): Drink[] {
+  const favs = loadFavoriteDrinks();
+  const key = drinkKey(d);
+  const next = favs.some((f) => drinkKey(f) === key)
+    ? favs.filter((f) => drinkKey(f) !== key)
+    : [{ ...d, id: key }, ...favs];
+  persist(next);
+  return next;
+}
