@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { Send, Sparkles, LifeBuoy, Car } from "lucide-react";
+import { Send, Sparkles, LifeBuoy, Car, Volume2 } from "lucide-react";
 import companion from "@/assets/companion.jpg";
 import { LinkButton, Screen, SectionTitle, TopBar } from "@/components/visual";
 import { VoiceBar } from "@/components/VoiceBar";
+import { useVoice } from "@/lib/voice";
 import {
   defaultProfile,
   loadProfile,
