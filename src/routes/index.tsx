@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
-  Anchor,
   DoorOpen,
   HandHeart,
   Trophy,
@@ -24,7 +23,6 @@ import {
   Users,
 } from "lucide-react";
 import hero from "@/assets/home/hero-home.jpg";
-import stay from "@/assets/home/stay-home.jpg";
 import leave from "@/assets/home/leave-home.jpg";
 import myselfHome from "@/assets/home/myself-home.jpg";
 import gameday from "@/assets/home/gameday-home.jpg";
