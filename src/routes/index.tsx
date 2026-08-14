@@ -107,7 +107,7 @@ function Index() {
       </div>
 
       {/* 2. Right now */}
-      <section className="relative mx-5 mt-3 h-[52svh] min-h-72 overflow-hidden rounded-3xl">
+      <section className="relative mx-5 mt-3 h-[52svh] min-h-72 overflow-hidden rounded-3xl ring-2 ring-destructive/40 ring-offset-2 ring-offset-background">
         <img
           src={hero}
           alt="Adult holding an alcohol-free drink at sunset"
@@ -129,44 +129,37 @@ function Index() {
                 key={m}
                 to="/hour"
                 search={{ m }}
-                className="flex-1 rounded-2xl bg-background/60 py-3 text-center backdrop-blur-md transition-transform active:scale-95"
+                className={
+                  m === 15
+                    ? "flex-1 rounded-2xl bg-destructive py-3 text-center text-destructive-foreground shadow-lg shadow-destructive/20 transition-transform active:scale-95"
+                    : "flex-1 rounded-2xl bg-background/60 py-3 text-center text-foreground backdrop-blur-md transition-transform active:scale-95"
+                }
               >
                 <span className="block text-xl font-semibold">{m}</span>
-                <span className="text-[11px] text-muted-foreground">min</span>
+                <span className={m === 15 ? "text-[11px] text-destructive-foreground/80" : "text-[11px] text-muted-foreground"}>min</span>
               </Link>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 3. Stay / before I go in / leave */}
-      <SectionTitle>Help me stay sober</SectionTitle>
+      {/* 3. Before I go in / leave */}
+      <SectionTitle>Quick options</SectionTitle>
       <div className="grid grid-cols-2 gap-3 px-5">
         <PhotoCard
-          to="/hour"
-          image={stay}
-          title="Help me stay sober"
-          caption="Steady me now"
-          icon={Anchor}
-          tall
+          to="/blueprint"
+          image={blueprintImg}
+          title="Before I go in"
+          icon={BookOpen}
           scrimClass="scrim-warm"
         />
-        <div className="grid gap-3">
-          <PhotoCard
-            to="/blueprint"
-            image={blueprintImg}
-            title="Before I go in"
-            icon={BookOpen}
-            scrimClass="scrim-warm"
-          />
-          <PhotoCard
-            to="/leave"
-            image={leave}
-            title="I need to leave"
-            icon={DoorOpen}
-            scrimClass="scrim-warm"
-          />
-        </div>
+        <PhotoCard
+          to="/leave"
+          image={leave}
+          title="I need to leave"
+          icon={DoorOpen}
+          scrimClass="scrim-warm"
+        />
       </div>
 
       <MoreOptions>
