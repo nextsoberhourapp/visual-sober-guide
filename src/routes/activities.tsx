@@ -88,11 +88,24 @@ function Activities() {
       <SectionTitle>Picked for you</SectionTitle>
       <ImageRow
         items={[
-          { image: activities, title: "Evening walk", caption: "Your usual 8pm dip", to: "/pick", search: { k: "outside" } },
+          { image: outsideImg, title: "Evening walk", caption: "Your usual 8pm dip", to: "/pick", search: { k: "outside" } },
           { image: bowling, title: "Bowling league", caption: "Friday nights", to: "/pick", search: { k: "social" } },
           { image: faith, title: "Quiet time", caption: "Sunday mornings", to: "/pick", search: { k: "faith" } },
         ]}
       />
+
+      <SectionTitle>More to try</SectionTitle>
+      <ImageRow
+        items={[
+          { image: gymImg, title: "Lift for 20", caption: "20 min", to: "/pick", search: { k: "move" } },
+          { image: dogpark, title: "Dog park loop", caption: "30 min", to: "/animals" },
+          { image: catcafe, title: "Cat cafe visit", caption: "45 min", to: "/animals" },
+          { image: mocktails, title: "Cold and fizzy", caption: "10 min", to: "/mocktails" },
+          { image: gameday, title: "Catch the game", caption: "60 min", to: "/gameday" },
+          { image: flex, title: "Log a sober win", caption: "5 min", to: "/flex" },
+        ]}
+      />
+
 
       <div className="px-5 pt-6">
         <LinkButton to="/pick" icon={Sparkles}>
