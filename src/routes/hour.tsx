@@ -114,8 +114,8 @@ function Hour() {
       </div>
 
       <div className="mt-5 grid gap-2.5 px-5">
-        <LinkButton to="/pick" search={{ k: "quiet" }} icon={Wind}>
-          Breathe with me
+        <LinkButton to="/moment" icon={Compass}>
+          New adventure
         </LinkButton>
         <div className="grid grid-cols-2 gap-2.5">
           <LinkButton to="/companion" tone="warm" icon={Mic}>
