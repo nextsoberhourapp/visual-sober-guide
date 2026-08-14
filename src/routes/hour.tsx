@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Mic, MessageCircle, Bell, Wind, Sparkles } from "lucide-react";
 import companion from "@/assets/companion.jpg";
@@ -14,10 +14,13 @@ import {
   TopBar,
 } from "@/components/visual";
 import { VoiceBar } from "@/components/VoiceBar";
+import { timeOptions } from "@/lib/profile";
 
 export const Route = createFileRoute("/hour")({
   validateSearch: (search: Record<string, unknown>) => ({
-    m: [15, 30, 60].includes(Number(search["m"])) ? Number(search["m"]) : 60,
+    m: (timeOptions as readonly number[]).includes(Number(search["m"]))
+      ? Number(search["m"])
+      : 60,
   }),
   head: () => ({
     meta: [
@@ -36,18 +39,18 @@ export const Route = createFileRoute("/hour")({
 
 function Hour() {
   const { m } = Route.useSearch();
-  const [left, setLeft] = useState(m * 60);
+  const navigate = useNavigate();
+  // Elapsed time is kept when the user changes the length, so progress is never lost.
+  const [elapsed, setElapsed] = useState(0);
 
   useEffect(() => {
-    setLeft(m * 60);
-  }, [m]);
-
-  useEffect(() => {
-    const id = setInterval(() => setLeft((s) => (s > 0 ? s - 1 : 0)), 1000);
+    const id = setInterval(() => setElapsed((s) => s + 1), 1000);
     return () => clearInterval(id);
   }, []);
 
-  const pct = 1 - left / (m * 60);
+  const total = m * 60;
+  const left = Math.max(0, total - elapsed);
+  const pct = Math.min(1, elapsed / total);
   const mm = String(Math.floor(left / 60)).padStart(2, "0");
   const ss = String(left % 60).padStart(2, "0");
 
@@ -84,6 +87,30 @@ function Hour() {
             className="h-full grad-calm transition-all duration-1000"
             style={{ width: `${pct * 100}%` }}
           />
+        </div>
+      </div>
+
+      <div className="mt-4 px-5">
+        <p className="text-[11px] font-semibold tracking-[0.18em] text-muted-foreground uppercase">
+          Change time
+        </p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {timeOptions.map((t) => (
+            <button
+              key={t}
+              type="button"
+              onClick={() =>
+                navigate({ to: "/hour", search: { m: t }, replace: true })
+              }
+              className={
+                t === m
+                  ? "rounded-full grad-calm px-4 py-2 text-xs font-semibold text-primary-foreground"
+                  : "rounded-full bg-surface-2 px-4 py-2 text-xs font-semibold text-foreground"
+              }
+            >
+              {t} min
+            </button>
+          ))}
         </div>
       </div>
 
