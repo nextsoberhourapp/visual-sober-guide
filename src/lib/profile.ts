@@ -47,7 +47,7 @@ export type Profile = {
   mood: "low" | "steady" | "wired";
   energy: "low" | "med" | "high";
   body: Body;
-  minutes: 15 | 30 | 60;
+  minutes: number;
   budget: "free" | "cheap";
   social: "alone" | "people";
   mobility: "easy" | "active";
@@ -57,6 +57,8 @@ export type Profile = {
   rejected: string[];
   contacts: Contact[];
 };
+
+export const timeOptions = [5, 10, 15, 20, 30, 60] as const;
 
 export const defaultProfile: Profile = {
   name: "Alex",
