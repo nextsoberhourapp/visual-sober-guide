@@ -169,7 +169,21 @@ function Profile() {
           ]}
           onPick={(spiritual) => update({ spiritual })}
         />
+        <div className="px-5">
+          <p className="text-[11px] font-semibold tracking-[0.18em] text-muted-foreground uppercase">
+            A cause you care about
+          </p>
+          <input
+            type="text"
+            value={p.cause ?? ""}
+            placeholder="Animal shelter, food bank, kids…"
+            aria-label="A cause you care about"
+            onChange={(e) => update({ cause: e.target.value })}
+            className="mt-2 w-full rounded-xl bg-surface-2 px-3 py-2 text-sm outline-none placeholder:text-muted-foreground"
+          />
+        </div>
       </div>
+
 
 
       <SectionTitle>Trusted contacts</SectionTitle>
