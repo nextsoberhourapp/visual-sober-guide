@@ -397,7 +397,7 @@ function Moment() {
                     key={t}
                     type="button"
                     onClick={() => answer({ minutes: t })}
-                    className="rounded-2xl bg-surface py-5 text-center transition-transform active:scale-95"
+                    className="rounded-2xl bg-surface py-5 text-center transition-transform duration-200 active:scale-[0.99]"
                   >
                     <span className="block text-xl font-semibold">{t}</span>
                     <span className="text-[11px] text-muted-foreground">min</span>
