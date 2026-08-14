@@ -165,6 +165,8 @@ export const generateAdventures = createServerFn({ method: "POST" })
       return {
         adventures: out.adventures.slice(0, 5).map((a, i) => ({
           ...a,
+          quote: a.quote ? a.quote.trim().slice(0, 180) : null,
+          quoteSource: a.quoteSource ? a.quoteSource.trim().slice(0, 60) : null,
           id: `ai-${Date.now()}-${i}`,
           cat: data.faithIntent
             ? ("faith" as const)
