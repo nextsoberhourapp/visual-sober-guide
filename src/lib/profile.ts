@@ -41,6 +41,8 @@ export type Contact = {
   phone: string;
 };
 
+export type VoiceName = "Calm" | "Warm" | "Steady";
+
 export type Profile = {
   name: string;
   interests: Category[];
@@ -57,6 +59,8 @@ export type Profile = {
   liked: string[];
   rejected: string[];
   contacts: Contact[];
+  voice: VoiceName;
+  autoplay: boolean;
 };
 
 export const timeOptions = [5, 10, 15, 20, 30, 60] as const;
@@ -81,6 +85,8 @@ export const defaultProfile: Profile = {
     { id: "c2", name: "Coach Mike", role: "Sponsor", phone: "" },
     { id: "c3", name: "Pastor Ruiz", role: "Faith", phone: "" },
   ],
+  voice: "Calm",
+  autoplay: true,
 };
 
 export function saveContacts(contacts: Contact[]) {
