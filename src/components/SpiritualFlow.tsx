@@ -180,11 +180,11 @@ export function SpiritualFlow({
                 setIntent(o);
                 setI(0);
               }}
-              className={
+                className={
                 on
-                  ? "relative flex min-h-[5.5rem] flex-col items-start justify-center gap-2.5 overflow-hidden rounded-2xl bg-surface p-4 text-left ring-2 ring-primary transition-transform active:scale-95"
-                  : "relative flex min-h-[5.5rem] flex-col items-start justify-center gap-2.5 overflow-hidden rounded-2xl bg-surface p-4 text-left transition-transform active:scale-95"
-              }
+                  ? "relative flex min-h-[5.5rem] flex-col items-start justify-center gap-2.5 overflow-hidden rounded-2xl bg-surface p-4 text-left ring-2 ring-primary transition-transform duration-200 active:scale-[0.99]"
+                  : "relative flex min-h-[5.5rem] flex-col items-start justify-center gap-2.5 overflow-hidden rounded-2xl bg-surface p-4 text-left transition-transform duration-200 active:scale-[0.99]"
+                }
             >
               <Icon className={on ? "size-6 text-primary" : "size-6 text-muted-foreground"} />
               <span className="text-sm font-semibold">{o.label}</span>
