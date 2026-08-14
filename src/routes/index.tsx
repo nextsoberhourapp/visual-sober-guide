@@ -207,7 +207,6 @@ function Index() {
       <MoreOptions>
         <div className="grid grid-cols-2 gap-3">
           <PhotoCard to="/confidence" image={dating} title="Dating & confidence" icon={Heart} scrimClass="scrim-warm" />
-          <PhotoCard to="/flex" image={flexImg} title="Sober flex" icon={Flame} scrimClass="scrim-warm" />
           <PhotoCard to="/animals" image={animalsImg} title="Animal lovers" icon={PawPrint} scrimClass="scrim-warm" />
         </div>
       </MoreOptions>
