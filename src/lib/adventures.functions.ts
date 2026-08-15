@@ -33,6 +33,7 @@ const Input = z.object({
   supportTone: z.string().nullable().default(null),
   faithTradition: z.string().nullable().default(null),
   faithIntent: z.string().nullable().default(null),
+  readingStyle: z.string().nullable().default(null),
   cause: z.string().nullable().default(null),
 });
 
@@ -66,6 +67,16 @@ const sourceRule: Record<string, string> = {
   "Spiritual, not religious":
     "No religious scripture. Use a short line of well-known poetry, nature writing or universal wisdom, with the author named. No God language.",
   Other: "Do not include any quote. Set quote and quoteSource to null.",
+};
+
+const readingRule: Record<string, string> = {
+  verse: "Reading style: ONE short verse or line only (max 20 words). No commentary beyond the single `why` line.",
+  story:
+    "Reading style: use a widely known story or parable from their tradition. Name it in quoteSource and compress it to one or two clear lines.",
+  plain:
+    "Reading style: plain modern everyday language. Avoid thee/thou and archaic phrasing; still cite the source accurately.",
+  poetic:
+    "Reading style: lyrical, contemplative lines (psalms, poetry, imagery). Keep it short and beautiful, still correctly attributed.",
 };
 
 const energyRule: Record<string, string> = {
@@ -134,6 +145,7 @@ export const generateAdventures = createServerFn({ method: "POST" })
             "Give ONE short passage per idea (max 25 words) in `quote`, and its exact source in `quoteSource`.",
             "Only widely known, correctly attributed passages. If you are not certain of the wording or the citation, set quote and quoteSource to null. Never invent or paraphrase-and-cite.",
             "The activity must MATCH the passage: stillness -> quiet reflection; creation -> walk, hike, sky-watching, camping; service -> volunteering or an act of kindness; making/hands -> painting, drawing, building, crafts.",
+            `Reading style: ${readingRule[data.readingStyle ?? ""] ?? readingRule["verse"]}`,
             `Energy tier: ${energyRule[data.energy] ?? ""}`,
             "Across the 5 ideas mix: one still/seated, one creative or arts-and-crafts, one outdoors or movement, one act of service, one free choice.",
             data.cause
