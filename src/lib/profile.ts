@@ -41,6 +41,15 @@ export type Contact = {
   phone: string;
 };
 
+export type ReadingStyle = "verse" | "story" | "plain" | "poetic";
+
+export const readingStyles: { v: ReadingStyle; l: string; hint: string }[] = [
+  { v: "verse", l: "Short verse", hint: "One short verse or line, nothing more." },
+  { v: "story", l: "Story or parable", hint: "A well-known story or parable, told in one or two lines." },
+  { v: "plain", l: "Plain meaning", hint: "Everyday plain-language wording, no archaic phrasing." },
+  { v: "poetic", l: "Poetic", hint: "Lyrical, contemplative wording; poetry or psalm-like lines." },
+];
+
 export type VoiceName = "Calm" | "Warm" | "Steady";
 
 export type Profile = {
@@ -55,6 +64,7 @@ export type Profile = {
   mobility: "easy" | "active";
   spiritual: boolean;
   tradition: string;
+  readingStyle: ReadingStyle;
   cause: string;
   triggers: string[];
   liked: string[];
@@ -78,6 +88,7 @@ export const defaultProfile: Profile = {
   mobility: "easy",
   spiritual: true,
   tradition: "",
+  readingStyle: "verse",
   cause: "",
   triggers: ["End of day", "Crowd"],
   liked: [],
