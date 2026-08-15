@@ -4,6 +4,7 @@ import {
   defaultProfile,
   loadProfile,
   saveProfile,
+  readingStyles,
   type Profile as ProfileData,
 } from "@/lib/profile";
 import { Bell, Church, Trophy, CupSoda, Mic, Crown, Map, Heart, PhoneCall } from "lucide-react";
@@ -168,6 +169,12 @@ function Profile() {
             { v: false, l: "Off" },
           ]}
           onPick={(spiritual) => update({ spiritual })}
+        />
+        <Chips
+          label="SCRIPTURE READING STYLE"
+          value={p.readingStyle}
+          options={readingStyles.map((r) => ({ v: r.v, l: r.l }))}
+          onPick={(readingStyle) => update({ readingStyle })}
         />
         <div className="px-5">
           <p className="text-[11px] font-semibold tracking-[0.18em] text-muted-foreground uppercase">
