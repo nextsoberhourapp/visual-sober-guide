@@ -34,6 +34,7 @@ const Input = z.object({
   faithTradition: z.string().nullable().default(null),
   faithIntent: z.string().nullable().default(null),
   readingStyle: z.string().nullable().default(null),
+  faithMoment: z.string().nullable().default(null),
   cause: z.string().nullable().default(null),
 });
 
@@ -107,6 +108,7 @@ export const generateAdventures = createServerFn({ method: "POST" })
       ? pickScriptureCandidates({
           tradition: data.faithTradition,
           intent: data.faithIntent,
+          moment: data.faithMoment,
           energy: data.energy,
           readingStyle: data.readingStyle,
         })
@@ -151,6 +153,9 @@ export const generateAdventures = createServerFn({ method: "POST" })
             "SPIRITUAL REQUEST. Every idea must be faith, reflection or service based.",
             `Faith background: ${data.faithTradition || "spiritual but not religious"}. Respect it, never convert or preach.`,
             `What they need: ${data.faithIntent}.`,
+            data.faithMoment
+              ? `RIGHT NOW they feel: ${data.faithMoment}. Speak to that exact feeling in the \`why\` line, and make the activity meet it (craving -> absorbing and physical enough to break the pull; anxiety -> slow and grounding; loneliness -> connection or service; anger -> release then calm; celebration -> joyful, expressive, shared).`
+              : "",
             `Sacred text rule: ${sourceRule[data.faithTradition ?? ""] ?? sourceRule["Spiritual, not religious"]}`,
             candidates.length
               ? [

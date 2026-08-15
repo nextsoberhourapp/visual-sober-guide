@@ -604,6 +604,15 @@ export const intentThemes: Record<string, ScriptureTheme[]> = {
   "a faith-based activity": ["creation", "making", "serving", "gratitude"],
 };
 
+/** The moment the user is in right now -> themes that meet it. */
+export const momentThemes: Record<string, ScriptureTheme[]> = {
+  craving: ["steady", "courage", "still", "startagain"],
+  anxiety: ["still", "steady", "notalone", "hope"],
+  loneliness: ["notalone", "serving", "hope"],
+  anger: ["still", "steady", "serving"],
+  celebration: ["gratitude", "creation", "making", "serving"],
+};
+
 export type ScriptureCandidate = { text: string; source: string };
 
 /**
@@ -614,6 +623,7 @@ export type ScriptureCandidate = { text: string; source: string };
 export function pickScriptureCandidates(opts: {
   tradition: string | null;
   intent: string | null;
+  moment?: string | null;
   energy: string;
   readingStyle?: string | null;
   limit?: number;
@@ -625,6 +635,7 @@ export function pickScriptureCandidates(opts: {
   if (!pool.length) return [];
 
   const themes = intentThemes[opts.intent ?? ""] ?? [];
+  const nowThemes = momentThemes[opts.moment ?? ""] ?? [];
   const energy = (["low", "med", "high"] as const).includes(
     opts.energy as ScriptureEnergy,
   )
@@ -635,6 +646,7 @@ export function pickScriptureCandidates(opts: {
     .map((s) => {
       let score = 0;
       if (themes.some((t) => s.themes.includes(t))) score += 2;
+      if (nowThemes.some((t) => s.themes.includes(t))) score += 4;
       if (s.energy.includes(energy)) score += 2;
       if (opts.readingStyle === "story" && s.narrative) score += 3;
       return { s, score: score + Math.random() };

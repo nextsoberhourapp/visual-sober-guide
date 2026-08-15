@@ -15,6 +15,11 @@ import {
   Moon,
   Feather,
   BookOpen,
+  Flame,
+  Waves,
+  UserRound,
+  Zap,
+  PartyPopper,
   type LucideIcon,
 } from "lucide-react";
 import { ActionButton } from "@/components/visual";
@@ -39,6 +44,14 @@ const traditions: { value: string; label: string; icon: LucideIcon }[] = [
   { value: "Muslim", label: "Muslim", icon: Moon },
   { value: "Buddhist", label: "Buddhist", icon: Feather },
   { value: "Spiritual, not religious", label: "Spiritual", icon: Sun },
+];
+
+const moments: { value: string; label: string; icon: LucideIcon }[] = [
+  { value: "craving", label: "Craving", icon: Flame },
+  { value: "anxiety", label: "Anxious", icon: Waves },
+  { value: "loneliness", label: "Lonely", icon: UserRound },
+  { value: "anger", label: "Angry", icon: Zap },
+  { value: "celebration", label: "Celebrating", icon: PartyPopper },
 ];
 
 type Intent = {
@@ -67,6 +80,7 @@ export function SpiritualFlow({
   const [ready, setReady] = useState(false);
   const [tradition, setTradition] = useState<string>("");
   const [intent, setIntent] = useState<Intent | null>(null);
+  const [moment, setMoment] = useState<string>("");
   const [readingStyle, setReadingStyle] = useState<ReadingStyle>("verse");
   const [batch, setBatch] = useState(0);
   const [i, setI] = useState(0);
@@ -84,7 +98,7 @@ export function SpiritualFlow({
 
   const ai = useQuery({
     enabled: ready && !!intent,
-    queryKey: ["faith", tradition, intent?.value, mins, profile.energy, profile.body, profile.cause, readingStyle, batch],
+    queryKey: ["faith", tradition, intent?.value, mins, profile.energy, profile.body, profile.cause, readingStyle, moment, batch],
     staleTime: 5 * 60 * 1000,
     retry: false,
     queryFn: () =>
@@ -110,6 +124,7 @@ export function SpiritualFlow({
           faithTradition: tradition || "spiritual but not religious",
           faithIntent: intent?.value ?? null,
           readingStyle,
+          faithMoment: moment || null,
           cause: profile.cause || null,
         },
       }),
@@ -184,6 +199,35 @@ export function SpiritualFlow({
         >
           Change
         </button>
+      </div>
+
+      <p className="mt-3 text-[11px] font-semibold tracking-[0.18em] text-muted-foreground uppercase">
+        Where you are right now
+      </p>
+      <div className="mt-2 -mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+        {moments.map((m) => {
+          const Icon = m.icon;
+          const on = moment === m.value;
+          return (
+            <button
+              key={m.value}
+              type="button"
+              aria-pressed={on}
+              onClick={() => {
+                setMoment(on ? "" : m.value);
+                setI(0);
+              }}
+              className={
+                on
+                  ? "flex shrink-0 items-center gap-1.5 rounded-full bg-primary px-3.5 py-2 text-[11px] font-semibold text-primary-foreground"
+                  : "flex shrink-0 items-center gap-1.5 rounded-full bg-surface px-3.5 py-2 text-[11px] font-semibold text-muted-foreground"
+              }
+            >
+              <Icon className="size-3.5" />
+              {m.label}
+            </button>
+          );
+        })}
       </div>
 
       <div className="mt-2 -mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
