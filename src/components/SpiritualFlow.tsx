@@ -19,7 +19,14 @@ import {
 } from "lucide-react";
 import { ActionButton } from "@/components/visual";
 import { generateAdventures } from "@/lib/adventures.functions";
-import { defaultProfile, loadProfile, saveProfile, type Profile } from "@/lib/profile";
+import {
+  defaultProfile,
+  loadProfile,
+  readingStyles,
+  saveProfile,
+  type Profile,
+  type ReadingStyle,
+} from "@/lib/profile";
 import encourageImg from "@/assets/faith/encourage.jpg";
 import prayImg from "@/assets/faith/pray.jpg";
 import guidanceImg from "@/assets/faith/guidance.jpg";
@@ -60,6 +67,7 @@ export function SpiritualFlow({
   const [ready, setReady] = useState(false);
   const [tradition, setTradition] = useState<string>("");
   const [intent, setIntent] = useState<Intent | null>(null);
+  const [readingStyle, setReadingStyle] = useState<ReadingStyle>("verse");
   const [batch, setBatch] = useState(0);
   const [i, setI] = useState(0);
 
@@ -67,6 +75,7 @@ export function SpiritualFlow({
     const p = loadProfile();
     setProfile(p);
     setTradition(p.tradition ?? "");
+    setReadingStyle(p.readingStyle ?? "verse");
     setReady(true);
   }, []);
 
@@ -75,7 +84,7 @@ export function SpiritualFlow({
 
   const ai = useQuery({
     enabled: ready && !!intent,
-    queryKey: ["faith", tradition, intent?.value, mins, profile.energy, profile.body, profile.cause, batch],
+    queryKey: ["faith", tradition, intent?.value, mins, profile.energy, profile.body, profile.cause, readingStyle, batch],
     staleTime: 5 * 60 * 1000,
     retry: false,
     queryFn: () =>
@@ -100,6 +109,7 @@ export function SpiritualFlow({
           supportTone: "spiritual",
           faithTradition: tradition || "spiritual but not religious",
           faithIntent: intent?.value ?? null,
+          readingStyle,
           cause: profile.cause || null,
         },
       }),
@@ -107,6 +117,13 @@ export function SpiritualFlow({
 
   const items = useMemo(() => ai.data?.adventures ?? [], [ai.data]);
   const current = items.length ? items[i % items.length]! : undefined;
+
+  const chooseReading = (r: ReadingStyle) => {
+    setReadingStyle(r);
+    const next = { ...loadProfile(), readingStyle: r };
+    setProfile(next);
+    saveProfile(next);
+  };
 
   const chooseTradition = (t: string) => {
     setTradition(t);
@@ -167,6 +184,24 @@ export function SpiritualFlow({
         >
           Change
         </button>
+      </div>
+
+      <div className="mt-2 -mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+        {readingStyles.map((r) => (
+          <button
+            key={r.v}
+            type="button"
+            aria-pressed={readingStyle === r.v}
+            onClick={() => chooseReading(r.v)}
+            className={
+              readingStyle === r.v
+                ? "shrink-0 rounded-full bg-primary px-3.5 py-2 text-[11px] font-semibold text-primary-foreground"
+                : "shrink-0 rounded-full bg-surface-2 px-3.5 py-2 text-[11px] font-semibold text-muted-foreground"
+            }
+          >
+            {r.l}
+          </button>
+        ))}
       </div>
 
       <div className="mt-2 grid grid-cols-2 gap-2.5">
