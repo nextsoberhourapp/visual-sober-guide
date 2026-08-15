@@ -102,6 +102,16 @@ export const generateAdventures = createServerFn({ method: "POST" })
       structuredOutputs: true,
     });
 
+    const { pickScriptureCandidates, findScriptureBySource } = await import("./scriptures");
+    const candidates = data.faithIntent
+      ? pickScriptureCandidates({
+          tradition: data.faithTradition,
+          intent: data.faithIntent,
+          energy: data.energy,
+          readingStyle: data.readingStyle,
+        })
+      : [];
+
     const system = [
       "You invent small real-world adventures for an adult who wants to get through the next",
       "few minutes without drinking alcohol. It is happening right now, in the moment of temptation.",
@@ -142,8 +152,15 @@ export const generateAdventures = createServerFn({ method: "POST" })
             `Faith background: ${data.faithTradition || "spiritual but not religious"}. Respect it, never convert or preach.`,
             `What they need: ${data.faithIntent}.`,
             `Sacred text rule: ${sourceRule[data.faithTradition ?? ""] ?? sourceRule["Spiritual, not religious"]}`,
-            "Give ONE short passage per idea (max 25 words) in `quote`, and its exact source in `quoteSource`.",
-            "Only widely known, correctly attributed passages. If you are not certain of the wording or the citation, set quote and quoteSource to null. Never invent or paraphrase-and-cite.",
+            candidates.length
+              ? [
+                  "APPROVED PASSAGES. You may ONLY use passages from this list. Never quote anything else, never edit the wording, never invent a citation.",
+                  ...candidates.map((c) => `- "${c.text}" — ${c.source}`),
+                  "For each idea, choose the passage that best fits it, copy its text into `quote` and its exact source string into `quoteSource`.",
+                  "Build the ACTIVITY around the passage you chose, not the other way round.",
+                  "If no listed passage fits an idea, set quote and quoteSource to null.",
+                ].join("\n")
+              : "No approved passage list is available: set quote and quoteSource to null for every idea.",
             "The activity must MATCH the passage: stillness -> quiet reflection; creation -> walk, hike, sky-watching, camping; service -> volunteering or an act of kindness; making/hands -> painting, drawing, building, crafts.",
             `Reading style: ${readingRule[data.readingStyle ?? ""] ?? readingRule["verse"]}`,
             `Energy tier: ${energyRule[data.energy] ?? ""}`,
@@ -175,17 +192,21 @@ export const generateAdventures = createServerFn({ method: "POST" })
 
       const out = await result.output;
       return {
-        adventures: out.adventures.slice(0, 5).map((a, i) => ({
+        adventures: out.adventures.slice(0, 5).map((a, i) => {
+          const match = findScriptureBySource(a.quoteSource, candidates);
+          return {
           ...a,
-          quote: a.quote ? a.quote.trim().slice(0, 180) : null,
-          quoteSource: a.quoteSource ? a.quoteSource.trim().slice(0, 60) : null,
+          // Wording always comes from the vetted library; unmatched quotes are dropped.
+          quote: match ? match.text : null,
+          quoteSource: match ? match.source : null,
           id: `ai-${Date.now()}-${i}`,
           cat: data.faithIntent
             ? ("faith" as const)
             : data.cat && (cats as readonly string[]).includes(data.cat)
               ? (data.cat as (typeof cats)[number])
               : a.cat,
-        })),
+          };
+        }),
         error: null,
       };
     } catch (error) {
