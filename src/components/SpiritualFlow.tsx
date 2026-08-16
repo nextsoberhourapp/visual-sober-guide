@@ -104,7 +104,7 @@ function SkeletonCard({ mins, intent }: { mins: number; intent: Intent }) {
         <div className="absolute inset-0 scrim-warm" />
         <span className="absolute top-3 right-3 flex items-center gap-1.5 rounded-full bg-background/60 px-3 py-1.5 text-[11px] font-semibold backdrop-blur-sm">
           <Sparkles className="size-3.5 text-primary" />
-          Finding something for you…
+          Finding something for you… please wait while we finish loading.
         </span>
       </div>
       <div className="p-4">
