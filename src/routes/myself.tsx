@@ -170,13 +170,27 @@ function Myself() {
       </header>
 
       <div className="px-5">
-        <div className="h-1 w-full overflow-hidden rounded-full bg-surface-2">
-          <div
-            className="h-full rounded-full bg-primary transition-all duration-500"
-            style={{ width: `${((step + 1) / (TOTAL + 1)) * 100}%` }}
-          />
+        <div className="flex items-center gap-2.5">
+          <div className="h-1 flex-1 overflow-hidden rounded-full bg-surface-2">
+            <div
+              className="h-full rounded-full bg-primary transition-all duration-500"
+              style={{ width: `${((step + 1) / (TOTAL + 1)) * 100}%` }}
+            />
+          </div>
+          <span
+            className="shrink-0 text-[11px] font-semibold tracking-wide text-muted-foreground tabular-nums"
+            aria-live="polite"
+          >
+            {step + 1} of {TOTAL + 1}
+          </span>
         </div>
+        <p className="pt-1.5 text-[11px] text-muted-foreground">
+          {step < TOTAL
+            ? `${TOTAL - step} ${TOTAL - step === 1 ? "step" : "steps"} left`
+            : "Last step"}
+        </p>
       </div>
+
 
       {step === 0 ? (
         <section className="px-5 pt-10">
