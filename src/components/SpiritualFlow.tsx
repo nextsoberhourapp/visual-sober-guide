@@ -9,6 +9,8 @@ import {
   HandHeart,
   HeartHandshake,
   RefreshCw,
+  Shuffle,
+
   Sparkles,
   Star,
   Sun,
