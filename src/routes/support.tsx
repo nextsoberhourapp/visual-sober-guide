@@ -58,10 +58,16 @@ function Support() {
 
   useEffect(() => {
     if (to !== "meetings") return;
-    const id = window.setTimeout(
-      () => meetingsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
-      120,
-    );
+    let tries = 0;
+    const tick = () => {
+      const el = meetingsRef.current;
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+      if (tries++ < 20) window.setTimeout(tick, 100);
+    };
+    const id = window.setTimeout(tick, 400);
     return () => window.clearTimeout(id);
   }, [to]);
 
