@@ -36,6 +36,22 @@ import encourageImg from "@/assets/faith/encourage.jpg";
 import prayImg from "@/assets/faith/pray.jpg";
 import guidanceImg from "@/assets/faith/guidance.jpg";
 import serveImg from "@/assets/faith/serve.jpg";
+import outsideImg from "@/assets/outside.jpg";
+import artImg from "@/assets/art.jpg";
+import shelterImg from "@/assets/shelter.jpg";
+import supportImg from "@/assets/support.jpg";
+import gymImg from "@/assets/gym.jpg";
+
+/** Keyword -> photo, so each idea in the deck looks like itself. */
+const imageMap: [string, string[]][] = [
+  [outsideImg, ["walk", "hike", "outside", "outdoor", "park", "trail", "sky", "sunrise", "sunset", "star", "garden", "camp", "tree", "river", "beach"]],
+  [artImg, ["paint", "draw", "sketch", "craft", "make", "build", "write", "journal", "letter", "photo", "music", "sing", "clay", "collage"]],
+  [shelterImg, ["volunteer", "shelter", "donate", "give", "serve", "food bank", "help someone", "neighbor", "kindness", "clean up", "litter"]],
+  [supportImg, ["call", "text", "friend", "family", "share", "invite", "together", "someone you"]],
+  [gymImg, ["stretch", "run", "workout", "push", "lift", "dance", "move your body", "bike"]],
+  [prayImg, ["pray", "candle", "still", "silence", "breath", "sit", "quiet", "reflect", "meditate", "psalm", "read"]],
+];
+
 
 const traditions: { value: string; label: string; icon: LucideIcon }[] = [
   { value: "Christian", label: "Christian", icon: Church },
@@ -131,10 +147,37 @@ export function SpiritualFlow({
   });
 
   const items = useMemo(() => ai.data?.adventures ?? [], [ai.data]);
-  const current = items.length ? items[i % items.length]! : undefined;
+  const aiError = ai.data?.error ?? (ai.isError ? "unavailable" : null);
+  const current = items[i];
+
+  const pickImage = (a: { title: string; why: string; steps?: string[] }) => {
+    const t = `${a.title} ${a.why} ${(a.steps ?? []).join(" ")}`.toLowerCase();
+    for (const [img, words] of imageMap) {
+      if (words.some((w) => t.includes(w))) return img;
+    }
+    return intent?.image ?? prayImg;
+  };
+
+  const skip = () => {
+    if (current) {
+      const p = loadProfile();
+      const next = {
+        ...p,
+        rejected: [...p.rejected, current.title].slice(-24),
+      };
+      setProfile(next);
+      saveProfile(next);
+    }
+    if (i + 1 < items.length) setI(i + 1);
+    else {
+      setI(0);
+      setBatch((b) => b + 1);
+    }
+  };
 
   const chooseReading = (r: ReadingStyle) => {
     setReadingStyle(r);
+    setI(0);
     const next = { ...loadProfile(), readingStyle: r };
     setProfile(next);
     saveProfile(next);
@@ -142,10 +185,12 @@ export function SpiritualFlow({
 
   const chooseTradition = (t: string) => {
     setTradition(t);
+    setI(0);
     const next = { ...loadProfile(), tradition: t, spiritual: true };
     setProfile(next);
     saveProfile(next);
   };
+
 
   if (!tradition) {
     return (
@@ -275,9 +320,32 @@ export function SpiritualFlow({
 
       {intent && (
         <div className="mt-4 animate-fade-in">
-          <section className="relative overflow-hidden rounded-3xl">
+          {items.length > 1 && (
+            <div className="mb-2.5 flex items-center gap-2">
+              <div className="flex flex-1 gap-1">
+                {items.map((it, n) => (
+                  <span
+                    key={it.id}
+                    className={
+                      n <= i
+                        ? "h-1 flex-1 rounded-full bg-primary transition-colors duration-300"
+                        : "h-1 flex-1 rounded-full bg-surface-2 transition-colors duration-300"
+                    }
+                  />
+                ))}
+              </div>
+              <span className="text-[11px] font-semibold text-muted-foreground">
+                {i + 1} of {items.length}
+              </span>
+            </div>
+          )}
+
+          <section
+            key={current?.id ?? "loading"}
+            className="relative animate-card-swap overflow-hidden rounded-3xl"
+          >
             <img
-              src={intent.image}
+              src={current ? pickImage(current) : intent.image}
               alt=""
               loading="lazy" decoding="async"
               width={1024}
@@ -285,10 +353,10 @@ export function SpiritualFlow({
               className="h-52 w-full object-cover"
             />
             <div className="absolute inset-0 scrim-warm" />
-            {ai.isFetching && (
+            {ai.isFetching && !current && (
               <span className="absolute top-3 right-3 flex items-center gap-1.5 rounded-full bg-background/60 px-3 py-1.5 text-[11px] font-semibold backdrop-blur-sm">
                 <Sparkles className="size-3.5 text-primary" />
-                Finding something quiet
+                Finding something
               </span>
             )}
             <div className="absolute inset-x-0 bottom-0 p-4">
@@ -296,13 +364,41 @@ export function SpiritualFlow({
                 Your {mins} min
               </p>
               <h2 className="mt-1 text-2xl leading-tight font-semibold">
-                {current?.title ?? "Finding something quiet…"}
+                {current?.title ??
+                  (aiError ? "Let's try that again" : "Finding something…")}
               </h2>
               {current?.why ? (
                 <p className="mt-1 text-xs text-muted-foreground">{current.why}</p>
               ) : null}
             </div>
           </section>
+
+          {items.length > 1 && (
+            <div className="mt-2.5 -mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+              {items.map((it, n) => (
+                <button
+                  key={it.id}
+                  type="button"
+                  onClick={() => setI(n)}
+                  aria-label={it.title}
+                  aria-pressed={n === i}
+                  className={
+                    n === i
+                      ? "relative size-16 shrink-0 overflow-hidden rounded-xl ring-2 ring-primary"
+                      : "relative size-16 shrink-0 overflow-hidden rounded-xl opacity-60"
+                  }
+                >
+                  <img
+                    src={pickImage(it)}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="size-full object-cover"
+                  />
+                </button>
+              ))}
+            </div>
+          )}
 
           {current ? (
             <>
@@ -323,7 +419,7 @@ export function SpiritualFlow({
                 {(current.steps?.length ? current.steps : [current.firstStep]).map(
                   (s, n) => (
                     <li
-                      key={`${current.title}-${n}`}
+                      key={`${current.id}-${n}`}
                       className="flex animate-fade-in items-center gap-3 rounded-2xl bg-surface p-3"
                       style={{ animationDelay: `${n * 90}ms` }}
                     >
@@ -353,15 +449,8 @@ export function SpiritualFlow({
                   CONTINUE TO MY PLAN
                 </ActionButton>
                 <div className="grid grid-cols-2 gap-2.5">
-                  <ActionButton
-                    tone="quiet"
-                    icon={RefreshCw}
-                    onClick={() => {
-                      if (items.length > 1) setI((n) => n + 1);
-                      else setBatch((b) => b + 1);
-                    }}
-                  >
-                    SHOW ME ANOTHER
+                  <ActionButton tone="quiet" icon={RefreshCw} onClick={skip}>
+                    {i + 1 < items.length ? "NEXT IDEA" : "FIVE MORE IDEAS"}
                   </ActionButton>
                   <ActionButton
                     tone="quiet"
@@ -375,13 +464,32 @@ export function SpiritualFlow({
             </>
           ) : (
             !ai.isFetching && (
-              <p className="mt-3 text-sm text-muted-foreground">
-                Nothing came through. Tap Show me another.
-              </p>
+              <div className="mt-3">
+                <p className="text-sm text-muted-foreground">
+                  {aiError === "busy"
+                    ? "Lots of people right now. Give it a few seconds."
+                    : aiError === "credits"
+                      ? "Ideas are paused for now. Try again a bit later."
+                      : "Nothing came through this time."}
+                </p>
+                <div className="mt-2.5">
+                  <ActionButton
+                    tone="quiet"
+                    icon={RefreshCw}
+                    onClick={() => {
+                      setI(0);
+                      setBatch((b) => b + 1);
+                    }}
+                  >
+                    TRY AGAIN
+                  </ActionButton>
+                </div>
+              </div>
             )
           )}
         </div>
       )}
+
     </div>
   );
 }
