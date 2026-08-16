@@ -27,7 +27,7 @@ import {
   Cloud,
   HelpCircle,
 } from "lucide-react";
-import { Screen, ActionButton, AppLogo } from "@/components/visual";
+import { Screen, ActionButton, AppLogo, LoadingMessage } from "@/components/visual";
 import { SpiritualFlow } from "@/components/SpiritualFlow";
 import { generateAdventures } from "@/lib/adventures.functions";
 import {
@@ -381,6 +381,8 @@ function Moment() {
                 </div>
               </div>
             </>
+          ) : ai.isLoading ? (
+            <LoadingMessage />
           ) : (
             <p className="px-5 text-sm text-muted-foreground">
               Finding something for right now…

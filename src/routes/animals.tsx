@@ -21,6 +21,7 @@ import catcafe from "@/assets/catcafe.jpg";
 import shelter from "@/assets/shelter.jpg";
 import {
   ActionButton,
+  LoadingMessage,
   Screen,
   SectionTitle,
   TopBar,
@@ -483,7 +484,7 @@ function Animals() {
       )}
 
       {placeState === "loading" && (
-        <p className="mx-5 text-sm text-muted-foreground">Looking for {query} near you…</p>
+        <LoadingMessage message={`Looking for ${query} near you… please wait while we finish loading.`} />
       )}
 
       {placeState === "needs_connection" && (

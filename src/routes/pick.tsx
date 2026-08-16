@@ -17,6 +17,7 @@ import {
 import { useRouter } from "@tanstack/react-router";
 import {
   ActionButton,
+  LoadingMessage,
   PhotoCard,
   Screen,
   SectionTitle,
@@ -393,6 +394,8 @@ function Pick() {
             </>
           )}
         </>
+      ) : ai.isLoading ? (
+        <LoadingMessage />
       ) : (
         <p className="px-5 text-sm text-muted-foreground">
           Pick a different kind of thing below.

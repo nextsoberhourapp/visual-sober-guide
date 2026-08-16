@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   ChevronDown,
   Clock,
+  Loader2,
   ShieldCheck,
   Users,
   Zap,
@@ -69,7 +70,23 @@ export function TopBar({ title, back = "/" }: { title: string; back?: string }) 
   );
 }
 
-
+/** Friendly centered loading notice for AI-driven screens. */
+export function LoadingMessage({
+  message = "Finding something for right now… please wait while we finish loading.",
+}: {
+  message?: string;
+}) {
+  return (
+    <div className="flex flex-col items-center justify-center gap-3 px-5 py-12 text-center">
+      <span className="flex size-12 items-center justify-center rounded-full bg-surface">
+        <Loader2 className="size-6 animate-spin text-primary" />
+      </span>
+      <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
+        {message}
+      </p>
+    </div>
+  );
+}
 
 export function SectionTitle({
   children,
