@@ -25,11 +25,28 @@ export function Screen({ children }: { children: ReactNode }) {
   );
 }
 
+/** Small brand mark shown at the top of every screen. */
+export function AppLogo({ className }: { className?: string }) {
+  return (
+    <img
+      src={appLogo}
+      alt="Next Sober Hour"
+      width={32}
+      height={32}
+      decoding="async"
+      className={cn(
+        "size-8 shrink-0 rounded-full bg-white/95 p-0.5 object-contain",
+        className,
+      )}
+    />
+  );
+}
+
 export function TopBar({ title, back = "/" }: { title: string; back?: string }) {
   const router = useRouter();
 
   return (
-    <header className="sticky top-0 z-30 flex items-center gap-3 bg-background/85 px-5 py-4 backdrop-blur-md">
+    <header className="sticky top-0 z-30 flex items-center gap-2.5 bg-background/85 px-5 py-4 backdrop-blur-md">
       <Link
         to={back}
         aria-label="Go back"
@@ -45,10 +62,12 @@ export function TopBar({ title, back = "/" }: { title: string; back?: string }) 
       >
         <ArrowLeft className="size-5" />
       </Link>
-      <h1 className="text-lg font-semibold">{title}</h1>
+      <AppLogo />
+      <h1 className="min-w-0 truncate text-lg font-semibold">{title}</h1>
     </header>
   );
 }
+
 
 
 export function SectionTitle({
