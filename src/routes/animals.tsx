@@ -21,6 +21,7 @@ import catcafe from "@/assets/catcafe.jpg";
 import shelter from "@/assets/shelter.jpg";
 import {
   ActionButton,
+  LoadingMessage,
   Screen,
   SectionTitle,
   TopBar,

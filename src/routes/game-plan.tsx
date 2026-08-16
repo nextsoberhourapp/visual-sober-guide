@@ -23,7 +23,7 @@ import {
   Heart,
   type LucideIcon,
 } from "lucide-react";
-import { ActionButton, AppLogo, Screen } from "@/components/visual";
+import { ActionButton, AppLogo, LoadingMessage, Screen } from "@/components/visual";
 import { generateAdventures } from "@/lib/adventures.functions";
 import gamedayImg from "@/assets/gameday.jpg";
 import mocktailsImg from "@/assets/mocktails.jpg";
