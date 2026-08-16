@@ -5,9 +5,10 @@ import {
   loadProfile,
   saveProfile,
   readingStyles,
+  newContactId,
   type Profile as ProfileData,
 } from "@/lib/profile";
-import { Bell, Church, Trophy, CupSoda, Mic, Crown, Map, Heart, PhoneCall } from "lucide-react";
+import { Bell, Church, Trophy, CupSoda, Mic, Crown, Map, Heart, PhoneCall, Trash2, UserPlus } from "lucide-react";
 
 import story from "@/assets/story.jpg";
 import faith from "@/assets/faith.jpg";
@@ -18,6 +19,7 @@ import dating from "@/assets/dating.jpg";
 import {
   LinkButton,
   PhotoCard,
+  PhotoPicker,
   Screen,
   SectionTitle,
   TopBar,
@@ -79,6 +81,7 @@ function Chips<T extends string | number | boolean>({
 
 function Profile() {
   const [p, setP] = useState<ProfileData>(defaultProfile);
+  const [confirmId, setConfirmId] = useState<string | null>(null);
 
   useEffect(() => {
     setP(loadProfile());
