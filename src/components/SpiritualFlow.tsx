@@ -497,17 +497,25 @@ export function SpiritualFlow({
                 </ActionButton>
                 <div className="grid grid-cols-2 gap-2.5">
                   <ActionButton tone="quiet" icon={RefreshCw} onClick={skip}>
-                    {i + 1 < items.length ? "NEXT IDEA" : "FIVE MORE IDEAS"}
+                    SHOW ME ANOTHER
                   </ActionButton>
                   <ActionButton
-                    tone="quiet"
-                    icon={HeartHandshake}
-                    onClick={() => navigate({ to: "/support" })}
+                    tone="warm"
+                    icon={Shuffle}
+                    onClick={shuffleDeck}
                   >
-                    CALL A MENTOR
+                    SHUFFLE DECK
                   </ActionButton>
                 </div>
+                <ActionButton
+                  tone="quiet"
+                  icon={HeartHandshake}
+                  onClick={() => navigate({ to: "/support" })}
+                >
+                  CALL A MENTOR
+                </ActionButton>
               </div>
+
             </>
           ) : (
             !ai.isFetching && (
