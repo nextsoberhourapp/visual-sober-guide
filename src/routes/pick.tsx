@@ -20,7 +20,9 @@ import {
   Screen,
   SectionTitle,
   TopBar,
-  WhyChip,, SpeakButton } from "@/components/visual";
+  WhyChip,
+  SpeakButton,
+} from "@/components/visual";
 import { generateAdventures } from "@/lib/adventures.functions";
 import {
   categoryImages,
