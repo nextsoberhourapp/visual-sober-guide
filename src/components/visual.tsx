@@ -245,6 +245,8 @@ export function ImageRow({
           <img
             src={it.image}
             alt=""
+            width={160}
+            height={176}
             loading="lazy" decoding="async"
             className="h-44 w-full object-cover"
           />

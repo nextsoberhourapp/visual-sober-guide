@@ -117,7 +117,7 @@ function Index() {
           width={1024}
           height={768}
           decoding="async"
-          
+          fetchPriority="high"
           className="absolute inset-0 size-full object-cover"
         />
 
