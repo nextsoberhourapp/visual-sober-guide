@@ -5,9 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   Check,
   RefreshCw,
-  Shuffle,
   LifeBuoy,
-  Car,
   Sparkles,
   Clock,
   MapPin,
@@ -84,13 +82,11 @@ function Pick() {
   const { k } = Route.useSearch();
   const navigate = useNavigate();
   const router = useRouter();
-  const [page, setPage] = useState(0);
   const [showTime, setShowTime] = useState(false);
   const [profile, setProfile] = useState<Profile>(defaultProfile);
   const [ready, setReady] = useState(false);
   const [i, setI] = useState(0);
   const [batch, setBatch] = useState(0);
-  const [choosing, setChoosing] = useState(false);
 
   useEffect(() => {
     setProfile(loadProfile());
@@ -99,8 +95,6 @@ function Pick() {
 
   useEffect(() => {
     setI(0);
-    setPage(0);
-    setChoosing(false);
   }, [k]);
 
   const askAi = useServerFn(generateAdventures);
@@ -170,17 +164,17 @@ function Pick() {
 
   const showAnother = () => {
     if (!cards.length) return;
-    const next = (i + 1) % cards.length;
+    if (current) markRejected(current.id);
+    const next = i + 1;
+    if (next >= cards.length) {
+      setI(0);
+      setBatch((b) => b + 1);
+      return;
+    }
     setI(next);
-    setPage(Math.floor(next / 3));
   };
 
-  const moreOptions = () => {
-    const pages = Math.max(1, Math.ceil(cards.length / 3));
-    const next = (page + 1) % pages;
-    setPage(next);
-    if (next === 0) setBatch((b) => b + 1);
-  };
+
 
   const pickTime = (t: number) => {
     const next = { ...profile, minutes: t };
@@ -196,7 +190,6 @@ function Pick() {
     navigate({ to: "/" });
   };
 
-  const options = cards.slice(page * 3, page * 3 + 3);
 
   return (
     <Screen>
@@ -291,39 +284,35 @@ function Pick() {
             >
               TRY THIS
             </ActionButton>
-            <div className="grid grid-cols-2 gap-2.5">
-              <ActionButton tone="quiet" icon={RefreshCw} onClick={showAnother}>
-                SHOW ME ANOTHER
-              </ActionButton>
-              <ActionButton
-                tone="warm"
-                icon={Shuffle}
-                onClick={() => {
-                  markRejected(current.id);
-                  setProfile(loadProfile());
-                  setI(0);
-                  setPage(0);
-                  setBatch((b) => b + 1);
-                  setChoosing(true);
-                }}
-              >
-                SURPRISE ME
-              </ActionButton>
-            </div>
-            <div className="grid grid-cols-2 gap-2.5">
-              <ActionButton
-                tone="quiet"
-                icon={Clock}
+            <ActionButton tone="quiet" icon={RefreshCw} onClick={showAnother}>
+              SHOW ME ANOTHER
+            </ActionButton>
+
+            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 pt-1 text-xs font-medium text-muted-foreground">
+              <button
+                type="button"
                 onClick={() => setShowTime((v) => !v)}
+                className="flex min-h-9 items-center gap-1.5"
               >
-                CHANGE TIME
-              </ActionButton>
-              <ActionButton tone="quiet" icon={ArrowLeft} onClick={goBack}>
-                BACK
-              </ActionButton>
+                <Clock className="size-3.5" />
+                Change time
+              </button>
+              <Link to="/nearby" className="flex min-h-9 items-center gap-1.5">
+                <MapPin className="size-3.5" />
+                Real places near me
+              </Link>
+              <button
+                type="button"
+                onClick={goBack}
+                className="flex min-h-9 items-center gap-1.5"
+              >
+                <ArrowLeft className="size-3.5" />
+                Back
+              </button>
             </div>
+
             {showTime && (
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap justify-center gap-2">
                 {timeOptions.map((t) => (
                   <button
                     key={t}
@@ -340,59 +329,7 @@ function Pick() {
                 ))}
               </div>
             )}
-            <Link
-              to="/nearby"
-              className="flex items-center gap-3 rounded-2xl bg-surface p-4 text-sm font-semibold"
-            >
-              <MapPin className="size-5 text-primary" />
-              Real places near me
-            </Link>
-
           </div>
-
-          {options.length > 1 && (
-            <>
-              <SectionTitle
-                action={
-                  <button
-                    type="button"
-                    onClick={moreOptions}
-                    className="text-xs font-semibold tracking-wide text-primary uppercase"
-                  >
-                    More options
-                  </button>
-                }
-              >
-                Your picks
-              </SectionTitle>
-              <div key={`page-${page}-${batch}`} className="grid grid-cols-3 gap-3 px-5">
-                {options.map((c, n) => (
-                  <button
-                    key={c.id}
-                    type="button"
-                    onClick={() => setI(page * 3 + n)}
-                    style={{ animationDelay: `${n * 70}ms` }}
-                    className={
-                      page * 3 + n === i % Math.max(cards.length, 1)
-                        ? "relative animate-rise-in overflow-hidden rounded-2xl text-left ring-2 ring-primary transition-transform duration-200 active:scale-[0.99]"
-                        : "relative animate-rise-in overflow-hidden rounded-2xl text-left opacity-80 transition-transform duration-200 active:scale-[0.99]"
-                    }
-                  >
-                    <img
-                      src={c.image}
-                      alt=""
-                      loading="lazy" decoding="async"
-                      className="aspect-square w-full object-cover"
-                    />
-                    <div className="absolute inset-0 scrim" />
-                    <span className="absolute inset-x-0 bottom-0 line-clamp-2 p-2 text-[11px] font-semibold">
-                      {c.title}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
         </>
       ) : ai.isLoading ? (
         <LoadingMessage />
@@ -402,7 +339,7 @@ function Pick() {
         </p>
       )}
 
-      {(choosing || !current) && (
+      {!current && !ai.isLoading && (
         <>
           <SectionTitle>Try one of these instead</SectionTitle>
           <div className="grid grid-cols-3 gap-3 px-5">
@@ -422,21 +359,13 @@ function Pick() {
         </>
       )}
 
-      <SectionTitle>Urge getting stronger?</SectionTitle>
-      <div className="grid gap-2.5 px-5">
+      <div className="px-5 pt-6">
         <Link
           to="/support"
-          className="flex items-center gap-3 rounded-2xl bg-surface p-4 text-sm font-semibold"
+          className="flex items-center gap-2.5 text-sm font-semibold text-muted-foreground"
         >
-          <LifeBuoy className="size-5 text-primary" />
-          Talk to your person
-        </Link>
-        <Link
-          to="/leave"
-          className="flex items-center gap-3 rounded-2xl bg-surface p-4 text-sm font-semibold"
-        >
-          <Car className="size-5 text-accent" />
-          Safe ride or exit
+          <LifeBuoy className="size-4 text-primary" />
+          Need help right now?
         </Link>
       </div>
     </Screen>

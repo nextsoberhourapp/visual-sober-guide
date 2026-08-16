@@ -21,7 +21,6 @@ import art from "@/assets/art.jpg";
 import gymImg from "@/assets/gym.jpg";
 import outsideImg from "@/assets/outside.jpg";
 import {
-  ImageRow,
   LinkButton,
   PhotoCard,
   Screen,
@@ -160,36 +159,9 @@ function Activities() {
         />
       </div>
 
-      <SectionTitle>Picked for you</SectionTitle>
-      <ImageRow
-        items={[
-          {
-            image: outsideImg,
-            title: "Evening walk",
-            caption: "Your usual 8pm dip",
-            to: "/pick",
-            search: { k: "outside" },
-          },
-          {
-            image: bowling,
-            title: "Bowling league",
-            caption: "Friday nights",
-            to: "/pick",
-            search: { k: "social" },
-          },
-          {
-            image: faith,
-            title: "Quiet time",
-            caption: "Sunday mornings",
-            to: "/pick",
-            search: { k: "faith" },
-          },
-        ]}
-      />
-
       <div className="px-5 pt-6">
         <LinkButton to="/pick" icon={Sparkles}>
-          Start the hour with one
+          Surprise me
         </LinkButton>
       </div>
     </Screen>
