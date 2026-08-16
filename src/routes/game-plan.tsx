@@ -403,10 +403,7 @@ function GamePlan() {
           </div>
 
           {ai.isFetching && (
-            <p className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
-              <Sparkles className="size-3.5 text-primary" /> Building plays for
-              your spot…
-            </p>
+            <LoadingMessage message="Building plays for your spot… please wait while we finish loading." />
           )}
 
           <div className="mt-4 grid gap-2.5">

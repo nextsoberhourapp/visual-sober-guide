@@ -205,7 +205,7 @@ function Nearby() {
       )}
 
       {state === "loading" && (
-        <p className="mx-5 text-sm text-muted-foreground">Looking for {query} near you…</p>
+        <LoadingMessage message={`Looking for ${query} near you… please wait while we finish loading.`} />
       )}
 
       {state === "needs_connection" && (

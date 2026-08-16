@@ -381,6 +381,8 @@ function Moment() {
                 </div>
               </div>
             </>
+          ) : ai.isLoading ? (
+            <LoadingMessage />
           ) : (
             <p className="px-5 text-sm text-muted-foreground">
               Finding something for right now…
