@@ -269,7 +269,12 @@ function Myself() {
           <div className="mt-5 grid gap-2.5">
             <Row to="/pick" search={{ k: cat }} icon={Sparkles} label="Give me something to do" />
             <Row to="/support" icon={Phone} label="Text / call someone" />
-            <Row to="/support" icon={Users} label="Find a meeting" />
+            <Row
+              to="/support"
+              search={{ to: "meetings" }}
+              icon={Users}
+              label="Find a meeting"
+            />
             <Row to="/leave" icon={DoorOpen} label="Help me get out of here" />
             <Row to="/" icon={Home} label="I'm good for now" quiet />
           </div>
