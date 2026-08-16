@@ -41,6 +41,8 @@ import artImg from "@/assets/art.jpg";
 import shelterImg from "@/assets/shelter.jpg";
 import supportImg from "@/assets/support.jpg";
 import gymImg from "@/assets/gym.jpg";
+import { faithFallbackCards } from "@/lib/faith-fallbacks";
+
 
 /** Keyword -> photo, so each idea in the deck looks like itself. */
 const imageMap: [string, string[]][] = [
