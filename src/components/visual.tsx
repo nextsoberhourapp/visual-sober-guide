@@ -437,12 +437,12 @@ export function PhotoPicker({
   onPick,
   onClear,
 }: {
-  photo?: string;
+  photo?: string | undefined;
   fallback: string;
   alt: string;
   size?: string;
   onPick: (dataUrl: string) => void;
-  onClear?: () => void;
+  onClear?: (() => void) | undefined;
 }) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [busy, setBusy] = useState(false);
