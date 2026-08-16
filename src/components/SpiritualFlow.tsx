@@ -610,10 +610,10 @@ export function SpiritualFlow({
                 </p>
                 <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
                   {aiError === "busy"
-                    ? "Lots of people are leaning on the guide at the moment. Your standby cards are above — or try again in a few seconds."
+                    ? "Lots of people are leaning on the guide at the moment. We'll have fresh ideas ready in a few seconds."
                     : aiError === "credits"
-                      ? "We're keeping the lights low on new ideas. The cards above are ready whenever you are."
-                      : "We keep five uplifting ideas ready just in case. Pick one above, or try again."}
+                      ? "We're keeping the lights low on new ideas. Tap Try Again to load your standby cards."
+                      : "We keep five uplifting ideas ready just in case. Tap Try Again to bring them up."}
                 </p>
                 <div className="mt-3">
                   <ActionButton
