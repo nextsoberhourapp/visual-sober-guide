@@ -146,9 +146,44 @@ export function SpiritualFlow({
       }),
   });
 
-  const items = useMemo(() => ai.data?.adventures ?? [], [ai.data]);
   const aiError = ai.data?.error ?? (ai.isError ? "unavailable" : null);
+
+  const fallback = useMemo(
+    () =>
+      intent
+        ? faithFallbackCards({
+            intent: intent.value,
+            tradition: tradition || null,
+            moment: moment || null,
+            energy: profile.energy,
+            readingStyle,
+            minutes: mins,
+          })
+        : [],
+    [intent, tradition, moment, profile.energy, readingStyle, mins],
+  );
+
+  const aiItems = ai.data?.adventures ?? [];
+  const usingFallback = !ai.isFetching && aiItems.length === 0 && !!intent;
+
+  const items = useMemo(() => {
+    if (aiItems.length) {
+      // Backfill any card the model left without a verse.
+      let n = 0;
+      return aiItems.map((a) => {
+        if (a.quote) return a;
+        const spare = fallback[n++];
+        return spare?.quote
+          ? { ...a, quote: spare.quote, quoteSource: spare.quoteSource }
+          : a;
+      });
+    }
+    return usingFallback ? fallback : [];
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ai.data, fallback, usingFallback]);
+
   const current = items[i];
+
 
   const pickImage = (a: { title: string; why: string; steps?: string[] }) => {
     const t = `${a.title} ${a.why} ${(a.steps ?? []).join(" ")}`.toLowerCase();
