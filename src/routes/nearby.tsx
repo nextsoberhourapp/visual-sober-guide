@@ -42,9 +42,10 @@ import {
 } from "@/lib/profile";
 
 export const Route = createFileRoute("/nearby")({
-  validateSearch: (search: Record<string, unknown>) => ({
-    k: search.k === "meetings" ? ("meetings" as const) : undefined,
-  }),
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { k?: "meetings" } =>
+    search["k"] === "meetings" ? { k: "meetings" } : {},
   head: () => ({
     meta: [
       { title: "Fun Near You — Sober Places Nearby" },
