@@ -41,6 +41,8 @@ import artImg from "@/assets/art.jpg";
 import shelterImg from "@/assets/shelter.jpg";
 import supportImg from "@/assets/support.jpg";
 import gymImg from "@/assets/gym.jpg";
+import { faithFallbackCards } from "@/lib/faith-fallbacks";
+
 
 /** Keyword -> photo, so each idea in the deck looks like itself. */
 const imageMap: [string, string[]][] = [
@@ -146,9 +148,44 @@ export function SpiritualFlow({
       }),
   });
 
-  const items = useMemo(() => ai.data?.adventures ?? [], [ai.data]);
   const aiError = ai.data?.error ?? (ai.isError ? "unavailable" : null);
+
+  const fallback = useMemo(
+    () =>
+      intent
+        ? faithFallbackCards({
+            intent: intent.value,
+            tradition: tradition || null,
+            moment: moment || null,
+            energy: profile.energy,
+            readingStyle,
+            minutes: mins,
+          })
+        : [],
+    [intent, tradition, moment, profile.energy, readingStyle, mins],
+  );
+
+  const aiItems = ai.data?.adventures ?? [];
+  const usingFallback = !ai.isFetching && aiItems.length === 0 && !!intent;
+
+  const items = useMemo(() => {
+    if (aiItems.length) {
+      // Backfill any card the model left without a verse.
+      let n = 0;
+      return aiItems.map((a) => {
+        if (a.quote) return a;
+        const spare = fallback[n++];
+        return spare?.quote
+          ? { ...a, quote: spare.quote, quoteSource: spare.quoteSource }
+          : a;
+      });
+    }
+    return usingFallback ? fallback : [];
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ai.data, fallback, usingFallback]);
+
   const current = items[i];
+
 
   const pickImage = (a: { title: string; why: string; steps?: string[] }) => {
     const t = `${a.title} ${a.why} ${(a.steps ?? []).join(" ")}`.toLowerCase();
@@ -320,6 +357,16 @@ export function SpiritualFlow({
 
       {intent && (
         <div className="mt-4 animate-fade-in">
+          {usingFallback && items.length > 0 && (
+            <p className="mb-2.5 rounded-2xl bg-surface-2 px-3.5 py-2.5 text-[11px] leading-snug text-muted-foreground">
+              {aiError === "busy"
+                ? "Fresh ideas are busy right now — here are five we always keep ready."
+                : aiError === "credits"
+                  ? "New ideas are paused — here are five we always keep ready."
+                  : "Here are five we always keep ready. Tap try again for new ones."}
+            </p>
+          )}
+
           {items.length > 1 && (
             <div className="mb-2.5 flex items-center gap-2">
               <div className="flex flex-1 gap-1">
