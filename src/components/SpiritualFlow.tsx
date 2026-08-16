@@ -36,6 +36,22 @@ import encourageImg from "@/assets/faith/encourage.jpg";
 import prayImg from "@/assets/faith/pray.jpg";
 import guidanceImg from "@/assets/faith/guidance.jpg";
 import serveImg from "@/assets/faith/serve.jpg";
+import outsideImg from "@/assets/outside.jpg";
+import artImg from "@/assets/art.jpg";
+import shelterImg from "@/assets/shelter.jpg";
+import supportImg from "@/assets/support.jpg";
+import gymImg from "@/assets/gym.jpg";
+
+/** Keyword -> photo, so each idea in the deck looks like itself. */
+const imageMap: [string, string[]][] = [
+  [outsideImg, ["walk", "hike", "outside", "outdoor", "park", "trail", "sky", "sunrise", "sunset", "star", "garden", "camp", "tree", "river", "beach"]],
+  [artImg, ["paint", "draw", "sketch", "craft", "make", "build", "write", "journal", "letter", "photo", "music", "sing", "clay", "collage"]],
+  [shelterImg, ["volunteer", "shelter", "donate", "give", "serve", "food bank", "help someone", "neighbor", "kindness", "clean up", "litter"]],
+  [supportImg, ["call", "text", "friend", "family", "share", "invite", "together", "someone you"]],
+  [gymImg, ["stretch", "run", "workout", "push", "lift", "dance", "move your body", "bike"]],
+  [prayImg, ["pray", "candle", "still", "silence", "breath", "sit", "quiet", "reflect", "meditate", "psalm", "read"]],
+];
+
 
 const traditions: { value: string; label: string; icon: LucideIcon }[] = [
   { value: "Christian", label: "Christian", icon: Church },
