@@ -5,9 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   Check,
   RefreshCw,
-  Shuffle,
   LifeBuoy,
-  Car,
   Sparkles,
   Clock,
   MapPin,
