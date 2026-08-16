@@ -51,8 +51,19 @@ export const Route = createFileRoute("/support")({
 });
 
 function Support() {
+  const { to } = Route.useSearch();
+  const meetingsRef = useRef<HTMLDivElement | null>(null);
   const [contacts, setContacts] = useState<Contact[]>(defaultProfile.contacts);
   useEffect(() => setContacts(loadProfile().contacts ?? []), []);
+
+  useEffect(() => {
+    if (to !== "meetings") return;
+    const id = window.setTimeout(
+      () => meetingsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
+      120,
+    );
+    return () => window.clearTimeout(id);
+  }, [to]);
 
   return (
     <Screen>
