@@ -26,9 +26,9 @@ const seeds: Record<string, Record<"low" | "med" | "high", Seed[]>> = {
     ],
     med: [
       { title: "Slow block walk", why: "Movement moves the feeling with it.", steps: ["Shoes on, no destination.", "Walk one block, notice five sounds.", "Turn around when you feel steadier."] },
-      { title: "Sketch what steadies you", why: "Hands busy, mind quieter.", steps: ["Pick one steady thing near you.", "Draw it badly on purpose.", "Add one word underneath."] },
-      { title: "Ten-minute reset", why: "A clear surface clears the head.", steps: ["Pick one small surface.", "Clear it completely.", "Stand back and look at it."] },
-      { title: "Porch light gratitude", why: "Saying it out loud makes it stick.", steps: ["Step outside for two minutes.", "Say three thank-yous out loud.", "Come back in warmer."] },
+      { title: "Draw one steady thing", why: "Hands busy, mind quieter.", steps: ["Pick one steady thing near you.", "Draw it badly on purpose.", "Add one word underneath."] },
+      { title: "Clear one surface", why: "A clear surface clears the head.", steps: ["Pick one small surface.", "Clear it completely.", "Stand back and look at it."] },
+      { title: "Say three thank-yous", why: "Saying it out loud makes it stick.", steps: ["Step outside for two minutes.", "Say three thank-yous out loud.", "Come back in warmer."] },
       { title: "Play the old song", why: "Music remembers who you were before tonight.", steps: ["Find a song from a good year.", "Play it standing up.", "Let the next one play too."] },
     ],
     high: [
@@ -48,17 +48,17 @@ const seeds: Record<string, Record<"low" | "med" | "high", Seed[]>> = {
       { title: "Lights out, five minutes", why: "Dark and quiet is its own answer.", steps: ["Turn off the lights.", "Set a five-minute timer.", "Just sit until it rings."] },
     ],
     med: [
-      { title: "Walking reflection", why: "Some prayers work better with feet moving.", steps: ["Walk slowly, phone away.", "Think one question per block.", "Come home with one answer."] },
-      { title: "Gratitude on paper", why: "Ten items is longer than you think.", steps: ["Write ten small good things.", "Circle the smallest one.", "Say why it matters."] },
-      { title: "Tidy as an offering", why: "Care for a room is care for yourself.", steps: ["Pick one corner.", "Tidy it slowly and well.", "Sit in it when done."] },
+      { title: "Walk and think", why: "Some prayers work better with feet moving.", steps: ["Walk slowly, phone away.", "Think one question per block.", "Come home with one answer."] },
+      { title: "Write ten good things", why: "Ten items is longer than you think.", steps: ["Write ten small good things.", "Circle the smallest one.", "Say why it matters."] },
+      { title: "Tidy one corner", why: "Care for a room is care for yourself.", steps: ["Pick one corner.", "Tidy it slowly and well.", "Sit in it when done."] },
       { title: "Handwrite the passage", why: "Writing it slows it down.", steps: ["Copy the line above by hand.", "Underline one word.", "Keep the paper visible."] },
       { title: "Step outside and listen", why: "Silence outside is different from inside.", steps: ["Stand outside for five minutes.", "Name every sound you hear.", "Breathe once for each."] },
     ],
     high: [
       { title: "Hill walk, one question", why: "Effort makes room for the real question.", steps: ["Walk uphill twenty minutes.", "Carry one question up.", "Say the answer out loud."] },
       { title: "Long loop, no music", why: "No audio, no scrolling — just you.", steps: ["Leave the headphones home.", "Walk a long familiar loop.", "Notice five new things."] },
-      { title: "Water and stillness", why: "Moving water settles a moving mind.", steps: ["Get to a river, lake or fountain.", "Watch it for ten minutes.", "Throw one stone, name what it is."] },
-      { title: "Work up a sweat, then sit", why: "Body first, quiet second.", steps: ["Move hard for ten minutes.", "Then sit completely still.", "Stay for five more."] },
+      { title: "Watch the water", why: "Moving water settles a moving mind.", steps: ["Get to a river, lake or fountain.", "Watch it for ten minutes.", "Throw one stone, name what it is."] },
+      { title: "Move hard, then sit", why: "Body first, quiet second.", steps: ["Move hard for ten minutes.", "Then sit completely still.", "Stay for five more."] },
       { title: "Stars before bed", why: "Perspective is free and overhead.", steps: ["Go where it's darkest nearby.", "Look up for five minutes.", "Say one honest sentence."] },
     ],
   },
@@ -66,9 +66,9 @@ const seeds: Record<string, Record<"low" | "med" | "high", Seed[]>> = {
     low: [
       { title: "One question, one page", why: "Naming the question is most of the work.", steps: ["Write your real question.", "Fill the page with anything.", "Underline the truest line."] },
       { title: "Ask someone wiser", why: "Guidance often arrives as a person.", steps: ["Think of one steady person.", "Send them your question.", "Wait without checking twice."] },
-      { title: "The old note", why: "Past you knew something.", steps: ["Find an old journal or photo.", "Read or look for five minutes.", "Write what you'd say back."] },
-      { title: "Two roads list", why: "Seeing both sides quiets the loop.", steps: ["Write both options at the top.", "Three lines under each.", "Circle the one you'd choose at sunrise."] },
-      { title: "Sit with the passage", why: "Answers come slower than questions.", steps: ["Read the line above once.", "Close your eyes for two minutes.", "Write the first thought that stayed."] },
+      { title: "Read an old note", why: "Past you knew something.", steps: ["Find an old journal or photo.", "Read or look for five minutes.", "Write what you'd say back."] },
+      { title: "List both choices", why: "Seeing both sides quiets the loop.", steps: ["Write both options at the top.", "Three lines under each.", "Circle the one you'd choose at sunrise."] },
+      { title: "Sit with the line", why: "Answers come slower than questions.", steps: ["Read the line above once.", "Close your eyes for two minutes.", "Write the first thought that stayed."] },
     ],
     med: [
       { title: "Walk it out loud", why: "Talking to yourself works when you're walking.", steps: ["Walk and speak the problem aloud.", "Keep going until it gets boring.", "Turn back with one next step."] },
@@ -78,7 +78,7 @@ const seeds: Record<string, Record<"low" | "med" | "high", Seed[]>> = {
       { title: "Draw the crossroads", why: "Pictures say what lists can't.", steps: ["Draw two paths on paper.", "Label what's at the end of each.", "Mark where you're standing."] },
     ],
     high: [
-      { title: "Think-hike", why: "Long effort, long clarity.", steps: ["Pick a trail or long street.", "Hike thirty minutes with the question.", "Decide before you get back."] },
+      { title: "Hike with one question", why: "Long effort, long clarity.", steps: ["Pick a trail or long street.", "Hike thirty minutes with the question.", "Decide before you get back."] },
       { title: "Sunrise decision", why: "Morning answers differ from midnight ones.", steps: ["Set the alarm for first light.", "Get outside with the question.", "Write the answer where you stand."] },
       { title: "Work then decide", why: "Move the body, then move the choice.", steps: ["Do something physical for fifteen minutes.", "Shower or wash your face.", "Say the decision out loud."] },
       { title: "Give an hour", why: "Serving reorders your priorities fast.", steps: ["Pick a place that needs hands.", "Message them tonight.", "Put the shift in your calendar."] },

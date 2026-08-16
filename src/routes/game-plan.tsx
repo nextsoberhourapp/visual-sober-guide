@@ -226,7 +226,7 @@ function GamePlan() {
   const plays = useMemo(() => {
     const fromAi = (ai.data?.adventures ?? []).map((a) => ({
       id: a.id,
-      title: a.title,
+      title: plainTitle(a.title),
       why: plainLine(a.why),
       steps: a.steps.slice(0, 3),
       minutes: a.minutes || minutes,
