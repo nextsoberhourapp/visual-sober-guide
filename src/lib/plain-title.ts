@@ -59,9 +59,15 @@ export function plainTitle(raw: string): string {
 
   for (const [re, to] of swaps) t = tidy(t.replace(re, to));
 
-  // Split off anything after a colon or dash — the first part is the real idea.
+  // Lower-case the shouty middle words so it reads like speech.
+  t = t
+    .split(/\s+/)
+    .map((w, n) => (n === 0 || w.length <= 3 || /^[A-Z]{2,}$/.test(w) ? w : w.toLowerCase()))
+    .join(" ");
+
+  // Split off anything after a colon — the first part is the real idea.
   const head = t.split(/[:|]/)[0]?.trim();
-  if (head && head.length >= 8) t = head;
+  if (head && head.length >= 12) t = head;
 
   // Still long? Keep the first four words.
   if (t.length > MAX_CHARS) {
