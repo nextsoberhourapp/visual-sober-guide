@@ -139,6 +139,8 @@ type PhotoCardProps = {
   tall?: boolean;
   className?: string;
   scrimClass?: string;
+  /** Set on the first above-the-fold card so it isn't deferred. */
+  priority?: boolean;
 };
 
 export function PhotoCard({
@@ -151,6 +153,7 @@ export function PhotoCard({
   tall,
   className,
   scrimClass = "scrim",
+  priority,
 }: PhotoCardProps) {
   return (
     <Link      to={to as never}
@@ -164,11 +167,12 @@ export function PhotoCard({
       <img
         src={image}
         alt=""
-        loading="lazy" decoding="async"
+        loading={priority ? "eager" : "lazy"}
+        fetchPriority={priority ? "high" : "auto"}
+        decoding="async"
         className="absolute inset-0 size-full object-cover transition-transform duration-500 group-active:scale-[1.02]"
       />
-      <div className={cn("absolute inset-0", scrimClass)} />
-      {Icon ? (
+
         <span className="absolute top-3 left-3 flex size-9 items-center justify-center rounded-full bg-background/55 backdrop-blur-sm">
           <Icon className="size-4.5 text-primary" />
         </span>
