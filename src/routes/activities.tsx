@@ -21,7 +21,6 @@ import art from "@/assets/art.jpg";
 import gymImg from "@/assets/gym.jpg";
 import outsideImg from "@/assets/outside.jpg";
 import {
-  ImageRow,
   LinkButton,
   PhotoCard,
   Screen,
