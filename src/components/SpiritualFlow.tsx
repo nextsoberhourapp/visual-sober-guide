@@ -444,7 +444,7 @@ export function SpiritualFlow({
                 </p>
                 <h2 className="mt-1 text-2xl leading-tight font-semibold">
                   Let's try that again
-                </hh2>
+                </h2>
               </div>
             </section>
           )}
