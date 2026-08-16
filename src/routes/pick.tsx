@@ -196,7 +196,6 @@ function Pick() {
     navigate({ to: "/" });
   };
 
-  const options = cards.slice(page * 3, page * 3 + 3);
 
   return (
     <Screen>
