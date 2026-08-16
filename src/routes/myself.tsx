@@ -24,7 +24,7 @@ import {
   Wine,
   type LucideIcon,
 } from "lucide-react";
-import { Screen, AppLogo, ActionButton } from "@/components/visual";
+import { Screen, AppLogo, ActionButton, SpeakButton } from "@/components/visual";
 import { cn } from "@/lib/utils";
 import { defaultProfile, loadProfile, saveProfile, type Category } from "@/lib/profile";
 
@@ -203,6 +203,9 @@ function Myself() {
           <p className="mt-2 text-sm text-muted-foreground">
             No labels. No lecture. Just be real for 60 seconds.
           </p>
+          <div className="pt-4">
+            <SpeakButton text="I can handle this. Maybe you can. Let's find out. No labels. No lecture. Just be real for 60 seconds." />
+          </div>
           <div className="pt-8">
             <ActionButton onClick={() => setStep(1)} icon={Sparkles}>
               LET'S GO
@@ -266,6 +269,9 @@ function Myself() {
           <p className="mt-4 text-base leading-relaxed text-muted-foreground">
             Real control is being able to pause before you make the decision.
           </p>
+          <div className="pt-4">
+            <SpeakButton text="Being in control doesn't mean doing everything alone. Real control is being able to pause before you make the decision." />
+          </div>
           <div className="pt-8">
             <ActionButton onClick={() => setStep(4)} icon={Shield}>
               PROTECT MY NEXT HOUR

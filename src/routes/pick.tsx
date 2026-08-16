@@ -21,6 +21,7 @@ import {
   SectionTitle,
   TopBar,
   WhyChip,
+  SpeakButton,
 } from "@/components/visual";
 import { generateAdventures } from "@/lib/adventures.functions";
 import {
@@ -270,6 +271,14 @@ function Pick() {
               {current.firstStep}
             </p>
           )}
+
+          <div className="mt-3 flex justify-end px-5">
+            <SpeakButton
+              text={[current.title, current.caption, current.firstStep]
+                .filter(Boolean)
+                .join(". ")}
+            />
+          </div>
 
           <div className="mt-4 grid gap-2.5 px-5">
             <ActionButton

@@ -23,7 +23,7 @@ import {
   Heart,
   type LucideIcon,
 } from "lucide-react";
-import { ActionButton, AppLogo, LoadingMessage, Screen } from "@/components/visual";
+import { ActionButton, AppLogo, LoadingMessage, Screen, SpeakButton } from "@/components/visual";
 import { generateAdventures } from "@/lib/adventures.functions";
 import gamedayImg from "@/assets/gameday.jpg";
 import mocktailsImg from "@/assets/mocktails.jpg";
@@ -384,6 +384,11 @@ function GamePlan() {
                           </li>
                         ))}
                       </ol>
+                      <div className="pt-3 flex justify-end">
+                        <SpeakButton
+                          text={[p.title, p.why, ...p.steps].join(". ")}
+                        />
+                      </div>
                       <div className="pt-3">
                         <ActionButton
                           icon={Check}

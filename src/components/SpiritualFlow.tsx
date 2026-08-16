@@ -24,7 +24,7 @@ import {
   PartyPopper,
   type LucideIcon,
 } from "lucide-react";
-import { ActionButton } from "@/components/visual";
+import { ActionButton, SpeakButton } from "@/components/visual";
 import { generateAdventures } from "@/lib/adventures.functions";
 import {
   defaultProfile,
@@ -43,19 +43,33 @@ import artImg from "@/assets/art.jpg";
 import shelterImg from "@/assets/shelter.jpg";
 import supportImg from "@/assets/support.jpg";
 import gymImg from "@/assets/gym.jpg";
+import sunriseImg from "@/assets/faith/sunrise.jpg";
+import waterImg from "@/assets/faith/water.jpg";
+import journalImg from "@/assets/faith/journal.jpg";
+import serviceImg from "@/assets/faith/service.jpg";
+import trailImg from "@/assets/faith/trail.jpg";
+import gatherImg from "@/assets/faith/gather.jpg";
+import moveImg from "@/assets/faith/move.jpg";
+import starsImg from "@/assets/faith/stars.jpg";
 import { faithFallbackCards } from "@/lib/faith-fallbacks";
 
 
-/** Keyword -> photo, so each idea in the deck looks like itself. */
-const imageMap: [string, string[]][] = [
-  [outsideImg, ["walk", "hike", "outside", "outdoor", "park", "trail", "sky", "sunrise", "sunset", "star", "garden", "camp", "tree", "river", "beach"]],
-  [artImg, ["paint", "draw", "sketch", "craft", "make", "build", "write", "journal", "letter", "photo", "music", "sing", "clay", "collage"]],
-  [shelterImg, ["volunteer", "shelter", "donate", "give", "serve", "food bank", "help someone", "neighbor", "kindness", "clean up", "litter"]],
-  [supportImg, ["call", "text", "friend", "family", "share", "invite", "together", "someone you"]],
-  [gymImg, ["stretch", "run", "workout", "push", "lift", "dance", "move your body", "bike"]],
-  [prayImg, ["pray", "candle", "still", "silence", "breath", "sit", "quiet", "reflect", "meditate", "psalm", "read"]],
+/** Keyword -> photos, so each idea in the deck looks like itself (and no repeats). */
+const imageMap: [string[], string[]][] = [
+  [[outsideImg, trailImg, sunriseImg], ["walk", "hike", "outside", "outdoor", "park", "trail", "garden", "camp", "tree", "river", "beach"]],
+  [[starsImg, sunriseImg, waterImg], ["sky", "star", "sunrise", "sunset", "moon", "horizon", "cloud", "dawn"]],
+  [[artImg, journalImg], ["paint", "draw", "sketch", "craft", "make", "build", "clay", "collage", "music", "sing", "photo"]],
+  [[journalImg, guidanceImg], ["write", "journal", "letter", "list", "gratitude", "note"]],
+  [[serviceImg, shelterImg], ["volunteer", "shelter", "donate", "give", "serve", "food bank", "help someone", "neighbor", "kindness", "clean up", "litter"]],
+  [[supportImg, gatherImg], ["call", "text", "friend", "family", "share", "invite", "together", "someone you", "group", "gathering", "service at"]],
+  [[gymImg, moveImg], ["stretch", "run", "workout", "push", "lift", "dance", "move your body", "bike", "yoga"]],
+  [[prayImg, encourageImg, waterImg], ["pray", "candle", "still", "silence", "breath", "sit", "quiet", "reflect", "meditate", "psalm", "read", "verse"]],
 ];
 
+const allFaithImages = [
+  prayImg, encourageImg, guidanceImg, serveImg, sunriseImg, waterImg,
+  journalImg, serviceImg, trailImg, gatherImg, moveImg, starsImg,
+];
 
 const traditions: { value: string; label: string; icon: LucideIcon }[] = [
   { value: "Christian", label: "Christian", icon: Church },
@@ -232,13 +246,31 @@ export function SpiritualFlow({
   const current = items[i];
 
 
-  const pickImage = (a: { title: string; why: string; steps?: string[] }) => {
-    const t = `${a.title} ${a.why} ${(a.steps ?? []).join(" ")}`.toLowerCase();
-    for (const [img, words] of imageMap) {
-      if (words.some((w) => t.includes(w))) return img;
+  /** One distinct photo per card in the deck. */
+  const deckImages = useMemo(() => {
+    const used = new Set<string>();
+    const map = new Map<string, string>();
+    for (const a of items) {
+      const t = `${a.title} ${a.why} ${(a.steps ?? []).join(" ")}`.toLowerCase();
+      let chosen: string | undefined;
+      for (const [imgs, words] of imageMap) {
+        if (!words.some((w) => t.includes(w))) continue;
+        chosen = imgs.find((im) => !used.has(im)) ?? undefined;
+        if (chosen) break;
+      }
+      chosen =
+        chosen ??
+        allFaithImages.find((im) => !used.has(im)) ??
+        intent?.image ??
+        prayImg;
+      used.add(chosen);
+      map.set(a.id, chosen);
     }
-    return intent?.image ?? prayImg;
-  };
+    return map;
+  }, [items, intent]);
+
+  const pickImage = (a: { id: string }) =>
+    deckImages.get(a.id) ?? intent?.image ?? prayImg;
 
   const skip = () => {
     if (current) {
@@ -521,6 +553,19 @@ export function SpiritualFlow({
 
           {current ? (
             <>
+              <div className="mt-3 flex justify-end">
+                <SpeakButton
+                  text={[
+                    current.title,
+                    current.why,
+                    current.quote ? `${current.quote}. ${current.quoteSource ?? ""}` : "",
+                    ...(current.steps?.length ? current.steps : [current.firstStep]),
+                  ]
+                    .filter(Boolean)
+                    .join(". ")}
+                  label="Listen"
+                />
+              </div>
               {current.quote ? (
                 <figure className="mt-3 animate-rise-in rounded-2xl bg-surface-2 p-4">
                   <blockquote className="text-sm leading-snug italic">
