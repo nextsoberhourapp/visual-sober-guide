@@ -172,8 +172,10 @@ export function PhotoCard({
         decoding="async"
         className="absolute inset-0 size-full object-cover transition-transform duration-500 group-active:scale-[1.02]"
       />
-
+      <div className={cn("absolute inset-0", scrimClass)} />
+      {Icon ? (
         <span className="absolute top-3 left-3 flex size-9 items-center justify-center rounded-full bg-background/55 backdrop-blur-sm">
+
           <Icon className="size-4.5 text-primary" />
         </span>
       ) : null}
