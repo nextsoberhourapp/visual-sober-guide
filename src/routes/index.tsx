@@ -37,6 +37,7 @@ import dating from "@/assets/dating.jpg";
 import flexImg from "@/assets/flex.jpg";
 import animalsImg from "@/assets/animals.jpg";
 import {
+  AppLogo,
   PhotoCard,
   ListCard,
   IconTile,
