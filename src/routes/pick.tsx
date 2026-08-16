@@ -346,7 +346,7 @@ function Pick() {
         </p>
       )}
 
-      {(choosing || !current) && (
+      {!current && !ai.isLoading && (
         <>
           <SectionTitle>Try one of these instead</SectionTitle>
           <div className="grid grid-cols-3 gap-3 px-5">
@@ -366,21 +366,13 @@ function Pick() {
         </>
       )}
 
-      <SectionTitle>Urge getting stronger?</SectionTitle>
-      <div className="grid gap-2.5 px-5">
+      <div className="px-5 pt-6">
         <Link
           to="/support"
-          className="flex items-center gap-3 rounded-2xl bg-surface p-4 text-sm font-semibold"
+          className="flex items-center gap-2.5 text-sm font-semibold text-muted-foreground"
         >
-          <LifeBuoy className="size-5 text-primary" />
-          Talk to your person
-        </Link>
-        <Link
-          to="/leave"
-          className="flex items-center gap-3 rounded-2xl bg-surface p-4 text-sm font-semibold"
-        >
-          <Car className="size-5 text-accent" />
-          Safe ride or exit
+          <LifeBuoy className="size-4 text-primary" />
+          Need help right now?
         </Link>
       </div>
     </Screen>
