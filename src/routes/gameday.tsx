@@ -66,13 +66,17 @@ function GameDay() {
       </div>
 
       <div className="grid gap-2.5 px-5 pt-6">
-        <LinkButton to="/hour" icon={Timer}>
+        <LinkButton to="/game-plan" icon={Trophy}>
+          Build my game plan
+        </LinkButton>
+        <LinkButton to="/hour" tone="warm" icon={Timer}>
           Get through this quarter
         </LinkButton>
         <LinkButton to="/support" tone="quiet" icon={Users}>
           Line up a ride home
         </LinkButton>
       </div>
+
     </Screen>
   );
 }

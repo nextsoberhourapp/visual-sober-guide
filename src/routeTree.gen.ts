@@ -17,6 +17,7 @@ import { Route as CompanionRouteImport } from './routes/companion'
 import { Route as ConfidenceRouteImport } from './routes/confidence'
 import { Route as FaithRouteImport } from './routes/faith'
 import { Route as FlexRouteImport } from './routes/flex'
+import { Route as GamePlanRouteImport } from './routes/game-plan'
 import { Route as GamedayRouteImport } from './routes/gameday'
 import { Route as GuideRouteImport } from './routes/guide'
 import { Route as HourRouteImport } from './routes/hour'
@@ -72,6 +73,11 @@ const FaithRoute = FaithRouteImport.update({
 const FlexRoute = FlexRouteImport.update({
   id: '/flex',
   path: '/flex',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GamePlanRoute = GamePlanRouteImport.update({
+  id: '/game-plan',
+  path: '/game-plan',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GamedayRoute = GamedayRouteImport.update({
@@ -164,6 +170,7 @@ export interface FileRoutesByFullPath {
   '/confidence': typeof ConfidenceRoute
   '/faith': typeof FaithRoute
   '/flex': typeof FlexRoute
+  '/game-plan': typeof GamePlanRoute
   '/gameday': typeof GamedayRoute
   '/guide': typeof GuideRoute
   '/hour': typeof HourRoute
@@ -190,6 +197,7 @@ export interface FileRoutesByTo {
   '/confidence': typeof ConfidenceRoute
   '/faith': typeof FaithRoute
   '/flex': typeof FlexRoute
+  '/game-plan': typeof GamePlanRoute
   '/gameday': typeof GamedayRoute
   '/guide': typeof GuideRoute
   '/hour': typeof HourRoute
@@ -217,6 +225,7 @@ export interface FileRoutesById {
   '/confidence': typeof ConfidenceRoute
   '/faith': typeof FaithRoute
   '/flex': typeof FlexRoute
+  '/game-plan': typeof GamePlanRoute
   '/gameday': typeof GamedayRoute
   '/guide': typeof GuideRoute
   '/hour': typeof HourRoute
@@ -245,6 +254,7 @@ export interface FileRouteTypes {
     | '/confidence'
     | '/faith'
     | '/flex'
+    | '/game-plan'
     | '/gameday'
     | '/guide'
     | '/hour'
@@ -271,6 +281,7 @@ export interface FileRouteTypes {
     | '/confidence'
     | '/faith'
     | '/flex'
+    | '/game-plan'
     | '/gameday'
     | '/guide'
     | '/hour'
@@ -297,6 +308,7 @@ export interface FileRouteTypes {
     | '/confidence'
     | '/faith'
     | '/flex'
+    | '/game-plan'
     | '/gameday'
     | '/guide'
     | '/hour'
@@ -324,6 +336,7 @@ export interface RootRouteChildren {
   ConfidenceRoute: typeof ConfidenceRoute
   FaithRoute: typeof FaithRoute
   FlexRoute: typeof FlexRoute
+  GamePlanRoute: typeof GamePlanRoute
   GamedayRoute: typeof GamedayRoute
   GuideRoute: typeof GuideRoute
   HourRoute: typeof HourRoute
@@ -398,6 +411,13 @@ declare module '@tanstack/react-router' {
       path: '/flex'
       fullPath: '/flex'
       preLoaderRoute: typeof FlexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/game-plan': {
+      id: '/game-plan'
+      path: '/game-plan'
+      fullPath: '/game-plan'
+      preLoaderRoute: typeof GamePlanRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/gameday': {
@@ -524,6 +544,7 @@ const rootRouteChildren: RootRouteChildren = {
   ConfidenceRoute: ConfidenceRoute,
   FaithRoute: FaithRoute,
   FlexRoute: FlexRoute,
+  GamePlanRoute: GamePlanRoute,
   GamedayRoute: GamedayRoute,
   GuideRoute: GuideRoute,
   HourRoute: HourRoute,
