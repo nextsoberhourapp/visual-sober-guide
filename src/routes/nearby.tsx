@@ -94,7 +94,18 @@ function pickQuery(profile: Profile, n: number) {
   return list[n % list.length]!;
 }
 
+const meetingQueries = [
+  "AA meeting",
+  "NA meeting",
+  "SMART Recovery meeting",
+  "recovery support group",
+  "church recovery meeting",
+  "community center support group",
+];
+
 function Nearby() {
+  const { k } = Route.useSearch();
+  const meetings = k === "meetings";
   const navigate = useNavigate();
   const router = useRouter();
   const [profile, setProfile] = useState<Profile>(defaultProfile);
