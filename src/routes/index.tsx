@@ -71,7 +71,13 @@ const minutes = [15, 30, 60] as const;
 function Index() {
   return (
     <Screen>
+      <header className="flex items-center gap-2.5 px-5 pt-4">
+        <AppLogo />
+        <span className="text-base font-semibold">Next Sober Hour</span>
+      </header>
+
       {/* Zone 1 — Right now */}
+
       <div className="no-scrollbar flex gap-2 overflow-x-auto px-4 pt-4 pb-1">
         <a
           href="https://m.uber.com/ul/"
