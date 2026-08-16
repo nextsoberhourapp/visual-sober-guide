@@ -158,6 +158,69 @@ function Support() {
         </ActionButton>
       </div>
 
+      <div ref={meetingsRef} className="scroll-mt-4">
+        <SectionTitle>Meetings near you</SectionTitle>
+        <div className="grid gap-2.5 px-5">
+          <Link
+            to="/nearby"
+            search={{ k: "meetings" }}
+            className="flex items-center gap-3 rounded-2xl bg-surface p-3"
+          >
+            <img
+              src={support}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="size-14 rounded-xl object-cover"
+            />
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold">In person, close by</p>
+              <p className="text-xs text-muted-foreground">Real rooms on the map</p>
+            </div>
+            <MapPin className="size-4 shrink-0 text-primary" />
+          </Link>
+
+          <a
+            href="https://aa-intergroup.org/meetings"
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center gap-3 rounded-2xl bg-surface p-3"
+          >
+            <img
+              src={faith}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="size-14 rounded-xl object-cover"
+            />
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold">Online right now</p>
+              <p className="text-xs text-muted-foreground">Join from where you are</p>
+            </div>
+            <Video className="size-4 shrink-0 text-primary" />
+          </a>
+
+          <a
+            href="https://virtual-na.org/meetings/"
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center gap-3 rounded-2xl bg-surface p-3"
+          >
+            <img
+              src={leave}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="size-14 rounded-xl object-cover"
+            />
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold">Phone meeting</p>
+              <p className="text-xs text-muted-foreground">Voice only, no camera</p>
+            </div>
+            <PhoneCall className="size-4 shrink-0 text-primary" />
+          </a>
+        </div>
+      </div>
 
       <SectionTitle>Get home safe</SectionTitle>
       <ImageRow
