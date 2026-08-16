@@ -52,6 +52,7 @@ import gatherImg from "@/assets/faith/gather.jpg";
 import moveImg from "@/assets/faith/move.jpg";
 import starsImg from "@/assets/faith/stars.jpg";
 import { faithFallbackCards } from "@/lib/faith-fallbacks";
+import { plainTitle, plainLine } from "@/lib/plain-title";
 
 
 /** Keyword -> photos, so each idea in the deck looks like itself (and no repeats). */
@@ -231,7 +232,12 @@ export function SpiritualFlow({
     if (aiItems.length) {
       // Backfill any card the model left without a verse.
       let n = 0;
-      return aiItems.map((a) => {
+      return aiItems.map((raw) => {
+        const a = {
+          ...raw,
+          title: plainTitle(raw.title),
+          why: plainLine(raw.why),
+        };
         if (a.quote) return a;
         const spare = fallback[n++];
         return spare?.quote

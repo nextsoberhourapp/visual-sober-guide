@@ -39,6 +39,7 @@ import {
   type Category,
   type Profile,
 } from "@/lib/profile";
+import { plainTitle, plainLine } from "@/lib/plain-title";
 
 const cats: Category[] = [
   "drink",
@@ -146,8 +147,8 @@ function Pick() {
   const cards: Card[] = useMemo(() => {
     const fromAi = (ai.data?.adventures ?? []).map((a) => ({
       id: a.title,
-      title: a.title,
-      caption: a.why,
+      title: plainTitle(a.title),
+      caption: plainLine(a.why),
       firstStep: a.firstStep,
       image: categoryImages[a.cat] ?? categoryImages.outside,
     }));
