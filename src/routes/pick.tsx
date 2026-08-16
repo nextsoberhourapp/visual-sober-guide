@@ -170,17 +170,17 @@ function Pick() {
 
   const showAnother = () => {
     if (!cards.length) return;
-    const next = (i + 1) % cards.length;
+    if (current) markRejected(current.id);
+    const next = i + 1;
+    if (next >= cards.length) {
+      setI(0);
+      setBatch((b) => b + 1);
+      return;
+    }
     setI(next);
-    setPage(Math.floor(next / 3));
   };
 
-  const moreOptions = () => {
-    const pages = Math.max(1, Math.ceil(cards.length / 3));
-    const next = (page + 1) % pages;
-    setPage(next);
-    if (next === 0) setBatch((b) => b + 1);
-  };
+
 
   const pickTime = (t: number) => {
     const next = { ...profile, minutes: t };
