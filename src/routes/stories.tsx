@@ -1,76 +1,213 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
-import { Play, Pause } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Pencil, Plus, Trash2, X } from "lucide-react";
 
 import story from "@/assets/story.jpg";
-import avatar1 from "@/assets/avatar1.jpg";
-import avatar2 from "@/assets/avatar2.jpg";
-import avatar3 from "@/assets/avatar3.jpg";
-import { LinkButton, Screen, SectionTitle, TopBar } from "@/components/visual";
+import {
+  LinkButton,
+  PhotoPicker,
+  Screen,
+  SectionTitle,
+  SpeakButton,
+  TopBar,
+} from "@/components/visual";
+import { loadStories, newStoryId, saveStories, type Story } from "@/lib/stories";
 
 export const Route = createFileRoute("/stories")({
   head: () => ({
     meta: [
-      { title: "Sober Stories — 90-Second Real Talk" },
+      { title: "Sober Stories — Real People, Real Hours" },
       {
         name: "description",
         content:
-          "Short, honest stories from adults who got through the same hour you're in right now.",
+          "Short, honest testimonies from real people who got through the same hour you're in right now.",
       },
       { property: "og:title", content: "Sober Stories" },
-      { property: "og:description", content: "90 seconds. Real people." },
+      { property: "og:description", content: "Real people. One short line each." },
     ],
   }),
   component: Stories,
 });
 
-const stories = [
-  { img: story, name: "Dana, 44", line: "I left at halftime. Best call I made." },
-  { img: avatar1, name: "Marcus, 38", line: "Walked the block. Urge gone." },
-  { img: avatar3, name: "Ray, 51", line: "Sober seats, still loud." },
-  { img: avatar2, name: "Amina, 33", line: "One quiet minute saved my night." },
-];
+type Draft = { id: string; name: string; line: string; photo?: string };
 
 function Stories() {
-  const [playing, setPlaying] = useState<string | null>(null);
+  const [stories, setStories] = useState<Story[]>([]);
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const [confirmId, setConfirmId] = useState<string | null>(null);
+
+  useEffect(() => setStories(loadStories()), []);
+
+  const commit = (list: Story[]) => {
+    setStories(list);
+    saveStories(list);
+  };
+
+  const save = () => {
+    if (!draft) return;
+    const clean: Story = {
+      id: draft.id,
+      name: draft.name.trim() || "Anonymous",
+      line: draft.line.trim(),
+      ...(draft.photo ? { photo: draft.photo } : {}),
+    };
+    if (!clean.line) return;
+    commit(
+      stories.some((s) => s.id === clean.id)
+        ? stories.map((s) => (s.id === clean.id ? clean : s))
+        : [...stories, clean],
+    );
+    setDraft(null);
+  };
 
   return (
     <Screen>
       <TopBar title="Sober stories" />
 
-      <SectionTitle>90 seconds each</SectionTitle>
-      <div className="grid gap-3 px-5">
-        {stories.map((s) => {
-          const isPlaying = playing === s.name;
-          return (
+      {draft ? (
+        <section className="mx-5 rounded-3xl bg-surface p-4">
+          <div className="flex items-center justify-between">
+            <p className="text-sm font-semibold">Add a story</p>
             <button
-              key={s.name}
               type="button"
-              aria-pressed={isPlaying}
-              aria-label={isPlaying ? `Pause ${s.name}` : `Play ${s.name}`}
-              onClick={() => setPlaying(isPlaying ? null : s.name)}
-              className="relative overflow-hidden rounded-2xl text-left shadow-soft"
+              aria-label="Close"
+              onClick={() => setDraft(null)}
+              className="flex size-8 items-center justify-center rounded-full bg-surface-2"
             >
-              <img src={s.img} alt="" loading="lazy" decoding="async" className="h-44 w-full object-cover" />
-              <div className="absolute inset-0 scrim" />
-              <span className="absolute top-3 right-3 flex size-10 items-center justify-center rounded-full bg-background/60 backdrop-blur-sm">
-                {isPlaying ? (
-                  <Pause className="size-4 text-primary" />
-                ) : (
-                  <Play className="size-4 text-primary" />
-                )}
-              </span>
-              <div className="absolute inset-x-0 bottom-0 p-4">
-                <p className="text-base font-semibold">"{s.line}"</p>
-                <p className="text-xs text-muted-foreground">{s.name}</p>
-              </div>
+              <X className="size-4" />
             </button>
-          );
-        })}
-      </div>
+          </div>
 
+          <div className="mt-4 flex items-center gap-4">
+            <PhotoPicker
+              photo={draft.photo}
+              fallback={story}
+              alt="story photo"
+              onPick={(photo) => setDraft({ ...draft, photo })}
+              onClear={() => setDraft({ ...draft, photo: "" })}
+            />
+            <input
+              type="text"
+              value={draft.name}
+              placeholder="Name, age"
+              aria-label="Name"
+              onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+              className="min-w-0 flex-1 rounded-xl bg-surface-2 px-3 py-2 text-sm outline-none placeholder:text-muted-foreground"
+            />
+          </div>
 
-      <div className="px-5 pt-6">
+          <textarea
+            value={draft.line}
+            placeholder="One short line about the hour they got through"
+            aria-label="Their line"
+            rows={3}
+            maxLength={200}
+            onChange={(e) => setDraft({ ...draft, line: e.target.value })}
+            className="mt-3 w-full rounded-xl bg-surface-2 px-3 py-2 text-sm outline-none placeholder:text-muted-foreground"
+          />
+
+          <button
+            type="button"
+            onClick={save}
+            disabled={!draft.line.trim()}
+            className="mt-3 min-h-12 w-full rounded-2xl grad-calm text-sm font-semibold text-primary-foreground disabled:opacity-50"
+          >
+            Save story
+          </button>
+        </section>
+      ) : null}
+
+      {stories.length === 0 ? (
+        <>
+          <section className="relative mx-5 mt-2 overflow-hidden rounded-3xl">
+            <img
+              src={story}
+              alt="An empty chair by a window, waiting for the first story"
+              loading="lazy"
+              decoding="async"
+              className="h-52 w-full object-cover"
+            />
+            <div className="absolute inset-0 scrim" />
+            <p className="absolute inset-x-0 bottom-0 p-4 text-lg font-semibold">
+              No stories yet. Add the first one.
+            </p>
+          </section>
+          <p className="px-5 pt-3 text-sm text-muted-foreground">
+            Real people only — a photo, a name and one honest line.
+          </p>
+        </>
+      ) : (
+        <>
+          <SectionTitle>Real people</SectionTitle>
+          <div className="grid gap-3 px-5">
+            {stories.map((s) => (
+              <div
+                key={s.id}
+                className="relative overflow-hidden rounded-2xl shadow-soft"
+              >
+                <img
+                  src={s.photo || story}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className="h-44 w-full object-cover"
+                />
+                <div className="absolute inset-0 scrim" />
+
+                <div className="absolute top-3 right-3 flex items-center gap-2">
+                  <button
+                    type="button"
+                    aria-label={`Edit ${s.name}`}
+                    onClick={() => setDraft({ ...s })}
+                    className="flex size-9 items-center justify-center rounded-full bg-background/60 backdrop-blur-sm"
+                  >
+                    <Pencil className="size-4 text-primary" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`Delete ${s.name}`}
+                    onClick={() => {
+                      if (confirmId === s.id) {
+                        setConfirmId(null);
+                        commit(stories.filter((x) => x.id !== s.id));
+                      } else setConfirmId(s.id);
+                    }}
+                    className={
+                      confirmId === s.id
+                        ? "rounded-full bg-background/70 px-3 py-2 text-[10px] font-semibold text-destructive uppercase backdrop-blur-sm"
+                        : "flex size-9 items-center justify-center rounded-full bg-background/60 backdrop-blur-sm"
+                    }
+                  >
+                    {confirmId === s.id ? "Sure?" : <Trash2 className="size-4" />}
+                  </button>
+                </div>
+
+                <div className="absolute inset-x-0 bottom-0 p-4">
+                  <p className="text-base font-semibold">"{s.line}"</p>
+                  <div className="mt-1 flex items-center gap-2">
+                    <p className="flex-1 text-xs text-muted-foreground">{s.name}</p>
+                    <SpeakButton text={`${s.line} — ${s.name}`} />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+
+      <div className="grid gap-2.5 px-5 pt-6">
+        {!draft ? (
+          <button
+            type="button"
+            onClick={() =>
+              setDraft({ id: newStoryId(), name: "", line: "" })
+            }
+            className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-surface-2 text-sm font-semibold"
+          >
+            <Plus className="size-4 text-primary" />
+            Add a story
+          </button>
+        ) : null}
         <LinkButton to="/hour">Start my own hour</LinkButton>
       </div>
     </Screen>

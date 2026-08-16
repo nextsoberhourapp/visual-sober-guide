@@ -5,9 +5,10 @@ import {
   loadProfile,
   saveProfile,
   readingStyles,
+  newContactId,
   type Profile as ProfileData,
 } from "@/lib/profile";
-import { Bell, Church, Trophy, CupSoda, Mic, Crown, Map, Heart, PhoneCall } from "lucide-react";
+import { Bell, Church, Trophy, CupSoda, Mic, Crown, Map, Heart, PhoneCall, Trash2, UserPlus } from "lucide-react";
 
 import story from "@/assets/story.jpg";
 import faith from "@/assets/faith.jpg";
@@ -18,6 +19,7 @@ import dating from "@/assets/dating.jpg";
 import {
   LinkButton,
   PhotoCard,
+  PhotoPicker,
   Screen,
   SectionTitle,
   TopBar,
@@ -79,6 +81,7 @@ function Chips<T extends string | number | boolean>({
 
 function Profile() {
   const [p, setP] = useState<ProfileData>(defaultProfile);
+  const [confirmId, setConfirmId] = useState<string | null>(null);
 
   useEffect(() => {
     setP(loadProfile());
@@ -96,14 +99,22 @@ function Profile() {
 
 
       <section className="flex items-center gap-4 px-5">
-        <img
-          src={story}
-          alt="Your profile"
-          loading="lazy" decoding="async"
-          className="size-16 rounded-full object-cover"
+        <PhotoPicker
+          photo={p.photo}
+          fallback={story}
+          alt="your profile photo"
+          onPick={(photo) => update({ photo })}
+          onClear={() => update({ photo: "" })}
         />
-        <div>
-          <p className="text-lg font-semibold">Alex</p>
+        <div className="flex-1">
+          <input
+            type="text"
+            value={p.name}
+            placeholder="Your name"
+            aria-label="Your name"
+            onChange={(e) => update({ name: e.target.value })}
+            className="w-full bg-transparent text-lg font-semibold outline-none placeholder:text-muted-foreground"
+          />
           <p className="text-xs text-muted-foreground">20 hours protected</p>
         </div>
       </section>
@@ -195,30 +206,83 @@ function Profile() {
 
       <SectionTitle>Trusted contacts</SectionTitle>
       <div className="grid gap-2.5 px-5">
-        {(p.contacts ?? []).map((c) => (
-          <div key={c.id} className="rounded-2xl bg-surface p-4">
-            <div className="flex items-center gap-2">
-              <PhoneCall className="size-4 text-primary" />
-              <p className="flex-1 text-sm font-semibold">{c.name}</p>
-              <span className="text-xs text-muted-foreground">{c.role}</span>
+        {(p.contacts ?? []).map((c) => {
+          const patch = (x: Partial<typeof c>) =>
+            update({
+              contacts: (p.contacts ?? []).map((y) =>
+                y.id === c.id ? { ...y, ...x } : y,
+              ),
+            });
+          return (
+            <div key={c.id} className="rounded-2xl bg-surface p-4">
+              <div className="flex items-center gap-2">
+                <PhoneCall className="size-4 shrink-0 text-primary" />
+                <input
+                  type="text"
+                  value={c.name}
+                  placeholder="Name"
+                  aria-label="Contact name"
+                  onChange={(e) => patch({ name: e.target.value })}
+                  className="min-w-0 flex-1 bg-transparent text-sm font-semibold outline-none placeholder:text-muted-foreground"
+                />
+                <input
+                  type="text"
+                  value={c.role}
+                  placeholder="Role"
+                  aria-label={`Role for ${c.name || "contact"}`}
+                  onChange={(e) => patch({ role: e.target.value })}
+                  className="w-24 bg-transparent text-right text-xs text-muted-foreground outline-none placeholder:text-muted-foreground"
+                />
+                <button
+                  type="button"
+                  aria-label={`Remove ${c.name || "contact"}`}
+                  onClick={() => {
+                    if (confirmId === c.id) {
+                      setConfirmId(null);
+                      update({
+                        contacts: (p.contacts ?? []).filter((y) => y.id !== c.id),
+                      });
+                    } else {
+                      setConfirmId(c.id);
+                    }
+                  }}
+                  className={
+                    confirmId === c.id
+                      ? "shrink-0 rounded-full bg-surface-2 px-2 py-1 text-[10px] font-semibold text-destructive uppercase"
+                      : "flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-2 text-muted-foreground"
+                  }
+                >
+                  {confirmId === c.id ? "Sure?" : <Trash2 className="size-3.5" />}
+                </button>
+              </div>
+              <input
+                type="tel"
+                inputMode="tel"
+                value={c.phone}
+                placeholder="Add phone number"
+                aria-label={`Phone number for ${c.name || "contact"}`}
+                onChange={(e) => patch({ phone: e.target.value })}
+                className="mt-3 w-full rounded-xl bg-surface-2 px-3 py-2 text-sm outline-none placeholder:text-muted-foreground"
+              />
             </div>
-            <input
-              type="tel"
-              inputMode="tel"
-              value={c.phone}
-              placeholder="Add phone number"
-              aria-label={`Phone number for ${c.name}`}
-              onChange={(e) =>
-                update({
-                  contacts: (p.contacts ?? []).map((x) =>
-                    x.id === c.id ? { ...x, phone: e.target.value } : x,
-                  ),
-                })
-              }
-              className="mt-3 w-full rounded-xl bg-surface-2 px-3 py-2 text-sm outline-none placeholder:text-muted-foreground"
-            />
-          </div>
-        ))}
+          );
+        })}
+
+        <button
+          type="button"
+          onClick={() =>
+            update({
+              contacts: [
+                ...(p.contacts ?? []),
+                { id: newContactId(), name: "", role: "Friend", phone: "" },
+              ],
+            })
+          }
+          className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-surface-2 text-sm font-semibold"
+        >
+          <UserPlus className="size-4 text-primary" />
+          Add contact
+        </button>
       </div>
 
       <SectionTitle>Show me more of</SectionTitle>

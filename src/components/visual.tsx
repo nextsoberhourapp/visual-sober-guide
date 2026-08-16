@@ -1,6 +1,7 @@
 import { Link, useRouter } from "@tanstack/react-router";
 import {
   ArrowLeft,
+  Camera,
   ChevronDown,
   Clock,
   Loader2,
@@ -11,11 +12,12 @@ import {
   Zap,
   type LucideIcon,
 } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import appLogo from "@/assets/logo.png";
 import type { WhyTag } from "@/lib/profile";
 import { useVoice } from "@/lib/voice";
+import { fileToSmallDataUrl } from "@/lib/photo";
 
 const whyIcons: Record<WhyTag["kind"], LucideIcon> = {
   time: Clock,
@@ -423,5 +425,77 @@ export function SpeakButton({
       )}
       <span>{failed ? "Try again" : speaking ? "Stop" : label}</span>
     </button>
+  );
+}
+
+/** Round photo you can tap to take or choose a new picture. */
+export function PhotoPicker({
+  photo,
+  fallback,
+  alt,
+  size = "size-16",
+  onPick,
+  onClear,
+}: {
+  photo?: string | undefined;
+  fallback: string;
+  alt: string;
+  size?: string;
+  onPick: (dataUrl: string) => void;
+  onClear?: (() => void) | undefined;
+}) {
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  return (
+    <div className="flex flex-col items-center gap-1">
+      <button
+        type="button"
+        onClick={() => inputRef.current?.click()}
+        aria-label={`Change ${alt}`}
+        className={cn("relative overflow-hidden rounded-full", size)}
+      >
+        <img
+          src={photo || fallback}
+          alt={alt}
+          loading="lazy"
+          decoding="async"
+          className="size-full object-cover"
+        />
+        <span className="absolute inset-x-0 bottom-0 flex items-center justify-center bg-background/70 py-1">
+          {busy ? (
+            <Loader2 className="size-3 animate-spin text-primary" />
+          ) : (
+            <Camera className="size-3 text-primary" />
+          )}
+        </span>
+      </button>
+      {photo && onClear ? (
+        <button
+          type="button"
+          onClick={onClear}
+          className="text-[10px] font-semibold tracking-wide text-muted-foreground uppercase"
+        >
+          Remove photo
+        </button>
+      ) : null}
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={async (e) => {
+          const file = e.target.files?.[0];
+          e.target.value = "";
+          if (!file) return;
+          setBusy(true);
+          try {
+            onPick(await fileToSmallDataUrl(file));
+          } finally {
+            setBusy(false);
+          }
+        }}
+      />
+    </div>
   );
 }

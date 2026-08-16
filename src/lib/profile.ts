@@ -54,6 +54,7 @@ export type VoiceName = "Calm" | "Warm" | "Steady";
 
 export type Profile = {
   name: string;
+  photo?: string;
   interests: Category[];
   mood: "low" | "steady" | "wired";
   energy: "low" | "med" | "high";
@@ -104,6 +105,10 @@ export const defaultProfile: Profile = {
 
 export function saveContacts(contacts: Contact[]) {
   saveProfile({ ...loadProfile(), contacts });
+}
+
+export function newContactId() {
+  return `c${Date.now().toString(36)}`;
 }
 
 /** Digits-only phone for tel:/sms: links. */
