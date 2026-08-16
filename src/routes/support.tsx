@@ -31,6 +31,10 @@ import {
 } from "@/components/visual";
 
 export const Route = createFileRoute("/support")({
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { to?: "meetings" } =>
+    search["to"] === "meetings" ? { to: "meetings" } : {},
   head: () => ({
     meta: [
       { title: "Support — Rides, Contacts and Real Help" },
