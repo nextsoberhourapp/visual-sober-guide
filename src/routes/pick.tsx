@@ -84,13 +84,11 @@ function Pick() {
   const { k } = Route.useSearch();
   const navigate = useNavigate();
   const router = useRouter();
-  const [page, setPage] = useState(0);
   const [showTime, setShowTime] = useState(false);
   const [profile, setProfile] = useState<Profile>(defaultProfile);
   const [ready, setReady] = useState(false);
   const [i, setI] = useState(0);
   const [batch, setBatch] = useState(0);
-  const [choosing, setChoosing] = useState(false);
 
   useEffect(() => {
     setProfile(loadProfile());
@@ -99,8 +97,6 @@ function Pick() {
 
   useEffect(() => {
     setI(0);
-    setPage(0);
-    setChoosing(false);
   }, [k]);
 
   const askAi = useServerFn(generateAdventures);
