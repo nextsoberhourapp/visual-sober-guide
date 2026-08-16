@@ -197,7 +197,6 @@ function GamePlan() {
     queryKey: ["game-plan", batch, answers.place, answers.crew, answers.near, minutes],
     staleTime: 30 * 60 * 1000,
     gcTime: 60 * 60 * 1000,
-    placeholderData: (prev: unknown) => prev,
     retry: false,
     queryFn: () =>
       askAi({
