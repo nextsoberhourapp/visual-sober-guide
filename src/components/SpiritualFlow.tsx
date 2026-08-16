@@ -131,10 +131,37 @@ export function SpiritualFlow({
   });
 
   const items = useMemo(() => ai.data?.adventures ?? [], [ai.data]);
-  const current = items.length ? items[i % items.length]! : undefined;
+  const aiError = ai.data?.error ?? (ai.isError ? "unavailable" : null);
+  const current = items[i];
+
+  const pickImage = (a: { title: string; why: string; steps?: string[] }) => {
+    const t = `${a.title} ${a.why} ${(a.steps ?? []).join(" ")}`.toLowerCase();
+    for (const [img, words] of imageMap) {
+      if (words.some((w) => t.includes(w))) return img;
+    }
+    return intent?.image ?? prayImg;
+  };
+
+  const skip = () => {
+    if (current) {
+      const p = loadProfile();
+      const next = {
+        ...p,
+        rejected: [...p.rejected, current.title].slice(-24),
+      };
+      setProfile(next);
+      saveProfile(next);
+    }
+    if (i + 1 < items.length) setI(i + 1);
+    else {
+      setI(0);
+      setBatch((b) => b + 1);
+    }
+  };
 
   const chooseReading = (r: ReadingStyle) => {
     setReadingStyle(r);
+    setI(0);
     const next = { ...loadProfile(), readingStyle: r };
     setProfile(next);
     saveProfile(next);
@@ -142,10 +169,12 @@ export function SpiritualFlow({
 
   const chooseTradition = (t: string) => {
     setTradition(t);
+    setI(0);
     const next = { ...loadProfile(), tradition: t, spiritual: true };
     setProfile(next);
     saveProfile(next);
   };
+
 
   if (!tradition) {
     return (
