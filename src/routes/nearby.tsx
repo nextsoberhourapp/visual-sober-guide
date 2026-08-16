@@ -140,7 +140,13 @@ function Nearby() {
     );
 
   const ask = useServerFn(findNearby);
-  const query = useMemo(() => pickQuery(profile, seed), [profile, seed]);
+  const query = useMemo(
+    () =>
+      meetings
+        ? meetingQueries[seed % meetingQueries.length]!
+        : pickQuery(profile, seed),
+    [profile, seed, meetings],
+  );
 
   const requestLocation = () => {
     if (typeof navigator === "undefined" || !navigator.geolocation) {
