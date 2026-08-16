@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import appLogo from "@/assets/logo.png";
 import type { WhyTag } from "@/lib/profile";
 
 const whyIcons: Record<WhyTag["kind"], LucideIcon> = {
