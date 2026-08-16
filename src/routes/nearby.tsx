@@ -202,7 +202,7 @@ function Nearby() {
 
   return (
     <Screen>
-      <TopBar title="Fun near you" />
+      <TopBar title={meetings ? "Meetings near you" : "Fun near you"} />
 
       {!coords && !denied && (
         <div className="mx-5 rounded-3xl bg-surface p-5">
