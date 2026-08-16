@@ -97,6 +97,14 @@ function Support() {
 
       <SectionTitle>Your people</SectionTitle>
       <div className="grid gap-2.5 px-5">
+        {contacts.length === 0 ? (
+          <Link
+            to="/profile"
+            className="flex min-h-12 items-center justify-center rounded-2xl bg-surface-2 text-sm font-semibold"
+          >
+            Add a trusted contact
+          </Link>
+        ) : null}
         {contacts.map((p, i) => (
           <div
             key={p.id}
@@ -110,7 +118,7 @@ function Support() {
             />
 
             <div className="flex-1">
-              <p className="text-sm font-semibold">{p.name}</p>
+              <p className="text-sm font-semibold">{p.name || "Unnamed"}</p>
               <p className="text-xs text-muted-foreground">
                 {p.phone ? `${p.role} · ${p.phone}` : `${p.role} · add a number`}
               </p>
