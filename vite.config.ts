@@ -9,14 +9,16 @@ import { imagetools } from "vite-imagetools";
 
 /**
  * Every image import is converted to a right-sized WebP at build time.
- * Avatars and small tiles get tiny variants; heroes get a larger one.
+ * Cards and tiles never render wider than ~380 CSS px on mobile, so only
+ * full-bleed heroes need a large variant.
  * Explicit query params in an import always win.
  */
 function widthFor(pathname: string): number {
   if (/avatar\d*\.(jpe?g|png)$/i.test(pathname)) return 160;
-  if (/(hero|home\/)/i.test(pathname)) return 900;
-  return 640;
+  if (/hero/i.test(pathname)) return 900;
+  return 480;
 }
+
 
 export default defineConfig({
   tanstackStart: {

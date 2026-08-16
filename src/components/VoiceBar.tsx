@@ -10,10 +10,23 @@ export function VoiceBar({ text }: { text: string }) {
   useEffect(() => {
     if (!v.autoplay || v.muted || spoken.current === text) return;
     spoken.current = text;
-    void v.speak(text);
+    // Wait for the screen to settle so audio never competes with the first paint.
+    const idle = (
+      window as unknown as { requestIdleCallback?: (cb: () => void, o?: object) => number }
+    ).requestIdleCallback;
+    const id = idle
+      ? idle(() => void v.speak(text), { timeout: 1500 })
+      : window.setTimeout(() => void v.speak(text), 400);
+    return () => {
+      const cancel = (window as unknown as { cancelIdleCallback?: (id: number) => void })
+        .cancelIdleCallback;
+      if (idle && cancel) cancel(id);
+      else window.clearTimeout(id);
+    };
     // Autoplay once per line; browsers may block until the first tap.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [text, v.autoplay, v.muted]);
+
 
   return (
     <div className="mx-5 rounded-2xl bg-surface p-3">
