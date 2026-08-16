@@ -27,7 +27,7 @@ import {
   Cloud,
   HelpCircle,
 } from "lucide-react";
-import { Screen, ActionButton, AppLogo, LoadingMessage } from "@/components/visual";
+import { Screen, ActionButton, AppLogo, LoadingMessage, SpeakButton } from "@/components/visual";
 import { SpiritualFlow } from "@/components/SpiritualFlow";
 import { generateAdventures } from "@/lib/adventures.functions";
 import {
@@ -347,6 +347,14 @@ function Moment() {
                   {current.firstStep}
                 </p>
               )}
+
+              <div className="mt-3 flex justify-end px-5">
+                <SpeakButton
+                  text={[current.title, current.why, current.firstStep]
+                    .filter(Boolean)
+                    .join(". ")}
+                />
+              </div>
 
               <div className="mt-4 grid gap-2.5 px-5">
                 <ActionButton
