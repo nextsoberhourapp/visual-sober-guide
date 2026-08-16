@@ -212,6 +212,13 @@ export function SpiritualFlow({
     }
   };
 
+  /** New uplifting set: drop the current deck and ask for a fresh batch. */
+  const shuffleDeck = () => {
+    setI(0);
+    setBatch((b) => b + 1);
+  };
+
+
   const chooseReading = (r: ReadingStyle) => {
     setReadingStyle(r);
     setI(0);
