@@ -357,6 +357,16 @@ export function SpiritualFlow({
 
       {intent && (
         <div className="mt-4 animate-fade-in">
+          {usingFallback && items.length > 0 && (
+            <p className="mb-2.5 rounded-2xl bg-surface-2 px-3.5 py-2.5 text-[11px] leading-snug text-muted-foreground">
+              {aiError === "busy"
+                ? "Fresh ideas are busy right now — here are five we always keep ready."
+                : aiError === "credits"
+                  ? "New ideas are paused — here are five we always keep ready."
+                  : "Here are five we always keep ready. Tap try again for new ones."}
+            </p>
+          )}
+
           {items.length > 1 && (
             <div className="mb-2.5 flex items-center gap-2">
               <div className="flex flex-1 gap-1">
