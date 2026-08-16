@@ -5,7 +5,9 @@ import {
   Clock,
   Loader2,
   ShieldCheck,
+  Square,
   Users,
+  Volume2,
   Zap,
   type LucideIcon,
 } from "lucide-react";
@@ -13,6 +15,7 @@ import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import appLogo from "@/assets/logo.png";
 import type { WhyTag } from "@/lib/profile";
+import { useVoice } from "@/lib/voice";
 
 const whyIcons: Record<WhyTag["kind"], LucideIcon> = {
   time: Clock,
@@ -384,6 +387,41 @@ export function WhyChip({ tags }: { tags: WhyTag[] }) {
           />
         ))}
       </span>
+    </button>
+  );
+}
+
+/** Small "listen" control that reads a block of text aloud in the chosen voice. */
+export function SpeakButton({
+  text,
+  label = "Listen",
+  className,
+}: {
+  text: string;
+  label?: string;
+  className?: string;
+}) {
+  const { toggle, speaking, loading, failed } = useVoice();
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (!clean) return null;
+  return (
+    <button
+      type="button"
+      onClick={() => toggle(clean)}
+      aria-label={speaking ? "Stop reading aloud" : "Read this aloud"}
+      className={cn(
+        "inline-flex min-h-9 items-center gap-1.5 rounded-full bg-surface-2 px-3 py-1.5 text-[11px] font-semibold tracking-wide uppercase",
+        className,
+      )}
+    >
+      {loading ? (
+        <Loader2 className="size-3.5 animate-spin text-primary" />
+      ) : speaking ? (
+        <Square className="size-3.5 text-primary" />
+      ) : (
+        <Volume2 className="size-3.5 text-primary" />
+      )}
+      <span>{failed ? "Try again" : speaking ? "Stop" : label}</span>
     </button>
   );
 }
