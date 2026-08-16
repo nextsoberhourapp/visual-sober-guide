@@ -250,7 +250,7 @@ function Moment() {
 
   return (
     <Screen>
-      <div className="flex items-center gap-3 px-5 pt-4">
+      <div className="flex items-center gap-2.5 px-5 pt-4">
         <button
           type="button"
           onClick={goBack}
@@ -259,6 +259,8 @@ function Moment() {
         >
           <ArrowLeft className="size-5" />
         </button>
+        <AppLogo />
+
         <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-2">
           <div
             className="h-full bg-destructive transition-all duration-300"
