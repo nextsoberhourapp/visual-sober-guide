@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
 import { Send, LifeBuoy, Mic } from "lucide-react";
-import { Screen, SectionTitle, TopBar } from "@/components/visual";
+import { Screen, SectionTitle, TopBar, SpeakButton } from "@/components/visual";
 import { askGuide } from "@/lib/guide.functions";
 
 export const Route = createFileRoute("/guide")({
@@ -100,6 +100,11 @@ function Guide() {
             }
           >
             {m.content}
+            {m.role === "assistant" && m.content.length > 120 ? (
+              <div className="mt-2">
+                <SpeakButton text={m.content} />
+              </div>
+            ) : null}
           </div>
         ))}
         {busy && (
