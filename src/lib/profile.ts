@@ -54,6 +54,7 @@ export type VoiceName = "Calm" | "Warm" | "Steady";
 
 export type Profile = {
   name: string;
+  photo?: string;
   interests: Category[];
   mood: "low" | "steady" | "wired";
   energy: "low" | "med" | "high";
