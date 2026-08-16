@@ -88,6 +88,49 @@ const intents: Intent[] = [
   { value: "a faith-based activity", label: "Faith-based activity", icon: Sparkles, image: serveImg },
 ];
 
+/** Friendly shimmer placeholder shown while the AI is finding ideas. */
+function SkeletonCard({ mins, intent }: { mins: number; intent: Intent }) {
+  return (
+    <section className="relative overflow-hidden rounded-3xl bg-surface">
+      <div className="relative h-52 w-full overflow-hidden bg-surface-2">
+        <img
+          src={intent.image}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="h-full w-full object-cover opacity-30"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-background/20 to-transparent animate-shimmer-sweep" />
+        <div className="absolute inset-0 scrim-warm" />
+        <span className="absolute top-3 right-3 flex items-center gap-1.5 rounded-full bg-background/60 px-3 py-1.5 text-[11px] font-semibold backdrop-blur-sm">
+          <Sparkles className="size-3.5 text-primary" />
+          Finding something for you…
+        </span>
+      </div>
+      <div className="p-4">
+        <p className="text-[11px] font-semibold tracking-[0.18em] text-primary uppercase">
+          Your {mins} min
+        </p>
+        <div className="mt-2 h-7 w-3/4 rounded-lg bg-surface-2 animate-pulse" />
+        <div className="mt-2 h-4 w-1/2 rounded-lg bg-surface-2 animate-pulse" />
+        <div className="mt-4 grid gap-2">
+          <div className="flex animate-pulse items-center gap-3 rounded-2xl bg-surface-2 p-3">
+            <span className="size-9 shrink-0 rounded-full bg-surface" />
+            <span className="h-4 flex-1 rounded-lg bg-surface" />
+          </div>
+          <div className="flex animate-pulse items-center gap-3 rounded-2xl bg-surface-2 p-3">
+            <span className="size-9 shrink-0 rounded-full bg-surface" />
+            <span className="h-4 flex-1 rounded-lg bg-surface" />
+          </div>
+        </div>
+        <p className="mt-3 text-center text-xs text-muted-foreground">
+          This only takes a few seconds.
+        </p>
+      </div>
+    </section>
+  );
+}
+
 export function SpiritualFlow({
   minutes,
   onContinue,
