@@ -107,6 +107,10 @@ export function saveContacts(contacts: Contact[]) {
   saveProfile({ ...loadProfile(), contacts });
 }
 
+export function newContactId() {
+  return `c${Date.now().toString(36)}`;
+}
+
 /** Digits-only phone for tel:/sms: links. */
 export function telHref(phone: string) {
   return `tel:${phone.replace(/[^\d+]/g, "")}`;
