@@ -96,14 +96,22 @@ function Profile() {
 
 
       <section className="flex items-center gap-4 px-5">
-        <img
-          src={story}
-          alt="Your profile"
-          loading="lazy" decoding="async"
-          className="size-16 rounded-full object-cover"
+        <PhotoPicker
+          photo={p.photo}
+          fallback={story}
+          alt="your profile photo"
+          onPick={(photo) => update({ photo })}
+          onClear={() => update({ photo: "" })}
         />
-        <div>
-          <p className="text-lg font-semibold">Alex</p>
+        <div className="flex-1">
+          <input
+            type="text"
+            value={p.name}
+            placeholder="Your name"
+            aria-label="Your name"
+            onChange={(e) => update({ name: e.target.value })}
+            className="w-full bg-transparent text-lg font-semibold outline-none placeholder:text-muted-foreground"
+          />
           <p className="text-xs text-muted-foreground">20 hours protected</p>
         </div>
       </section>
