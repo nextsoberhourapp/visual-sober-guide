@@ -553,6 +553,19 @@ export function SpiritualFlow({
 
           {current ? (
             <>
+              <div className="mt-3 flex justify-end">
+                <SpeakButton
+                  text={[
+                    current.title,
+                    current.why,
+                    current.quote ? `${current.quote}. ${current.quoteSource ?? ""}` : "",
+                    ...(current.steps?.length ? current.steps : [current.firstStep]),
+                  ]
+                    .filter(Boolean)
+                    .join(". ")}
+                  label="Listen"
+                />
+              </div>
               {current.quote ? (
                 <figure className="mt-3 animate-rise-in rounded-2xl bg-surface-2 p-4">
                   <blockquote className="text-sm leading-snug italic">
