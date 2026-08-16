@@ -252,7 +252,7 @@ function Index() {
       <SectionTitle>Me</SectionTitle>
       <div className="grid grid-cols-2 gap-2.5 px-4">
         <PhotoCard to="/profile" image={myselfImg} title="My profile" icon={User} scrimClass="scrim-warm" />
-        <PhotoCard to="/progress" image={progress} title="My progress" icon={Clock} scrimClass="scrim-warm" />
+        <PhotoCard to="/progress" image={progress} title="My hours won" icon={Clock} scrimClass="scrim-warm" />
       </div>
       <div className="grid gap-2.5 px-4 pt-2.5">
         <ListCard to="/flex" image={flexImg} title="Sober flex" caption="Share my story" />

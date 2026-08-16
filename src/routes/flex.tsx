@@ -47,7 +47,7 @@ function Flex() {
         <div className="absolute inset-0 scrim" />
         <div className="absolute inset-x-0 bottom-0 p-4">
           <p className="font-display text-4xl font-semibold">Hour won.</p>
-          <p className="text-xs text-muted-foreground">6-day streak · 20 hours</p>
+          <p className="text-xs text-muted-foreground">20 hours protected</p>
         </div>
         <span className="absolute top-3 right-3 flex size-10 items-center justify-center rounded-full bg-background/60 backdrop-blur-sm">
           <Flame className="size-5 text-accent" />

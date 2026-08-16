@@ -19,7 +19,7 @@ export const Route = createFileRoute("/progress")({
       {
         name: "description",
         content:
-          "See every hour you got through, your streak and shareable proof of the wins you stacked.",
+          "See every hour you got through and shareable proof of the wins you stacked.",
       },
       { property: "og:title", content: "Proof of the Hour" },
       { property: "og:description", content: "Every hour counts. Here's yours." },
@@ -56,7 +56,7 @@ function Progress() {
           <p className="text-xs text-muted-foreground">this week, one at a time</p>
         </div>
         <span className="absolute top-3 right-3 flex items-center gap-1 rounded-full bg-background/60 px-3 py-1.5 text-xs font-semibold backdrop-blur-sm">
-          <Flame className="size-4 text-accent" /> 6-day streak
+          <Flame className="size-4 text-accent" /> hours won
         </span>
       </section>
 
