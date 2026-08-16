@@ -88,6 +88,49 @@ const intents: Intent[] = [
   { value: "a faith-based activity", label: "Faith-based activity", icon: Sparkles, image: serveImg },
 ];
 
+/** Friendly shimmer placeholder shown while the AI is finding ideas. */
+function SkeletonCard({ mins, intent }: { mins: number; intent: Intent }) {
+  return (
+    <section className="relative overflow-hidden rounded-3xl bg-surface">
+      <div className="relative h-52 w-full overflow-hidden bg-surface-2">
+        <img
+          src={intent.image}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="h-full w-full object-cover opacity-30"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-background/20 to-transparent animate-shimmer-sweep" />
+        <div className="absolute inset-0 scrim-warm" />
+        <span className="absolute top-3 right-3 flex items-center gap-1.5 rounded-full bg-background/60 px-3 py-1.5 text-[11px] font-semibold backdrop-blur-sm">
+          <Sparkles className="size-3.5 text-primary" />
+          Finding something for you…
+        </span>
+      </div>
+      <div className="p-4">
+        <p className="text-[11px] font-semibold tracking-[0.18em] text-primary uppercase">
+          Your {mins} min
+        </p>
+        <div className="mt-2 h-7 w-3/4 rounded-lg bg-surface-2 animate-pulse" />
+        <div className="mt-2 h-4 w-1/2 rounded-lg bg-surface-2 animate-pulse" />
+        <div className="mt-4 grid gap-2">
+          <div className="flex animate-pulse items-center gap-3 rounded-2xl bg-surface-2 p-3">
+            <span className="size-9 shrink-0 rounded-full bg-surface" />
+            <span className="h-4 flex-1 rounded-lg bg-surface" />
+          </div>
+          <div className="flex animate-pulse items-center gap-3 rounded-2xl bg-surface-2 p-3">
+            <span className="size-9 shrink-0 rounded-full bg-surface" />
+            <span className="h-4 flex-1 rounded-lg bg-surface" />
+          </div>
+        </div>
+        <p className="mt-3 text-center text-xs text-muted-foreground">
+          This only takes a few seconds.
+        </p>
+      </div>
+    </section>
+  );
+}
+
 export function SpiritualFlow({
   minutes,
   onContinue,
@@ -367,16 +410,19 @@ export function SpiritualFlow({
       {intent && (
         <div className="mt-4 animate-fade-in">
           {usingFallback && items.length > 0 && (
-            <p className="mb-2.5 rounded-2xl bg-surface-2 px-3.5 py-2.5 text-[11px] leading-snug text-muted-foreground">
-              {aiError === "busy"
-                ? "Fresh ideas are busy right now — here are five we always keep ready."
-                : aiError === "credits"
-                  ? "New ideas are paused — here are five we always keep ready."
-                  : "Here are five we always keep ready. Tap try again for new ones."}
-            </p>
+            <div className="mb-3 flex items-start gap-2.5 rounded-2xl bg-surface-2 p-3">
+              <Sparkles className="mt-0.5 size-4 shrink-0 text-primary" />
+              <p className="text-xs leading-snug text-muted-foreground">
+                {aiError === "busy"
+                  ? "Our guide is with someone else right now, so we pulled five uplifting ideas we always keep ready."
+                  : aiError === "credits"
+                    ? "New ideas are paused for the moment — here are five uplifting standbys we keep close."
+                    : "We keep these five ideas ready on purpose. Tap shuffle when you'd like a fresh set."}
+              </p>
+            </div>
           )}
 
-          {items.length > 1 && (
+          {items.length > 1 && current && (
             <div className="mb-2.5 flex items-center gap-2">
               <div className="flex flex-1 gap-1">
                 {items.map((it, n) => (
@@ -396,40 +442,57 @@ export function SpiritualFlow({
             </div>
           )}
 
-          <section
-            key={current?.id ?? "loading"}
-            className="relative animate-card-swap overflow-hidden rounded-3xl"
-          >
-            <img
-              src={current ? pickImage(current) : intent.image}
-              alt=""
-              loading="lazy" decoding="async"
-              width={1024}
-              height={768}
-              className="h-52 w-full object-cover"
-            />
-            <div className="absolute inset-0 scrim-warm" />
-            {ai.isFetching && !current && (
-              <span className="absolute top-3 right-3 flex items-center gap-1.5 rounded-full bg-background/60 px-3 py-1.5 text-[11px] font-semibold backdrop-blur-sm">
-                <Sparkles className="size-3.5 text-primary" />
-                Finding something
-              </span>
-            )}
-            <div className="absolute inset-x-0 bottom-0 p-4">
-              <p className="text-[11px] font-semibold tracking-[0.18em] text-primary uppercase">
-                Your {mins} min
-              </p>
-              <h2 className="mt-1 text-2xl leading-tight font-semibold">
-                {current?.title ??
-                  (aiError ? "Let's try that again" : "Finding something…")}
-              </h2>
-              {current?.why ? (
-                <p className="mt-1 text-xs text-muted-foreground">{current.why}</p>
-              ) : null}
-            </div>
-          </section>
+          {ai.isFetching && !current ? (
+            <SkeletonCard mins={mins} intent={intent} />
+          ) : current ? (
+            <section
+              key={current.id}
+              className="relative animate-card-swap overflow-hidden rounded-3xl"
+            >
+              <img
+                src={pickImage(current)}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                width={1024}
+                height={768}
+                className="h-52 w-full object-cover"
+              />
+              <div className="absolute inset-0 scrim-warm" />
+              <div className="absolute inset-x-0 bottom-0 p-4">
+                <p className="text-[11px] font-semibold tracking-[0.18em] text-primary uppercase">
+                  Your {mins} min
+                </p>
+                <h2 className="mt-1 text-2xl leading-tight font-semibold">
+                  {current.title}
+                </h2>
+                {current.why ? (
+                  <p className="mt-1 text-xs text-muted-foreground">{current.why}</p>
+                ) : null}
+              </div>
+            </section>
+          ) : (
+            <section className="relative overflow-hidden rounded-3xl bg-surface">
+              <img
+                src={intent.image}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className="h-52 w-full object-cover opacity-60"
+              />
+              <div className="absolute inset-0 scrim-warm" />
+              <div className="absolute inset-x-0 bottom-0 p-4">
+                <p className="text-[11px] font-semibold tracking-[0.18em] text-primary uppercase">
+                  Your {mins} min
+                </p>
+                <h2 className="mt-1 text-2xl leading-tight font-semibold">
+                  Let's try that again
+                </h2>
+              </div>
+            </section>
+          )}
 
-          {items.length > 1 && (
+          {items.length > 1 && current && (
             <div className="mt-2.5 -mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
               {items.map((it, n) => (
                 <button
@@ -459,7 +522,7 @@ export function SpiritualFlow({
           {current ? (
             <>
               {current.quote ? (
-                <figure className="mt-3 animate-fade-in rounded-2xl bg-surface-2 p-4">
+                <figure className="mt-3 animate-rise-in rounded-2xl bg-surface-2 p-4">
                   <blockquote className="text-sm leading-snug italic">
                     “{current.quote}”
                   </blockquote>
@@ -469,14 +532,21 @@ export function SpiritualFlow({
                     </figcaption>
                   ) : null}
                 </figure>
-              ) : null}
+              ) : (
+                <div className="mt-3 flex items-start gap-2.5 rounded-2xl bg-surface-2 p-4">
+                  <BookOpen className="mt-0.5 size-4 shrink-0 text-primary" />
+                  <p className="text-xs leading-snug text-muted-foreground">
+                    We're choosing a verse that matches this moment. It will appear as soon as it's ready.
+                  </p>
+                </div>
+              )}
 
               <ol className="mt-3 grid gap-2">
                 {(current.steps?.length ? current.steps : [current.firstStep]).map(
                   (s, n) => (
                     <li
                       key={`${current.id}-${n}`}
-                      className="flex animate-fade-in items-center gap-3 rounded-2xl bg-surface p-3"
+                      className="flex animate-rise-in items-center gap-3 rounded-2xl bg-surface p-3"
                       style={{ animationDelay: `${n * 90}ms` }}
                     >
                       <span className="relative flex size-9 shrink-0 items-center justify-center rounded-full grad-calm text-sm font-semibold text-primary-foreground">
@@ -524,19 +594,28 @@ export function SpiritualFlow({
                   CALL A MENTOR
                 </ActionButton>
               </div>
-
             </>
           ) : (
             !ai.isFetching && (
-              <div className="mt-3">
-                <p className="text-sm text-muted-foreground">
+              <div className="mt-4 rounded-2xl bg-surface p-5 text-center">
+                <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-surface-2">
+                  <Sparkles className="size-6 text-primary" />
+                </div>
+                <p className="mt-3 text-sm font-semibold">
                   {aiError === "busy"
-                    ? "Lots of people right now. Give it a few seconds."
+                    ? "The guide is busy right now"
                     : aiError === "credits"
-                      ? "Ideas are paused for now. Try again a bit later."
-                      : "Nothing came through this time."}
+                      ? "Fresh ideas are paused"
+                      : "Nothing came through this time"}
                 </p>
-                <div className="mt-2.5">
+                <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                  {aiError === "busy"
+                    ? "Lots of people are leaning on the guide at the moment. We'll have fresh ideas ready in a few seconds."
+                    : aiError === "credits"
+                      ? "We're keeping the lights low on new ideas. Tap Try Again to load your standby cards."
+                      : "We keep five uplifting ideas ready just in case. Tap Try Again to bring them up."}
+                </p>
+                <div className="mt-3">
                   <ActionButton
                     tone="quiet"
                     icon={RefreshCw}
