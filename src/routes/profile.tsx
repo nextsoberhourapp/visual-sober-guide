@@ -104,7 +104,7 @@ function Profile() {
         />
         <div>
           <p className="text-lg font-semibold">Alex</p>
-          <p className="text-xs text-muted-foreground">6-day streak · 20 hours</p>
+          <p className="text-xs text-muted-foreground">20 hours protected</p>
         </div>
       </section>
 
