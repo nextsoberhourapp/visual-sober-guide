@@ -41,6 +41,7 @@ import {
   timeOptions,
   type Profile,
 } from "@/lib/profile";
+import { plainTitle, plainLine } from "@/lib/plain-title";
 
 export const Route = createFileRoute("/moment")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -201,7 +202,7 @@ function Moment() {
   const cards = useMemo(() => {
     const fromAi = (ai.data?.adventures ?? []).map((a) => ({
       id: a.title,
-      title: a.title,
+      title: plainTitle(a.title),
       why: a.why,
       firstStep: a.firstStep,
       image: categoryImages[a.cat] ?? categoryImages.outside,
