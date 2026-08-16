@@ -111,6 +111,8 @@ export function ListCard({
       <img
         src={image}
         alt=""
+        width={52}
+        height={52}
         loading="lazy" decoding="async"
         className="size-[3.25rem] shrink-0 rounded-xl object-cover"
       />
@@ -125,6 +127,7 @@ export function ListCard({
     </Link>
   );
 }
+
 
 type PhotoCardProps = {
   to: string;
