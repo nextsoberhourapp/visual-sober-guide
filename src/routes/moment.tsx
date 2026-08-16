@@ -203,7 +203,7 @@ function Moment() {
     const fromAi = (ai.data?.adventures ?? []).map((a) => ({
       id: a.title,
       title: plainTitle(a.title),
-      why: a.why,
+      why: plainLine(a.why),
       firstStep: a.firstStep,
       image: categoryImages[a.cat] ?? categoryImages.outside,
     }));

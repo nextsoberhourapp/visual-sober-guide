@@ -23,6 +23,7 @@ import {
   Heart,
   type LucideIcon,
 } from "lucide-react";
+import { plainTitle, plainLine } from "@/lib/plain-title";
 import { ActionButton, AppLogo, LoadingMessage, Screen, SpeakButton } from "@/components/visual";
 import { generateAdventures } from "@/lib/adventures.functions";
 import gamedayImg from "@/assets/gameday.jpg";
@@ -226,7 +227,7 @@ function GamePlan() {
     const fromAi = (ai.data?.adventures ?? []).map((a) => ({
       id: a.id,
       title: a.title,
-      why: a.why,
+      why: plainLine(a.why),
       steps: a.steps.slice(0, 3),
       minutes: a.minutes || minutes,
       image:
