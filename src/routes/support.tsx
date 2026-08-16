@@ -164,7 +164,7 @@ function Support() {
         </ActionButton>
       </div>
 
-      <div ref={meetingsRef} className="scroll-mt-4">
+      <div ref={meetingsRef} className="scroll-mt-24">
         <SectionTitle>Meetings near you</SectionTitle>
         <div className="grid gap-2.5 px-5">
           <Link
