@@ -1,6 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { Car, PhoneCall, MessageSquare, Share2, Users, LifeBuoy } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import {
+  Car,
+  PhoneCall,
+  MessageSquare,
+  Share2,
+  Users,
+  LifeBuoy,
+  MapPin,
+  Video,
+} from "lucide-react";
 import { defaultProfile, loadProfile, smsHref, telHref, type Contact } from "@/lib/profile";
 
 import support from "@/assets/support.jpg";
@@ -22,6 +31,10 @@ import {
 } from "@/components/visual";
 
 export const Route = createFileRoute("/support")({
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { to?: "meetings" } =>
+    search["to"] === "meetings" ? { to: "meetings" } : {},
   head: () => ({
     meta: [
       { title: "Support — Rides, Contacts and Real Help" },
@@ -38,8 +51,25 @@ export const Route = createFileRoute("/support")({
 });
 
 function Support() {
+  const { to } = Route.useSearch();
+  const meetingsRef = useRef<HTMLDivElement | null>(null);
   const [contacts, setContacts] = useState<Contact[]>(defaultProfile.contacts);
   useEffect(() => setContacts(loadProfile().contacts ?? []), []);
+
+  useEffect(() => {
+    if (to !== "meetings") return;
+    let tries = 0;
+    const tick = () => {
+      const el = meetingsRef.current;
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+      if (tries++ < 20) window.setTimeout(tick, 100);
+    };
+    const id = window.setTimeout(tick, 400);
+    return () => window.clearTimeout(id);
+  }, [to]);
 
   return (
     <Screen>
@@ -134,6 +164,69 @@ function Support() {
         </ActionButton>
       </div>
 
+      <div ref={meetingsRef} className="scroll-mt-24">
+        <SectionTitle>Meetings near you</SectionTitle>
+        <div className="grid gap-2.5 px-5">
+          <Link
+            to="/nearby"
+            search={{ k: "meetings" }}
+            className="flex items-center gap-3 rounded-2xl bg-surface p-3"
+          >
+            <img
+              src={support}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="size-14 rounded-xl object-cover"
+            />
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold">In person, close by</p>
+              <p className="text-xs text-muted-foreground">Real rooms on the map</p>
+            </div>
+            <MapPin className="size-4 shrink-0 text-primary" />
+          </Link>
+
+          <a
+            href="https://aa-intergroup.org/meetings"
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center gap-3 rounded-2xl bg-surface p-3"
+          >
+            <img
+              src={faith}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="size-14 rounded-xl object-cover"
+            />
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold">Online right now</p>
+              <p className="text-xs text-muted-foreground">Join from where you are</p>
+            </div>
+            <Video className="size-4 shrink-0 text-primary" />
+          </a>
+
+          <a
+            href="https://virtual-na.org/meetings/"
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center gap-3 rounded-2xl bg-surface p-3"
+          >
+            <img
+              src={leave}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="size-14 rounded-xl object-cover"
+            />
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold">Phone meeting</p>
+              <p className="text-xs text-muted-foreground">Voice only, no camera</p>
+            </div>
+            <PhoneCall className="size-4 shrink-0 text-primary" />
+          </a>
+        </div>
+      </div>
 
       <SectionTitle>Get home safe</SectionTitle>
       <ImageRow

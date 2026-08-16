@@ -42,6 +42,10 @@ import {
 } from "@/lib/profile";
 
 export const Route = createFileRoute("/nearby")({
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { k?: "meetings" } =>
+    search["k"] === "meetings" ? { k: "meetings" } : {},
   head: () => ({
     meta: [
       { title: "Fun Near You — Sober Places Nearby" },
@@ -90,7 +94,18 @@ function pickQuery(profile: Profile, n: number) {
   return list[n % list.length]!;
 }
 
+const meetingQueries = [
+  "AA meeting",
+  "NA meeting",
+  "SMART Recovery meeting",
+  "recovery support group",
+  "church recovery meeting",
+  "community center support group",
+];
+
 function Nearby() {
+  const { k } = Route.useSearch();
+  const meetings = k === "meetings";
   const navigate = useNavigate();
   const router = useRouter();
   const [profile, setProfile] = useState<Profile>(defaultProfile);
@@ -125,7 +140,13 @@ function Nearby() {
     );
 
   const ask = useServerFn(findNearby);
-  const query = useMemo(() => pickQuery(profile, seed), [profile, seed]);
+  const query = useMemo(
+    () =>
+      meetings
+        ? meetingQueries[seed % meetingQueries.length]!
+        : pickQuery(profile, seed),
+    [profile, seed, meetings],
+  );
 
   const requestLocation = () => {
     if (typeof navigator === "undefined" || !navigator.geolocation) {
@@ -181,7 +202,7 @@ function Nearby() {
 
   return (
     <Screen>
-      <TopBar title="Fun near you" />
+      <TopBar title={meetings ? "Meetings near you" : "Fun near you"} />
 
       {!coords && !denied && (
         <div className="mx-5 rounded-3xl bg-surface p-5">
