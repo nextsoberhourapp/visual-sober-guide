@@ -278,7 +278,7 @@ function Profile() {
                 placeholder="Add phone number"
                 aria-label={`Phone number for ${c.name || "contact"}`}
                 onChange={(e) => patch({ phone: e.target.value })}
-                className="mt-3 w-full rounded-xl bg-surface-2 px-3 py-2 text-sm outline-none placeholder:text-muted-foreground"
+                className={`mt-3 w-full rounded-xl bg-surface-2 px-3 py-2 text-sm outline-none placeholder:text-muted-foreground ${privacyBlur}`}
               />
             </div>
           );
@@ -330,6 +330,41 @@ function Profile() {
             <span className="text-xs text-muted-foreground">{value}</span>
           </div>
         ))}
+      </div>
+
+      <SectionTitle>Your privacy</SectionTitle>
+      <div className="grid gap-2.5 px-5">
+        <div className="rounded-2xl bg-surface p-4">
+          <div className="flex items-center gap-2">
+            <Lock className="size-4 text-primary" />
+            <p className="text-sm font-semibold">Everything you type stays on this phone</p>
+          </div>
+          <p className="mt-1.5 text-xs text-muted-foreground">
+            Nothing is shared unless you tap Call, Text or Share.
+          </p>
+        </div>
+
+        <LinkButton to="/privacy" tone="quiet" icon={ShieldCheck}>
+          What we do with your info
+        </LinkButton>
+
+        <button
+          type="button"
+          onClick={() => {
+            if (confirmWipe) {
+              wipeEverything();
+              setConfirmWipe(false);
+              setHidden(false);
+              setP(defaultProfile);
+            } else {
+              setConfirmWipe(true);
+            }
+          }}
+          className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-surface-2 text-sm font-semibold text-destructive"
+        >
+          <Trash2 className="size-4" />
+          {confirmWipe ? "Tap again to erase everything" : "Delete everything on this device"}
+        </button>
       </div>
 
       <div className="px-5 pt-6">
