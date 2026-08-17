@@ -83,6 +83,8 @@ function Chips<T extends string | number | boolean>({
 function Profile() {
   const [p, setP] = useState<ProfileData>(defaultProfile);
   const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [hidden, setHidden] = useState(false);
+  const [confirmWipe, setConfirmWipe] = useState(false);
 
   useEffect(() => {
     setP(loadProfile());
@@ -94,19 +96,23 @@ function Profile() {
     saveProfile(next);
   };
 
+  const privacyBlur = hidden ? "blur-sm select-none" : "";
+
   return (
     <Screen>
       <TopBar title="You" />
 
 
       <section className="flex items-center gap-4 px-5">
-        <PhotoPicker
-          photo={p.photo}
-          fallback={story}
-          alt="your profile photo"
-          onPick={(photo) => update({ photo })}
-          onClear={() => update({ photo: "" })}
-        />
+        <div className={privacyBlur}>
+          <PhotoPicker
+            photo={p.photo}
+            fallback={story}
+            alt="your profile photo"
+            onPick={(photo) => update({ photo })}
+            onClear={() => update({ photo: "" })}
+          />
+        </div>
         <div className="flex-1">
           <input
             type="text"
@@ -114,11 +120,20 @@ function Profile() {
             placeholder="Your name"
             aria-label="Your name"
             onChange={(e) => update({ name: e.target.value })}
-            className="w-full bg-transparent text-lg font-semibold outline-none placeholder:text-muted-foreground"
+            className={`w-full bg-transparent text-lg font-semibold outline-none placeholder:text-muted-foreground ${privacyBlur}`}
           />
           <p className="text-xs text-muted-foreground">20 hours protected</p>
         </div>
+        <button
+          type="button"
+          onClick={() => setHidden((v) => !v)}
+          aria-label={hidden ? "Show my details" : "Hide my details"}
+          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-2 text-primary"
+        >
+          {hidden ? <Eye className="size-4" /> : <EyeOff className="size-4" />}
+        </button>
       </section>
+
 
       <SectionTitle>Your adventure setup</SectionTitle>
       <div className="grid gap-4">
