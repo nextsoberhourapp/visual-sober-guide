@@ -50,8 +50,8 @@ export const Route = createFileRoute("/api/voice")({
         );
 
         if (!upstream.ok || !upstream.body) {
-          const detail = await upstream.text().catch(() => "");
-          console.error(`ElevenLabs TTS failed [${upstream.status}]: ${detail}`);
+          // Do not log the response body or the spoken text.
+          console.error(`ElevenLabs TTS failed [${upstream.status}]`);
           return new Response("Voice unavailable", { status: 502 });
         }
 

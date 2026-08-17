@@ -106,13 +106,13 @@ export const generateAnimalIdeas = createServerFn({ method: "POST" })
       };
     } catch (error) {
       if (NoObjectGeneratedError.isInstance(error)) {
-        console.error("generateAnimalIdeas: no object", error.text?.slice(0, 500));
+        console.error("generateAnimalIdeas: no object");
         return { adventures: [], error: "unavailable" as const };
       }
       const message = error instanceof Error ? error.message : "";
       if (message.includes("429")) return { adventures: [], error: "busy" as const };
       if (message.includes("402")) return { adventures: [], error: "credits" as const };
-      console.error("generateAnimalIdeas failed", error);
+      console.error(`generateAnimalIdeas failed: ${error instanceof Error ? error.name : "unknown"}`);
       return { adventures: [], error: "unavailable" as const };
     }
   });
