@@ -65,7 +65,7 @@ export const askGuide = createServerFn({ method: "POST" })
       const message = error instanceof Error ? error.message : "";
       if (message.includes("429")) return { text: "", error: "busy" as const };
       if (message.includes("402")) return { text: "", error: "credits" as const };
-      console.error("askGuide failed", error);
+      console.error(`askGuide failed: ${error instanceof Error ? error.name : "unknown"}`);
       return { text: "", error: "unavailable" as const };
     }
   });

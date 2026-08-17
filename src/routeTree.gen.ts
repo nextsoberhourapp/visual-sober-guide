@@ -28,6 +28,7 @@ import { Route as MyselfRouteImport } from './routes/myself'
 import { Route as NearbyRouteImport } from './routes/nearby'
 import { Route as PickRouteImport } from './routes/pick'
 import { Route as PlusRouteImport } from './routes/plus'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ProgressRouteImport } from './routes/progress'
 import { Route as StoriesRouteImport } from './routes/stories'
@@ -130,6 +131,11 @@ const PlusRoute = PlusRouteImport.update({
   path: '/plus',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProfileRoute = ProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
@@ -181,6 +187,7 @@ export interface FileRoutesByFullPath {
   '/nearby': typeof NearbyRoute
   '/pick': typeof PickRoute
   '/plus': typeof PlusRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/progress': typeof ProgressRoute
   '/stories': typeof StoriesRoute
@@ -208,6 +215,7 @@ export interface FileRoutesByTo {
   '/nearby': typeof NearbyRoute
   '/pick': typeof PickRoute
   '/plus': typeof PlusRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/progress': typeof ProgressRoute
   '/stories': typeof StoriesRoute
@@ -236,6 +244,7 @@ export interface FileRoutesById {
   '/nearby': typeof NearbyRoute
   '/pick': typeof PickRoute
   '/plus': typeof PlusRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/progress': typeof ProgressRoute
   '/stories': typeof StoriesRoute
@@ -265,6 +274,7 @@ export interface FileRouteTypes {
     | '/nearby'
     | '/pick'
     | '/plus'
+    | '/privacy'
     | '/profile'
     | '/progress'
     | '/stories'
@@ -292,6 +302,7 @@ export interface FileRouteTypes {
     | '/nearby'
     | '/pick'
     | '/plus'
+    | '/privacy'
     | '/profile'
     | '/progress'
     | '/stories'
@@ -319,6 +330,7 @@ export interface FileRouteTypes {
     | '/nearby'
     | '/pick'
     | '/plus'
+    | '/privacy'
     | '/profile'
     | '/progress'
     | '/stories'
@@ -347,6 +359,7 @@ export interface RootRouteChildren {
   NearbyRoute: typeof NearbyRoute
   PickRoute: typeof PickRoute
   PlusRoute: typeof PlusRoute
+  PrivacyRoute: typeof PrivacyRoute
   ProfileRoute: typeof ProfileRoute
   ProgressRoute: typeof ProgressRoute
   StoriesRoute: typeof StoriesRoute
@@ -490,6 +503,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlusRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/profile': {
       id: '/profile'
       path: '/profile'
@@ -555,6 +575,7 @@ const rootRouteChildren: RootRouteChildren = {
   NearbyRoute: NearbyRoute,
   PickRoute: PickRoute,
   PlusRoute: PlusRoute,
+  PrivacyRoute: PrivacyRoute,
   ProfileRoute: ProfileRoute,
   ProgressRoute: ProgressRoute,
   StoriesRoute: StoriesRoute,

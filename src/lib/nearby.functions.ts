@@ -103,8 +103,8 @@ export const findNearby = createServerFn({ method: "POST" })
     });
 
     if (!res.ok) {
-      const body = await res.text();
-      console.error(`findNearby failed [${res.status}]: ${body}`);
+      // Never log the request or response body: it can contain the user's location.
+      console.error(`findNearby failed [${res.status}]`);
       if (res.status === 403) {
         return { status: "key_restricted" as const, places: [] as NearbyPlace[] };
       }

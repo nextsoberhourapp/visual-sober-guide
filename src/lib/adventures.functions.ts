@@ -22,7 +22,7 @@ const Input = z.object({
   social: z.string(),
   mobility: z.string(),
   spiritual: z.boolean(),
-  triggers: z.array(z.string()),
+  triggers: z.array(z.string().max(40)).max(8),
   interests: z.array(z.string()).default([]),
   liked: z.array(z.string()),
   rejected: z.array(z.string()),
@@ -35,7 +35,8 @@ const Input = z.object({
   faithIntent: z.string().nullable().default(null),
   readingStyle: z.string().nullable().default(null),
   faithMoment: z.string().nullable().default(null),
-  cause: z.string().nullable().default(null),
+  // Kept short on purpose: only a few words are ever needed for service ideas.
+  cause: z.string().max(60).nullable().default(null),
 });
 
 
@@ -222,13 +223,13 @@ export const generateAdventures = createServerFn({ method: "POST" })
       };
     } catch (error) {
       if (NoObjectGeneratedError.isInstance(error)) {
-        console.error("generateAdventures: no object", error.text?.slice(0, 500));
+        console.error("generateAdventures: no object");
         return { adventures: [], error: "unavailable" as const };
       }
       const message = error instanceof Error ? error.message : "";
       if (message.includes("429")) return { adventures: [], error: "busy" as const };
       if (message.includes("402")) return { adventures: [], error: "credits" as const };
-      console.error("generateAdventures failed", error);
+      console.error(`generateAdventures failed: ${error instanceof Error ? error.name : "unknown"}`);
       return { adventures: [], error: "unavailable" as const };
     }
   });
