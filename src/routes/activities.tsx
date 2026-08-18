@@ -154,7 +154,7 @@ function Activities() {
           to="/pick"
           search={{ k: "social" }}
           image={bowling}
-          title="People"
+          title="SOCIAL"
           icon={Users}
         />
       </div>
