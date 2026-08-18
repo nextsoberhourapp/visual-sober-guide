@@ -6,7 +6,7 @@ import { AppLogo, LinkButton, Screen } from "@/components/visual";
 import { redeemTesterCode } from "@/lib/beta.functions";
 import { saveBeta, clearBeta } from "@/lib/beta";
 
-type Search = { code?: string };
+type Search = { code?: string | undefined };
 
 export const Route = createFileRoute("/beta")({
   validateSearch: (search: Record<string, unknown>): Search => ({

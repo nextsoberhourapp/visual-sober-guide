@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ActivitiesRouteImport } from './routes/activities'
 import { Route as AnimalsRouteImport } from './routes/animals'
+import { Route as BetaRouteImport } from './routes/beta'
 import { Route as BlueprintRouteImport } from './routes/blueprint'
 import { Route as CompanionRouteImport } from './routes/companion'
 import { Route as ConfidenceRouteImport } from './routes/confidence'
@@ -49,6 +50,11 @@ const ActivitiesRoute = ActivitiesRouteImport.update({
 const AnimalsRoute = AnimalsRouteImport.update({
   id: '/animals',
   path: '/animals',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BetaRoute = BetaRouteImport.update({
+  id: '/beta',
+  path: '/beta',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BlueprintRoute = BlueprintRouteImport.update({
@@ -171,6 +177,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/activities': typeof ActivitiesRoute
   '/animals': typeof AnimalsRoute
+  '/beta': typeof BetaRoute
   '/blueprint': typeof BlueprintRoute
   '/companion': typeof CompanionRoute
   '/confidence': typeof ConfidenceRoute
@@ -199,6 +206,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/activities': typeof ActivitiesRoute
   '/animals': typeof AnimalsRoute
+  '/beta': typeof BetaRoute
   '/blueprint': typeof BlueprintRoute
   '/companion': typeof CompanionRoute
   '/confidence': typeof ConfidenceRoute
@@ -228,6 +236,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/activities': typeof ActivitiesRoute
   '/animals': typeof AnimalsRoute
+  '/beta': typeof BetaRoute
   '/blueprint': typeof BlueprintRoute
   '/companion': typeof CompanionRoute
   '/confidence': typeof ConfidenceRoute
@@ -258,6 +267,7 @@ export interface FileRouteTypes {
     | '/'
     | '/activities'
     | '/animals'
+    | '/beta'
     | '/blueprint'
     | '/companion'
     | '/confidence'
@@ -286,6 +296,7 @@ export interface FileRouteTypes {
     | '/'
     | '/activities'
     | '/animals'
+    | '/beta'
     | '/blueprint'
     | '/companion'
     | '/confidence'
@@ -314,6 +325,7 @@ export interface FileRouteTypes {
     | '/'
     | '/activities'
     | '/animals'
+    | '/beta'
     | '/blueprint'
     | '/companion'
     | '/confidence'
@@ -343,6 +355,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ActivitiesRoute: typeof ActivitiesRoute
   AnimalsRoute: typeof AnimalsRoute
+  BetaRoute: typeof BetaRoute
   BlueprintRoute: typeof BlueprintRoute
   CompanionRoute: typeof CompanionRoute
   ConfidenceRoute: typeof ConfidenceRoute
@@ -389,6 +402,13 @@ declare module '@tanstack/react-router' {
       path: '/animals'
       fullPath: '/animals'
       preLoaderRoute: typeof AnimalsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/beta': {
+      id: '/beta'
+      path: '/beta'
+      fullPath: '/beta'
+      preLoaderRoute: typeof BetaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blueprint': {
@@ -559,6 +579,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ActivitiesRoute: ActivitiesRoute,
   AnimalsRoute: AnimalsRoute,
+  BetaRoute: BetaRoute,
   BlueprintRoute: BlueprintRoute,
   CompanionRoute: CompanionRoute,
   ConfidenceRoute: ConfidenceRoute,
