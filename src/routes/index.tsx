@@ -241,10 +241,8 @@ function Index() {
             to="/blueprint"
             image={blueprintImg}
             title="My tempting hour blueprint"
-            caption="Prepare ahead"
+            caption="Plan the next few hours, tonight, or a custom time"
           />
-          <ListCard to="/blueprint" image={outsideImg} title="Plan my evening" />
-          <ListCard to="/blueprint" image={gymImg} title="Plan my sober day" />
         </div>
       </MoreOptions>
 
