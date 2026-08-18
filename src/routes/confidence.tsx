@@ -6,6 +6,9 @@ import myself from "@/assets/myself.jpg";
 import support from "@/assets/support.jpg";
 import activities from "@/assets/activities.jpg";
 import exitlineImg from "@/assets/exitline.jpg";
+import rooftopImg from "@/assets/rooftop.jpg";
+import coffeeImg from "@/assets/coffee.jpg";
+import outsideImg from "@/assets/outside.jpg";
 import {
   ImageRow,
   LinkButton,
@@ -73,9 +76,9 @@ function Confidence() {
       <SectionTitle>Sober date ideas</SectionTitle>
       <ImageRow
         items={[
-          { image: dating, title: "Rooftop, no bar", caption: "60 min" },
-          { image: mocktails, title: "Coffee tasting", caption: "45 min" },
-          { image: activities, title: "Sunset walk", caption: "30 min" },
+          { image: rooftopImg, title: "Rooftop, no bar", caption: "60 min" },
+          { image: coffeeImg, title: "Coffee tasting", caption: "45 min" },
+          { image: outsideImg, title: "Sunset walk", caption: "30 min" },
         ]}
       />
 
