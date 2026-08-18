@@ -29,7 +29,6 @@ import story from "@/assets/home/story-home.jpg";
 import companionImg from "@/assets/companion.jpg";
 import blueprintImg from "@/assets/blueprint.jpg";
 import outsideImg from "@/assets/outside.jpg";
-import gymImg from "@/assets/gym.jpg";
 import myselfImg from "@/assets/myself.jpg";
 import supportImg from "@/assets/support.jpg";
 import artImg from "@/assets/art.jpg";
