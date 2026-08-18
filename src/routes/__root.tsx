@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { BottomNav } from "@/components/BottomNav";
+import { revalidateBeta } from "@/lib/beta";
 
 
 function NotFoundComponent() {
@@ -132,6 +133,11 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+
+  // Re-check beta tester access on app open so removed/expired testers lose it.
+  useEffect(() => {
+    void revalidateBeta();
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>

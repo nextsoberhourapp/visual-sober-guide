@@ -11,7 +11,9 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ActivitiesRouteImport } from './routes/activities'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AnimalsRouteImport } from './routes/animals'
+import { Route as BetaRouteImport } from './routes/beta'
 import { Route as BlueprintRouteImport } from './routes/blueprint'
 import { Route as CompanionRouteImport } from './routes/companion'
 import { Route as ConfidenceRouteImport } from './routes/confidence'
@@ -46,9 +48,19 @@ const ActivitiesRoute = ActivitiesRouteImport.update({
   path: '/activities',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AnimalsRoute = AnimalsRouteImport.update({
   id: '/animals',
   path: '/animals',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BetaRoute = BetaRouteImport.update({
+  id: '/beta',
+  path: '/beta',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BlueprintRoute = BlueprintRouteImport.update({
@@ -170,7 +182,9 @@ const ApiVoiceRoute = ApiVoiceRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/activities': typeof ActivitiesRoute
+  '/admin': typeof AdminRoute
   '/animals': typeof AnimalsRoute
+  '/beta': typeof BetaRoute
   '/blueprint': typeof BlueprintRoute
   '/companion': typeof CompanionRoute
   '/confidence': typeof ConfidenceRoute
@@ -198,7 +212,9 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/activities': typeof ActivitiesRoute
+  '/admin': typeof AdminRoute
   '/animals': typeof AnimalsRoute
+  '/beta': typeof BetaRoute
   '/blueprint': typeof BlueprintRoute
   '/companion': typeof CompanionRoute
   '/confidence': typeof ConfidenceRoute
@@ -227,7 +243,9 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/activities': typeof ActivitiesRoute
+  '/admin': typeof AdminRoute
   '/animals': typeof AnimalsRoute
+  '/beta': typeof BetaRoute
   '/blueprint': typeof BlueprintRoute
   '/companion': typeof CompanionRoute
   '/confidence': typeof ConfidenceRoute
@@ -257,7 +275,9 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/activities'
+    | '/admin'
     | '/animals'
+    | '/beta'
     | '/blueprint'
     | '/companion'
     | '/confidence'
@@ -285,7 +305,9 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/activities'
+    | '/admin'
     | '/animals'
+    | '/beta'
     | '/blueprint'
     | '/companion'
     | '/confidence'
@@ -313,7 +335,9 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/activities'
+    | '/admin'
     | '/animals'
+    | '/beta'
     | '/blueprint'
     | '/companion'
     | '/confidence'
@@ -342,7 +366,9 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ActivitiesRoute: typeof ActivitiesRoute
+  AdminRoute: typeof AdminRoute
   AnimalsRoute: typeof AnimalsRoute
+  BetaRoute: typeof BetaRoute
   BlueprintRoute: typeof BlueprintRoute
   CompanionRoute: typeof CompanionRoute
   ConfidenceRoute: typeof ConfidenceRoute
@@ -384,11 +410,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ActivitiesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/animals': {
       id: '/animals'
       path: '/animals'
       fullPath: '/animals'
       preLoaderRoute: typeof AnimalsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/beta': {
+      id: '/beta'
+      path: '/beta'
+      fullPath: '/beta'
+      preLoaderRoute: typeof BetaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blueprint': {
@@ -558,7 +598,9 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ActivitiesRoute: ActivitiesRoute,
+  AdminRoute: AdminRoute,
   AnimalsRoute: AnimalsRoute,
+  BetaRoute: BetaRoute,
   BlueprintRoute: BlueprintRoute,
   CompanionRoute: CompanionRoute,
   ConfidenceRoute: ConfidenceRoute,
