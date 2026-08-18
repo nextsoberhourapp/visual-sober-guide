@@ -5,6 +5,7 @@ import companion from "@/assets/companion.jpg";
 import stay from "@/assets/stay.jpg";
 import mocktails from "@/assets/mocktails.jpg";
 import activities from "@/assets/activities.jpg";
+import outsideImg from "@/assets/outside.jpg";
 import faith from "@/assets/faith.jpg";
 import {
   ImageRow,
@@ -159,7 +160,7 @@ function Hour() {
             search: { k: "drink" },
           },
           {
-            image: activities,
+            image: outsideImg,
             title: "Step outside",
             caption: "10 min",
             to: "/pick",

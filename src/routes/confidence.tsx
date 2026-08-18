@@ -5,6 +5,7 @@ import mocktails from "@/assets/mocktails.jpg";
 import myself from "@/assets/myself.jpg";
 import support from "@/assets/support.jpg";
 import activities from "@/assets/activities.jpg";
+import exitlineImg from "@/assets/exitline.jpg";
 import {
   ImageRow,
   LinkButton,
@@ -59,7 +60,7 @@ function Confidence() {
       <SectionTitle>Pick one</SectionTitle>
       <div className="grid grid-cols-2 gap-3 px-5">
         <PhotoCard to="/mocktails" image={mocktails} title="Order first" icon={Sparkles} />
-        <PhotoCard to="/leave" image={activities} title="Exit line" icon={MessageSquare} />
+        <PhotoCard to="/leave" image={exitlineImg} title="Exit line" icon={MessageSquare} />
       </div>
 
       <MoreOptions>

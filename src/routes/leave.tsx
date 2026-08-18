@@ -4,6 +4,7 @@ import { loadProfile, smsHref } from "@/lib/profile";
 import leave from "@/assets/leave.jpg";
 import support from "@/assets/support.jpg";
 import myself from "@/assets/myself.jpg";
+import walkImg from "@/assets/walk.jpg";
 import {
   ActionButton,
   ImageRow,
@@ -98,7 +99,7 @@ function LeavePage() {
       <ImageRow
         items={[
           { image: support, title: "Call someone", caption: "5 min", to: "/support" },
-          { image: myself, title: "Walk it off", caption: "10 min", to: "/pick", search: { k: "outside" } },
+          { image: walkImg, title: "Walk it off", caption: "10 min", to: "/pick", search: { k: "outside" } },
         ]}
       />
 

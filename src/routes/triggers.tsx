@@ -5,6 +5,10 @@ import gameday from "@/assets/gameday.jpg";
 import support from "@/assets/support.jpg";
 import myself from "@/assets/myself.jpg";
 import activities from "@/assets/activities.jpg";
+import lonelyImg from "@/assets/lonely.jpg";
+import celebrateImg from "@/assets/celebrate.jpg";
+import boredImg from "@/assets/bored.jpg";
+import walkImg from "@/assets/walk.jpg";
 import {
   LinkButton,
   PhotoCard,
@@ -51,11 +55,11 @@ function Triggers() {
       <SectionTitle>Tap what fits</SectionTitle>
       <div className="grid grid-cols-2 gap-3 px-5">
         <PhotoCard to="/pick" search={{ k: "quiet" }} image={triggers} title="Stress" icon={CloudLightning} />
-        <PhotoCard to="/support" image={support} title="Lonely" icon={Frown} />
+        <PhotoCard to="/support" image={lonelyImg} title="Lonely" icon={Frown} />
         <PhotoCard to="/gameday" image={gameday} title="Crowd" icon={Users} />
-        <PhotoCard to="/pick" search={{ k: "social" }} image={activities} title="Celebrating" icon={PartyPopper} />
-        <PhotoCard to="/pick" search={{ k: "creative" }} image={myself} title="Boredom" icon={Clock3} />
-        <PhotoCard to="/pick" search={{ k: "outside" }} image={triggers} title="End of day" icon={Clock3} />
+        <PhotoCard to="/pick" search={{ k: "social" }} image={celebrateImg} title="Celebrating" icon={PartyPopper} />
+        <PhotoCard to="/pick" search={{ k: "creative" }} image={boredImg} title="Boredom" icon={Clock3} />
+        <PhotoCard to="/pick" search={{ k: "outside" }} image={walkImg} title="End of day" icon={Clock3} />
       </div>
 
       <div className="px-5 pt-6">
