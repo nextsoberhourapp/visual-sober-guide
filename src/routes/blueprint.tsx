@@ -16,6 +16,10 @@ import gameday from "@/assets/gameday.jpg";
 import mocktails from "@/assets/mocktails.jpg";
 import support from "@/assets/support.jpg";
 import activities from "@/assets/activities.jpg";
+import weddingImg from "@/assets/wedding.jpg";
+import workdinnerImg from "@/assets/workdinner.jpg";
+import rideImg from "@/assets/ride.jpg";
+import exitlineImg from "@/assets/exitline.jpg";
 import {
   ImageRow,
   LinkButton,
@@ -344,16 +348,16 @@ function Blueprint() {
       <div className="grid grid-cols-2 gap-3 px-5">
         <PhotoCard to="/mocktails" image={mocktails} title="My drink" icon={CupSoda} />
         <PhotoCard to="/support" image={support} title="My person" icon={Users} />
-        <PhotoCard to="/leave" image={activities} title="My exit line" icon={MessageSquare} />
-        <PhotoCard to="/support" image={blueprint} title="My ride" icon={Car} />
+        <PhotoCard to="/leave" image={exitlineImg} title="My exit line" icon={MessageSquare} />
+        <PhotoCard to="/support" image={rideImg} title="My ride" icon={Car} />
       </div>
 
       <SectionTitle>Coming up</SectionTitle>
       <ImageRow
         items={[
           { image: gameday, title: "Saturday game", caption: "Plan ready", to: "/gameday" },
-          { image: activities, title: "Work dinner", caption: "Add a plan", to: "/pick", search: { k: "social" } },
-          { image: support, title: "Wedding", caption: "Add a plan", to: "/pick", search: { k: "social" } },
+          { image: workdinnerImg, title: "Work dinner", caption: "Add a plan", to: "/pick", search: { k: "social" } },
+          { image: weddingImg, title: "Wedding", caption: "Add a plan", to: "/pick", search: { k: "social" } },
         ]}
       />
 

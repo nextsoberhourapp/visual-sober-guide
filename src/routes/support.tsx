@@ -14,6 +14,7 @@ import { defaultProfile, loadProfile, smsHref, telHref, type Contact } from "@/l
 
 import support from "@/assets/support.jpg";
 import leave from "@/assets/leave.jpg";
+import rideImg from "@/assets/ride.jpg";
 import avatar1 from "@/assets/avatar1.jpg";
 import avatar2 from "@/assets/avatar2.jpg";
 import avatar3 from "@/assets/avatar3.jpg";
@@ -241,7 +242,7 @@ function Support() {
       <SectionTitle>Get home safe</SectionTitle>
       <ImageRow
         items={[
-          { image: leave, title: "Rideshare", caption: "2 min away", to: "/leave" },
+          { image: rideImg, title: "Rideshare", caption: "2 min away", to: "/leave" },
           { image: support, title: "Call a friend", to: "/companion" },
           { image: faith, title: "Faith line", caption: "24/7", to: "/faith" },
         ]}
