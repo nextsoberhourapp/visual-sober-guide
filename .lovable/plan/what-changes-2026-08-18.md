@@ -1,4 +1,4 @@
-# One planning option: My Tempting Hour Blueprint
+One planning option: My Tempting Hour Blueprint
 
 ## What changes
 
@@ -12,7 +12,6 @@ At the top of the existing Blueprint screen (same look, same cards below), add o
 
 - Next few hours
 - Tonight
-- Tomorrow
 - Custom time
 
 Tapping one builds a plan for that window using what the app already knows about you: profile, triggers, interests, activity preferences, body/energy, food and drink preferences, support people and safe-ride options, plus nearby places only if location was already approved.
