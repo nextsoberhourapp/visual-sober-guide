@@ -1,10 +1,10 @@
-# Match card images to their labels
+Match card images to their labels
 
 Only the picture on mismatched cards changes. Layout, colors, fonts, logo, buttons, navigation, flow, and features all stay exactly as they are. No new cards, text, or sections.
 
 ## New images to create
 
-Same warm, real, adult photo style already used across the app:
+Same warm, real, adult photo style but not to dark or not to light already used across the app:
 
 - Wedding — outdoor reception table setting / celebration
 - Work dinner — small group at a restaurant table, business-casual
@@ -20,30 +20,36 @@ Same warm, real, adult photo style already used across the app:
 ## Cards that get the corrected image
 
 Blueprint
+
 - My exit line → exit-line photo (was the hiking collage)
 - My ride → ride photo (was the blueprint cover)
 - Work dinner → work dinner photo (was the hiking collage)
 - Wedding → wedding photo (was the support photo)
 
 Confidence / Dating
+
 - Exit line → exit-line photo
 - Rooftop, no bar → rooftop photo
 - Coffee tasting → coffee photo (was the drinks photo)
 - Sunset walk → outdoors photo already in the app
 
 Triggers
+
 - Lonely → loneliness photo
 - Celebrating → celebration photo
 - Boredom → boredom photo
 - End of day → outdoors evening photo (currently repeats the Stress image)
 
 Support
+
 - Rideshare → ride photo (was the "leave" photo)
 
 Leave
+
 - Walk it off → walking photo (was the profile portrait)
 
 Hour
+
 - Step outside → outdoors photo (was the hiking collage)
 
 Game Day / Game Plan and Animals cards were checked; their images already match their labels and are left alone.
