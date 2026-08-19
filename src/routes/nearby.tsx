@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft,
@@ -114,11 +115,8 @@ function Nearby() {
   const [seed, setSeed] = useState(0);
   const [page, setPage] = useState(0);
   const [showTime, setShowTime] = useState(false);
-  const [state, setState] = useState<
-    "idle" | "loading" | "ok" | "needs_connection" | "key_restricted" | "error"
-  >("idle");
-  const [places, setPlaces] = useState<NearbyPlace[]>([]);
   const [saved, setSaved] = useState<SavedSpot[]>([]);
+  const [hidden, setHidden] = useState<string[]>([]);
 
   useEffect(() => {
     setProfile(loadProfile());
@@ -160,24 +158,55 @@ function Nearby() {
     );
   };
 
+  // Cached per rough location + search, so reopening this screen reuses the
+  // last answer instead of calling Maps again.
+  const nearby = useQuery({
+    enabled: !!coords,
+    queryKey: [
+      "nearby",
+      coords ? coords.lat.toFixed(2) : "",
+      coords ? coords.lng.toFixed(2) : "",
+      query,
+    ],
+    staleTime: 10 * 60 * 1000,
+    gcTime: 60 * 60 * 1000,
+    retry: false,
+    queryFn: ({ signal }) =>
+      ask({
+        data: {
+          lat: coords!.lat,
+          lng: coords!.lng,
+          query,
+          radiusMeters: 16000,
+        },
+        signal,
+      }),
+  });
+
+  const places = useMemo(
+    () => (nearby.data?.places ?? []).filter((p) => !hidden.includes(p.id)),
+    [nearby.data, hidden],
+  );
+  const state: "idle" | "loading" | "ok" | "needs_connection" | "key_restricted" | "error" =
+    !coords
+      ? "idle"
+      : nearby.isPending
+        ? "loading"
+        : nearby.isError
+          ? "error"
+          : nearby.data
+            ? nearby.data.status === "ok"
+              ? "ok"
+              : nearby.data.status
+            : "loading";
+
   useEffect(() => {
-    if (!coords) return;
-    let live = true;
-    setState("loading");
-    ask({ data: { lat: coords.lat, lng: coords.lng, query, radiusMeters: 16000 } })
-      .then((r) => {
-        if (!live) return;
-        setPlaces(r.places);
-        setState(r.status === "ok" ? "ok" : r.status);
-        setPage(0);
-      })
-      .catch(() => live && setState("error"));
-    return () => {
-      live = false;
-    };
-  }, [coords, query, ask]);
+    setPage(0);
+    setHidden([]);
+  }, [nearby.data]);
 
   const options = places.slice(page * 3, page * 3 + 3);
+
 
   const another = () => {
     const pages = Math.max(1, Math.ceil(places.length / 3));
@@ -359,7 +388,7 @@ function Nearby() {
                     onClick={() => {
                       markRejected(p.name);
                       setProfile(loadProfile());
-                      setPlaces((list) => list.filter((x) => x.id !== p.id));
+                      setHidden((list) => [...list, p.id]);
                     }}
                     className="flex items-center justify-center gap-1.5 rounded-2xl bg-surface-2 py-2.5 text-[11px] font-semibold"
                   >

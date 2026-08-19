@@ -1,4 +1,10 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient } from "@tanstack/react-query";
+import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
+import {
+  queryPersister,
+  persistMaxAge,
+  shouldPersistQuery,
+} from "@/lib/query-persist";
 import {
   Outlet,
   Link,
@@ -135,16 +141,25 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
   // Re-check beta tester access on app open so removed/expired testers lose it.
+  // (Throttled inside revalidateBeta so a refresh doesn't re-ask every time.)
   useEffect(() => {
     void revalidateBeta();
   }, []);
 
   return (
-    <QueryClientProvider client={queryClient}>
+    <PersistQueryClientProvider
+      client={queryClient}
+      persistOptions={{
+        persister: queryPersister,
+        maxAge: persistMaxAge,
+        dehydrateOptions: { shouldDehydrateQuery: shouldPersistQuery },
+      }}
+    >
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
       <BottomNav />
-    </QueryClientProvider>
+    </PersistQueryClientProvider>
   );
 }
+
 
