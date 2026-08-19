@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Eraser, Lock, Send, ShieldCheck } from "lucide-react";
 
-import { Screen, SectionTitle, TopBar } from "@/components/visual";
+import { MedicalDisclaimer, Screen, SectionTitle, TopBar } from "@/components/visual";
 
 export const Route = createFileRoute("/privacy")({
   head: () => ({
@@ -92,10 +92,7 @@ function Privacy() {
         ))}
       </div>
 
-      <p className="px-5 pt-6 pb-2 text-xs text-muted-foreground">
-        Next Sober Hour supports your next hour. It is not medical care, therapy or a
-        crisis service. In an emergency, call your local emergency number.
-      </p>
+      <MedicalDisclaimer className="px-5 pt-6" />
     </Screen>
   );
 }

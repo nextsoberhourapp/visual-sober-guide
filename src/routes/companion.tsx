@@ -2,7 +2,13 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Send, Sparkles, LifeBuoy, Car, Volume2 } from "lucide-react";
 import companion from "@/assets/companion.jpg";
-import { LinkButton, Screen, SectionTitle, TopBar } from "@/components/visual";
+import {
+  LinkButton,
+  MedicalDisclaimer,
+  Screen,
+  SectionTitle,
+  TopBar,
+} from "@/components/visual";
 import { VoiceBar } from "@/components/VoiceBar";
 import { useVoice } from "@/lib/voice";
 import {
@@ -185,6 +191,7 @@ function Companion() {
           Safe ride or exit
         </Link>
       </div>
+      <MedicalDisclaimer className="px-5 pt-6" />
     </Screen>
   );
 }

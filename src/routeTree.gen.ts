@@ -35,6 +35,7 @@ import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ProgressRouteImport } from './routes/progress'
 import { Route as StoriesRouteImport } from './routes/stories'
 import { Route as SupportRouteImport } from './routes/support'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TriggersRouteImport } from './routes/triggers'
 import { Route as ApiVoiceRouteImport } from './routes/api/voice'
 
@@ -168,6 +169,11 @@ const SupportRoute = SupportRouteImport.update({
   path: '/support',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TriggersRoute = TriggersRouteImport.update({
   id: '/triggers',
   path: '/triggers',
@@ -206,6 +212,7 @@ export interface FileRoutesByFullPath {
   '/progress': typeof ProgressRoute
   '/stories': typeof StoriesRoute
   '/support': typeof SupportRoute
+  '/terms': typeof TermsRoute
   '/triggers': typeof TriggersRoute
   '/api/voice': typeof ApiVoiceRoute
 }
@@ -236,6 +243,7 @@ export interface FileRoutesByTo {
   '/progress': typeof ProgressRoute
   '/stories': typeof StoriesRoute
   '/support': typeof SupportRoute
+  '/terms': typeof TermsRoute
   '/triggers': typeof TriggersRoute
   '/api/voice': typeof ApiVoiceRoute
 }
@@ -267,6 +275,7 @@ export interface FileRoutesById {
   '/progress': typeof ProgressRoute
   '/stories': typeof StoriesRoute
   '/support': typeof SupportRoute
+  '/terms': typeof TermsRoute
   '/triggers': typeof TriggersRoute
   '/api/voice': typeof ApiVoiceRoute
 }
@@ -299,6 +308,7 @@ export interface FileRouteTypes {
     | '/progress'
     | '/stories'
     | '/support'
+    | '/terms'
     | '/triggers'
     | '/api/voice'
   fileRoutesByTo: FileRoutesByTo
@@ -329,6 +339,7 @@ export interface FileRouteTypes {
     | '/progress'
     | '/stories'
     | '/support'
+    | '/terms'
     | '/triggers'
     | '/api/voice'
   id:
@@ -359,6 +370,7 @@ export interface FileRouteTypes {
     | '/progress'
     | '/stories'
     | '/support'
+    | '/terms'
     | '/triggers'
     | '/api/voice'
   fileRoutesById: FileRoutesById
@@ -390,6 +402,7 @@ export interface RootRouteChildren {
   ProgressRoute: typeof ProgressRoute
   StoriesRoute: typeof StoriesRoute
   SupportRoute: typeof SupportRoute
+  TermsRoute: typeof TermsRoute
   TriggersRoute: typeof TriggersRoute
   ApiVoiceRoute: typeof ApiVoiceRoute
 }
@@ -578,6 +591,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SupportRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/triggers': {
       id: '/triggers'
       path: '/triggers'
@@ -622,6 +642,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProgressRoute: ProgressRoute,
   StoriesRoute: StoriesRoute,
   SupportRoute: SupportRoute,
+  TermsRoute: TermsRoute,
   TriggersRoute: TriggersRoute,
   ApiVoiceRoute: ApiVoiceRoute,
 }

@@ -37,6 +37,7 @@ import flexImg from "@/assets/flex.jpg";
 import animalsImg from "@/assets/animals.jpg";
 import {
   AppLogo,
+  MedicalDisclaimer,
   PhotoCard,
   ListCard,
   IconTile,
@@ -276,17 +277,12 @@ function Index() {
         </Link>
       </div>
 
-      <div className="px-4 pt-3">
-        <div className="rounded-2xl border-l-2 border-destructive/60 bg-surface p-4">
-          <p className="text-[11px] font-semibold tracking-wide text-destructive uppercase">
-            Medical disclaimer
-          </p>
-          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-            Stopping suddenly can be dangerous for people with alcohol dependence. If
-            you drink heavily every day, talk to a doctor first. In an emergency call
-            911 or 988. This app is support, not medical advice.
-          </p>
-        </div>
+      <MedicalDisclaimer className="pt-3" />
+
+      <div className="flex items-center justify-center gap-2 px-4 pt-4 text-[11px] text-muted-foreground">
+        <Link to="/privacy">Privacy</Link>
+        <span aria-hidden>·</span>
+        <Link to="/terms">Terms</Link>
       </div>
     </Screen>
   );

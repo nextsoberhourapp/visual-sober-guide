@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import {
   defaultProfile,
@@ -19,6 +19,7 @@ import blueprint from "@/assets/blueprint.jpg";
 import dating from "@/assets/dating.jpg";
 import {
   LinkButton,
+  MedicalDisclaimer,
   PhotoCard,
   PhotoPicker,
   Screen,
@@ -371,6 +372,14 @@ function Profile() {
         <LinkButton to="/plus" tone="warm" icon={Crown}>
           Go Plus
         </LinkButton>
+      </div>
+
+      <MedicalDisclaimer className="px-5 pt-6" />
+
+      <div className="flex items-center justify-center gap-2 px-5 pt-4 text-[11px] text-muted-foreground">
+        <Link to="/privacy">Privacy</Link>
+        <span aria-hidden>·</span>
+        <Link to="/terms">Terms</Link>
       </div>
     </Screen>
   );
