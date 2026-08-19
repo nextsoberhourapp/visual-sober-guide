@@ -1,4 +1,10 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient } from "@tanstack/react-query";
+import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
+import {
+  queryPersister,
+  persistMaxAge,
+  shouldPersistQuery,
+} from "@/lib/query-persist";
 import {
   Outlet,
   Link,
