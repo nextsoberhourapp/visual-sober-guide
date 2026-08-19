@@ -104,8 +104,8 @@ export const suggestions: Suggestion[] = [
   },
   {
     id: "ride-wave",
-    title: "Ride the wave",
-    caption: "20 min · it peaks, then fades",
+    title: "Surf the craving wave",
+    caption: "20 min · slow breaths until the urge peaks and passes",
     image: breathe,
     cat: "quiet",
     minutes: 30,
