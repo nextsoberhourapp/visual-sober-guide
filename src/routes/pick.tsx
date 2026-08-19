@@ -10,7 +10,7 @@ import {
   Clock,
   MapPin,
   ArrowLeft,
-
+  Wind,
 } from "lucide-react";
 import { useRouter } from "@tanstack/react-router";
 import {
