@@ -24,7 +24,7 @@ const rules: { photo: string; words: string[] }[] = [
   { photo: dogpark, words: ["dog park", "walk the dog", "leash"] },
   { photo: animals, words: ["dog", "cat", "pet", "puppy", "kitten", "shelter", "animal"] },
   { photo: gameday, words: ["game", "quarter", "halftime", "stadium", "tailgate", "inning", "team"] },
-  { photo: ride, words: ["ride", "rideshare", "uber", "lyft", "taxi", "get home safe"] },
+  { photo: ride, words: ["rideshare", "call a ride", "catch a ride", "ride home", "uber", "lyft", "taxi", "get home safe"] },
   { photo: leave, words: ["leave", "exit", "head out", "step away", "excuse"] },
   { photo: drive, words: ["drive", "car", "windows down", "road"] },
   { photo: coffee, words: ["coffee", "espresso", "latte", "tea"] },
