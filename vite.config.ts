@@ -14,11 +14,11 @@ import { imagetools } from "vite-imagetools";
  * Explicit query params in an import always win.
  */
 function widthFor(pathname: string): number {
+  if (/logo\.png$/i.test(pathname)) return 96;
   if (/avatar\d*\.(jpe?g|png)$/i.test(pathname)) return 160;
   if (/hero/i.test(pathname)) return 900;
   return 480;
 }
-
 
 export default defineConfig({
   tanstackStart: {
@@ -27,6 +27,25 @@ export default defineConfig({
     server: { entry: "server" },
   },
   vite: {
+    environments: {
+      client: {
+        build: {
+          rollupOptions: {
+            output: {
+              // Keep the entry chunk small: framework code ships in parallel
+              // chunks the browser can fetch alongside the app code.
+              manualChunks(id: string) {
+                if (!id.includes("node_modules")) return;
+                if (/node_modules\/(react|react-dom|scheduler)\//.test(id)) return "react";
+                if (id.includes("@tanstack/react-query")) return "query";
+                if (id.includes("@tanstack/")) return "router";
+                return;
+              },
+            },
+          },
+        },
+      },
+    },
     plugins: [
       imagetools({
         defaultDirectives: (url) => {
@@ -38,7 +57,6 @@ export default defineConfig({
             format: "webp",
             quality: "72",
             w: String(widthFor(url.pathname)),
-
           });
         },
       }),

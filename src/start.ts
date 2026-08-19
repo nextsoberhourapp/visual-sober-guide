@@ -1,7 +1,31 @@
 import { createStart, createCsrfMiddleware, createMiddleware } from "@tanstack/react-start";
 
 import { renderErrorPage } from "./lib/error-page";
-import { attachSupabaseAuth } from "@/integrations/supabase/auth-attacher";
+
+// Replaces the generated `attachSupabaseAuth`: this app has no sign-in UI, so
+// eagerly importing the auth client shipped the whole Supabase bundle in the
+// app shell and delayed the first tap. The client is loaded on demand, only
+// when a stored session actually exists.
+const attachAuthLazily = createMiddleware({ type: "function" }).client(async ({ next }) => {
+  if (typeof window === "undefined") return next();
+  let hasSession = false;
+  try {
+    for (let i = 0; i < window.localStorage.length; i++) {
+      const key = window.localStorage.key(i);
+      if (key?.startsWith("sb-") && key.endsWith("-auth-token")) {
+        hasSession = true;
+        break;
+      }
+    }
+  } catch {
+    /* storage blocked: treat as signed out */
+  }
+  if (!hasSession) return next();
+  const { supabase } = await import("@/integrations/supabase/client");
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+  return next({ headers: token ? { Authorization: `Bearer ${token}` } : {} });
+});
 
 const errorMiddleware = createMiddleware().server(async ({ next }) => {
   try {
@@ -26,6 +50,6 @@ const csrfMiddleware = createCsrfMiddleware({
 });
 
 export const startInstance = createStart(() => ({
-  functionMiddleware: [attachSupabaseAuth],
+  functionMiddleware: [attachAuthLazily],
   requestMiddleware: [errorMiddleware, csrfMiddleware],
 }));

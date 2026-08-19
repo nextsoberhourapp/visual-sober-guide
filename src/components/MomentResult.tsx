@@ -7,13 +7,15 @@ import { ActionButton, LoadingMessage, SpeakButton } from "@/components/visual";
 import { SpiritualFlow } from "@/components/SpiritualFlow";
 import { generateAdventures } from "@/lib/adventures.functions";
 import {
-  categoryImages,
   loadProfile,
   markLiked,
   markRejected,
-  rankedFor,
   type Profile,
 } from "@/lib/profile";
+import {
+  categoryImages,
+  rankedFor,
+} from "@/lib/activity-images";
 import { plainTitle, plainLine } from "@/lib/plain-title";
 
 export type MomentAnswers = {

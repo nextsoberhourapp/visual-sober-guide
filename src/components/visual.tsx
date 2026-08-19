@@ -12,11 +12,13 @@ import {
   Zap,
   type LucideIcon,
 } from "lucide-react";
-import { useRef, useState, type ReactNode } from "react";
+import { Suspense, lazy, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
+// Rendered at 32 CSS px, so a small variant keeps the app shell light.
 import appLogo from "@/assets/logo.png";
+
 import type { WhyTag } from "@/lib/profile";
-import { useVoice } from "@/lib/voice";
+
 import { fileToSmallDataUrl } from "@/lib/photo";
 
 const whyIcons: Record<WhyTag["kind"], LucideIcon> = {
@@ -27,9 +29,7 @@ const whyIcons: Record<WhyTag["kind"], LucideIcon> = {
 };
 
 export function Screen({ children }: { children: ReactNode }) {
-  return (
-    <main className="mx-auto min-h-screen w-full max-w-md pb-28">{children}</main>
-  );
+  return <main className="mx-auto min-h-screen w-full max-w-md pb-28">{children}</main>;
 }
 
 /** Small brand mark shown at the top of every screen. */
@@ -41,10 +41,7 @@ export function AppLogo({ className }: { className?: string }) {
       width={32}
       height={32}
       decoding="async"
-      className={cn(
-        "size-8 shrink-0 rounded-full bg-white/95 p-0.5 object-contain",
-        className,
-      )}
+      className={cn("size-8 shrink-0 rounded-full bg-white/95 p-0.5 object-contain", className)}
     />
   );
 }
@@ -86,20 +83,12 @@ export function LoadingMessage({
       <span className="flex size-12 items-center justify-center rounded-full bg-surface">
         <Loader2 className="size-6 animate-spin text-primary" />
       </span>
-      <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
-        {message}
-      </p>
+      <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">{message}</p>
     </div>
   );
 }
 
-export function SectionTitle({
-  children,
-  action,
-}: {
-  children: ReactNode;
-  action?: ReactNode;
-}) {
+export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
     <div className="flex items-end justify-between px-4 pt-8 pb-2.5">
       <h2 className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
@@ -135,21 +124,19 @@ export function ListCard({
         alt=""
         width={52}
         height={52}
-        loading="lazy" decoding="async"
+        loading="lazy"
+        decoding="async"
         className="size-[3.25rem] shrink-0 rounded-xl object-cover"
       />
       <span className="min-w-0">
         <span className="block truncate text-sm font-semibold">{title}</span>
         {caption ? (
-          <span className="block truncate text-xs text-muted-foreground">
-            {caption}
-          </span>
+          <span className="block truncate text-xs text-muted-foreground">{caption}</span>
         ) : null}
       </span>
     </Link>
   );
 }
-
 
 type PhotoCardProps = {
   to: string;
@@ -178,7 +165,8 @@ export function PhotoCard({
   priority,
 }: PhotoCardProps) {
   return (
-    <Link      to={to as never}
+    <Link
+      to={to as never}
       search={search as never}
       className={cn(
         "group relative block overflow-hidden rounded-2xl shadow-soft",
@@ -197,15 +185,12 @@ export function PhotoCard({
       <div className={cn("absolute inset-0", scrimClass)} />
       {Icon ? (
         <span className="absolute top-3 left-3 flex size-9 items-center justify-center rounded-full bg-background/55 backdrop-blur-sm">
-
           <Icon className="size-4.5 text-primary" />
         </span>
       ) : null}
       <div className="absolute inset-x-0 bottom-0 p-3.5">
         <p className="text-[15px] leading-tight font-semibold">{title}</p>
-        {caption ? (
-          <p className="mt-0.5 text-xs text-muted-foreground">{caption}</p>
-        ) : null}
+        {caption ? <p className="mt-0.5 text-xs text-muted-foreground">{caption}</p> : null}
       </div>
     </Link>
   );
@@ -225,7 +210,8 @@ export function IconTile({
   tone?: "calm" | "warm" | "plain";
 }) {
   return (
-    <Link      to={to as never}
+    <Link
+      to={to as never}
       search={search as never}
       className="flex min-h-[5.25rem] flex-col items-center justify-center gap-2 rounded-2xl bg-surface p-2.5 text-center"
     >
@@ -269,15 +255,14 @@ export function ImageRow({
             alt=""
             width={160}
             height={176}
-            loading="lazy" decoding="async"
+            loading="lazy"
+            decoding="async"
             className="h-44 w-full object-cover"
           />
           <div className="absolute inset-0 scrim" />
           <div className="absolute inset-x-0 bottom-0 p-3">
             <p className="text-sm leading-tight font-semibold">{it.title}</p>
-            {it.caption ? (
-              <p className="text-[11px] text-muted-foreground">{it.caption}</p>
-            ) : null}
+            {it.caption ? <p className="text-[11px] text-muted-foreground">{it.caption}</p> : null}
           </div>
         </Link>
       ))}
@@ -326,7 +311,8 @@ export function LinkButton({
   icon?: LucideIcon;
 }) {
   return (
-    <Link      to={to as never}
+    <Link
+      to={to as never}
       search={search as never}
       className={cn(
         "flex w-full items-center justify-center gap-2 rounded-full px-5 py-3.5 text-sm font-semibold transition-transform duration-200 active:scale-[0.99]",
@@ -394,37 +380,14 @@ export function WhyChip({ tags }: { tags: WhyTag[] }) {
 }
 
 /** Small "listen" control that reads a block of text aloud in the chosen voice. */
-export function SpeakButton({
-  text,
-  label = "Listen",
-  className,
-}: {
-  text: string;
-  label?: string;
-  className?: string;
-}) {
-  const { toggle, speaking, loading, failed } = useVoice();
-  const clean = text.replace(/\s+/g, " ").trim();
-  if (!clean) return null;
+const SpeakButtonImpl = lazy(() => import("./SpeakButton"));
+
+/** Listen button. The voice engine loads only when this button is actually rendered. */
+export function SpeakButton(props: { text: string; label?: string; className?: string }) {
   return (
-    <button
-      type="button"
-      onClick={() => toggle(clean)}
-      aria-label={speaking ? "Stop reading aloud" : "Read this aloud"}
-      className={cn(
-        "inline-flex min-h-9 items-center gap-1.5 rounded-full bg-surface-2 px-3 py-1.5 text-[11px] font-semibold tracking-wide uppercase",
-        className,
-      )}
-    >
-      {loading ? (
-        <Loader2 className="size-3.5 animate-spin text-primary" />
-      ) : speaking ? (
-        <Square className="size-3.5 text-primary" />
-      ) : (
-        <Volume2 className="size-3.5 text-primary" />
-      )}
-      <span>{failed ? "Try again" : speaking ? "Stop" : label}</span>
-    </button>
+    <Suspense fallback={null}>
+      <SpeakButtonImpl {...props} />
+    </Suspense>
   );
 }
 
