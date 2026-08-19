@@ -462,3 +462,21 @@ export function PhotoPicker({
     </div>
   );
 }
+
+export function MedicalDisclaimer({ className }: { className?: string }) {
+  return (
+    <div className={cn("px-4", className)}>
+      <div className="rounded-2xl border-l-2 border-destructive/60 bg-surface p-4">
+        <p className="text-[11px] font-semibold tracking-wide text-destructive uppercase">
+          Medical disclaimer
+        </p>
+        <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+          Stopping suddenly can be dangerous for people with alcohol dependence. If you
+          drink heavily every day, talk to a doctor first. In an emergency call 911 or
+          988. Next Sober Hour is support, not medical advice, therapy, or a crisis
+          service.
+        </p>
+      </div>
+    </div>
+  );
+}
