@@ -205,7 +205,13 @@ export const generateAdventures = createServerFn({ method: "POST" })
       data.rejected.length
         ? `They rejected these, never repeat or echo them: ${data.rejected.join(", ")}.`
         : "",
-      "Give 5 fresh ideas.",
+      data.faithIntent
+        ? "Give 5 fresh ideas."
+        : [
+            "Give 5 fresh ideas that sound genuinely fun to a normal adult.",
+            "Spread them across different lanes (low-key, creative, social, active, adventurous) unless their interests point hard one way.",
+            "At most 2 may have planAhead true; set planAhead false on the rest.",
+          ].join("\n"),
     ]
       .filter(Boolean)
       .join("\n");
@@ -225,6 +231,7 @@ export const generateAdventures = createServerFn({ method: "POST" })
           const match = findScriptureBySource(a.quoteSource, candidates);
           return {
           ...a,
+          planAhead: a.planAhead === true,
           // Wording always comes from the vetted library; unmatched quotes are dropped.
           quote: match ? match.text : null,
           quoteSource: match ? match.source : null,
