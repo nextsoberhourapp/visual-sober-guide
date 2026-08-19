@@ -232,101 +232,13 @@ function Moment() {
             </ActionButton>
           </div>
         </div>
-      ) : done && answers.tone === "spiritual" ? (
-        <div className="mt-5">
-          <SpiritualFlow
-            minutes={minutes}
-            onContinue={(mins) => navigate({ to: "/hour", search: { m: mins } })}
-          />
-        </div>
+      ) : done && ready ? (
+        <Suspense fallback={<LoadingMessage />}>
+          <MomentResult answers={answers} profile={profile} minutes={minutes} />
+        </Suspense>
       ) : done ? (
-        <div className="mt-4">
-          {current ? (
-            <>
-              <section className="relative mx-5 overflow-hidden rounded-3xl">
-                <img
-                  src={current.image}
-                  alt=""
-                  loading="lazy" decoding="async"
-                  className="h-64 w-full object-cover"
-                />
-                <div className="absolute inset-0 scrim-warm" />
-                {ai.isFetching && (
-                  <span className="absolute top-3 right-3 flex items-center gap-1.5 rounded-full bg-background/60 px-3 py-1.5 text-[11px] font-semibold backdrop-blur-sm">
-                    <Sparkles className="size-3.5 text-primary" />
-                    Building your adventure
-                  </span>
-                )}
-                <div className="absolute inset-x-0 bottom-0 p-4">
-                  <p className="text-[11px] font-semibold tracking-[0.18em] text-primary uppercase">
-                    Your {minutes} min adventure
-                  </p>
-                  <h1 className="mt-1 text-2xl leading-tight font-semibold">
-                    {current.title}
-                  </h1>
-                  <p className="mt-1 text-xs text-muted-foreground">{current.why}</p>
-                </div>
-              </section>
+        <LoadingMessage />
 
-              {current.firstStep && (
-                <p className="mx-5 mt-3 rounded-2xl bg-surface p-4 text-sm">
-                  <span className="text-xs font-semibold tracking-wide text-primary">
-                    FIRST MOVE
-                  </span>
-                  <br />
-                  {current.firstStep}
-                </p>
-              )}
-
-              <div className="mt-3 flex justify-end px-5">
-                <SpeakButton
-                  text={[current.title, current.why, current.firstStep]
-                    .filter(Boolean)
-                    .join(". ")}
-                />
-              </div>
-
-              <div className="mt-4 grid gap-2.5 px-5">
-                <ActionButton
-                  icon={Check}
-                  onClick={() => {
-                    markLiked(current.id);
-                    navigate({ to: "/hour", search: { m: minutes } });
-                  }}
-                >
-                  START THIS
-                </ActionButton>
-                <div className="grid grid-cols-2 gap-2.5">
-                  <ActionButton
-                    tone="quiet"
-                    icon={RefreshCw}
-                    onClick={() => setI((n) => n + 1)}
-                  >
-                    SHOW ME ANOTHER
-                  </ActionButton>
-                  <ActionButton
-                    tone="warm"
-                    icon={Shuffle}
-                    onClick={() => {
-                      markRejected(current.id);
-                      setProfile(loadProfile());
-                      setI(0);
-                      setBatch((b) => b + 1);
-                    }}
-                  >
-                    SOMETHING DIFFERENT
-                  </ActionButton>
-                </div>
-              </div>
-            </>
-          ) : ai.isLoading ? (
-            <LoadingMessage />
-          ) : (
-            <p className="px-5 text-sm text-muted-foreground">
-              Finding something for right now…
-            </p>
-          )}
-        </div>
       ) : (
         <div className="mt-6 px-5 pb-4">
           {step === 0 && (
