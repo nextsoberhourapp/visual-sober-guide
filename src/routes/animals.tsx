@@ -189,7 +189,7 @@ function Animals() {
     staleTime: 30 * 60 * 1000,
     gcTime: 60 * 60 * 1000,
     retry: false,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       askAi({
         data: {
           pet: prefs.pet,
@@ -207,6 +207,7 @@ function Animals() {
           liked: profile.liked.slice(-8),
           rejected: profile.rejected.slice(-12),
         },
+      signal,
       }),
   });
 

@@ -179,7 +179,7 @@ export function SpiritualFlow({
     queryKey: ["faith", tradition, intent?.value, mins, profile.energy, profile.body, profile.cause, readingStyle, moment, batch],
     staleTime: 5 * 60 * 1000,
     retry: false,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       askAi({
         data: {
           mood: profile.mood,
@@ -205,6 +205,7 @@ export function SpiritualFlow({
           faithMoment: moment || null,
           cause: profile.cause || null,
         },
+      signal,
       }),
   });
 

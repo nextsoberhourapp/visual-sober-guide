@@ -107,7 +107,7 @@ function Blueprint() {
     staleTime: 30 * 60 * 1000,
     gcTime: 60 * 60 * 1000,
     retry: false,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       askAi({
         data: {
           mood: profile.mood,
@@ -124,6 +124,7 @@ function Blueprint() {
           rejected: profile.rejected.slice(-12),
           cat: null,
         },
+      signal,
       }),
   });
 

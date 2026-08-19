@@ -199,7 +199,7 @@ function GamePlan() {
     staleTime: 30 * 60 * 1000,
     gcTime: 60 * 60 * 1000,
     retry: false,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       askAi({
         data: {
           mood: profile.mood,
@@ -220,6 +220,7 @@ function GamePlan() {
           alcoholNear: answers.near,
           supportTone: "keep me distracted",
         },
+      signal,
       }),
   });
 

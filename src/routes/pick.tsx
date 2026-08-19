@@ -123,7 +123,7 @@ function Pick() {
     staleTime: 30 * 60 * 1000,
     gcTime: 60 * 60 * 1000,
     retry: false,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       askAi({
         data: {
           mood: profile.mood,
@@ -140,6 +140,7 @@ function Pick() {
           rejected: profile.rejected.slice(-12),
           cat: k ?? null,
         },
+      signal,
       }),
   });
 
