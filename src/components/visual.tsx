@@ -480,3 +480,34 @@ export function MedicalDisclaimer({ className }: { className?: string }) {
     </div>
   );
 }
+
+const DisclaimerSheet = lazy(() => import("@/components/DisclaimerSheet"));
+
+export function DisclaimerButton({ className }: { className?: string }) {
+  const [open, setOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => {
+          setMounted(true);
+          setOpen(true);
+        }}
+        className={cn(
+          "flex min-h-11 items-center gap-2 rounded-full bg-surface px-4 py-2.5 text-xs font-semibold text-muted-foreground",
+          className,
+        )}
+      >
+        <ShieldCheck className="size-3.5 text-destructive" />
+        Read the disclaimer
+      </button>
+      {mounted && (
+        <Suspense fallback={null}>
+          <DisclaimerSheet open={open} onOpenChange={setOpen} />
+        </Suspense>
+      )}
+    </>
+  );
+}
