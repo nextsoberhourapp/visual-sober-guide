@@ -207,6 +207,10 @@ function Pick() {
     <Screen>
       <TopBar title={k ? categoryLabels[k] : "Picked for you"} />
 
+      <div className="px-5 pb-1">
+        <DisclaimerButton />
+      </div>
+
       {current ? (
         <>
           <section

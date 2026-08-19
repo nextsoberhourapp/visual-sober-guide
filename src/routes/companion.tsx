@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Send, Sparkles, LifeBuoy, Car, Volume2 } from "lucide-react";
 import companion from "@/assets/companion.jpg";
 import {
+  DisclaimerButton,
   LinkButton,
   MedicalDisclaimer,
   Screen,
