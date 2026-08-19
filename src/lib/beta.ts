@@ -33,6 +33,7 @@ export function clearBeta() {
   if (typeof window === "undefined") return;
   try {
     window.localStorage.removeItem(KEY);
+    window.localStorage.removeItem("nsh.beta.checkedAt");
   } catch {
     /* ignore */
   }
