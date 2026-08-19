@@ -155,6 +155,7 @@ export const generateAdventures = createServerFn({ method: "POST" })
       "- Return exactly 5 ideas, all different from each other, and different from anything they already saw.",
     ].join("\n");
 
+    const prompt = [
       `Time available: ${data.minutes} minutes.`,
       `Energy right now: ${data.energy}. Mood: ${data.mood}.`,
       `Body and movement: ${data.body}. ${bodyRule[data.body] ?? ""}`,
