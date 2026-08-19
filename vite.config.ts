@@ -37,10 +37,14 @@ export default defineConfig({
               manualChunks(id: string) {
                 if (!id.includes("node_modules")) return;
                 if (/node_modules\/(react|react-dom|scheduler)\//.test(id)) return "react";
+                // One icon chunk instead of a dozen ~1 KB files: on a slow
+                // link the extra round trips delayed the framework chunks.
+                if (id.includes("lucide-react")) return "icons";
                 if (id.includes("@tanstack/react-query")) return "query";
                 if (id.includes("@tanstack/")) return "router";
                 return;
               },
+
             },
           },
         },
