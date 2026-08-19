@@ -20,7 +20,6 @@ function widthFor(pathname: string): number {
   return 480;
 }
 
-
 export default defineConfig({
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
@@ -58,11 +57,9 @@ export default defineConfig({
             format: "webp",
             quality: "72",
             w: String(widthFor(url.pathname)),
-
           });
         },
       }),
     ],
   },
 });
-

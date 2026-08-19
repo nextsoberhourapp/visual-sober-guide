@@ -1,12 +1,5 @@
 export type Category =
-  | "drink"
-  | "outside"
-  | "quiet"
-  | "creative"
-  | "social"
-  | "move"
-  | "gameday"
-  | "faith";
+  "drink" | "outside" | "quiet" | "creative" | "social" | "move" | "gameday" | "faith";
 
 export type Suggestion = {
   id: string;
@@ -34,7 +27,11 @@ export type ReadingStyle = "verse" | "story" | "plain" | "poetic";
 
 export const readingStyles: { v: ReadingStyle; l: string; hint: string }[] = [
   { v: "verse", l: "Short verse", hint: "One short verse or line, nothing more." },
-  { v: "story", l: "Story or parable", hint: "A well-known story or parable, told in one or two lines." },
+  {
+    v: "story",
+    l: "Story or parable",
+    hint: "A well-known story or parable, told in one or two lines.",
+  },
   { v: "plain", l: "Plain meaning", hint: "Everyday plain-language wording, no archaic phrasing." },
   { v: "poetic", l: "Poetic", hint: "Lyrical, contemplative wording; poetry or psalm-like lines." },
 ];
@@ -110,8 +107,6 @@ export function smsHref(phone: string, body?: string) {
   return body ? `sms:${n}?&body=${encodeURIComponent(body)}` : `sms:${n}`;
 }
 
-
-
 const KEY = "nsh.profile";
 
 export function loadProfile(): Profile {
@@ -151,7 +146,6 @@ export function markRejected(id: string) {
   });
 }
 
-
 export const categoryLabels: Record<Category, string> = {
   drink: "Cold, fizzy, fast",
   outside: "Step outside",
@@ -162,7 +156,6 @@ export const categoryLabels: Record<Category, string> = {
   gameday: "Game day",
   faith: "Faith & quiet",
 };
-
 
 export const bodyLabels: Record<Body, string> = {
   seated: "Seated friendly",
@@ -204,18 +197,14 @@ export function whyTags(
 
   if (s?.cat && p.interests.includes(s.cat))
     tags.push({ kind: "energy", label: "Your kind of thing" });
-  else if (p.body === "seated")
-    tags.push({ kind: "energy", label: "No standing needed" });
-  else if (p.energy === "low")
-    tags.push({ kind: "energy", label: "Low energy ok" });
-  else if (p.energy === "high")
-    tags.push({ kind: "energy", label: "Burns energy" });
+  else if (p.body === "seated") tags.push({ kind: "energy", label: "No standing needed" });
+  else if (p.energy === "low") tags.push({ kind: "energy", label: "Low energy ok" });
+  else if (p.energy === "high") tags.push({ kind: "energy", label: "Burns energy" });
   else tags.push({ kind: "energy", label: "Easy pace" });
 
   const trigger = p.triggers.find((t) => /crowd|party|bar/i.test(t));
   if (trigger) tags.push({ kind: "trigger", label: `Skips ${trigger.toLowerCase()}` });
-  else if (p.triggers.length)
-    tags.push({ kind: "trigger", label: "Trigger safe" });
+  else if (p.triggers.length) tags.push({ kind: "trigger", label: "Trigger safe" });
 
   tags.push({
     kind: "social",
@@ -226,12 +215,8 @@ export function whyTags(
 }
 
 /** Same tags as one scannable line. */
-export function whyLine(
-  p: Profile,
-  s?: Parameters<typeof whyTags>[1],
-): string {
+export function whyLine(p: Profile, s?: Parameters<typeof whyTags>[1]): string {
   return whyTags(p, s)
     .map((t) => t.label)
     .join(" \u00b7 ");
 }
-
