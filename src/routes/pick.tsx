@@ -10,7 +10,7 @@ import {
   Clock,
   MapPin,
   ArrowLeft,
-
+  Wind,
 } from "lucide-react";
 import { useRouter } from "@tanstack/react-router";
 import {
@@ -78,6 +78,16 @@ type Card = {
   image: string;
   firstStep?: string;
 };
+
+function isBreathingCueCard(card: Card) {
+  const t = card.title.toLowerCase();
+  return (
+    card.id === "ride-wave" ||
+    t.includes("craving wave") ||
+    t.includes("urge wave") ||
+    t.includes("surf the wave")
+  );
+}
 
 function Pick() {
   const { k } = Route.useSearch();
@@ -218,6 +228,17 @@ function Pick() {
                 </span>
                 <span className="pointer-events-none absolute inset-y-0 left-0 w-1/3 animate-shimmer-sweep bg-gradient-to-r from-transparent via-foreground/10 to-transparent" />
               </>
+            )}
+            {current && isBreathingCueCard(current) && (
+              <div className="absolute top-3 left-3 z-10 flex items-center gap-1.5 rounded-full bg-background/60 px-3 py-1.5 backdrop-blur-sm">
+                <span className="relative flex size-5 items-center justify-center">
+                  <span className="absolute inset-0 rounded-full bg-primary/30 animate-breathe" />
+                  <Wind className="relative size-3.5 text-primary" />
+                </span>
+                <span className="text-[11px] font-semibold text-foreground">
+                  Breathe
+                </span>
+              </div>
             )}
             <div className="absolute inset-x-0 bottom-0 p-4">
               <p className="animate-rise-in text-xl font-semibold">
