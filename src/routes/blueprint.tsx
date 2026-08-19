@@ -38,10 +38,8 @@ import {
   smsHref,
   type Profile,
 } from "@/lib/profile";
-import {
-  categoryImages,
-  rankedFor,
-} from "@/lib/activity-images";
+import { rankedFor } from "@/lib/activity-images";
+import { photoFor } from "@/lib/activity-photo";
 import { drinks, simpleDrinks, loadDrinkTrigger } from "@/lib/drinks";
 import { plainTitle, plainLine } from "@/lib/plain-title";
 
