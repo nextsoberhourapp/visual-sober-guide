@@ -31,7 +31,7 @@ import {
   TopBar,
 } from "@/components/visual";
 import { generateAdventures } from "@/lib/adventures.functions";
-import { findNearby, type NearbyPlace } from "@/lib/nearby.functions";
+import { findNearby } from "@/lib/nearby.functions";
 import {
   defaultProfile,
   loadProfile,
@@ -69,13 +69,15 @@ const windowLabels: Record<Window, string> = {
   custom: "Custom time",
 };
 
+const NEARBY_QUERY = "fun things to do tonight, coffee, park, activities";
+
 function Blueprint() {
   const [profile, setProfile] = useState<Profile>(defaultProfile);
   const [ready, setReady] = useState(false);
   const [win, setWin] = useState<Window | null>(null);
   const [customHours, setCustomHours] = useState(2);
   const [safeDrinks, setSafeDrinks] = useState(false);
-  const [places, setPlaces] = useState<NearbyPlace[]>([]);
+  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
 
   useEffect(() => {
     setProfile(loadProfile());
@@ -135,16 +137,9 @@ function Blueprint() {
           name: "geolocation" as PermissionName,
         });
         if (!perm || perm.state !== "granted") return;
-        navigator.geolocation.getCurrentPosition(async (pos) => {
-          const res = await askNearby({
-            data: {
-              lat: pos.coords.latitude,
-              lng: pos.coords.longitude,
-              query: "fun things to do tonight, coffee, park, activities",
-              radiusMeters: 16000,
-            },
-          });
-          if (!cancelled) setPlaces(res.places.slice(0, 2));
+        navigator.geolocation.getCurrentPosition((pos) => {
+          if (cancelled) return;
+          setCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
         });
       } catch {
         /* location stays off */
@@ -154,7 +149,33 @@ function Blueprint() {
     return () => {
       cancelled = true;
     };
-  }, [win, askNearby]);
+  }, [win]);
+
+  // Shared cache with the other place screens: same area, same answer.
+  const nearbyQuery = useQuery({
+    enabled: !!coords && !!win,
+    queryKey: [
+      "nearby",
+      coords ? coords.lat.toFixed(2) : "",
+      coords ? coords.lng.toFixed(2) : "",
+      NEARBY_QUERY,
+    ],
+    staleTime: 10 * 60 * 1000,
+    gcTime: 60 * 60 * 1000,
+    retry: false,
+    queryFn: ({ signal }) =>
+      askNearby({
+        data: {
+          lat: coords!.lat,
+          lng: coords!.lng,
+          query: NEARBY_QUERY,
+          radiusMeters: 16000,
+        },
+        signal,
+      }),
+  });
+
+  const places = (nearbyQuery.data?.places ?? []).slice(0, 2);
 
   const fallback = useMemo(() => rankedFor(profile), [profile]);
 
