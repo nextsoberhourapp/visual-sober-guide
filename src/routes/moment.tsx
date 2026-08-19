@@ -139,8 +139,6 @@ function Moment() {
   const [answers, setAnswers] = useState<Answers>({ ...empty, minutes: m ?? null });
   const [step, setStep] = useState(m ? 1 : 0);
   const [safety, setSafety] = useState(false);
-  const [batch, setBatch] = useState(0);
-  const [i, setI] = useState(0);
 
   useEffect(() => {
     setProfile(loadProfile());
@@ -148,71 +146,8 @@ function Moment() {
   }, []);
 
   const done = step >= 6;
-  const askAi = useServerFn(generateAdventures);
-
-  const ai = useQuery({
-    enabled: ready && done,
-    queryKey: [
-      "moment",
-      batch,
-      answers.minutes,
-      answers.place,
-      answers.urge,
-      answers.near,
-      answers.trigger,
-      answers.tone,
-    ],
-    staleTime: 30 * 60 * 1000,
-    gcTime: 60 * 60 * 1000,
-    retry: false,
-    queryFn: () =>
-      askAi({
-        data: {
-          mood: profile.mood,
-          energy: profile.energy,
-          body: profile.body,
-          minutes: answers.minutes ?? profile.minutes,
-          budget: profile.budget,
-          social: answers.place === "home alone" ? "alone" : profile.social,
-          mobility: profile.mobility,
-          spiritual: answers.tone === "spiritual" ? true : profile.spiritual,
-          triggers: answers.trigger
-            ? [answers.trigger, ...profile.triggers]
-            : profile.triggers,
-          interests: profile.interests,
-          liked: profile.liked.slice(-8),
-          rejected: profile.rejected.slice(-12),
-          cat: null,
-          place: answers.place,
-          urge: answers.urge,
-          alcoholNear: answers.near,
-          supportTone: answers.tone,
-        },
-      }),
-  });
-
-  const fallback = useMemo(() => rankedFor(profile), [profile]);
-
-  const cards = useMemo(() => {
-    const fromAi = (ai.data?.adventures ?? []).map((a) => ({
-      id: a.title,
-      title: plainTitle(a.title),
-      why: plainLine(a.why),
-      firstStep: a.firstStep,
-      image: categoryImages[a.cat] ?? categoryImages.outside,
-    }));
-    const fromList = fallback.map((s) => ({
-      id: s.id,
-      title: s.title,
-      why: s.caption,
-      firstStep: undefined as string | undefined,
-      image: s.image,
-    }));
-    return fromAi.length ? [...fromAi, ...fromList] : fromList;
-  }, [ai.data, fallback]);
-
-  const current = cards.length ? cards[i % cards.length]! : undefined;
   const minutes = answers.minutes ?? profile.minutes;
+
 
   const goBack = () => {
     if (safety) {
