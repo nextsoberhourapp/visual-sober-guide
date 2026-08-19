@@ -1,3 +1,4 @@
+import leaveImg from "@/assets/leave.jpg";
 import { createFileRoute } from "@tanstack/react-router";
 import { Trophy, CupSoda, Users, Timer } from "lucide-react";
 import gameday from "@/assets/gameday.jpg";
@@ -62,7 +63,7 @@ function GameDay() {
         <PhotoCard to="/pick" search={{ k: "gameday" }} image={gameday} title="Stay in the seats" icon={Timer} />
         <PhotoCard to="/support" image={support} title="Text a buddy" icon={Users} />
         <PhotoCard to="/mocktails" image={mocktails} title="Drink swap" icon={CupSoda} />
-        <PhotoCard to="/leave" image={activities} title="Leave at the 4th" icon={Trophy} />
+        <PhotoCard to="/leave" image={leaveImg} title="Leave at the 4th" icon={Trophy} />
       </div>
 
       <div className="grid gap-2.5 px-5 pt-6">
