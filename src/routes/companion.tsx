@@ -90,6 +90,10 @@ function Companion() {
     <Screen>
       <TopBar title="Sober companion" />
 
+      <div className="px-5 pb-3">
+        <DisclaimerButton />
+      </div>
+
       <section className="relative mx-5 overflow-hidden rounded-3xl">
         <img
           src={companion}

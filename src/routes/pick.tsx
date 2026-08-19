@@ -15,6 +15,7 @@ import {
 import { useRouter } from "@tanstack/react-router";
 import {
   ActionButton,
+  DisclaimerButton,
   LoadingMessage,
   PhotoCard,
   Screen,
