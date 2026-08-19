@@ -115,7 +115,7 @@ function Hour() {
       </div>
 
       <div className="mt-5 grid gap-2.5 px-5">
-        <LinkButton to="/moment" icon={Compass}>
+        <LinkButton to="/moment" preload="intent" icon={Compass}>
           New adventure
         </LinkButton>
         <div className="grid grid-cols-2 gap-2.5">
