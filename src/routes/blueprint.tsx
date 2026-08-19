@@ -182,7 +182,7 @@ function Blueprint() {
     const fromAi = (ai.data?.adventures ?? []).slice(0, 2).map((a) => ({
       id: a.title,
       title: plainTitle(a.title),
-      caption: plainLine(a.why),
+      caption: `${a.planAhead ? "Plan this soon · " : ""}${plainLine(a.why)}`,
       image: photoFor(a.title, a.firstStep, a.cat),
     }));
     if (fromAi.length) return fromAi;
