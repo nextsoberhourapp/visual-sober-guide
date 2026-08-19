@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Check, Crown, Mic, Sparkles, Map } from "lucide-react";
 
@@ -6,7 +6,14 @@ import hero from "@/assets/hero.jpg";
 import companion from "@/assets/companion.jpg";
 import activities from "@/assets/activities.jpg";
 import blueprint from "@/assets/blueprint.jpg";
-import { ImageRow, LinkButton, Screen, SectionTitle, TopBar } from "@/components/visual";
+import {
+  ImageRow,
+  LinkButton,
+  MedicalDisclaimer,
+  Screen,
+  SectionTitle,
+  TopBar,
+} from "@/components/visual";
 
 export const Route = createFileRoute("/plus")({
   head: () => ({

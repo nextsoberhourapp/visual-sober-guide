@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import {
   defaultProfile,
@@ -19,6 +19,7 @@ import blueprint from "@/assets/blueprint.jpg";
 import dating from "@/assets/dating.jpg";
 import {
   LinkButton,
+  MedicalDisclaimer,
   PhotoCard,
   PhotoPicker,
   Screen,
