@@ -1,11 +1,8 @@
 import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
-import { useQuery } from "@tanstack/react-query";
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import {
   ArrowLeft,
   Car,
-  Check,
   Clock,
   Flame,
   Home,
@@ -15,8 +12,6 @@ import {
   Briefcase,
   MapPin,
   Sparkles,
-  RefreshCw,
-  Shuffle,
   Phone,
   LifeBuoy,
   Heart,
@@ -27,21 +22,20 @@ import {
   Cloud,
   HelpCircle,
 } from "lucide-react";
-import { Screen, ActionButton, AppLogo, LoadingMessage, SpeakButton } from "@/components/visual";
-import { SpiritualFlow } from "@/components/SpiritualFlow";
-import { generateAdventures } from "@/lib/adventures.functions";
+import { Screen, ActionButton, AppLogo, LoadingMessage } from "@/components/visual";
 import {
-  categoryImages,
   defaultProfile,
   loadProfile,
-  markLiked,
-  markRejected,
-  rankedFor,
   saveProfile,
   timeOptions,
   type Profile,
 } from "@/lib/profile";
-import { plainTitle, plainLine } from "@/lib/plain-title";
+
+const MomentResult = lazy(() => import("@/components/MomentResult"));
+const preloadResult = () => {
+  void import("@/components/MomentResult");
+};
+
 
 export const Route = createFileRoute("/moment")({
   validateSearch: (search: Record<string, unknown>) => ({
