@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft,
@@ -115,6 +116,7 @@ function Nearby() {
   const [page, setPage] = useState(0);
   const [showTime, setShowTime] = useState(false);
   const [saved, setSaved] = useState<SavedSpot[]>([]);
+  const [hidden, setHidden] = useState<string[]>([]);
 
   useEffect(() => {
     setProfile(loadProfile());
@@ -181,7 +183,10 @@ function Nearby() {
       }),
   });
 
-  const places = useMemo(() => nearby.data?.places ?? [], [nearby.data]);
+  const places = useMemo(
+    () => (nearby.data?.places ?? []).filter((p) => !hidden.includes(p.id)),
+    [nearby.data, hidden],
+  );
   const state: "idle" | "loading" | "ok" | "needs_connection" | "key_restricted" | "error" =
     !coords
       ? "idle"
@@ -197,6 +202,7 @@ function Nearby() {
 
   useEffect(() => {
     setPage(0);
+    setHidden([]);
   }, [nearby.data]);
 
   const options = places.slice(page * 3, page * 3 + 3);
@@ -382,7 +388,7 @@ function Nearby() {
                     onClick={() => {
                       markRejected(p.name);
                       setProfile(loadProfile());
-                      setPlaces((list) => list.filter((x) => x.id !== p.id));
+                      setHidden((list) => [...list, p.id]);
                     }}
                     className="flex items-center justify-center gap-1.5 rounded-2xl bg-surface-2 py-2.5 text-[11px] font-semibold"
                   >
