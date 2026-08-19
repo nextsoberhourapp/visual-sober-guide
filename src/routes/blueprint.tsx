@@ -38,10 +38,8 @@ import {
   smsHref,
   type Profile,
 } from "@/lib/profile";
-import {
-  categoryImages,
-  rankedFor,
-} from "@/lib/activity-images";
+import { rankedFor } from "@/lib/activity-images";
+import { photoFor } from "@/lib/activity-photo";
 import { drinks, simpleDrinks, loadDrinkTrigger } from "@/lib/drinks";
 import { plainTitle, plainLine } from "@/lib/plain-title";
 
@@ -185,7 +183,7 @@ function Blueprint() {
       id: a.title,
       title: plainTitle(a.title),
       caption: plainLine(a.why),
-      image: categoryImages[a.cat] ?? categoryImages.outside,
+      image: photoFor(a.title, a.firstStep, a.cat),
     }));
     if (fromAi.length) return fromAi;
     return fallback.slice(0, 2).map((s) => ({

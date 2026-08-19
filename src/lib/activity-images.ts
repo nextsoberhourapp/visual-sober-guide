@@ -1,4 +1,3 @@
-import activities from "@/assets/activities.jpg";
 import mocktails from "@/assets/mocktails.jpg";
 import faith from "@/assets/faith.jpg";
 import myself from "@/assets/myself.jpg";
@@ -8,6 +7,14 @@ import support from "@/assets/support.jpg";
 import gameday from "@/assets/gameday.jpg";
 import progress from "@/assets/progress.jpg";
 import dating from "@/assets/dating.jpg";
+import steps from "@/assets/steps.jpg";
+import walk from "@/assets/walk.jpg";
+import outside from "@/assets/outside.jpg";
+import breathe from "@/assets/breathe.jpg";
+import stretchImg from "@/assets/stretch.jpg";
+import drive from "@/assets/drive.jpg";
+import gym from "@/assets/gym.jpg";
+import coffee from "@/assets/coffee.jpg";
 import type { Category, Profile, Suggestion } from "./profile";
 
 export const suggestions: Suggestion[] = [
@@ -51,7 +58,7 @@ export const suggestions: Suggestion[] = [
     id: "block-walk",
     title: "Walk the block",
     caption: "10 min · fresh air resets it",
-    image: activities,
+    image: steps,
     cat: "outside",
     minutes: 15,
     energy: "med",
@@ -63,7 +70,7 @@ export const suggestions: Suggestion[] = [
     id: "porch-sit",
     title: "Sit outside, phone down",
     caption: "5 min · just breathe",
-    image: activities,
+    image: outside,
     cat: "outside",
     minutes: 5,
     energy: "low",
@@ -75,7 +82,7 @@ export const suggestions: Suggestion[] = [
     id: "sunset-drive",
     title: "Drive somewhere with a view",
     caption: "30 min · windows down",
-    image: progress,
+    image: drive,
     cat: "outside",
     minutes: 30,
     energy: "med",
@@ -87,7 +94,7 @@ export const suggestions: Suggestion[] = [
     id: "box-breathe",
     title: "Box breathing",
     caption: "4 min · in 4, out 6",
-    image: progress,
+    image: breathe,
     cat: "quiet",
     minutes: 5,
     energy: "low",
@@ -99,7 +106,7 @@ export const suggestions: Suggestion[] = [
     id: "ride-wave",
     title: "Ride the wave",
     caption: "20 min · it peaks, then fades",
-    image: myself,
+    image: breathe,
     cat: "quiet",
     minutes: 30,
     energy: "low",
@@ -123,7 +130,7 @@ export const suggestions: Suggestion[] = [
     id: "walk-pray",
     title: "Walk and pray",
     caption: "20 min · slow pace",
-    image: faith,
+    image: walk,
     cat: "faith",
     minutes: 30,
     energy: "med",
@@ -207,7 +214,7 @@ export const suggestions: Suggestion[] = [
     id: "coffee-meet",
     title: "Meet for coffee instead",
     caption: "30 min · same seat, better drink",
-    image: dating,
+    image: coffee,
     cat: "social",
     minutes: 30,
     energy: "med",
@@ -219,7 +226,7 @@ export const suggestions: Suggestion[] = [
     id: "gym-30",
     title: "30 hard minutes at the gym",
     caption: "30 min · burn it off",
-    image: myself,
+    image: gym,
     cat: "move",
     minutes: 30,
     energy: "high",
@@ -231,7 +238,7 @@ export const suggestions: Suggestion[] = [
     id: "stretch",
     title: "Stretch on the floor",
     caption: "10 min · low effort, real relief",
-    image: myself,
+    image: stretchImg,
     cat: "move",
     minutes: 15,
     energy: "low",
@@ -290,11 +297,11 @@ export function rankedFor(p: Profile, cat?: Category): Suggestion[] {
 /** One representative photo per category, so AI-invented ideas always show an image. */
 export const categoryImages: Record<Category, string> = {
   drink: mocktails,
-  outside: activities,
-  quiet: progress,
+  outside: walk,
+  quiet: breathe,
   creative: art,
   social: bowling,
-  move: myself,
+  move: gym,
   gameday: gameday,
   faith: faith,
 };
