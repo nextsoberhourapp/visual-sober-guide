@@ -102,9 +102,15 @@ function Plus() {
           Start free trial
         </LinkButton>
         <p className="pt-3 text-center text-[11px] text-muted-foreground">
-          Cancel anytime.
+          Cancel anytime. By starting a trial you agree to the{" "}
+          <Link to="/terms" className="underline">
+            Terms of use
+          </Link>
+          .
         </p>
       </div>
+
+      <MedicalDisclaimer className="px-5 pt-6" />
     </Screen>
   );
 }

@@ -372,6 +372,14 @@ function Profile() {
           Go Plus
         </LinkButton>
       </div>
+
+      <MedicalDisclaimer className="px-5 pt-6" />
+
+      <div className="flex items-center justify-center gap-2 px-5 pt-4 text-[11px] text-muted-foreground">
+        <Link to="/privacy">Privacy</Link>
+        <span aria-hidden>·</span>
+        <Link to="/terms">Terms</Link>
+      </div>
     </Screen>
   );
 }
