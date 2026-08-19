@@ -5,6 +5,7 @@ Verified today: the app already has a plain-language `/privacy` page linked from
 ## What gets added
 
 ### 1. Terms of Use (`/terms`)
+
 A new one-screen page in the same visual style as `/privacy` (surface cards, icon per block, short lines):
 
 - What this app is: ideas and support for the next hour, made by the app owner.
@@ -16,6 +17,7 @@ A new one-screen page in the same visual style as `/privacy` (surface cards, ico
 - Contact line for questions (placeholder until you give an email).
 
 ### 2. One shared disclaimer block
+
 A small reusable component with the recovery/medical wording, used in the same words everywhere:
 
 > Stopping suddenly can be dangerous for people with alcohol dependence. If you drink heavily every day, talk to a doctor first. In an emergency call 911 or 988. Next Sober Hour is support, not medical advice, therapy, or a crisis service.
@@ -23,6 +25,7 @@ A small reusable component with the recovery/medical wording, used in the same w
 It appears on: home (replacing the current copy), the AI companion screen, the You tab, `/privacy`, and `/terms`.
 
 ### 3. Links people can actually find
+
 A small footer row on the You tab: **Privacy · Terms · Disclaimer**, plus a Terms line under the subscription button on the Plus screen.
 
 ## Technical notes
@@ -34,4 +37,4 @@ A small footer row on the You tab: **Privacy · Terms · Disclaimer**, plus a Te
 
 ## Needs your input
 
-The Terms page needs a contact email (or "reply in the app store" instead) and confirmation that billing runs through the app store rather than card payments in-app. I can ship with neutral placeholders and you can correct them after.
+The Terms page needs a contact email at hello@nextsoberhourapp.com and confirmation that billing runs through the app store rather than card payments in-app. I can ship with neutral placeholders and you can correct them after.
