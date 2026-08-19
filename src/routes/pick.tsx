@@ -79,6 +79,16 @@ type Card = {
   firstStep?: string;
 };
 
+function isBreathingCueCard(card: Card) {
+  const t = card.title.toLowerCase();
+  return (
+    card.id === "ride-wave" ||
+    t.includes("craving wave") ||
+    t.includes("urge wave") ||
+    t.includes("surf the wave")
+  );
+}
+
 function Pick() {
   const { k } = Route.useSearch();
   const navigate = useNavigate();
