@@ -8,10 +8,10 @@ import type { Query } from "@tanstack/react-query";
  */
 const PERSISTED_KEYS = [
   "adventures",
-  "blueprint",
+  "blueprint-plan",
   "moment",
   "faith",
-  "animal-ideas",
+  "animals",
   "game-plan",
   "nearby",
 ];

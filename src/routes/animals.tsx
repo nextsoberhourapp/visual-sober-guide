@@ -150,10 +150,6 @@ function Animals() {
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [denied, setDenied] = useState(false);
   const [placeSeed, setPlaceSeed] = useState(0);
-  const [places, setPlaces] = useState<NearbyPlace[]>([]);
-  const [placeState, setPlaceState] = useState<
-    "idle" | "loading" | "ok" | "needs_connection" | "key_restricted" | "error"
-  >("idle");
 
   useEffect(() => {
     setProfile(loadProfile());
@@ -275,21 +271,38 @@ function Animals() {
     );
   };
 
-  useEffect(() => {
-    if (!coords) return;
-    let live = true;
-    setPlaceState("loading");
-    askNearby({ data: { lat: coords.lat, lng: coords.lng, query, radiusMeters: 16000 } })
-      .then((r) => {
-        if (!live) return;
-        setPlaces(r.places);
-        setPlaceState(r.status === "ok" ? "ok" : r.status);
-      })
-      .catch(() => live && setPlaceState("error"));
-    return () => {
-      live = false;
-    };
-  }, [coords, query, askNearby]);
+  // Cached per rough location + search so reopening doesn't re-hit Maps.
+  const nearby = useQuery({
+    enabled: !!coords,
+    queryKey: [
+      "nearby",
+      coords ? coords.lat.toFixed(2) : "",
+      coords ? coords.lng.toFixed(2) : "",
+      query,
+    ],
+    staleTime: 10 * 60 * 1000,
+    gcTime: 60 * 60 * 1000,
+    retry: false,
+    queryFn: ({ signal }) =>
+      askNearby({
+        data: { lat: coords!.lat, lng: coords!.lng, query, radiusMeters: 16000 },
+        signal,
+      }),
+  });
+
+  const places = nearby.data?.places ?? [];
+  const placeState: "idle" | "loading" | "ok" | "needs_connection" | "key_restricted" | "error" =
+    !coords
+      ? "idle"
+      : nearby.isPending
+        ? "loading"
+        : nearby.isError
+          ? "error"
+          : nearby.data
+            ? nearby.data.status === "ok"
+              ? "ok"
+              : nearby.data.status
+            : "loading";
 
   return (
     <Screen>
