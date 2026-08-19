@@ -167,16 +167,18 @@ function Moment() {
   };
 
   const answer = (patch: Partial<Answers>, alert?: boolean) => {
+    preloadResult();
     const next = { ...answers, ...patch };
     setAnswers(next);
-    if (next.minutes) {
-      const p = { ...loadProfile(), minutes: next.minutes };
+    if (patch.minutes) {
+      const p = { ...profile, minutes: patch.minutes };
       setProfile(p);
       saveProfile(p);
     }
     if (alert) setSafety(true);
     setStep((s) => s + 1);
   };
+
 
   const progress = Math.min(1, step / 6);
 
