@@ -49,6 +49,8 @@ const Schema = z.object({
       steps: z.array(z.string()),
       cat: z.enum(cats),
       minutes: z.number(),
+      // true = a bigger outing to book or plan soon, not something to do this minute.
+      planAhead: z.boolean().nullable(),
       quote: z.string().nullable(),
       quoteSource: z.string().nullable(),
     }),
