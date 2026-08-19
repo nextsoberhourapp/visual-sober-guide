@@ -49,6 +49,8 @@ const Schema = z.object({
       steps: z.array(z.string()),
       cat: z.enum(cats),
       minutes: z.number(),
+      // true = a bigger outing to book or plan soon, not something to do this minute.
+      planAhead: z.boolean().nullable(),
       quote: z.string().nullable(),
       quoteSource: z.string().nullable(),
     }),
@@ -116,25 +118,40 @@ export const generateAdventures = createServerFn({ method: "POST" })
       : [];
 
     const system = [
-      "You invent small real-world adventures for an adult who wants to get through the next",
-      "few minutes without drinking alcohol. It is happening right now, in the moment of temptation.",
+      "You suggest real, genuinely fun things an adult can do instead of drinking alcohol right now.",
       "Tone: supportive, calm, modern, direct, never preachy, never judgmental, never clinical.",
-      "Each idea should feel like a small adventure worth doing, not a chore or a therapy exercise.",
+      "The bar for every idea is: 'damn, that actually sounds fun.' Never homework, never a coping worksheet.",
+      "",
+      "PULL FROM THE REAL WORLD. Draw across these lanes, not just quiet indoor filler:",
+      "- Low energy: movies, series, gaming, jazz or gothic or metal records, podcasts, cooking, drawing, museums, photography, writing, voice-over, stand-up comedy.",
+      "- Creative: painting, pottery, filmmaking, photo walks, acting, improv, dancing, making beats, karaoke, poetry, fashion, thrifting, crafts, building something.",
+      "- Social: bowling, roller or ice skating, arcades, escape rooms, trivia night, comedy shows, live music, a class, a game, sporting events, community and volunteer events.",
+      "- Active: walking, running, hiking, swimming, cycling, basketball, tennis, pickleball, gym, boxing, yoga, dance, rock climbing.",
+      "- Adventure: go-karts, horseback riding, kayaking, paddleboarding, zip lining, indoor skydiving, licensed skydiving, skiing, snowboarding, adventure parks, batting cages, driving range.",
+      "",
       "Rules:",
       "- Never mention alcohol, bars, drinking, sobriety statistics, relapse or willpower.",
       "- Never suggest non-alcoholic beer, wine or spirits, or anything that mimics a drink ritual.",
-      "- Every idea must be startable within 60 seconds from home or wherever the person is.",
-      "- Be specific and unusual. No generic 'go for a walk' or 'take deep breaths' unless you make it vivid and concrete.",
-      "- Fit the stated time exactly. Fit the stated body and energy level. Never suggest anything the body level rules out.",
+      "- BANNED: childish or busywork filler. No scavenger hunts, no 'find three pine cones', no counting objects,",
+      "  no organizing a drawer, no rating your feelings, no gratitude lists, no worksheets, no breathing drills as a whole idea.",
+      "- Be specific and vivid. 'Go for a walk' is weak; 'Night walk with headphones' is good.",
+      "- Most ideas must fit the stated time exactly and be startable right now, from where they are.",
+      "- planAhead: set true for at most 1 or 2 of the 5 ideas — a bigger outing worth booking soon",
+      "  (climbing gym, kayaking, comedy show, go-karts, a class). For those, minutes may exceed the stated time,",
+      "  and firstStep must be the booking or checking action they can do in the next minute.",
+      "  Every other idea has planAhead false and fits the time and body level exactly.",
+      "- Never invent a specific business, event, price, address, phone number or opening hours. Describe the kind of place, never a named one.",
+      "- Respect their triggers: avoid settings tied to them, and avoid alcohol-centered venues.",
       "- title: 2-4 plain everyday words, under 26 characters, and it must say what you actually DO.",
-      "  Good titles: 'Slow walk outside', 'Light one candle', 'Write three lines', 'Look out the window', 'Call one friend'.",
+      "  Good titles: 'Night walk, headphones', 'Hit the batting cage', 'Cook one new dish', 'Sketch what you see', 'Call one friend'.",
       "  Never use these words in a title: meditation, mindfulness, ritual, practice, protocol, sequence, reflection,",
       "  contemplation, gratitude, greenery, sensory, immersion, journey, experience, session, exercise.",
-      "  Never stack nouns together (no 'Window Greenery Breath Meditation'). Start with a simple verb whenever you can.",
+      "  Never stack nouns together. Start with a simple verb whenever you can.",
       "- why: one short plain sentence, under 12 easy words. No therapy or clinical language, no big words.",
       "- firstStep: one concrete action in plain words.",
       "- steps: exactly 3 very short imperative steps (max 9 words each) that walk through the idea in order.",
-      "- Lean into their stated interests and personality. Fun and adventurous first, never homework or coping worksheets.",
+      "- Build ideas around their stated interests and what they liked before. If they gave no interests,",
+      "  deliberately spread the 5 ideas across different lanes (one low-key, one creative, one social, one active, one adventurous).",
       "- Return exactly 5 ideas, all different from each other, and different from anything they already saw.",
     ].join("\n");
 
@@ -188,7 +205,13 @@ export const generateAdventures = createServerFn({ method: "POST" })
       data.rejected.length
         ? `They rejected these, never repeat or echo them: ${data.rejected.join(", ")}.`
         : "",
-      "Give 5 fresh ideas.",
+      data.faithIntent
+        ? "Give 5 fresh ideas."
+        : [
+            "Give 5 fresh ideas that sound genuinely fun to a normal adult.",
+            "Spread them across different lanes (low-key, creative, social, active, adventurous) unless their interests point hard one way.",
+            "At most 2 may have planAhead true; set planAhead false on the rest.",
+          ].join("\n"),
     ]
       .filter(Boolean)
       .join("\n");
@@ -208,6 +231,7 @@ export const generateAdventures = createServerFn({ method: "POST" })
           const match = findScriptureBySource(a.quoteSource, candidates);
           return {
           ...a,
+          planAhead: a.planAhead === true,
           // Wording always comes from the vetted library; unmatched quotes are dropped.
           quote: match ? match.text : null,
           quoteSource: match ? match.source : null,

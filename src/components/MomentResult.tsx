@@ -89,7 +89,7 @@ export default function MomentResult({
     const fromAi = (ai.data?.adventures ?? []).map((a) => ({
       id: a.title,
       title: plainTitle(a.title),
-      why: plainLine(a.why),
+      why: `${a.planAhead ? "Plan this soon · " : ""}${plainLine(a.why)}`,
       firstStep: a.firstStep,
       image: photoFor(a.title, a.firstStep, a.cat),
     }));
