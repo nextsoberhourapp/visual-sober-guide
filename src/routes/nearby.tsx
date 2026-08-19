@@ -114,10 +114,6 @@ function Nearby() {
   const [seed, setSeed] = useState(0);
   const [page, setPage] = useState(0);
   const [showTime, setShowTime] = useState(false);
-  const [state, setState] = useState<
-    "idle" | "loading" | "ok" | "needs_connection" | "key_restricted" | "error"
-  >("idle");
-  const [places, setPlaces] = useState<NearbyPlace[]>([]);
   const [saved, setSaved] = useState<SavedSpot[]>([]);
 
   useEffect(() => {
@@ -160,24 +156,51 @@ function Nearby() {
     );
   };
 
+  // Cached per rough location + search, so reopening this screen reuses the
+  // last answer instead of calling Maps again.
+  const nearby = useQuery({
+    enabled: !!coords,
+    queryKey: [
+      "nearby",
+      coords ? coords.lat.toFixed(2) : "",
+      coords ? coords.lng.toFixed(2) : "",
+      query,
+    ],
+    staleTime: 10 * 60 * 1000,
+    gcTime: 60 * 60 * 1000,
+    retry: false,
+    queryFn: ({ signal }) =>
+      ask({
+        data: {
+          lat: coords!.lat,
+          lng: coords!.lng,
+          query,
+          radiusMeters: 16000,
+        },
+        signal,
+      }),
+  });
+
+  const places = useMemo(() => nearby.data?.places ?? [], [nearby.data]);
+  const state: "idle" | "loading" | "ok" | "needs_connection" | "key_restricted" | "error" =
+    !coords
+      ? "idle"
+      : nearby.isPending
+        ? "loading"
+        : nearby.isError
+          ? "error"
+          : nearby.data
+            ? nearby.data.status === "ok"
+              ? "ok"
+              : nearby.data.status
+            : "loading";
+
   useEffect(() => {
-    if (!coords) return;
-    let live = true;
-    setState("loading");
-    ask({ data: { lat: coords.lat, lng: coords.lng, query, radiusMeters: 16000 } })
-      .then((r) => {
-        if (!live) return;
-        setPlaces(r.places);
-        setState(r.status === "ok" ? "ok" : r.status);
-        setPage(0);
-      })
-      .catch(() => live && setState("error"));
-    return () => {
-      live = false;
-    };
-  }, [coords, query, ask]);
+    setPage(0);
+  }, [nearby.data]);
 
   const options = places.slice(page * 3, page * 3 + 3);
+
 
   const another = () => {
     const pages = Math.max(1, Math.ceil(places.length / 3));
