@@ -4,7 +4,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Trophy, CupSoda, Users, Timer } from "lucide-react";
 import gameday from "@/assets/gameday.jpg";
 import mocktails from "@/assets/mocktails.jpg";
-import activities from "@/assets/activities.jpg";
 import support from "@/assets/support.jpg";
 import {
   ImageRow,

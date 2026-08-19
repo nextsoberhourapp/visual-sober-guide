@@ -1,4 +1,3 @@
-import activities from "@/assets/activities.jpg";
 import mocktails from "@/assets/mocktails.jpg";
 import faith from "@/assets/faith.jpg";
 import myself from "@/assets/myself.jpg";
