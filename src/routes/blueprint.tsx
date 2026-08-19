@@ -185,7 +185,7 @@ function Blueprint() {
       id: a.title,
       title: plainTitle(a.title),
       caption: plainLine(a.why),
-      image: categoryImages[a.cat] ?? categoryImages.outside,
+      image: photoFor(a.title, a.firstStep, a.cat),
     }));
     if (fromAi.length) return fromAi;
     return fallback.slice(0, 2).map((s) => ({

@@ -36,10 +36,8 @@ import {
   type Category,
   type Profile,
 } from "@/lib/profile";
-import {
-  categoryImages,
-  rankedFor,
-} from "@/lib/activity-images";
+import { rankedFor } from "@/lib/activity-images";
+import { photoFor } from "@/lib/activity-photo";
 import { plainTitle, plainLine } from "@/lib/plain-title";
 
 const cats: Category[] = [
@@ -152,7 +150,7 @@ function Pick() {
       title: plainTitle(a.title),
       caption: plainLine(a.why),
       firstStep: a.firstStep,
-      image: categoryImages[a.cat] ?? categoryImages.outside,
+      image: photoFor(a.title, a.firstStep, a.cat),
     }));
     const fromList = fallback.map((s) => ({
       id: s.id,
