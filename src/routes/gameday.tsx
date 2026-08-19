@@ -1,3 +1,4 @@
+import coffeeImg from "@/assets/coffee.jpg";
 import leaveImg from "@/assets/leave.jpg";
 import { createFileRoute } from "@tanstack/react-router";
 import { Trophy, CupSoda, Users, Timer } from "lucide-react";
@@ -54,7 +55,7 @@ function GameDay() {
         items={[
           { image: mocktails, title: "Soda + lime", caption: "Looks the same", to: "/mocktails" },
           { image: mocktails, title: "Frozen lemonade", caption: "Cold, sharp", to: "/mocktails" },
-          { image: activities, title: "Coffee run", caption: "Halftime", to: "/pick", search: { k: "gameday" } },
+          { image: coffeeImg, title: "Coffee run", caption: "Halftime", to: "/pick", search: { k: "gameday" } },
         ]}
       />
 
