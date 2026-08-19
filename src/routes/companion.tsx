@@ -8,9 +8,11 @@ import { useVoice } from "@/lib/voice";
 import {
   defaultProfile,
   loadProfile,
-  rankedFor,
   type Profile,
 } from "@/lib/profile";
+import {
+  rankedFor,
+} from "@/lib/activity-images";
 
 export const Route = createFileRoute("/companion")({
   head: () => ({

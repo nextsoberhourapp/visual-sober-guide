@@ -33,13 +33,15 @@ import {
 import { generateAdventures } from "@/lib/adventures.functions";
 import { findNearby, type NearbyPlace } from "@/lib/nearby.functions";
 import {
-  categoryImages,
   defaultProfile,
   loadProfile,
-  rankedFor,
   smsHref,
   type Profile,
 } from "@/lib/profile";
+import {
+  categoryImages,
+  rankedFor,
+} from "@/lib/activity-images";
 import { drinks, simpleDrinks, loadDrinkTrigger } from "@/lib/drinks";
 import { plainTitle, plainLine } from "@/lib/plain-title";
 

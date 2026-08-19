@@ -25,20 +25,21 @@ import {
 } from "@/components/visual";
 import { generateAdventures } from "@/lib/adventures.functions";
 import {
-  categoryImages,
   categoryLabels,
   defaultProfile,
   loadProfile,
   markLiked,
   markRejected,
-  rankedFor,
   saveProfile,
   timeOptions,
   whyTags,
-
   type Category,
   type Profile,
 } from "@/lib/profile";
+import {
+  categoryImages,
+  rankedFor,
+} from "@/lib/activity-images";
 import { plainTitle, plainLine } from "@/lib/plain-title";
 
 const cats: Category[] = [

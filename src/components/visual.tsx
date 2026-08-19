@@ -12,11 +12,13 @@ import {
   Zap,
   type LucideIcon,
 } from "lucide-react";
-import { useRef, useState, type ReactNode } from "react";
+import { Suspense, lazy, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
+// Rendered at 32 CSS px, so a small variant keeps the app shell light.
 import appLogo from "@/assets/logo.png";
+
 import type { WhyTag } from "@/lib/profile";
-import { useVoice } from "@/lib/voice";
+
 import { fileToSmallDataUrl } from "@/lib/photo";
 
 const whyIcons: Record<WhyTag["kind"], LucideIcon> = {
@@ -394,39 +396,21 @@ export function WhyChip({ tags }: { tags: WhyTag[] }) {
 }
 
 /** Small "listen" control that reads a block of text aloud in the chosen voice. */
-export function SpeakButton({
-  text,
-  label = "Listen",
-  className,
-}: {
+const SpeakButtonImpl = lazy(() => import("./SpeakButton"));
+
+/** Listen button. The voice engine loads only when this button is actually rendered. */
+export function SpeakButton(props: {
   text: string;
   label?: string;
   className?: string;
 }) {
-  const { toggle, speaking, loading, failed } = useVoice();
-  const clean = text.replace(/\s+/g, " ").trim();
-  if (!clean) return null;
   return (
-    <button
-      type="button"
-      onClick={() => toggle(clean)}
-      aria-label={speaking ? "Stop reading aloud" : "Read this aloud"}
-      className={cn(
-        "inline-flex min-h-9 items-center gap-1.5 rounded-full bg-surface-2 px-3 py-1.5 text-[11px] font-semibold tracking-wide uppercase",
-        className,
-      )}
-    >
-      {loading ? (
-        <Loader2 className="size-3.5 animate-spin text-primary" />
-      ) : speaking ? (
-        <Square className="size-3.5 text-primary" />
-      ) : (
-        <Volume2 className="size-3.5 text-primary" />
-      )}
-      <span>{failed ? "Try again" : speaking ? "Stop" : label}</span>
-    </button>
+    <Suspense fallback={null}>
+      <SpeakButtonImpl {...props} />
+    </Suspense>
   );
 }
+
 
 /** Round photo you can tap to take or choose a new picture. */
 export function PhotoPicker({
