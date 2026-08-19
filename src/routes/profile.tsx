@@ -18,6 +18,7 @@ import mocktails from "@/assets/mocktails.jpg";
 import blueprint from "@/assets/blueprint.jpg";
 import dating from "@/assets/dating.jpg";
 import {
+  DisclaimerButton,
   LinkButton,
   MedicalDisclaimer,
   PhotoCard,
@@ -334,6 +335,10 @@ function Profile() {
       </div>
 
       <SectionTitle>Your privacy</SectionTitle>
+
+      <div className="px-5 pb-2.5">
+        <DisclaimerButton />
+      </div>
       <div className="grid gap-2.5 px-5">
         <div className="rounded-2xl bg-surface p-4">
           <div className="flex items-center gap-2">

@@ -7,6 +7,7 @@ import companion from "@/assets/companion.jpg";
 import activities from "@/assets/activities.jpg";
 import blueprint from "@/assets/blueprint.jpg";
 import {
+  DisclaimerButton,
   ImageRow,
   LinkButton,
   MedicalDisclaimer,
@@ -44,6 +45,10 @@ function Plus() {
   return (
     <Screen>
       <TopBar title="Sober Hour Plus" />
+
+      <div className="px-5 pb-3">
+        <DisclaimerButton />
+      </div>
 
       <section className="relative mx-5 overflow-hidden rounded-3xl">
         <img

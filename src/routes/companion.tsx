@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Send, Sparkles, LifeBuoy, Car, Volume2 } from "lucide-react";
 import companion from "@/assets/companion.jpg";
 import {
+  DisclaimerButton,
   LinkButton,
   MedicalDisclaimer,
   Screen,
@@ -88,6 +89,10 @@ function Companion() {
   return (
     <Screen>
       <TopBar title="Sober companion" />
+
+      <div className="px-5 pb-3">
+        <DisclaimerButton />
+      </div>
 
       <section className="relative mx-5 overflow-hidden rounded-3xl">
         <img

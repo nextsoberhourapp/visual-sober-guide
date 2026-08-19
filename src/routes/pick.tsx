@@ -15,6 +15,7 @@ import {
 import { useRouter } from "@tanstack/react-router";
 import {
   ActionButton,
+  DisclaimerButton,
   LoadingMessage,
   PhotoCard,
   Screen,
@@ -206,6 +207,10 @@ function Pick() {
   return (
     <Screen>
       <TopBar title={k ? categoryLabels[k] : "Picked for you"} />
+
+      <div className="px-5 pb-1">
+        <DisclaimerButton />
+      </div>
 
       {current ? (
         <>

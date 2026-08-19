@@ -37,6 +37,7 @@ import flexImg from "@/assets/flex.jpg";
 import animalsImg from "@/assets/animals.jpg";
 import {
   AppLogo,
+  DisclaimerButton,
   MedicalDisclaimer,
   PhotoCard,
   ListCard,
@@ -108,6 +109,7 @@ function Index() {
         >
           <span className="size-1.5 rounded-full bg-destructive" /> 988
         </a>
+        <DisclaimerButton className="shrink-0" />
       </div>
 
       <section className="relative mx-4 mt-3 h-[46svh] max-h-[26rem] min-h-64 overflow-hidden rounded-3xl ring-2 ring-destructive/40 ring-offset-2 ring-offset-background">

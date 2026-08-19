@@ -23,7 +23,13 @@ import {
   Cloud,
   HelpCircle,
 } from "lucide-react";
-import { Screen, ActionButton, AppLogo, LoadingMessage } from "@/components/visual";
+import {
+  Screen,
+  ActionButton,
+  AppLogo,
+  DisclaimerButton,
+  LoadingMessage,
+} from "@/components/visual";
 import {
   defaultProfile,
   loadProfile,
@@ -201,6 +207,10 @@ function Moment() {
             style={{ width: `${Math.max(8, progress * 100)}%` }}
           />
         </div>
+      </div>
+
+      <div className="px-5 pt-3">
+        <DisclaimerButton />
       </div>
 
       {safety ? (

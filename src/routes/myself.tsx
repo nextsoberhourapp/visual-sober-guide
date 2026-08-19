@@ -24,7 +24,13 @@ import {
   Wine,
   type LucideIcon,
 } from "lucide-react";
-import { Screen, AppLogo, ActionButton, SpeakButton } from "@/components/visual";
+import {
+  Screen,
+  AppLogo,
+  ActionButton,
+  DisclaimerButton,
+  SpeakButton,
+} from "@/components/visual";
 import { cn } from "@/lib/utils";
 import { defaultProfile, loadProfile, saveProfile, type Category } from "@/lib/profile";
 
@@ -168,6 +174,10 @@ function Myself() {
           I can handle this
         </span>
       </header>
+
+      <div className="px-5 pb-3">
+        <DisclaimerButton />
+      </div>
 
       <div className="px-5">
         <div className="flex items-center gap-2.5">

@@ -21,6 +21,7 @@ import workdinnerImg from "@/assets/workdinner.jpg";
 import rideImg from "@/assets/ride.jpg";
 import exitlineImg from "@/assets/exitline.jpg";
 import {
+  DisclaimerButton,
   ImageRow,
   LinkButton,
   LoadingMessage,
@@ -214,6 +215,10 @@ function Blueprint() {
   return (
     <Screen>
       <TopBar title="Blueprint" />
+
+      <div className="px-5 pb-3">
+        <DisclaimerButton />
+      </div>
 
       <section className="relative mx-5 overflow-hidden rounded-3xl">
         <img
