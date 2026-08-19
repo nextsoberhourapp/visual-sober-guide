@@ -37,6 +37,7 @@ import flexImg from "@/assets/flex.jpg";
 import animalsImg from "@/assets/animals.jpg";
 import {
   AppLogo,
+  MedicalDisclaimer,
   PhotoCard,
   ListCard,
   IconTile,
