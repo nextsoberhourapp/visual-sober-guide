@@ -19,6 +19,7 @@ import { Route as CompanionRouteImport } from './routes/companion'
 import { Route as ConfidenceRouteImport } from './routes/confidence'
 import { Route as FaithRouteImport } from './routes/faith'
 import { Route as FlexRouteImport } from './routes/flex'
+import { Route as FoundingSupporterRouteImport } from './routes/founding-supporter'
 import { Route as GamePlanRouteImport } from './routes/game-plan'
 import { Route as GamedayRouteImport } from './routes/gameday'
 import { Route as GuideRouteImport } from './routes/guide'
@@ -87,6 +88,11 @@ const FaithRoute = FaithRouteImport.update({
 const FlexRoute = FlexRouteImport.update({
   id: '/flex',
   path: '/flex',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FoundingSupporterRoute = FoundingSupporterRouteImport.update({
+  id: '/founding-supporter',
+  path: '/founding-supporter',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GamePlanRoute = GamePlanRouteImport.update({
@@ -196,6 +202,7 @@ export interface FileRoutesByFullPath {
   '/confidence': typeof ConfidenceRoute
   '/faith': typeof FaithRoute
   '/flex': typeof FlexRoute
+  '/founding-supporter': typeof FoundingSupporterRoute
   '/game-plan': typeof GamePlanRoute
   '/gameday': typeof GamedayRoute
   '/guide': typeof GuideRoute
@@ -227,6 +234,7 @@ export interface FileRoutesByTo {
   '/confidence': typeof ConfidenceRoute
   '/faith': typeof FaithRoute
   '/flex': typeof FlexRoute
+  '/founding-supporter': typeof FoundingSupporterRoute
   '/game-plan': typeof GamePlanRoute
   '/gameday': typeof GamedayRoute
   '/guide': typeof GuideRoute
@@ -259,6 +267,7 @@ export interface FileRoutesById {
   '/confidence': typeof ConfidenceRoute
   '/faith': typeof FaithRoute
   '/flex': typeof FlexRoute
+  '/founding-supporter': typeof FoundingSupporterRoute
   '/game-plan': typeof GamePlanRoute
   '/gameday': typeof GamedayRoute
   '/guide': typeof GuideRoute
@@ -292,6 +301,7 @@ export interface FileRouteTypes {
     | '/confidence'
     | '/faith'
     | '/flex'
+    | '/founding-supporter'
     | '/game-plan'
     | '/gameday'
     | '/guide'
@@ -323,6 +333,7 @@ export interface FileRouteTypes {
     | '/confidence'
     | '/faith'
     | '/flex'
+    | '/founding-supporter'
     | '/game-plan'
     | '/gameday'
     | '/guide'
@@ -354,6 +365,7 @@ export interface FileRouteTypes {
     | '/confidence'
     | '/faith'
     | '/flex'
+    | '/founding-supporter'
     | '/game-plan'
     | '/gameday'
     | '/guide'
@@ -386,6 +398,7 @@ export interface RootRouteChildren {
   ConfidenceRoute: typeof ConfidenceRoute
   FaithRoute: typeof FaithRoute
   FlexRoute: typeof FlexRoute
+  FoundingSupporterRoute: typeof FoundingSupporterRoute
   GamePlanRoute: typeof GamePlanRoute
   GamedayRoute: typeof GamedayRoute
   GuideRoute: typeof GuideRoute
@@ -477,6 +490,13 @@ declare module '@tanstack/react-router' {
       path: '/flex'
       fullPath: '/flex'
       preLoaderRoute: typeof FlexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/founding-supporter': {
+      id: '/founding-supporter'
+      path: '/founding-supporter'
+      fullPath: '/founding-supporter'
+      preLoaderRoute: typeof FoundingSupporterRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/game-plan': {
@@ -626,6 +646,7 @@ const rootRouteChildren: RootRouteChildren = {
   ConfidenceRoute: ConfidenceRoute,
   FaithRoute: FaithRoute,
   FlexRoute: FlexRoute,
+  FoundingSupporterRoute: FoundingSupporterRoute,
   GamePlanRoute: GamePlanRoute,
   GamedayRoute: GamedayRoute,
   GuideRoute: GuideRoute,
