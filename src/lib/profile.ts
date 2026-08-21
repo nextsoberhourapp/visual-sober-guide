@@ -220,3 +220,46 @@ export function whyLine(p: Profile, s?: Parameters<typeof whyTags>[1]): string {
     .map((t) => t.label)
     .join(" \u00b7 ");
 }
+
+/** Locally stored proof of finished sober moments. Never leaves the device. */
+export type Win = { at: number; minutes: number; title?: string };
+
+const WINS_KEY = "nsh.wins";
+
+export function loadWins(): Win[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(WINS_KEY);
+    const list = raw ? (JSON.parse(raw) as Win[]) : [];
+    return Array.isArray(list) ? list : [];
+  } catch {
+    return [];
+  }
+}
+
+export function logWin(minutes: number, title?: string): Win[] {
+  if (typeof window === "undefined") return [];
+  const next = [...loadWins(), { at: Date.now(), minutes, ...(title ? { title } : {}) }].slice(-500);
+  try {
+    window.localStorage.setItem(WINS_KEY, JSON.stringify(next));
+  } catch {
+    /* ignore */
+  }
+  return next;
+}
+
+/** Total protected minutes, rounded to whole hours for display. */
+export function winTotals(wins: Win[]) {
+  const minutes = wins.reduce((n, w) => n + (w.minutes || 0), 0);
+  const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+  const weekMinutes = wins
+    .filter((w) => w.at >= weekAgo)
+    .reduce((n, w) => n + (w.minutes || 0), 0);
+  return {
+    count: wins.length,
+    minutes,
+    hours: Math.round((minutes / 60) * 10) / 10,
+    weekMinutes,
+    weekHours: Math.round((weekMinutes / 60) * 10) / 10,
+  };
+}

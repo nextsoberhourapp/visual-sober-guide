@@ -1,4 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { loadWins, winTotals, type Win } from "@/lib/profile";
 import { Share2, Flame, Clock }  from "lucide-react";
 import progress from "@/assets/progress.jpg";
 import myself from "@/assets/myself.jpg";
@@ -28,17 +30,30 @@ export const Route = createFileRoute("/progress")({
   component: Progress,
 });
 
-const week = [
-  { d: "M", n: 3 },
-  { d: "T", n: 2 },
-  { d: "W", n: 4 },
-  { d: "T", n: 1 },
-  { d: "F", n: 5 },
-  { d: "S", n: 3 },
-  { d: "S", n: 2 },
-];
+const dayLabels = ["S", "M", "T", "W", "T", "F", "S"];
+
+/** Last 7 days of locally stored wins, oldest first. */
+function weekFrom(wins: Win[]) {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return Array.from({ length: 7 }, (_, idx) => {
+    const day = new Date(today);
+    day.setDate(today.getDate() - (6 - idx));
+    const start = day.getTime();
+    const end = start + 24 * 60 * 60 * 1000;
+    const minutes = wins
+      .filter((w) => w.at >= start && w.at < end)
+      .reduce((n, w) => n + (w.minutes || 0), 0);
+    return { d: dayLabels[day.getDay()]!, n: minutes };
+  });
+}
 
 function Progress() {
+  const [wins, setWins] = useState<Win[]>([]);
+  useEffect(() => setWins(loadWins()), []);
+  const totals = winTotals(wins);
+  const week = weekFrom(wins);
+
   return (
     <Screen>
       <TopBar title="Proof of the hour" />
@@ -52,8 +67,16 @@ function Progress() {
         />
         <div className="absolute inset-0 scrim" />
         <div className="absolute inset-x-0 bottom-0 p-4">
-          <p className="font-display text-4xl font-semibold">20 hours</p>
-          <p className="text-xs text-muted-foreground">this week, one at a time</p>
+          <p className="font-display text-4xl font-semibold">
+            {totals.weekMinutes < 60
+              ? `${totals.weekMinutes} min`
+              : `${totals.weekHours} ${totals.weekHours === 1 ? "hour" : "hours"}`}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            {totals.count
+              ? `this week · ${totals.hours} total, one at a time`
+              : "this week — finish one moment to start your proof"}
+          </p>
         </div>
         <span className="absolute top-3 right-3 flex items-center gap-1 rounded-full bg-background/60 px-3 py-1.5 text-xs font-semibold backdrop-blur-sm">
           <Flame className="size-4 text-accent" /> hours won
@@ -65,7 +88,9 @@ function Progress() {
           <div key={i} className="flex flex-1 flex-col items-center gap-1.5">
             <div
               className="w-full rounded-t-lg grad-calm"
-              style={{ height: `${20 + w.n * 18}px` }}
+              style={{
+                height: `${8 + Math.round((w.n / Math.max(60, ...week.map((x) => x.n))) * 72)}px`,
+              }}
             />
             <span className="text-[11px] text-muted-foreground">{w.d}</span>
           </div>
@@ -93,7 +118,7 @@ function Progress() {
         <ActionButton
           icon={Share2}
           onClick={() => {
-            const text = "20 hours sober, one hour at a time.";
+            const text = `${totals.hours} hours sober, one hour at a time.`;
             if (typeof navigator !== "undefined" && navigator.share) {
               void navigator.share({ text });
             } else {

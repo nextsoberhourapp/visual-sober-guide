@@ -38,6 +38,7 @@ import { Route as StoriesRouteImport } from './routes/stories'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TriggersRouteImport } from './routes/triggers'
+import { Route as WinRouteImport } from './routes/win'
 import { Route as ApiVoiceRouteImport } from './routes/api/voice'
 
 const IndexRoute = IndexRouteImport.update({
@@ -185,6 +186,11 @@ const TriggersRoute = TriggersRouteImport.update({
   path: '/triggers',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WinRoute = WinRouteImport.update({
+  id: '/win',
+  path: '/win',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiVoiceRoute = ApiVoiceRouteImport.update({
   id: '/api/voice',
   path: '/api/voice',
@@ -221,6 +227,7 @@ export interface FileRoutesByFullPath {
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
   '/triggers': typeof TriggersRoute
+  '/win': typeof WinRoute
   '/api/voice': typeof ApiVoiceRoute
 }
 export interface FileRoutesByTo {
@@ -253,6 +260,7 @@ export interface FileRoutesByTo {
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
   '/triggers': typeof TriggersRoute
+  '/win': typeof WinRoute
   '/api/voice': typeof ApiVoiceRoute
 }
 export interface FileRoutesById {
@@ -286,6 +294,7 @@ export interface FileRoutesById {
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
   '/triggers': typeof TriggersRoute
+  '/win': typeof WinRoute
   '/api/voice': typeof ApiVoiceRoute
 }
 export interface FileRouteTypes {
@@ -320,6 +329,7 @@ export interface FileRouteTypes {
     | '/support'
     | '/terms'
     | '/triggers'
+    | '/win'
     | '/api/voice'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -352,6 +362,7 @@ export interface FileRouteTypes {
     | '/support'
     | '/terms'
     | '/triggers'
+    | '/win'
     | '/api/voice'
   id:
     | '__root__'
@@ -384,6 +395,7 @@ export interface FileRouteTypes {
     | '/support'
     | '/terms'
     | '/triggers'
+    | '/win'
     | '/api/voice'
   fileRoutesById: FileRoutesById
 }
@@ -417,6 +429,7 @@ export interface RootRouteChildren {
   SupportRoute: typeof SupportRoute
   TermsRoute: typeof TermsRoute
   TriggersRoute: typeof TriggersRoute
+  WinRoute: typeof WinRoute
   ApiVoiceRoute: typeof ApiVoiceRoute
 }
 
@@ -625,6 +638,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TriggersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/win': {
+      id: '/win'
+      path: '/win'
+      fullPath: '/win'
+      preLoaderRoute: typeof WinRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/voice': {
       id: '/api/voice'
       path: '/api/voice'
@@ -665,6 +685,7 @@ const rootRouteChildren: RootRouteChildren = {
   SupportRoute: SupportRoute,
   TermsRoute: TermsRoute,
   TriggersRoute: TriggersRoute,
+  WinRoute: WinRoute,
   ApiVoiceRoute: ApiVoiceRoute,
 }
 export const routeTree = rootRouteImport
