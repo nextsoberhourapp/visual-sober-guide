@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
-import { Check, RefreshCw, Shuffle, Sparkles } from "lucide-react";
+import { Check, Shuffle, Sparkles } from "lucide-react";
 import { ActionButton, LoadingMessage, SpeakButton } from "@/components/visual";
 import { SpiritualFlow } from "@/components/SpiritualFlow";
 import { generateAdventures } from "@/lib/adventures.functions";
@@ -174,27 +174,23 @@ export default function MomentResult({
             >
               START THIS
             </ActionButton>
-            <div className="grid grid-cols-2 gap-2.5">
-              <ActionButton
-                tone="quiet"
-                icon={RefreshCw}
-                onClick={() => setI((n) => n + 1)}
-              >
-                SHOW ME ANOTHER
-              </ActionButton>
-              <ActionButton
-                tone="warm"
-                icon={Shuffle}
-                onClick={() => {
-                  markRejected(current.id);
-                  setProfile(loadProfile());
-                  setI(0);
-                  setBatch((b) => b + 1);
-                }}
-              >
-                SOMETHING DIFFERENT
-              </ActionButton>
-            </div>
+            <ActionButton
+              tone="warm"
+              icon={Shuffle}
+              onClick={() => {
+                markRejected(current.id);
+                setProfile(loadProfile());
+                const next = i + 1;
+                if (next < cards.length) {
+                  setI(next);
+                  return;
+                }
+                setI(0);
+                setBatch((b) => b + 1);
+              }}
+            >
+              SOMETHING DIFFERENT
+            </ActionButton>
           </div>
         </>
       ) : ai.isLoading ? (

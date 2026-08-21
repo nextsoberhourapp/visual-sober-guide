@@ -11,7 +11,6 @@ import {
   Navigation,
   PawPrint,
   Phone,
-  RefreshCw,
   Shuffle,
   Sparkles,
 } from "lucide-react";
@@ -227,16 +226,15 @@ function Animals() {
   const [selected, setSelected] = useState(0);
   const current = options[Math.min(selected, options.length - 1)];
 
-  const another = () => {
-    const pages = Math.max(1, Math.ceil(cards.length / 3));
-    setSelected(0);
-    setPage((page + 1) % pages);
-  };
-
   const somethingDifferent = () => {
     if (current) markRejected(current.id);
     setProfile(loadProfile());
     setSelected(0);
+    const pages = Math.max(1, Math.ceil(cards.length / 3));
+    if (page + 1 < pages) {
+      setPage(page + 1);
+      return;
+    }
     setPage(0);
     setBatch((b) => b + 1);
   };
@@ -391,14 +389,9 @@ function Animals() {
             >
               TRY THIS
             </ActionButton>
-            <div className="grid grid-cols-2 gap-2.5">
-              <ActionButton tone="quiet" icon={RefreshCw} onClick={another}>
-                SHOW ME ANOTHER
-              </ActionButton>
-              <ActionButton tone="warm" icon={Shuffle} onClick={somethingDifferent}>
-                SOMETHING DIFFERENT
-              </ActionButton>
-            </div>
+            <ActionButton tone="warm" icon={Shuffle} onClick={somethingDifferent}>
+              SOMETHING DIFFERENT
+            </ActionButton>
             <div className="grid grid-cols-2 gap-2.5">
               <ActionButton
                 tone="quiet"
@@ -521,7 +514,7 @@ function Animals() {
 
       {placeState === "ok" && places.length === 0 && (
         <p className="mx-5 text-sm text-muted-foreground">
-          Nothing open nearby for that. Tap SHOW ME ANOTHER.
+          Nothing open nearby for that. Tap SOMETHING DIFFERENT.
         </p>
       )}
 

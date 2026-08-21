@@ -66,7 +66,7 @@ export const Route = createFileRoute("/pick")({
           "One personalized suggestion at a time, based on your mood, energy, time and what you already like.",
       },
       { property: "og:title", content: "Picked For You" },
-      { property: "og:description", content: "Try this, or show me another." },
+      { property: "og:description", content: "Try this, or get something completely different." },
     ],
   }),
   component: Pick,
