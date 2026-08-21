@@ -78,7 +78,7 @@ type Card = {
   caption: string;
   image: string;
   firstStep?: string;
-  cat?: Category;
+  cat?: Category | undefined;
 };
 
 function isBreathingCueCard(card: Card) {
