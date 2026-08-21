@@ -173,10 +173,11 @@ function Hour() {
 
       <div className="px-5 pt-6">
         <Link
-          to="/progress"
+          to="/win"
+          search={{ m }}
           className="flex items-center justify-between rounded-2xl bg-surface p-4 text-sm font-semibold"
         >
-          I made it — log this hour
+          I made it — celebrate this hour
           <Sparkles className="size-5 text-accent" />
         </Link>
       </div>

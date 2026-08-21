@@ -1,7 +1,7 @@
 import coffeeImg from "@/assets/coffee.jpg";
 import leaveImg from "@/assets/leave.jpg";
 import { createFileRoute } from "@tanstack/react-router";
-import { Trophy, CupSoda, Users, Timer } from "lucide-react";
+import { Trophy, CupSoda, Users, Timer, PartyPopper } from "lucide-react";
 import gameday from "@/assets/gameday.jpg";
 import mocktails from "@/assets/mocktails.jpg";
 import support from "@/assets/support.jpg";
@@ -75,6 +75,9 @@ function GameDay() {
         </LinkButton>
         <LinkButton to="/support" tone="quiet" icon={Users}>
           Line up a ride home
+        </LinkButton>
+        <LinkButton to="/win" search={{ m: 60 }} tone="quiet" icon={PartyPopper}>
+          I stayed sober — celebrate
         </LinkButton>
       </div>
 

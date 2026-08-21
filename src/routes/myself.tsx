@@ -306,6 +306,12 @@ function Myself() {
               label="Find a meeting"
             />
             <Row to="/leave" icon={DoorOpen} label="Help me get out of here" />
+            <Row
+              to="/win"
+              search={{ m: 15 }}
+              icon={PartyPopper}
+              label="I got through it — celebrate"
+            />
             <Row to="/" icon={Home} label="I'm good for now" quiet />
           </div>
           <div className="px-1 pt-6">
