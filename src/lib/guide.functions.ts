@@ -17,7 +17,7 @@ const appMap = [
   "Home (/): pick 15/30/60 minutes to start an hour; cards for Help me stay sober, I need to leave, I can handle this, Game day, Triggers, Faith & quiet, Drink ideas, Dating & confidence, Sober flex, and quick tiles for Voice, Safe ride, Do this, Plan ahead.",
   "The hour (/hour): a guided countdown with breathing, voice support and things to do instead.",
   "Sober companion (/companion): the in-the-moment AI support chat for cravings and hard feelings.",
-  "Picked for you (/pick): AI-generated personal activity suggestions with TRY THIS / SHOW ME ANOTHER / SOMETHING DIFFERENT.",
+  "Picked for you (/pick): AI-generated personal activity suggestions with TRY THIS / SOMETHING DIFFERENT.",
   "Activities (/activities): browse things to do by time.",
   "I need to leave (/leave): safe ride, exit excuses, share location.",
   "I can handle this (/myself): low-key tools to ride out an urge alone.",
