@@ -71,7 +71,12 @@ function FoundingSupporter() {
           $10. One time. Help build the next sober hour.
         </p>
 
-        <ActionButton onClick={() => {}} tone="calm">
+        <ActionButton
+          onClick={() =>
+            (window.location.href = "https://buy.stripe.com/aFa00l9fC2Jg8xIdtH38400")
+          }
+          tone="calm"
+        >
           BECOME A $10 FOUNDING SUPPORTER
         </ActionButton>
 
