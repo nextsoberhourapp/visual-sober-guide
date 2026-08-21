@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import {
   Check,
-  RefreshCw,
+  Shuffle,
   LifeBuoy,
   Sparkles,
   Clock,
@@ -78,6 +78,7 @@ type Card = {
   caption: string;
   image: string;
   firstStep?: string;
+  cat?: Category;
 };
 
 function isBreathingCueCard(card: Card) {
@@ -162,12 +163,14 @@ function Pick() {
       caption: `${a.planAhead ? "Plan this soon · " : ""}${plainLine(a.why)}`,
       firstStep: a.firstStep,
       image: photoFor(a.title, a.firstStep, a.cat),
+      cat: a.cat as Category | undefined,
     }));
     const fromList = fallback.map((s) => ({
       id: s.id,
       title: s.title,
       caption: s.caption,
       image: s.image,
+      cat: s.cat,
     }));
     return fromAi.length ? [...fromAi, ...fromList] : fromList;
   }, [ai.data, fallback]);
@@ -175,10 +178,14 @@ function Pick() {
   const current = cards.length ? cards[i % cards.length]! : undefined;
   const others = cats.filter((c) => c !== k).slice(0, 3);
 
-  const showAnother = () => {
+  /** Jump to a card from a different lane, so each tap feels genuinely new. */
+  const somethingDifferent = () => {
     if (!cards.length) return;
     if (current) markRejected(current.id);
-    const next = i + 1;
+    let next = i + 1;
+    if (current?.cat) {
+      while (next < cards.length && cards[next]?.cat === current.cat) next += 1;
+    }
     if (next >= cards.length) {
       setI(0);
       setBatch((b) => b + 1);
@@ -320,8 +327,8 @@ function Pick() {
             >
               TRY THIS
             </ActionButton>
-            <ActionButton tone="quiet" icon={RefreshCw} onClick={showAnother}>
-              SHOW ME ANOTHER
+            <ActionButton tone="warm" icon={Shuffle} onClick={somethingDifferent}>
+              SOMETHING DIFFERENT
             </ActionButton>
 
             <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 pt-1 text-xs font-medium text-muted-foreground">
