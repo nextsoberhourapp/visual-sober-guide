@@ -180,12 +180,6 @@ function Index() {
       <MoreOptions>
         <div className="grid gap-2.5">
           <ListCard to="/myself" image={myselfHome} title="I can handle this" />
-          <ListCard
-            to="/hour"
-            search={{ m: 15 }}
-            image={outsideImg}
-            title="Remind me later"
-          />
         </div>
       </MoreOptions>
 

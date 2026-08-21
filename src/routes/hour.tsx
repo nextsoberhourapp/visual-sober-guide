@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Mic, MessageCircle, Bell, Compass, Sparkles } from "lucide-react";
+import { Mic, MessageCircle, Compass, Sparkles } from "lucide-react";
 import companion from "@/assets/companion.jpg";
 import stay from "@/assets/stay.jpg";
 import mocktails from "@/assets/mocktails.jpg";
@@ -118,14 +118,9 @@ function Hour() {
         <LinkButton to="/moment" icon={Compass}>
           New adventure
         </LinkButton>
-        <div className="grid grid-cols-2 gap-2.5">
-          <LinkButton to="/companion" tone="warm" icon={Mic}>
-            Voice support
-          </LinkButton>
-          <LinkButton to="/profile" tone="quiet" icon={Bell}>
-            Remind me later
-          </LinkButton>
-        </div>
+        <LinkButton to="/companion" tone="warm" icon={Mic}>
+          Voice support
+        </LinkButton>
       </div>
 
       <SectionTitle>Talk it out</SectionTitle>
