@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { PartyPopper, Compass, Sparkles, Home } from "lucide-react";
+import { PartyPopper, Compass, Sparkles, Home, Shuffle } from "lucide-react";
 import celebrate from "@/assets/win.jpg";
 import {
   ActionButton,
@@ -10,6 +10,7 @@ import {
   TopBar,
 } from "@/components/visual";
 import { logWin, loadWins, winTotals, timeOptions } from "@/lib/profile";
+import { playCelebrationChime } from "@/lib/chime";
 
 export const Route = createFileRoute("/win")({
   validateSearch: (search: Record<string, unknown>) => {
