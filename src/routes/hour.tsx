@@ -16,7 +16,6 @@ import {
 } from "@/components/visual";
 import { VoiceBar } from "@/components/VoiceBar";
 import { timeOptions } from "@/lib/profile";
-import { playCelebrationChime } from "@/lib/chime";
 
 export const Route = createFileRoute("/hour")({
   validateSearch: (search: Record<string, unknown>) => ({
