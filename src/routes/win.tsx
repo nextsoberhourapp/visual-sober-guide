@@ -70,6 +70,12 @@ function Win() {
     setTotals(winTotals(already ? before : logWin(m, t)));
   }, [m, t]);
 
+  // One short celebration chime on arrival (silent when sound is off).
+  useEffect(() => {
+    playCelebrationChime();
+  }, []);
+
+
   const headline = t ? `You finished ${t.toLowerCase()}` : "You did it";
   const speak = `${headline}. You just stayed sober for ${m} minutes. ${line}`;
 
