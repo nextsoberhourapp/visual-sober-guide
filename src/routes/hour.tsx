@@ -43,6 +43,7 @@ function Hour() {
   const navigate = useNavigate();
   // Elapsed time is kept when the user changes the length, so progress is never lost.
   const [elapsed, setElapsed] = useState(0);
+  const finished = useRef(false);
 
   useEffect(() => {
     const id = setInterval(() => setElapsed((s) => s + 1), 1000);
@@ -54,6 +55,15 @@ function Hour() {
   const pct = Math.min(1, elapsed / total);
   const mm = String(Math.floor(left / 60)).padStart(2, "0");
   const ss = String(left % 60).padStart(2, "0");
+
+  // Timer hits 0:00 → chime once and go straight to the celebration.
+  useEffect(() => {
+    if (left > 0 || finished.current) return;
+    finished.current = true;
+    playCelebrationChime();
+    void navigate({ to: "/win", search: { m }, replace: true });
+  }, [left, m, navigate]);
+
 
   return (
     <Screen>
