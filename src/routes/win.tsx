@@ -123,6 +123,7 @@ function Win() {
         className="mx-5 mt-3 animate-rise-in rounded-2xl bg-surface p-4 text-sm"
         style={{ animationDelay: "180ms" }}
       >
+        <span className="font-semibold">You did it. You protected this moment.</span>{" "}
         {line}
       </p>
 
@@ -147,15 +148,16 @@ function Win() {
 
       <div className="mt-4 grid gap-2.5 px-5">
         <LinkButton to="/moment" icon={Compass}>
-          DO ANOTHER
+          KEEP GOING
         </LinkButton>
-        <LinkButton to="/progress" tone="warm" icon={Sparkles}>
-          SEE MY PROOF
+        <LinkButton to="/pick" search={{ k: undefined }} tone="warm" icon={Shuffle}>
+          SOMETHING DIFFERENT
         </LinkButton>
         <LinkButton to="/" tone="quiet" icon={Home}>
           I'M GOOD FOR NOW
         </LinkButton>
       </div>
+
 
       <div className="px-5 pt-6">
         <ActionButton
