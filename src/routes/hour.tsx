@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Mic, MessageCircle, Compass, Sparkles } from "lucide-react";
 import companion from "@/assets/companion.jpg";
 import stay from "@/assets/stay.jpg";
