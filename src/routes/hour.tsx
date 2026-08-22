@@ -57,13 +57,13 @@ function Hour() {
   const mm = String(Math.floor(left / 60)).padStart(2, "0");
   const ss = String(left % 60).padStart(2, "0");
 
-  // Timer hits 0:00 → chime once and go straight to the celebration.
+  // Timer hits 0:00 → go straight to the celebration (it plays the chime).
   useEffect(() => {
     if (left > 0 || finished.current) return;
     finished.current = true;
-    playCelebrationChime();
     void navigate({ to: "/win", search: { m }, replace: true });
   }, [left, m, navigate]);
+
 
 
   return (
