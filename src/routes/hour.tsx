@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Mic, MessageCircle, Compass, Sparkles } from "lucide-react";
 import companion from "@/assets/companion.jpg";
 import stay from "@/assets/stay.jpg";
@@ -43,6 +43,7 @@ function Hour() {
   const navigate = useNavigate();
   // Elapsed time is kept when the user changes the length, so progress is never lost.
   const [elapsed, setElapsed] = useState(0);
+  const finished = useRef(false);
 
   useEffect(() => {
     const id = setInterval(() => setElapsed((s) => s + 1), 1000);
@@ -54,6 +55,15 @@ function Hour() {
   const pct = Math.min(1, elapsed / total);
   const mm = String(Math.floor(left / 60)).padStart(2, "0");
   const ss = String(left % 60).padStart(2, "0");
+
+  // Timer hits 0:00 → go straight to the celebration (it plays the chime).
+  useEffect(() => {
+    if (left > 0 || finished.current) return;
+    finished.current = true;
+    void navigate({ to: "/win", search: { m }, replace: true });
+  }, [left, m, navigate]);
+
+
 
   return (
     <Screen>

@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { PartyPopper, Compass, Sparkles, Home } from "lucide-react";
+import { PartyPopper, Compass, Sparkles, Home, Shuffle } from "lucide-react";
 import celebrate from "@/assets/win.jpg";
 import {
   ActionButton,
@@ -10,6 +10,7 @@ import {
   TopBar,
 } from "@/components/visual";
 import { logWin, loadWins, winTotals, timeOptions } from "@/lib/profile";
+import { playCelebrationChime } from "@/lib/chime";
 
 export const Route = createFileRoute("/win")({
   validateSearch: (search: Record<string, unknown>) => {
@@ -69,6 +70,12 @@ function Win() {
     setTotals(winTotals(already ? before : logWin(m, t)));
   }, [m, t]);
 
+  // One short celebration chime on arrival (silent when sound is off).
+  useEffect(() => {
+    playCelebrationChime();
+  }, []);
+
+
   const headline = t ? `You finished ${t.toLowerCase()}` : "You did it";
   const speak = `${headline}. You just stayed sober for ${m} minutes. ${line}`;
 
@@ -123,6 +130,7 @@ function Win() {
         className="mx-5 mt-3 animate-rise-in rounded-2xl bg-surface p-4 text-sm"
         style={{ animationDelay: "180ms" }}
       >
+        <span className="font-semibold">You did it. You protected this moment.</span>{" "}
         {line}
       </p>
 
@@ -147,15 +155,16 @@ function Win() {
 
       <div className="mt-4 grid gap-2.5 px-5">
         <LinkButton to="/moment" icon={Compass}>
-          DO ANOTHER
+          KEEP GOING
         </LinkButton>
-        <LinkButton to="/progress" tone="warm" icon={Sparkles}>
-          SEE MY PROOF
+        <LinkButton to="/pick" search={{ k: undefined }} tone="warm" icon={Shuffle}>
+          SOMETHING DIFFERENT
         </LinkButton>
         <LinkButton to="/" tone="quiet" icon={Home}>
           I'M GOOD FOR NOW
         </LinkButton>
       </div>
+
 
       <div className="px-5 pt-6">
         <ActionButton
