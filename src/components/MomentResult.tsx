@@ -151,7 +151,9 @@ export default function MomentResult({
       <div className="mt-5">
         <SpiritualFlow
           minutes={minutes}
-          onContinue={(mins) => navigate({ to: "/hour", search: { m: mins } })}
+          onContinue={(mins) =>
+            navigate({ to: "/hour", search: { m: mins, a: "Spiritual practice" } })
+          }
         />
       </div>
     );
@@ -230,7 +232,7 @@ export default function MomentResult({
               icon={Check}
               onClick={() => {
                 markLiked(current.id);
-                navigate({ to: "/hour", search: { m: minutes } });
+                navigate({ to: "/hour", search: { m: minutes, a: current.title } });
               }}
             >
               START THIS

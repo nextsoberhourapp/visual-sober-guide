@@ -360,7 +360,7 @@ function Pick() {
                 markLiked(current.id);
                 navigate({
                   to: "/hour",
-                  search: { m: profile.minutes },
+                  search: { m: profile.minutes, a: current.title },
                 });
               }}
             >

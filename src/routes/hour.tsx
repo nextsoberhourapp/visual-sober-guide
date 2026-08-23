@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Mic, MessageCircle, Compass, Sparkles } from "lucide-react";
+import { z } from "zod";
 import { messageFor } from "@/lib/timer-messages";
 import companion from "@/assets/companion.jpg";
 import stay from "@/assets/stay.jpg";
@@ -19,12 +20,13 @@ import { VoiceBar } from "@/components/VoiceBar";
 import { timeOptions } from "@/lib/profile";
 
 export const Route = createFileRoute("/hour")({
-  validateSearch: (search: Record<string, unknown>) => ({
-    m: (timeOptions as readonly number[]).includes(Number(search["m"]))
-      ? Number(search["m"])
-      : 60,
-    a: typeof search["a"] === "string" ? search["a"] : undefined,
-  }),
+  validateSearch: (search: Record<string, unknown>) =>
+    z
+      .object({
+        m: z.number().optional().default(60),
+        a: z.string().optional(),
+      })
+      .parse(search),
   head: () => ({
     meta: [
       { title: "Your Sober Hour — Stay Steady Right Now" },
@@ -115,7 +117,7 @@ function Hour() {
               onClick={() =>
                 navigate({
                   to: "/hour",
-                  search: { m: t, ...(a ? { a } : {}) },
+                  search: { m: t, a },
                   replace: true,
                 })
               }
