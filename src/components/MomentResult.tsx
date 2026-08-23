@@ -100,6 +100,8 @@ export default function MomentResult({
       why: `${a.planAhead ? "Plan this soon · " : ""}${plainLine(a.why)}`,
       firstStep: a.firstStep,
       image: photoFor(a.title, a.firstStep, a.cat),
+      cat: a.cat as string | undefined,
+      planAhead: a.planAhead ?? false,
     }));
     const fromList = fallback.map((s) => ({
       id: s.id,
@@ -107,11 +109,42 @@ export default function MomentResult({
       why: s.caption,
       firstStep: undefined as string | undefined,
       image: s.image,
+      cat: s.cat as string | undefined,
+      planAhead: false,
     }));
     return fromAi.length ? [...fromAi, ...fromList] : fromList;
   }, [ai.data, fallback]);
 
   const current = cards.length ? cards[i % cards.length]! : undefined;
+  const alts = useMemo(() => alternates(cards, i), [cards, i]);
+
+  const somethingDifferent = () => {
+    if (!cards.length || !current) return;
+    markRejected(current.id);
+    setProfile(loadProfile());
+    setSurprised(false);
+    const next = nextDifferentIndex(cards, i);
+    if (next < 0) {
+      setI(0);
+      setBatch((b) => b + 1);
+      return;
+    }
+    setI(next);
+  };
+
+  const surpriseMe = () => {
+    if (!cards.length) return;
+    const next = surpriseIndex(cards, i, seen);
+    if (next < 0) {
+      setSeen(new Set());
+      setI(0);
+      setBatch((b) => b + 1);
+      return;
+    }
+    setSeen(new Set([...seen, cards[i % cards.length]!.id, cards[next]!.id]));
+    setI(next);
+    setSurprised(true);
+  };
 
   if (answers.tone === "spiritual") {
     return (
