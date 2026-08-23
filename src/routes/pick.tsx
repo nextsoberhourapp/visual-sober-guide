@@ -166,6 +166,7 @@ function Pick() {
       firstStep: a.firstStep,
       image: photoFor(a.title, a.firstStep, a.cat),
       cat: a.cat as Category | undefined,
+      planAhead: a.planAhead ?? false,
     }));
     const fromList = fallback.map((s) => ({
       id: s.id,
@@ -179,21 +180,35 @@ function Pick() {
 
   const current = cards.length ? cards[i % cards.length]! : undefined;
   const others = cats.filter((c) => c !== k).slice(0, 3);
+  const alts = useMemo(() => alternates(cards, i), [cards, i]);
 
   /** Jump to a card from a different lane, so each tap feels genuinely new. */
   const somethingDifferent = () => {
     if (!cards.length) return;
     if (current) markRejected(current.id);
-    let next = i + 1;
-    if (current?.cat) {
-      while (next < cards.length && cards[next]?.cat === current.cat) next += 1;
-    }
-    if (next >= cards.length) {
+    setSurprised(false);
+    const next = nextDifferentIndex(cards, i);
+    if (next < 0) {
       setI(0);
       setBatch((b) => b + 1);
       return;
     }
     setI(next);
+  };
+
+  /** Something they wouldn't have picked themselves — a whole different lane. */
+  const surpriseMe = () => {
+    if (!cards.length) return;
+    const next = surpriseIndex(cards, i, seen);
+    if (next < 0) {
+      setSeen(new Set());
+      setI(0);
+      setBatch((b) => b + 1);
+      return;
+    }
+    setSeen(new Set([...seen, cards[i % cards.length]!.id, cards[next]!.id]));
+    setI(next);
+    setSurprised(true);
   };
 
 
