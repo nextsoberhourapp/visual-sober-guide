@@ -60,9 +60,14 @@ function tagsForActivity(activity?: string): string[] {
     t.includes("sit") ||
     t.includes("pray") ||
     t.includes("meditate") ||
-    t.includes("journal")
-  ) {
-    out.push("calm", "breathe", "craving");
+    t.includes("journal") ||
+    t.includes("spiritual") ||
+    t.includes("faith") ||
+    t.includes("scripture") ||
+    t.includes("verse") ||
+    t.includes("reflect") ||
+    t.includes("breath")
+
   }
 
   if (
