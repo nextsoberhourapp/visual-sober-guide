@@ -23,7 +23,9 @@ import {
   TopBar,
   WhyChip,
   SpeakButton,
+  AltPicks,
 } from "@/components/visual";
+import { alternates, nextDifferentIndex, surpriseIndex } from "@/lib/deck";
 import { generateAdventures } from "@/lib/adventures.functions";
 import {
   categoryLabels,
@@ -100,6 +102,8 @@ function Pick() {
   const [ready, setReady] = useState(false);
   const [i, setI] = useState(0);
   const [batch, setBatch] = useState(0);
+  const [seen, setSeen] = useState<Set<string>>(new Set());
+  const [surprised, setSurprised] = useState(false);
 
   useEffect(() => {
     setProfile(loadProfile());
@@ -164,6 +168,7 @@ function Pick() {
       firstStep: a.firstStep,
       image: photoFor(a.title, a.firstStep, a.cat),
       cat: a.cat as Category | undefined,
+      planAhead: a.planAhead ?? false,
     }));
     const fromList = fallback.map((s) => ({
       id: s.id,
@@ -177,21 +182,35 @@ function Pick() {
 
   const current = cards.length ? cards[i % cards.length]! : undefined;
   const others = cats.filter((c) => c !== k).slice(0, 3);
+  const alts = useMemo(() => alternates(cards, i), [cards, i]);
 
   /** Jump to a card from a different lane, so each tap feels genuinely new. */
   const somethingDifferent = () => {
     if (!cards.length) return;
     if (current) markRejected(current.id);
-    let next = i + 1;
-    if (current?.cat) {
-      while (next < cards.length && cards[next]?.cat === current.cat) next += 1;
-    }
-    if (next >= cards.length) {
+    setSurprised(false);
+    const next = nextDifferentIndex(cards, i);
+    if (next < 0) {
       setI(0);
       setBatch((b) => b + 1);
       return;
     }
     setI(next);
+  };
+
+  /** Something they wouldn't have picked themselves — a whole different lane. */
+  const surpriseMe = () => {
+    if (!cards.length) return;
+    const next = surpriseIndex(cards, i, seen);
+    if (next < 0) {
+      setSeen(new Set());
+      setI(0);
+      setBatch((b) => b + 1);
+      return;
+    }
+    setSeen(new Set([...seen, cards[i % cards.length]!.id, cards[next]!.id]));
+    setI(next);
+    setSurprised(true);
   };
 
 
@@ -240,6 +259,12 @@ function Pick() {
                 </span>
                 <span className="pointer-events-none absolute inset-y-0 left-0 w-1/3 animate-shimmer-sweep bg-gradient-to-r from-transparent via-foreground/10 to-transparent" />
               </>
+            )}
+            {surprised && !ai.isFetching && (
+              <span className="absolute top-3 right-3 flex animate-pop-in items-center gap-1.5 rounded-full bg-background/60 px-3 py-1.5 text-[11px] font-semibold backdrop-blur-sm">
+                <Sparkles className="size-3.5 text-accent" />
+                Didn't see that coming
+              </span>
             )}
             {current && isBreathingCueCard(current) && (
               <div className="absolute top-3 left-3 z-10 flex items-center gap-1.5 rounded-full bg-background/60 px-3 py-1.5 backdrop-blur-sm">
@@ -292,6 +317,20 @@ function Pick() {
             </span>
           </div>
 
+          <AltPicks
+            items={alts.map((a) => ({
+              id: a.card.id,
+              title: a.card.title,
+              image: a.card.image,
+            }))}
+            onPick={(id) => {
+              const n = alts.find((a) => a.card.id === id)?.index;
+              if (n === undefined) return;
+              setSurprised(false);
+              setI(n);
+            }}
+          />
+
           {current.firstStep && (
             <p
               key={`${current.id}-step`}
@@ -330,6 +369,10 @@ function Pick() {
             <ActionButton tone="warm" icon={Shuffle} onClick={somethingDifferent}>
               SOMETHING DIFFERENT
             </ActionButton>
+            <ActionButton tone="quiet" icon={Sparkles} onClick={surpriseMe}>
+              SURPRISE ME
+            </ActionButton>
+
 
             <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 pt-1 text-xs font-medium text-muted-foreground">
               <button

@@ -511,3 +511,43 @@ export function DisclaimerButton({ className }: { className?: string }) {
     </>
   );
 }
+
+/** Two smaller "or try" cards so three real options are always on screen. */
+export function AltPicks({
+  items,
+  onPick,
+}: {
+  items: { id: string; title: string; image: string }[];
+  onPick: (id: string) => void;
+}) {
+  if (!items.length) return null;
+  return (
+    <div className="mt-3 px-5">
+      <p className="mb-2 text-[11px] font-semibold tracking-[0.18em] text-muted-foreground uppercase">
+        Or try
+      </p>
+      <div className="grid grid-cols-2 gap-3">
+        {items.map((it) => (
+          <button
+            key={it.id}
+            type="button"
+            onClick={() => onPick(it.id)}
+            className="relative h-24 overflow-hidden rounded-2xl text-left"
+          >
+            <img
+              src={it.image}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="h-full w-full object-cover"
+            />
+            <span className="absolute inset-0 scrim" />
+            <span className="absolute inset-x-0 bottom-0 p-2.5 text-xs font-semibold leading-tight">
+              {it.title}
+            </span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}

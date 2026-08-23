@@ -152,6 +152,8 @@ export const generateAdventures = createServerFn({ method: "POST" })
       "- steps: exactly 3 very short imperative steps (max 9 words each) that walk through the idea in order.",
       "- Build ideas around their stated interests and what they liked before. If they gave no interests,",
       "  deliberately spread the 5 ideas across different lanes (one low-key, one creative, one social, one active, one adventurous).",
+      "- At least one of the 5 must be a standout outing from the social or adventure lanes (live music, comedy, museum, class, skating, bowling, arcade, escape room, climbing, kayaking, go-karts, horseback riding) that fits their body level and budget.",
+      "- Frame ideas as discoveries worth telling someone about, never as coping exercises.",
       "- Return exactly 5 ideas, all different from each other, and different from anything they already saw.",
     ].join("\n");
 

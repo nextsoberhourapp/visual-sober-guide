@@ -3,7 +3,13 @@ import { useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { Check, Shuffle, Sparkles } from "lucide-react";
-import { ActionButton, LoadingMessage, SpeakButton } from "@/components/visual";
+import {
+  ActionButton,
+  AltPicks,
+  LoadingMessage,
+  SpeakButton,
+} from "@/components/visual";
+import { alternates, nextDifferentIndex, surpriseIndex } from "@/lib/deck";
 import { SpiritualFlow } from "@/components/SpiritualFlow";
 import { generateAdventures } from "@/lib/adventures.functions";
 import {
@@ -38,6 +44,8 @@ export default function MomentResult({
   const [profile, setProfile] = useState<Profile>(initialProfile);
   const [batch, setBatch] = useState(0);
   const [i, setI] = useState(0);
+  const [seen, setSeen] = useState<Set<string>>(new Set());
+  const [surprised, setSurprised] = useState(false);
 
   const askAi = useServerFn(generateAdventures);
 
@@ -92,6 +100,8 @@ export default function MomentResult({
       why: `${a.planAhead ? "Plan this soon · " : ""}${plainLine(a.why)}`,
       firstStep: a.firstStep,
       image: photoFor(a.title, a.firstStep, a.cat),
+      cat: a.cat as string | undefined,
+      planAhead: a.planAhead ?? false,
     }));
     const fromList = fallback.map((s) => ({
       id: s.id,
@@ -99,11 +109,42 @@ export default function MomentResult({
       why: s.caption,
       firstStep: undefined as string | undefined,
       image: s.image,
+      cat: s.cat as string | undefined,
+      planAhead: false,
     }));
     return fromAi.length ? [...fromAi, ...fromList] : fromList;
   }, [ai.data, fallback]);
 
   const current = cards.length ? cards[i % cards.length]! : undefined;
+  const alts = useMemo(() => alternates(cards, i), [cards, i]);
+
+  const somethingDifferent = () => {
+    if (!cards.length || !current) return;
+    markRejected(current.id);
+    setProfile(loadProfile());
+    setSurprised(false);
+    const next = nextDifferentIndex(cards, i);
+    if (next < 0) {
+      setI(0);
+      setBatch((b) => b + 1);
+      return;
+    }
+    setI(next);
+  };
+
+  const surpriseMe = () => {
+    if (!cards.length) return;
+    const next = surpriseIndex(cards, i, seen);
+    if (next < 0) {
+      setSeen(new Set());
+      setI(0);
+      setBatch((b) => b + 1);
+      return;
+    }
+    setSeen(new Set([...seen, cards[i % cards.length]!.id, cards[next]!.id]));
+    setI(next);
+    setSurprised(true);
+  };
 
   if (answers.tone === "spiritual") {
     return (
@@ -135,6 +176,12 @@ export default function MomentResult({
                 Building your adventure
               </span>
             )}
+            {surprised && !ai.isFetching && (
+              <span className="absolute top-3 right-3 flex animate-pop-in items-center gap-1.5 rounded-full bg-background/60 px-3 py-1.5 text-[11px] font-semibold backdrop-blur-sm">
+                <Sparkles className="size-3.5 text-accent" />
+                Didn't see that coming
+              </span>
+            )}
             <div className="absolute inset-x-0 bottom-0 p-4">
               <p className="text-[11px] font-semibold tracking-[0.18em] text-primary uppercase">
                 Your {minutes} min adventure
@@ -145,6 +192,20 @@ export default function MomentResult({
               <p className="mt-1 text-xs text-muted-foreground">{current.why}</p>
             </div>
           </section>
+
+          <AltPicks
+            items={alts.map((a) => ({
+              id: a.card.id,
+              title: a.card.title,
+              image: a.card.image,
+            }))}
+            onPick={(id) => {
+              const n = alts.find((a) => a.card.id === id)?.index;
+              if (n === undefined) return;
+              setSurprised(false);
+              setI(n);
+            }}
+          />
 
           {current.firstStep && (
             <p className="mx-5 mt-3 rounded-2xl bg-surface p-4 text-sm">
@@ -174,22 +235,11 @@ export default function MomentResult({
             >
               START THIS
             </ActionButton>
-            <ActionButton
-              tone="warm"
-              icon={Shuffle}
-              onClick={() => {
-                markRejected(current.id);
-                setProfile(loadProfile());
-                const next = i + 1;
-                if (next < cards.length) {
-                  setI(next);
-                  return;
-                }
-                setI(0);
-                setBatch((b) => b + 1);
-              }}
-            >
+            <ActionButton tone="warm" icon={Shuffle} onClick={somethingDifferent}>
               SOMETHING DIFFERENT
+            </ActionButton>
+            <ActionButton tone="quiet" icon={Sparkles} onClick={surpriseMe}>
+              SURPRISE ME
             </ActionButton>
           </div>
         </>

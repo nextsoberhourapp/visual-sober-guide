@@ -132,6 +132,10 @@ function Win() {
       >
         <span className="font-semibold">You did it. You protected this moment.</span>{" "}
         {line}
+        <br />
+        <span className="text-muted-foreground">
+          That's one new thing. Ready for the next?
+        </span>
       </p>
 
       <div className="mx-5 mt-3 flex items-center justify-between rounded-2xl bg-surface-2 p-4">
@@ -154,10 +158,10 @@ function Win() {
       </div>
 
       <div className="mt-4 grid gap-2.5 px-5">
-        <LinkButton to="/moment" icon={Compass}>
+        <LinkButton to="/pick" search={{ k: undefined }} icon={Compass}>
           KEEP GOING
         </LinkButton>
-        <LinkButton to="/pick" search={{ k: undefined }} tone="warm" icon={Shuffle}>
+        <LinkButton to="/moment" tone="warm" icon={Shuffle}>
           SOMETHING DIFFERENT
         </LinkButton>
         <LinkButton to="/" tone="quiet" icon={Home}>
