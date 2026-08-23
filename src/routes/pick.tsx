@@ -317,6 +317,20 @@ function Pick() {
             </span>
           </div>
 
+          <AltPicks
+            items={alts.map((a) => ({
+              id: a.card.id,
+              title: a.card.title,
+              image: a.card.image,
+            }))}
+            onPick={(id) => {
+              const n = alts.find((a) => a.card.id === id)?.index;
+              if (n === undefined) return;
+              setSurprised(false);
+              setI(n);
+            }}
+          />
+
           {current.firstStep && (
             <p
               key={`${current.id}-step`}
