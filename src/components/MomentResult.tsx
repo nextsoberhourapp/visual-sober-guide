@@ -3,7 +3,13 @@ import { useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { Check, Shuffle, Sparkles } from "lucide-react";
-import { ActionButton, LoadingMessage, SpeakButton } from "@/components/visual";
+import {
+  ActionButton,
+  AltPicks,
+  LoadingMessage,
+  SpeakButton,
+} from "@/components/visual";
+import { alternates, nextDifferentIndex, surpriseIndex } from "@/lib/deck";
 import { SpiritualFlow } from "@/components/SpiritualFlow";
 import { generateAdventures } from "@/lib/adventures.functions";
 import {
