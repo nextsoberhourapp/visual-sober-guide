@@ -235,22 +235,11 @@ export default function MomentResult({
             >
               START THIS
             </ActionButton>
-            <ActionButton
-              tone="warm"
-              icon={Shuffle}
-              onClick={() => {
-                markRejected(current.id);
-                setProfile(loadProfile());
-                const next = i + 1;
-                if (next < cards.length) {
-                  setI(next);
-                  return;
-                }
-                setI(0);
-                setBatch((b) => b + 1);
-              }}
-            >
+            <ActionButton tone="warm" icon={Shuffle} onClick={somethingDifferent}>
               SOMETHING DIFFERENT
+            </ActionButton>
+            <ActionButton tone="quiet" icon={Sparkles} onClick={surpriseMe}>
+              SURPRISE ME
             </ActionButton>
           </div>
         </>
