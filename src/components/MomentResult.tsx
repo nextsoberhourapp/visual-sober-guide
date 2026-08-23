@@ -176,6 +176,12 @@ export default function MomentResult({
                 Building your adventure
               </span>
             )}
+            {surprised && !ai.isFetching && (
+              <span className="absolute top-3 right-3 flex animate-pop-in items-center gap-1.5 rounded-full bg-background/60 px-3 py-1.5 text-[11px] font-semibold backdrop-blur-sm">
+                <Sparkles className="size-3.5 text-accent" />
+                Didn't see that coming
+              </span>
+            )}
             <div className="absolute inset-x-0 bottom-0 p-4">
               <p className="text-[11px] font-semibold tracking-[0.18em] text-primary uppercase">
                 Your {minutes} min adventure
