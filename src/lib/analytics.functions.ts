@@ -70,7 +70,10 @@ export const logMessageShown = createServerFn({ method: "POST" })
       activity: data.activity || null,
       minutes: data.minutes,
     });
-    if (error) return { ok: false as const };
+    if (error) {
+      console.error("analytics insert failed", error.code ?? "", error.message ?? "");
+      return { ok: false as const };
+    }
     return { ok: true as const };
   });
 
