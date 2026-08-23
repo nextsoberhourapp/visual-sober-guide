@@ -60,10 +60,17 @@ function tagsForActivity(activity?: string): string[] {
     t.includes("sit") ||
     t.includes("pray") ||
     t.includes("meditate") ||
-    t.includes("journal")
+    t.includes("journal") ||
+    t.includes("spiritual") ||
+    t.includes("faith") ||
+    t.includes("scripture") ||
+    t.includes("verse") ||
+    t.includes("reflect") ||
+    t.includes("breath")
   ) {
     out.push("calm", "breathe", "craving");
   }
+
 
   if (
     t.includes("friend") ||
