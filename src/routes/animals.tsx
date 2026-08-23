@@ -25,6 +25,7 @@ import {
   SectionTitle,
   TopBar,
   WhyChip,
+  AltPicks,
 } from "@/components/visual";
 import { generateAnimalIdeas } from "@/lib/animals.functions";
 import { findNearby, type NearbyPlace } from "@/lib/nearby.functions";
@@ -224,10 +225,24 @@ function Animals() {
 
   const options = cards.slice(page * 3, page * 3 + 3);
   const [selected, setSelected] = useState(0);
+  const [surprised, setSurprised] = useState(false);
   const current = options[Math.min(selected, options.length - 1)];
+  const alts = options.filter((_, n) => n !== Math.min(selected, options.length - 1));
+
+  /** Jump somewhere they wouldn't have picked, anywhere in the deck. */
+  const surpriseMe = () => {
+    if (cards.length < 2) return;
+    const currentIndex = page * 3 + Math.min(selected, options.length - 1);
+    let n = Math.floor(Math.random() * cards.length);
+    if (n === currentIndex) n = (n + 1) % cards.length;
+    setPage(Math.floor(n / 3));
+    setSelected(n % 3);
+    setSurprised(true);
+  };
 
   const somethingDifferent = () => {
     if (current) markRejected(current.id);
+    setSurprised(false);
     setProfile(loadProfile());
     setSelected(0);
     const pages = Math.max(1, Math.ceil(cards.length / 3));
@@ -362,12 +377,28 @@ function Animals() {
                 Finding animal ideas
               </span>
             )}
+            {surprised && !ai.isFetching && (
+              <span className="absolute top-3 right-3 flex animate-pop-in items-center gap-1.5 rounded-full bg-background/60 px-3 py-1.5 text-[11px] font-semibold backdrop-blur-sm">
+                <Sparkles className="size-3.5 text-accent" />
+                Didn't see that coming
+              </span>
+            )}
             <div className="absolute inset-x-0 bottom-0 p-4">
               <p className="text-xl font-semibold">{current.title}</p>
               <p className="mt-0.5 text-xs text-muted-foreground">{current.caption}</p>
               <WhyChip tags={whyTags(profile)} />
             </div>
           </section>
+
+          <AltPicks
+            items={alts.map((c) => ({ id: c.id, title: c.title, image: c.image }))}
+            onPick={(id) => {
+              const n = options.findIndex((c) => c.id === id);
+              if (n < 0) return;
+              setSurprised(false);
+              setSelected(n);
+            }}
+          />
 
           {current.firstStep && (
             <p className="mx-5 mt-3 rounded-2xl bg-surface p-4 text-sm">
@@ -391,6 +422,9 @@ function Animals() {
             </ActionButton>
             <ActionButton tone="warm" icon={Shuffle} onClick={somethingDifferent}>
               SOMETHING DIFFERENT
+            </ActionButton>
+            <ActionButton tone="quiet" icon={Sparkles} onClick={surpriseMe}>
+              SURPRISE ME
             </ActionButton>
             <div className="grid grid-cols-2 gap-2.5">
               <ActionButton
