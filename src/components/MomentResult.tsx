@@ -44,6 +44,8 @@ export default function MomentResult({
   const [profile, setProfile] = useState<Profile>(initialProfile);
   const [batch, setBatch] = useState(0);
   const [i, setI] = useState(0);
+  const [seen, setSeen] = useState<Set<string>>(new Set());
+  const [surprised, setSurprised] = useState(false);
 
   const askAi = useServerFn(generateAdventures);
 
