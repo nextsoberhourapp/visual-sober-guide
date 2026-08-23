@@ -11,6 +11,7 @@ import {
 } from "@/components/visual";
 import { logWin, loadWins, winTotals, timeOptions } from "@/lib/profile";
 import { playCelebrationChime } from "@/lib/chime";
+import { logMessageOutcome } from "@/lib/analytics.functions";
 
 export const Route = createFileRoute("/win")({
   validateSearch: (search: Record<string, unknown>) => {
@@ -61,7 +62,7 @@ const confetti = Array.from({ length: 22 }, (_, i) => ({
 }));
 
 function Win() {
-  const { m, t } = Route.useSearch();
+  const { m, t, s } = Route.useSearch();
   const [totals, setTotals] = useState(() => winTotals([]));
   const line = useMemo(() => praise[Math.floor(Math.random() * praise.length)]!, []);
 
@@ -76,6 +77,19 @@ function Win() {
   useEffect(() => {
     playCelebrationChime();
   }, []);
+
+  // Anonymous note that the timer for this message was finished.
+  useEffect(() => {
+    if (!s) return;
+    void logMessageOutcome({ data: { sessionId: s, completed: true } }).catch(() => {});
+  }, [s]);
+
+  const noteAction = (nextAction: string) => {
+    if (!s) return;
+    void logMessageOutcome({ data: { sessionId: s, completed: true, nextAction } }).catch(
+      () => {},
+    );
+  };
 
 
   const headline = t ? `You finished ${t.toLowerCase()}` : "You did it";
