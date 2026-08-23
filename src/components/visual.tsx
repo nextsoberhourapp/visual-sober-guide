@@ -303,17 +303,20 @@ export function LinkButton({
   children,
   tone = "calm",
   icon: Icon,
+  onClick,
 }: {
   to: string;
   search?: Record<string, unknown>;
   children: ReactNode;
   tone?: "calm" | "warm" | "quiet";
   icon?: LucideIcon;
+  onClick?: () => void;
 }) {
   return (
     <Link
       to={to as never}
       search={search as never}
+      onClick={onClick}
       className={cn(
         "flex w-full items-center justify-center gap-2 rounded-full px-5 py-3.5 text-sm font-semibold transition-transform duration-200 active:scale-[0.99]",
         tone === "calm" && "grad-calm text-primary-foreground shadow-glow",

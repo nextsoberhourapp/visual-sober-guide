@@ -56,6 +56,42 @@ export type Database = {
         }
         Relationships: []
       }
+      message_events: {
+        Row: {
+          activity: string | null
+          completed: boolean
+          completed_at: string | null
+          id: string
+          message: string
+          minutes: number | null
+          next_action: string | null
+          session_id: string
+          shown_at: string
+        }
+        Insert: {
+          activity?: string | null
+          completed?: boolean
+          completed_at?: string | null
+          id?: string
+          message: string
+          minutes?: number | null
+          next_action?: string | null
+          session_id: string
+          shown_at?: string
+        }
+        Update: {
+          activity?: string | null
+          completed?: boolean
+          completed_at?: string | null
+          id?: string
+          message?: string
+          minutes?: number | null
+          next_action?: string | null
+          session_id?: string
+          shown_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

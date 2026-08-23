@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
-import { Copy, Lock, Plus, Power, Trash2, LogOut } from "lucide-react";
+import { BarChart3, Copy, Lock, Plus, Power, Trash2, LogOut } from "lucide-react";
 
 import { ActionButton, Screen, SectionTitle, TopBar } from "@/components/visual";
 import {
@@ -14,6 +14,7 @@ import {
   setTesterActive,
   setTesterExpiry,
 } from "@/lib/beta.functions";
+import { getMessageStats, type MessageStat } from "@/lib/analytics.functions";
 
 type Tester = {
   id: string;
@@ -57,11 +58,20 @@ function Admin() {
   const [expires, setExpires] = useState("");
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState("");
+  const [stats, setStats] = useState<MessageStat[]>([]);
+  const [totals, setTotals] = useState({ shown: 0, completed: 0, rate: 0 });
 
   const load = useCallback(async () => {
     const data = await listTesters();
     setTesters(data.testers as Tester[]);
     setEnabled(data.enabled);
+    try {
+      const a = await getMessageStats();
+      setStats(a.stats as MessageStat[]);
+      setTotals(a.totals);
+    } catch {
+      setStats([]);
+    }
   }, []);
 
   useEffect(() => {
@@ -273,6 +283,34 @@ function Admin() {
             </div>
           </div>
         ))}
+      </div>
+
+      <SectionTitle>Message analytics · last 30 days</SectionTitle>
+      <div className="grid gap-2.5 px-5">
+        {stats.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No timer messages recorded yet.</p>
+        ) : (
+          <>
+            <div className="flex items-center gap-3 rounded-2xl bg-surface-2 p-4">
+              <BarChart3 className="size-5 text-accent" />
+              <p className="text-sm font-semibold">
+                {totals.shown} shown · {totals.completed} finished · {totals.rate}%
+              </p>
+            </div>
+            {stats.map((s) => (
+              <div key={s.message} className="rounded-2xl bg-surface p-4">
+                <p className="text-sm font-semibold">{s.message}</p>
+                <p className="pt-1 text-xs text-muted-foreground">
+                  Shown {s.shown} · finished {s.completed} · {s.rate}% completion
+                </p>
+                <p className="pt-1 text-[11px] text-muted-foreground">
+                  Keep going {s.keep_going} · Something different {s.something_different} ·
+                  Good for now {s.done} · Left early {s.left_early}
+                </p>
+              </div>
+            ))}
+          </>
+        )}
       </div>
 
       <div className="px-5 pt-6">

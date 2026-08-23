@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Mic, MessageCircle, Compass, Sparkles } from "lucide-react";
 import { z } from "zod";
 import { messageFor } from "@/lib/timer-messages";
+import { logMessageOutcome, logMessageShown } from "@/lib/analytics.functions";
 import companion from "@/assets/companion.jpg";
 import stay from "@/assets/stay.jpg";
 import mocktails from "@/assets/mocktails.jpg";
@@ -50,10 +51,34 @@ function Hour() {
   const [elapsed, setElapsed] = useState(0);
   const finished = useRef(false);
 
+  // Anonymous id for this one timer, so we can see which message worked.
+  const sessionId = useMemo(
+    () =>
+      typeof crypto !== "undefined" && crypto.randomUUID
+        ? crypto.randomUUID()
+        : "",
+    [],
+  );
+
   useEffect(() => {
     const id = setInterval(() => setElapsed((s) => s + 1), 1000);
     return () => clearInterval(id);
   }, []);
+
+  // Log which message was shown; never let analytics break the timer.
+  useEffect(() => {
+    if (!sessionId) return;
+    void logMessageShown({
+      data: { sessionId, message, activity: a ?? "", minutes: m },
+    }).catch(() => {});
+    return () => {
+      if (finished.current) return;
+      void logMessageOutcome({
+        data: { sessionId, nextAction: "left_early" },
+      }).catch(() => {});
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sessionId]);
 
   const total = m * 60;
   const left = Math.max(0, total - elapsed);
@@ -65,8 +90,8 @@ function Hour() {
   useEffect(() => {
     if (left > 0 || finished.current) return;
     finished.current = true;
-    void navigate({ to: "/win", search: { m }, replace: true });
-  }, [left, m, navigate]);
+    void navigate({ to: "/win", search: { m, s: sessionId }, replace: true });
+  }, [left, m, navigate, sessionId]);
 
 
 
@@ -193,7 +218,10 @@ function Hour() {
       <div className="px-5 pt-6">
         <Link
           to="/win"
-          search={{ m }}
+          search={{ m, s: sessionId }}
+          onClick={() => {
+            finished.current = true;
+          }}
           className="flex items-center justify-between rounded-2xl bg-surface p-4 text-sm font-semibold"
         >
           I made it — celebrate this hour
