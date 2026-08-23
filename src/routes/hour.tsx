@@ -23,7 +23,7 @@ export const Route = createFileRoute("/hour")({
     m: (timeOptions as readonly number[]).includes(Number(search["m"]))
       ? Number(search["m"])
       : 60,
-    a: typeof search["a"] === "string" ? search["a"] : "",
+    a: typeof search["a"] === "string" ? search["a"] : undefined,
   }),
   head: () => ({
     meta: [
@@ -113,7 +113,11 @@ function Hour() {
               key={t}
               type="button"
               onClick={() =>
-                navigate({ to: "/hour", search: { m: t, a }, replace: true })
+                navigate({
+                  to: "/hour",
+                  search: { m: t, ...(a ? { a } : {}) },
+                  replace: true,
+                })
               }
               className={
                 t === m
