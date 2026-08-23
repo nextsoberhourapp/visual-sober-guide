@@ -23,7 +23,9 @@ import {
   TopBar,
   WhyChip,
   SpeakButton,
+  AltPicks,
 } from "@/components/visual";
+import { alternates, nextDifferentIndex, surpriseIndex } from "@/lib/deck";
 import { generateAdventures } from "@/lib/adventures.functions";
 import {
   categoryLabels,
