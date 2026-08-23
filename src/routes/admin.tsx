@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
-import { Copy, Lock, Plus, Power, Trash2, LogOut } from "lucide-react";
+import { BarChart3, Copy, Lock, Plus, Power, Trash2, LogOut } from "lucide-react";
 
 import { ActionButton, Screen, SectionTitle, TopBar } from "@/components/visual";
 import {
@@ -14,6 +14,7 @@ import {
   setTesterActive,
   setTesterExpiry,
 } from "@/lib/beta.functions";
+import { getMessageStats, type MessageStat } from "@/lib/analytics.functions";
 
 type Tester = {
   id: string;
@@ -57,11 +58,20 @@ function Admin() {
   const [expires, setExpires] = useState("");
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState("");
+  const [stats, setStats] = useState<MessageStat[]>([]);
+  const [totals, setTotals] = useState({ shown: 0, completed: 0, rate: 0 });
 
   const load = useCallback(async () => {
     const data = await listTesters();
     setTesters(data.testers as Tester[]);
     setEnabled(data.enabled);
+    try {
+      const a = await getMessageStats();
+      setStats(a.stats as MessageStat[]);
+      setTotals(a.totals);
+    } catch {
+      setStats([]);
+    }
   }, []);
 
   useEffect(() => {
