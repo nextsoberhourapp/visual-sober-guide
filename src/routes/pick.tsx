@@ -102,6 +102,8 @@ function Pick() {
   const [ready, setReady] = useState(false);
   const [i, setI] = useState(0);
   const [batch, setBatch] = useState(0);
+  const [seen, setSeen] = useState<Set<string>>(new Set());
+  const [surprised, setSurprised] = useState(false);
 
   useEffect(() => {
     setProfile(loadProfile());
