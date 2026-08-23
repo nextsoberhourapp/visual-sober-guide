@@ -218,7 +218,10 @@ function Hour() {
       <div className="px-5 pt-6">
         <Link
           to="/win"
-          search={{ m }}
+          search={{ m, s: sessionId }}
+          onClick={() => {
+            finished.current = true;
+          }}
           className="flex items-center justify-between rounded-2xl bg-surface p-4 text-sm font-semibold"
         >
           I made it — celebrate this hour
