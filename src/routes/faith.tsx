@@ -46,7 +46,9 @@ function Faith() {
 
       <div className="mt-5">
         <SpiritualFlow
-          onContinue={(mins) => navigate({ to: "/hour", search: { m: mins } })}
+          onContinue={(mins) =>
+            navigate({ to: "/hour", search: { m: mins, a: "Spiritual practice" } })
+          }
         />
       </div>
     </Screen>

@@ -396,7 +396,10 @@ function GamePlan() {
                           icon={Check}
                           onClick={() => {
                             markLiked(p.id);
-                            navigate({ to: "/hour", search: { m: minutes } });
+                            navigate({
+                              to: "/hour",
+                              search: { m: minutes, a: p.title },
+                            });
                           }}
                         >
                           DO THIS ONE

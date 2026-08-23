@@ -1,6 +1,8 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Mic, MessageCircle, Compass, Sparkles } from "lucide-react";
+import { z } from "zod";
+import { messageFor } from "@/lib/timer-messages";
 import companion from "@/assets/companion.jpg";
 import stay from "@/assets/stay.jpg";
 import mocktails from "@/assets/mocktails.jpg";
@@ -18,11 +20,13 @@ import { VoiceBar } from "@/components/VoiceBar";
 import { timeOptions } from "@/lib/profile";
 
 export const Route = createFileRoute("/hour")({
-  validateSearch: (search: Record<string, unknown>) => ({
-    m: (timeOptions as readonly number[]).includes(Number(search["m"]))
-      ? Number(search["m"])
-      : 60,
-  }),
+  validateSearch: (search: Record<string, unknown>) =>
+    z
+      .object({
+        m: z.number().optional().default(60),
+        a: z.string().optional(),
+      })
+      .parse(search),
   head: () => ({
     meta: [
       { title: "Your Sober Hour — Stay Steady Right Now" },
@@ -39,7 +43,8 @@ export const Route = createFileRoute("/hour")({
 });
 
 function Hour() {
-  const { m } = Route.useSearch();
+  const { m, a } = Route.useSearch();
+  const message = useMemo(() => messageFor(a), [a]);
   const navigate = useNavigate();
   // Elapsed time is kept when the user changes the length, so progress is never lost.
   const [elapsed, setElapsed] = useState(0);
@@ -88,7 +93,7 @@ function Hour() {
       </section>
 
       <div className="pt-4">
-        <VoiceBar text="You're in it now. Stay with the next small move. This time passes with you sober." />
+        <VoiceBar text={message} />
       </div>
 
       <div className="mt-4 px-5">
@@ -110,7 +115,11 @@ function Hour() {
               key={t}
               type="button"
               onClick={() =>
-                navigate({ to: "/hour", search: { m: t }, replace: true })
+                navigate({
+                  to: "/hour",
+                  search: { m: t, a },
+                  replace: true,
+                })
               }
               className={
                 t === m

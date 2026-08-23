@@ -415,7 +415,10 @@ function Animals() {
               icon={Check}
               onClick={() => {
                 markLiked(current.id);
-                navigate({ to: "/hour", search: { m: profile.minutes } });
+                navigate({
+                  to: "/hour",
+                  search: { m: profile.minutes, a: current.title },
+                });
               }}
             >
               TRY THIS

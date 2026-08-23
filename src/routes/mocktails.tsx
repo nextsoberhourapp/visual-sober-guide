@@ -90,7 +90,10 @@ function Mocktails() {
   };
 
   const tryThis = () =>
-    navigate({ to: "/hour", search: { m: loadProfile().minutes } });
+    navigate({
+      to: "/hour",
+      search: { m: loadProfile().minutes, a: current?.name },
+    });
 
   return (
     <Screen>
