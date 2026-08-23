@@ -15,11 +15,13 @@ import { playCelebrationChime } from "@/lib/chime";
 export const Route = createFileRoute("/win")({
   validateSearch: (search: Record<string, unknown>) => {
     const t = String(search["t"] ?? "").slice(0, 80);
+    const s = String(search["s"] ?? "").slice(0, 40);
     return {
       m: (timeOptions as readonly number[]).includes(Number(search["m"]))
         ? Number(search["m"])
         : 15,
       ...(t ? { t } : {}),
+      ...(s ? { s } : {}),
     };
   },
   head: () => ({

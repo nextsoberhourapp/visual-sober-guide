@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Mic, MessageCircle, Compass, Sparkles } from "lucide-react";
 import { z } from "zod";
 import { messageFor } from "@/lib/timer-messages";
+import { logMessageOutcome, logMessageShown } from "@/lib/analytics.functions";
 import companion from "@/assets/companion.jpg";
 import stay from "@/assets/stay.jpg";
 import mocktails from "@/assets/mocktails.jpg";
