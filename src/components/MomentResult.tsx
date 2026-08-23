@@ -193,6 +193,20 @@ export default function MomentResult({
             </div>
           </section>
 
+          <AltPicks
+            items={alts.map((a) => ({
+              id: a.card.id,
+              title: a.card.title,
+              image: a.card.image,
+            }))}
+            onPick={(id) => {
+              const n = alts.find((a) => a.card.id === id)?.index;
+              if (n === undefined) return;
+              setSurprised(false);
+              setI(n);
+            }}
+          />
+
           {current.firstStep && (
             <p className="mx-5 mt-3 rounded-2xl bg-surface p-4 text-sm">
               <span className="text-xs font-semibold tracking-wide text-primary">
