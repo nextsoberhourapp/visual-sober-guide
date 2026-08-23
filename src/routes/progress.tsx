@@ -129,7 +129,7 @@ function Progress() {
         <LinkButton to="/flex" tone="warm" icon={Flame}>
           Sober flex
         </LinkButton>
-        <LinkButton to="/hour" tone="quiet" icon={Clock}>
+        <LinkButton to="/hour" search={{ m: 60, a: "Quiet hour" }} tone="quiet" icon={Clock}>
           Start another hour
         </LinkButton>
       </div>

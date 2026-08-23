@@ -70,7 +70,7 @@ function GameDay() {
         <LinkButton to="/game-plan" icon={Trophy}>
           Build my game plan
         </LinkButton>
-        <LinkButton to="/hour" tone="warm" icon={Timer}>
+        <LinkButton to="/hour" search={{ m: 60, a: "Game day" }} tone="warm" icon={Timer}>
           Get through this quarter
         </LinkButton>
         <LinkButton to="/support" tone="quiet" icon={Users}>
