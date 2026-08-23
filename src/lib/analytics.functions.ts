@@ -134,8 +134,9 @@ export const getMessageStats = createServerFn({ method: "GET" }).handler(async (
       } satisfies MessageStat);
     stat.shown += 1;
     if (r.completed) stat.completed += 1;
-    if (r.next_action && r.next_action in stat) {
-      (stat as unknown as Record<string, number>)[r.next_action] += 1;
+    const act = r.next_action as NextAction | null;
+    if (act && actions.includes(act)) {
+      stat[act] = (stat[act] ?? 0) + 1;
     }
     map.set(key, stat);
   }
