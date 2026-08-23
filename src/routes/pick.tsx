@@ -369,6 +369,10 @@ function Pick() {
             <ActionButton tone="warm" icon={Shuffle} onClick={somethingDifferent}>
               SOMETHING DIFFERENT
             </ActionButton>
+            <ActionButton tone="quiet" icon={Sparkles} onClick={surpriseMe}>
+              SURPRISE ME
+            </ActionButton>
+
 
             <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 pt-1 text-xs font-medium text-muted-foreground">
               <button
