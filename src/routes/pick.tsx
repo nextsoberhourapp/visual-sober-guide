@@ -260,6 +260,12 @@ function Pick() {
                 <span className="pointer-events-none absolute inset-y-0 left-0 w-1/3 animate-shimmer-sweep bg-gradient-to-r from-transparent via-foreground/10 to-transparent" />
               </>
             )}
+            {surprised && !ai.isFetching && (
+              <span className="absolute top-3 right-3 flex animate-pop-in items-center gap-1.5 rounded-full bg-background/60 px-3 py-1.5 text-[11px] font-semibold backdrop-blur-sm">
+                <Sparkles className="size-3.5 text-accent" />
+                Didn't see that coming
+              </span>
+            )}
             {current && isBreathingCueCard(current) && (
               <div className="absolute top-3 left-3 z-10 flex items-center gap-1.5 rounded-full bg-background/60 px-3 py-1.5 backdrop-blur-sm">
                 <span className="relative flex size-5 items-center justify-center">
