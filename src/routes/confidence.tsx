@@ -83,7 +83,7 @@ function Confidence() {
       />
 
       <div className="px-5 pt-6">
-        <LinkButton to="/hour" icon={Heart}>
+        <LinkButton to="/hour" search={{ m: 60, a: "Stay steady" }} icon={Heart}>
           Start my hour
         </LinkButton>
       </div>

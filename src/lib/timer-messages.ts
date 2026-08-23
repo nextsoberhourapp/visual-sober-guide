@@ -44,7 +44,8 @@ function tagsForActivity(activity?: string): string[] {
     t.includes("kayak") ||
     t.includes("paddle") ||
     t.includes("ride") ||
-    t.includes("swim")
+    t.includes("swim") ||
+    t.includes("flex")
   ) {
     out.push("move", "active");
   }
@@ -66,7 +67,9 @@ function tagsForActivity(activity?: string): string[] {
     t.includes("scripture") ||
     t.includes("verse") ||
     t.includes("reflect") ||
-    t.includes("breath")
+    t.includes("breath") ||
+    t.includes("steady") ||
+    t.includes("leave")
   ) {
     out.push("calm", "breathe", "craving");
   }

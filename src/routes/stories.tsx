@@ -208,7 +208,9 @@ function Stories() {
             Add a story
           </button>
         ) : null}
-        <LinkButton to="/hour">Start my own hour</LinkButton>
+        <LinkButton to="/hour" search={{ m: 60, a: "My own hour" }}>
+          Start my own hour
+        </LinkButton>
       </div>
     </Screen>
   );

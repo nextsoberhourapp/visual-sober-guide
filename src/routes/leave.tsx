@@ -105,7 +105,7 @@ function LeavePage() {
 
       <div className="grid grid-cols-3 gap-3 px-5 pt-6">
         <IconTile to="/support" icon={PhoneCall} label="Contacts" />
-        <IconTile to="/hour" search={{ m: 15 }} icon={Car} label="Start hour" tone="warm" />
+        <IconTile to="/hour" search={{ m: 15, a: "Leave the situation" }} icon={Car} label="Start hour" tone="warm" />
         <IconTile to="/blueprint" icon={MapPin} label="Exit plan" tone="plain" />
       </div>
     </Screen>

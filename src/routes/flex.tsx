@@ -77,7 +77,7 @@ function Flex() {
           <LinkButton to="/progress" tone="quiet" icon={Trophy}>
             See all my proof
           </LinkButton>
-          <LinkButton to="/hour" tone="quiet" icon={Clock}>
+          <LinkButton to="/hour" search={{ m: 60, a: "Sober flex" }} tone="quiet" icon={Clock}>
             Start another hour
           </LinkButton>
         </div>
