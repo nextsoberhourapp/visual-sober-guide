@@ -174,13 +174,23 @@ function Win() {
       </div>
 
       <div className="mt-4 grid gap-2.5 px-5">
-        <LinkButton to="/pick" search={{ k: undefined }} icon={Compass}>
+        <LinkButton
+          to="/pick"
+          search={{ k: undefined }}
+          icon={Compass}
+          onClick={() => noteAction("keep_going")}
+        >
           KEEP GOING
         </LinkButton>
-        <LinkButton to="/moment" tone="warm" icon={Shuffle}>
+        <LinkButton
+          to="/moment"
+          tone="warm"
+          icon={Shuffle}
+          onClick={() => noteAction("something_different")}
+        >
           SOMETHING DIFFERENT
         </LinkButton>
-        <LinkButton to="/" tone="quiet" icon={Home}>
+        <LinkButton to="/" tone="quiet" icon={Home} onClick={() => noteAction("done")}>
           I'M GOOD FOR NOW
         </LinkButton>
       </div>
