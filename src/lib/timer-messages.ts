@@ -67,8 +67,10 @@ function tagsForActivity(activity?: string): string[] {
     t.includes("verse") ||
     t.includes("reflect") ||
     t.includes("breath")
-
+  ) {
+    out.push("calm", "breathe", "craving");
   }
+
 
   if (
     t.includes("friend") ||
