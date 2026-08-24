@@ -1,24 +1,63 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Heart, Sparkles, MessageSquare, Users } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { useQuery } from "@tanstack/react-query";
+import { useEffect, useMemo, useState } from "react";
+import {
+  Heart,
+  Sparkles,
+  MessageSquare,
+  Users,
+  MessageCircle,
+  UserPlus,
+  Flame,
+  Wind,
+  Meh,
+  LogOut,
+  MapPin,
+  RefreshCw,
+  Loader2,
+  Play,
+  Music,
+  Smile,
+  Eye,
+  Brain,
+  HeartHandshake,
+  ThumbsDown,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import dating from "@/assets/dating.jpg";
 import mocktails from "@/assets/mocktails.jpg";
 import myself from "@/assets/myself.jpg";
 import support from "@/assets/support.jpg";
-import activities from "@/assets/activities.jpg";
 import exitlineImg from "@/assets/exitline.jpg";
 import rooftopImg from "@/assets/rooftop.jpg";
 import coffeeImg from "@/assets/coffee.jpg";
 import outsideImg from "@/assets/outside.jpg";
 import {
+  ActionButton,
   ImageRow,
   LinkButton,
+  LoadingMessage,
   MoreOptions,
   PhotoCard,
   Screen,
   SectionTitle,
+  SpeakButton,
   TopBar,
+  WhyChip,
 } from "@/components/visual";
 import { VoiceBar } from "@/components/VoiceBar";
+import {
+  defaultProfile,
+  loadProfile,
+  whyTags,
+  type Profile,
+} from "@/lib/profile";
+import {
+  confidenceQuickHelp,
+  generateConfidenceChallenge,
+} from "@/lib/confidence.functions";
+import { findNearby } from "@/lib/nearby.functions";
 
 export const Route = createFileRoute("/confidence")({
   head: () => ({
@@ -27,16 +66,170 @@ export const Route = createFileRoute("/confidence")({
       {
         name: "description",
         content:
-          "Picture-first support for dates, intimacy and social confidence without a drink in your hand.",
+          "Turn borrowed confidence into the real thing: small sober challenges for talking, flirting, dancing and being present.",
       },
       { property: "og:title", content: "Dating & Confidence" },
-      { property: "og:description", content: "Show up as you. No drink needed." },
+      {
+        property: "og:description",
+        content: "Borrowed confidence to real confidence. Show up as you.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Confidence,
 });
 
+type Goal = { v: string; l: string; icon: LucideIcon };
+
+const goals: Goal[] = [
+  { v: "Talk to people", l: "Talk to people", icon: MessageCircle },
+  { v: "Flirt", l: "Flirt", icon: Flame },
+  { v: "Dance", l: "Dance", icon: Music },
+  { v: "Stop overthinking", l: "Stop overthinking", icon: Brain },
+  { v: "Feel attractive", l: "Feel attractive", icon: Sparkles },
+  { v: "Feel sexually confident", l: "Feel confident in bed", icon: HeartHandshake },
+  { v: "Join conversations", l: "Join conversations", icon: UserPlus },
+  { v: "Handle rejection", l: "Handle rejection", icon: ThumbsDown },
+  { v: "Feel less awkward", l: "Feel less awkward", icon: Meh },
+  { v: "Be more outgoing", l: "Be more outgoing", icon: Smile },
+];
+
+type HelpKind = "say" | "join" | "flirt" | "awkward" | "calm";
+
+const helps: { v: HelpKind; l: string; icon: LucideIcon }[] = [
+  { v: "say", l: "What do I say?", icon: MessageCircle },
+  { v: "join", l: "Help me join in", icon: UserPlus },
+  { v: "flirt", l: "Help me flirt", icon: Flame },
+  { v: "awkward", l: "I feel awkward", icon: Meh },
+  { v: "calm", l: "Help me calm down", icon: Wind },
+];
+
+const intimacy: { v: string; l: string; icon: LucideIcon }[] = [
+  { v: "Show attraction out loud", l: "Say I'm into you", icon: Heart },
+  { v: "Say what I want and don't want", l: "Wants & boundaries", icon: MessageSquare },
+  { v: "Slow down and stay present sober", l: "Slow it down", icon: Eye },
+];
+
+/** Sober-friendly social experiences, ordered by how much exposure they ask for. */
+const socialQueries = {
+  easy: ["museum", "art class", "trivia night", "bookstore event", "cooking class"],
+  bold: ["comedy club", "live jazz club", "dance class", "open mic night", "bowling alley"],
+  active: ["skating rink", "hiking group meetup", "climbing gym", "recreational sports league"],
+};
+
+function socialQueryFor(p: Profile, n: number) {
+  const pool =
+    p.social === "people"
+      ? [...socialQueries.bold, ...socialQueries.easy]
+      : [...socialQueries.easy, ...socialQueries.bold];
+  const list = p.energy === "high" || p.body === "athletic" ? [...pool, ...socialQueries.active] : pool;
+  return list[n % list.length]!;
+}
+
+const errorLine: Record<string, string> = {
+  busy: "A lot of people are asking right now. Try again in a moment.",
+  credits: "That's on pause right now — the ideas below still work.",
+  unavailable: "Couldn't reach that right now. The ideas below still work.",
+};
+
 function Confidence() {
+  const [profile, setProfile] = useState<Profile>(defaultProfile);
+  const [goal, setGoal] = useState<string | null>(null);
+  const [intimacyFocus, setIntimacyFocus] = useState<string | null>(null);
+  const [round, setRound] = useState(0);
+  const [help, setHelp] = useState<HelpKind | null>(null);
+  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [denied, setDenied] = useState(false);
+  const [seed, setSeed] = useState(0);
+
+  useEffect(() => {
+    setProfile(loadProfile());
+  }, []);
+
+  const profileInput = useMemo(
+    () => ({
+      energy: profile.energy,
+      body: profile.body,
+      social: profile.social,
+      minutes: profile.minutes,
+      triggers: profile.triggers.slice(0, 8),
+      interests: profile.interests.slice(0, 12),
+    }),
+    [profile],
+  );
+
+  const askChallenge = useServerFn(generateConfidenceChallenge);
+  const askHelp = useServerFn(confidenceQuickHelp);
+  const askNearby = useServerFn(findNearby);
+
+  const challenge = useQuery({
+    enabled: !!goal,
+    queryKey: ["confidence-challenge", goal, intimacyFocus, round, profileInput],
+    staleTime: 30 * 60 * 1000,
+    retry: false,
+    queryFn: ({ signal }) =>
+      askChallenge({
+        data: {
+          goal: goal!,
+          intimacy: intimacyFocus,
+          seen: [],
+          profile: profileInput,
+        },
+        signal,
+      }),
+  });
+
+  const quick = useQuery({
+    enabled: !!help,
+    queryKey: ["confidence-help", help, profileInput],
+    staleTime: 30 * 60 * 1000,
+    retry: false,
+    queryFn: ({ signal }) =>
+      askHelp({ data: { kind: help!, profile: profileInput }, signal }),
+  });
+
+  const query = useMemo(() => socialQueryFor(profile, seed), [profile, seed]);
+
+  const nearby = useQuery({
+    enabled: !!coords,
+    queryKey: [
+      "confidence-nearby",
+      coords ? coords.lat.toFixed(2) : "",
+      coords ? coords.lng.toFixed(2) : "",
+      query,
+    ],
+    staleTime: 10 * 60 * 1000,
+    retry: false,
+    queryFn: ({ signal }) =>
+      askNearby({
+        data: { lat: coords!.lat, lng: coords!.lng, query, radiusMeters: 16000 },
+        signal,
+      }),
+  });
+
+  const requestLocation = () => {
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      setDenied(true);
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (p) => setCoords({ lat: p.coords.latitude, lng: p.coords.longitude }),
+      () => setDenied(true),
+      { timeout: 10000 },
+    );
+  };
+
+  const c = challenge.data?.challenge ?? null;
+  const places = (nearby.data?.places ?? []).slice(0, 3);
+
+  const pickGoal = (v: string) => {
+    setGoal(v);
+    setIntimacyFocus(null);
+    setRound(0);
+    setHelp(null);
+  };
+
   return (
     <Screen>
       <TopBar title="Dating & confidence" />
@@ -45,20 +238,144 @@ function Confidence() {
         <img
           src={dating}
           alt="Two adults on a rooftop date with alcohol-free drinks"
-          loading="lazy" decoding="async"
+          loading="lazy"
+          decoding="async"
           width={1024}
           height={768}
           className="h-56 w-full object-cover"
         />
         <div className="absolute inset-0 scrim" />
         <p className="absolute inset-x-0 bottom-0 p-4 text-lg font-semibold">
-          Show up as you.
+          Borrowed confidence → real confidence
         </p>
       </section>
 
       <div className="pt-4">
-        <VoiceBar text="You don't need a drink to be interesting. Order first, hold it, breathe." />
+        <VoiceBar text="You don't need a drink to be interesting. Pick the one thing drinking used to do for you." />
       </div>
+
+      <SectionTitle>Quick help</SectionTitle>
+      <div className="flex gap-2 overflow-x-auto px-5 pb-1">
+        {helps.map((h) => (
+          <button
+            key={h.v}
+            type="button"
+            onClick={() => setHelp(help === h.v ? null : h.v)}
+            className={`flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-semibold ${
+              help === h.v ? "grad-calm text-primary-foreground" : "bg-surface text-foreground"
+            }`}
+          >
+            <h.icon className="size-4" />
+            {h.l}
+          </button>
+        ))}
+        <a
+          href="/leave"
+          className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-surface px-4 py-2.5 text-xs font-semibold text-foreground"
+        >
+          <LogOut className="size-4" />
+          Help me leave
+        </a>
+      </div>
+
+      {help ? (
+        <div className="mx-5 mt-3 rounded-2xl bg-surface p-4">
+          {quick.isFetching ? (
+            <LoadingMessage />
+          ) : quick.data?.lines.length ? (
+            <>
+              <ul className="space-y-2">
+                {quick.data.lines.map((line) => (
+                  <li key={line} className="text-sm leading-snug">
+                    {line}
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-3 flex items-center gap-2">
+                <SpeakButton text={quick.data.lines.join(". ")} />
+                <button
+                  type="button"
+                  onClick={() => void quick.refetch()}
+                  className="flex min-h-11 items-center gap-1.5 rounded-full bg-surface-2 px-4 text-xs font-semibold"
+                >
+                  <RefreshCw className="size-3.5" />
+                  Another
+                </button>
+              </div>
+            </>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              {errorLine[quick.data?.error ?? "unavailable"]}
+            </p>
+          )}
+        </div>
+      ) : null}
+
+      <SectionTitle>What did drinking help you do?</SectionTitle>
+      <div className="grid grid-cols-2 gap-2 px-5">
+        {goals.map((g) => (
+          <button
+            key={g.v}
+            type="button"
+            onClick={() => pickGoal(g.v)}
+            className={`flex min-h-11 items-center gap-2 rounded-2xl px-3 py-3 text-left text-xs font-semibold ${
+              goal === g.v ? "grad-calm text-primary-foreground" : "bg-surface text-foreground"
+            }`}
+          >
+            <g.icon className="size-4 shrink-0" />
+            {g.l}
+          </button>
+        ))}
+      </div>
+
+      {goal ? (
+        <div className="mx-5 mt-4 rounded-3xl bg-surface p-4">
+          {challenge.isFetching ? (
+            <LoadingMessage />
+          ) : c ? (
+            <>
+              <p className="text-base font-semibold">{c.title}</p>
+              <WhyChip
+                tags={whyTags(profile, {
+                  minutes: c.minutes,
+                  social: goal === "Stop overthinking" ? "alone" : "people",
+                })}
+              />
+              <p className="mt-2 text-sm leading-snug">{c.opener}</p>
+              <p className="mt-2 text-sm leading-snug text-muted-foreground">{c.challenge}</p>
+              <p className="mt-2 text-xs text-muted-foreground">{c.why}</p>
+
+              <div className="mt-3">
+                <SpeakButton text={`${c.title}. ${c.opener}. ${c.challenge}`} />
+              </div>
+
+              <div className="mt-3 space-y-2">
+                <LinkButton
+                  to="/hour"
+                  search={{ m: c.minutes, a: c.title }}
+                  icon={Play}
+                >
+                  TRY THIS
+                </LinkButton>
+                <ActionButton
+                  tone="quiet"
+                  icon={RefreshCw}
+                  onClick={() => setRound((r) => r + 1)}
+                >
+                  SOMETHING DIFFERENT
+                </ActionButton>
+                <LinkButton to="/leave" tone="quiet" icon={LogOut}>
+                  HELP ME LEAVE
+                </LinkButton>
+              </div>
+            </>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              {errorLine[challenge.data?.error ?? "unavailable"]}
+            </p>
+          )}
+        </div>
+      ) : null}
 
       <SectionTitle>Pick one</SectionTitle>
       <div className="grid grid-cols-2 gap-3 px-5">
@@ -66,8 +383,33 @@ function Confidence() {
         <PhotoCard to="/leave" image={exitlineImg} title="Exit line" icon={MessageSquare} />
       </div>
 
-      <MoreOptions>
-        <div className="grid grid-cols-2 gap-3">
+      <MoreOptions label="Sober intimacy confidence">
+        <div className="space-y-2 px-1">
+          <p className="px-1 text-xs text-muted-foreground">
+            Adult, respectful, consent first. Pick what you want help with.
+          </p>
+          {intimacy.map((i) => (
+            <button
+              key={i.v}
+              type="button"
+              onClick={() => {
+                setGoal(i.v);
+                setIntimacyFocus(i.v);
+                setRound(0);
+                setHelp(null);
+              }}
+              className={`flex min-h-11 w-full items-center gap-2 rounded-2xl px-4 py-3 text-left text-sm font-semibold ${
+                intimacyFocus === i.v
+                  ? "grad-calm text-primary-foreground"
+                  : "bg-surface text-foreground"
+              }`}
+            >
+              <i.icon className="size-4 shrink-0" />
+              {i.l}
+            </button>
+          ))}
+        </div>
+        <div className="grid grid-cols-2 gap-3 pt-3">
           <PhotoCard to="/myself" image={myself} title="Calm my nerves" icon={Heart} />
           <PhotoCard to="/support" image={support} title="Text my person" icon={Users} />
         </div>
@@ -81,6 +423,60 @@ function Confidence() {
           { image: outsideImg, title: "Sunset walk", caption: "30 min" },
         ]}
       />
+
+      <div className="px-5 pt-3">
+        {!coords ? (
+          <ActionButton tone="quiet" icon={MapPin} onClick={requestLocation}>
+            {denied ? "Location off — tap to try again" : "Find real ones near me"}
+          </ActionButton>
+        ) : nearby.isFetching ? (
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Loader2 className="size-4 animate-spin" />
+            Looking for {query} near you…
+          </div>
+        ) : places.length ? (
+          <div className="space-y-2">
+            {places.map((p) => (
+              <a
+                key={p.id}
+                href={p.mapsUri ?? p.website ?? "#"}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-3 rounded-2xl bg-surface p-3"
+              >
+                {p.photo ? (
+                  <img
+                    src={p.photo}
+                    alt={p.name}
+                    loading="lazy"
+                    decoding="async"
+                    className="size-14 shrink-0 rounded-xl object-cover"
+                  />
+                ) : (
+                  <span className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-surface-2">
+                    <MapPin className="size-5" />
+                  </span>
+                )}
+                <span className="min-w-0">
+                  <span className="block truncate text-sm font-semibold">{p.name}</span>
+                  <span className="block truncate text-xs text-muted-foreground">
+                    {[p.description, p.distanceMiles ? `${p.distanceMiles} mi` : null, p.cost]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </span>
+                </span>
+              </a>
+            ))}
+            <ActionButton tone="quiet" icon={RefreshCw} onClick={() => setSeed((s) => s + 1)}>
+              Show another kind
+            </ActionButton>
+          </div>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            Nothing open nearby for {query} right now — the ideas above still work.
+          </p>
+        )}
+      </div>
 
       <div className="px-5 pt-6">
         <LinkButton to="/hour" search={{ m: 60, a: "Stay steady" }} icon={Heart}>
