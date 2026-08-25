@@ -362,7 +362,7 @@ function Profile() {
         </div>
 
         <LinkButton to="/privacy" tone="quiet" icon={ShieldCheck}>
-          What we do with your info
+          How we handle your info
         </LinkButton>
       </div>
 

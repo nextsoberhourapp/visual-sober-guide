@@ -83,7 +83,9 @@ function ctaLabels(source: string): string[] {
   while (m) {
     const inner = m[2] ?? "";
     // Skip labels built from expressions — only plain text is checked.
-    if (!inner.includes("{") && !inner.includes("<")) {
+    const looksLikeCode =
+      /[{}<>()=]/.test(inner) || inner.includes("=>");
+    if (!looksLikeCode) {
       const text = inner.replace(/\s+/g, " ").trim();
       if (text) labels.push(text);
     }
