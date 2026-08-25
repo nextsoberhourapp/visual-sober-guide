@@ -63,13 +63,14 @@ export function TopBar({ title, back = "/" }: { title: string; back?: string }) 
             router.history.back();
           }
         }}
-        className="flex size-10 items-center justify-center rounded-full bg-surface-2 text-foreground"
+        className="flex size-12 items-center justify-center rounded-full bg-surface-2 text-foreground"
       >
         <ArrowLeft className="size-5" />
       </Link>
       <AppLogo />
       <h1 className="min-w-0 truncate text-lg font-semibold">{title}</h1>
     </header>
+
   );
 }
 
