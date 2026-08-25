@@ -17,14 +17,14 @@ import {
 export const Route = createFileRoute("/progress")({
   head: () => ({
     meta: [
-      { title: "Proof of the Hour — Your Sober Progress" },
+      { title: "Proof of the Hour — Hours You Protected" },
       {
         name: "description",
         content:
-          "See every hour you got through and shareable proof of the wins you stacked.",
+          "The hours you got through, and proof you can share. No streaks, no counting forever.",
       },
       { property: "og:title", content: "Proof of the Hour" },
-      { property: "og:description", content: "Every hour counts. Here's yours." },
+      { property: "og:description", content: "Hours you protected. Here's yours." },
     ],
   }),
   component: Progress,
