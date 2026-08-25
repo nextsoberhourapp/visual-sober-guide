@@ -332,9 +332,10 @@ function Animals() {
           className="h-52 w-full object-cover"
         />
         <div className="absolute inset-0 scrim" />
-        <span className="absolute top-3 left-3 flex size-9 items-center justify-center rounded-full bg-background/55 backdrop-blur-sm">
-          <PawPrint className="size-4.5 text-primary" />
+        <span className="absolute top-3 left-3 flex size-11 items-center justify-center rounded-full bg-background/55 backdrop-blur-sm">
+          <PawPrint className="size-5 text-primary" />
         </span>
+
         <p className="absolute inset-x-0 bottom-0 p-4 text-lg font-semibold">
           Let an animal carry this hour.
         </p>
