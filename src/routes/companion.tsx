@@ -28,10 +28,11 @@ export const Route = createFileRoute("/companion")({
       {
         name: "description",
         content:
-          "Type or talk. A calm, nonjudgmental companion that knows your triggers and suggests your next sober step.",
+          "Type or talk right now. No judgment — just the next sober move for the hour you're in.",
       },
       { property: "og:title", content: "AI Sober Companion" },
-      { property: "og:description", content: "Type or talk. No judgment." },
+      { property: "og:description", content: "Talk it out right now. No judgment." },
+
     ],
   }),
   component: Companion,
