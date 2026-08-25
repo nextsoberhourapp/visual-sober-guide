@@ -3,19 +3,21 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ActionButton, Screen, TopBar } from "@/components/visual";
 
 export const Route = createFileRoute("/founding-supporter")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    thanks: search["thanks"] === "1" || search["thanks"] === 1 ? "1" : undefined,
+  }),
   head: () => ({
     meta: [
-      { title: "$10 Founding Supporter — Next Sober Hour" },
+      { title: "Founding Supporter — Next Sober Hour" },
       {
         name: "description",
         content:
-          "Become a $10 Founding Supporter and help build Next Sober Hour for the moment someone thinks, 'I want a drink right now. What do I do next?'",
+          "Become a $10 Founding Supporter and help build Next Sober Hour for the person thinking: I want a drink right now. What do I do next?",
       },
-      { property: "og:title", content: "$10 Founding Supporter — Next Sober Hour" },
+      { property: "og:title", content: "Founding Supporter — Next Sober Hour" },
       {
         property: "og:description",
-        content:
-          "One-time $10. Help fund development, safety testing, beta testing, and launch.",
+        content: "$10. One time. Help build the next sober hour.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -25,6 +27,8 @@ export const Route = createFileRoute("/founding-supporter")({
 });
 
 function FoundingSupporter() {
+  const { thanks } = Route.useSearch();
+
   return (
     <Screen>
       <TopBar title="Founding Supporter" />
@@ -35,7 +39,7 @@ function FoundingSupporter() {
         </h1>
 
         <p className="text-base leading-relaxed text-foreground">
-          Help us build support for that exact moment.
+          Help us build support for the moment someone needs it most.
         </p>
 
         <p className="text-base leading-relaxed text-foreground">
@@ -46,16 +50,20 @@ function FoundingSupporter() {
           “I want a drink right now. What do I do next?”
         </p>
 
+        <p className="text-base leading-relaxed text-foreground">
+          You can help us bring this idea to more people.
+        </p>
+
         <p className="text-lg font-semibold leading-relaxed">
-          Become a $10 Founding Supporter.
+          Become a $10 Founding Supporter
         </p>
 
         <p className="text-base leading-relaxed text-foreground">
-          Your one-time $10 helps fund:
+          Your one-time $10 contribution helps support:
         </p>
 
         <p className="text-base font-medium leading-relaxed text-foreground">
-          Development • Safety Testing • Beta Testing • Launch
+          App Development • Safety Testing • Beta Testing • Launch
         </p>
 
         <div className="rounded-2xl bg-surface p-5">
@@ -63,22 +71,38 @@ function FoundingSupporter() {
             Our first goal
           </p>
           <p className="mt-2 text-lg font-semibold leading-snug">
-            1,000 Founding Supporters = $10,000 toward launching Next Sober Hour.
+            1,000 Founding Supporters = $10,000 toward building and launching Next Sober
+            Hour.
           </p>
         </div>
+
+        <p className="text-base leading-relaxed text-foreground">
+          Every supporter helps move the app one step closer to the person who may need it
+          during one difficult hour.
+        </p>
 
         <p className="text-base leading-relaxed text-foreground">
           $10. One time. Help build the next sober hour.
         </p>
 
-        <ActionButton
-          onClick={() =>
-            (window.location.href = "https://buy.stripe.com/aFa00l9fC2Jg8xIdtH38400")
-          }
-          tone="calm"
-        >
-          BECOME A $10 FOUNDING SUPPORTER
-        </ActionButton>
+        {thanks ? (
+          <div className="rounded-2xl bg-surface p-5">
+            <p className="text-base leading-relaxed font-medium text-foreground">
+              You’re officially a Next Sober Hour Founding Supporter. Thank you for
+              helping us build the next sober hour. Don’t lose your power for one tempting
+              hour.
+            </p>
+          </div>
+        ) : (
+          <ActionButton
+            onClick={() =>
+              (window.location.href = "https://buy.stripe.com/aFa00l9fC2Jg8xIdtH38400")
+            }
+            tone="calm"
+          >
+            BECOME A $10 FOUNDING SUPPORTER
+          </ActionButton>
+        )}
 
         <p className="pt-2 text-center text-[11px] leading-relaxed text-muted-foreground">
           This is not an investment or charitable donation. Supporters receive no equity,
