@@ -31,7 +31,7 @@ import { VoiceBar } from "@/components/VoiceBar";
 export const Route = createFileRoute("/profile")({
   head: () => ({
     meta: [
-      { title: "Your Setup — Preferences & Profile" },
+      { title: "Your Setup — Tune the App to Your Night" },
       {
         name: "description",
         content:

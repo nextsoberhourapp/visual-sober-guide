@@ -48,7 +48,7 @@ export const Route = createFileRoute("/game-plan")({
       {
         name: "description",
         content:
-          "Four quick taps about where you are and who you're with, then three sober plays for the game. Pictures, not paragraphs.",
+          "Four quick taps, then three sober plays for the game you're at right now.",
       },
       { property: "og:title", content: "Game Plan" },
       {

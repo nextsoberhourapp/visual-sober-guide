@@ -19,11 +19,11 @@ import {
 export const Route = createFileRoute("/plus")({
   head: () => ({
     meta: [
-      { title: "Sober Hour Plus — Unlimited Support" },
+      { title: "Sober Hour Plus — Protect More Than One Hour" },
       {
         name: "description",
         content:
-          "Unlimited AI companion and voice support, personalized activities and saved blueprints.",
+          "Voice support any hour, picks made for you, and plans you can keep.",
       },
       { property: "og:title", content: "Sober Hour Plus" },
       { property: "og:description", content: "7 days free, cancel anytime." },
