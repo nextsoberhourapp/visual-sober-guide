@@ -350,10 +350,11 @@ function Row({
         quiet ? "bg-surface-2" : "bg-surface",
       )}
     >
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-background/60">
-        <Icon className="size-4.5 text-primary" />
+      <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-background/60">
+        <Icon className="size-5 text-primary" />
       </span>
-      <span className="text-sm font-semibold">{label}</span>
+      <span className="text-base font-semibold">{label}</span>
+
     </Link>
   );
 }
