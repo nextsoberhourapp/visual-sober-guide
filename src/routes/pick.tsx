@@ -374,28 +374,29 @@ function Pick() {
             </ActionButton>
 
 
-            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 pt-1 text-xs font-medium text-muted-foreground">
+            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 pt-1 text-sm font-medium text-muted-foreground">
               <button
                 type="button"
                 onClick={() => setShowTime((v) => !v)}
-                className="flex min-h-9 items-center gap-1.5"
+                className="flex min-h-11 items-center gap-1.5"
               >
-                <Clock className="size-3.5" />
+                <Clock className="size-4" />
                 Change time
               </button>
-              <Link to="/nearby" className="flex min-h-9 items-center gap-1.5">
-                <MapPin className="size-3.5" />
+              <Link to="/nearby" className="flex min-h-11 items-center gap-1.5">
+                <MapPin className="size-4" />
                 Real places near me
               </Link>
               <button
                 type="button"
                 onClick={goBack}
-                className="flex min-h-9 items-center gap-1.5"
+                className="flex min-h-11 items-center gap-1.5"
               >
-                <ArrowLeft className="size-3.5" />
+                <ArrowLeft className="size-4" />
                 Back
               </button>
             </div>
+
 
             {showTime && (
               <div className="flex flex-wrap justify-center gap-2">
