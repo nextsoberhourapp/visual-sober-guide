@@ -38,13 +38,14 @@ export function AppLogo({ className }: { className?: string }) {
     <img
       src={appLogo}
       alt="Next Sober Hour"
-      width={32}
-      height={32}
+      width={44}
+      height={44}
       decoding="async"
-      className={cn("size-8 shrink-0 rounded-full bg-white/95 p-0.5 object-contain", className)}
+      className={cn("size-11 shrink-0 rounded-full bg-white/95 p-0.5 object-contain", className)}
     />
   );
 }
+
 
 export function TopBar({ title, back = "/" }: { title: string; back?: string }) {
   const router = useRouter();
