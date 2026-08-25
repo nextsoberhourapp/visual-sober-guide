@@ -204,14 +204,15 @@ export function PhotoCard({
       />
       <div className={cn("absolute inset-0", scrimClass)} />
       {Icon ? (
-        <span className="absolute top-3 left-3 flex size-9 items-center justify-center rounded-full bg-background/55 backdrop-blur-sm">
-          <Icon className="size-4.5 text-primary" />
+        <span className="absolute top-3 left-3 flex size-11 items-center justify-center rounded-full bg-background/55 backdrop-blur-sm">
+          <Icon className="size-5 text-primary" />
         </span>
       ) : null}
       <div className="absolute inset-x-0 bottom-0 p-3.5">
-        <p className="text-[15px] leading-tight font-semibold">{title}</p>
-        {caption ? <p className="mt-0.5 text-xs text-muted-foreground">{caption}</p> : null}
+        <p className="text-base leading-tight font-semibold">{title}</p>
+        {caption ? <p className="mt-0.5 text-sm text-muted-foreground">{caption}</p> : null}
       </div>
+
     </Link>
   );
 }
