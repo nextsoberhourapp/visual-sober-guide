@@ -20,7 +20,7 @@ export const Route = createFileRoute("/stories")({
       {
         name: "description",
         content:
-          "Short, honest testimonies from real people who got through the same hour you're in right now.",
+          "Real people, one honest line each — from the hour you're in.",
       },
       { property: "og:title", content: "Sober Stories" },
       { property: "og:description", content: "Real people. One short line each." },
