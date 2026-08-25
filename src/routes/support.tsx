@@ -136,11 +136,12 @@ function Support() {
             ) : (
               <Link
                 to="/profile"
-                className="rounded-full bg-surface-2 px-3 py-2 text-xs font-semibold"
+                className="flex min-h-11 items-center rounded-full bg-surface-2 px-3 text-sm font-semibold"
               >
                 Add number
               </Link>
             )}
+
           </div>
         ))}
       </div>
