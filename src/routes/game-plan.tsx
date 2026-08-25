@@ -460,9 +460,10 @@ function GamePlan() {
                         className="absolute inset-0 size-full object-cover"
                       />
                       <span className="absolute inset-0 scrim" />
-                      <span className="absolute top-3 left-3 flex size-9 items-center justify-center rounded-full bg-background/55 backdrop-blur-sm">
-                        <Icon className="size-4.5 text-primary" />
+                      <span className="absolute top-3 left-3 flex size-11 items-center justify-center rounded-full bg-background/55 backdrop-blur-sm">
+                        <Icon className="size-5 text-primary" />
                       </span>
+
                       <span className="absolute inset-x-0 bottom-0 p-3 text-left text-[15px] font-semibold">
                         {o.label}
                       </span>
