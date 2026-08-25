@@ -392,12 +392,13 @@ export function SpiritualFlow({
               }}
               className={
                 on
-                  ? "flex shrink-0 items-center gap-1.5 rounded-full bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground"
-                  : "flex shrink-0 items-center gap-1.5 rounded-full bg-surface px-3.5 py-2 text-xs font-semibold text-muted-foreground"
+                  ? "flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground"
+                  : "flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-surface px-3.5 py-2 text-xs font-semibold text-muted-foreground"
               }
             >
               <Icon className="size-4" />
               {m.label}
+
 
             </button>
           );
