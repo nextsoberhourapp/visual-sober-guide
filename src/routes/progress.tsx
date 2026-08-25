@@ -126,12 +126,12 @@ function Progress() {
               navigator.clipboard?.writeText(text);
             }
           }}
-        >Share my proof</ActionButton>
+        >Share this hour</ActionButton>
         <LinkButton to="/flex" tone="warm" icon={Flame}>
-          Sober flex
+          Show my flex
         </LinkButton>
         <LinkButton to="/hour" search={{ m: 60, a: "Quiet hour" }} tone="quiet" icon={Clock}>
-          Start another hour
+          Protect one more hour
         </LinkButton>
       </div>
     </Screen>
