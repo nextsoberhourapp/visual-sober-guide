@@ -272,7 +272,7 @@ function Index() {
           className="flex items-center justify-between rounded-2xl bg-surface px-4 py-3.5"
         >
           <span className="text-sm font-medium text-muted-foreground">
-            What makes Next Sober Hour different?
+            See what makes this different
           </span>
           <span className="text-xs text-muted-foreground">Guide</span>
         </Link>
