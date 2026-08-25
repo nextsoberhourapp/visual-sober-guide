@@ -234,8 +234,9 @@ function Mocktails() {
                   className="aspect-square w-full object-cover"
                 />
                 <div className="absolute inset-0 scrim" />
-                <span className="absolute inset-x-0 bottom-0 line-clamp-2 p-2 text-[11px] font-semibold">
+                <span className="absolute inset-x-0 bottom-0 line-clamp-2 p-2 text-sm font-semibold">
                   {d.name}
+
                 </span>
               </button>
             ))}
