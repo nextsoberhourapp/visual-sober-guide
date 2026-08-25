@@ -94,7 +94,7 @@ function Support() {
             to="/profile"
             className="flex min-h-12 items-center justify-center rounded-2xl bg-surface-2 text-sm font-semibold"
           >
-            Add a trusted contact
+            Add my person
           </Link>
         ) : null}
         {contacts.map((p, i) => (
@@ -249,7 +249,7 @@ function Support() {
             window.location.href = "https://m.uber.com/looking";
           }}
         >
-          Book a safe ride
+          Get me a ride
         </ActionButton>
         <LinkButton to="/profile" tone="quiet" icon={Users}>
           Add a trusted contact

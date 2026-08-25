@@ -68,16 +68,16 @@ function GameDay() {
 
       <div className="grid gap-2.5 px-5 pt-6">
         <LinkButton to="/game-plan" icon={Trophy}>
-          Build my game plan
+          Plan this hour
         </LinkButton>
         <LinkButton to="/hour" search={{ m: 60, a: "Game day" }} tone="warm" icon={Timer}>
-          Get through this quarter
+          Start this hour
         </LinkButton>
         <LinkButton to="/support" tone="quiet" icon={Users}>
-          Line up a ride home
+          Get my ride now
         </LinkButton>
         <LinkButton to="/win" search={{ m: 60 }} tone="quiet" icon={PartyPopper}>
-          I stayed sober — celebrate
+          Celebrate this hour
         </LinkButton>
       </div>
 

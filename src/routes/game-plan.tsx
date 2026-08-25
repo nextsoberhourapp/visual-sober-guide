@@ -427,7 +427,7 @@ function GamePlan() {
                 setBatch((b) => b + 1);
               }}
             >
-              SHOW ME THREE DIFFERENT
+              THREE DIFFERENT PLAYS
             </ActionButton>
             <Link
               to="/leave"

@@ -381,11 +381,11 @@ function Pick() {
                 className="flex min-h-11 items-center gap-1.5"
               >
                 <Clock className="size-4" />
-                Change time
+                Change my time
               </button>
               <Link to="/nearby" className="flex min-h-11 items-center gap-1.5">
                 <MapPin className="size-4" />
-                Real places near me
+                Places near me now
               </Link>
               <button
                 type="button"

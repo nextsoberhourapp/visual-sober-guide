@@ -305,7 +305,7 @@ function Myself() {
               icon={Users}
               label="Find a meeting"
             />
-            <Row to="/leave" icon={DoorOpen} label="Help me get out of here" />
+            <Row to="/leave" icon={DoorOpen} label="Get me out of here" />
             <Row
               to="/win"
               search={{ m: 15 }}
