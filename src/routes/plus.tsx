@@ -23,7 +23,7 @@ export const Route = createFileRoute("/plus")({
       {
         name: "description",
         content:
-          "Unlimited AI companion and voice support, personalized activities and saved blueprints.",
+          "Voice support any hour, picks made for you, and plans you can keep.",
       },
       { property: "og:title", content: "Sober Hour Plus" },
       { property: "og:description", content: "7 days free, cancel anytime." },
