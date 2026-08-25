@@ -13,7 +13,7 @@ export function BottomNav() {
   const path = useRouterState({ select: (s) => s.location.pathname });
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 mx-auto flex w-full max-w-md justify-around border-t border-border bg-background/90 px-3 pt-2 pb-5 backdrop-blur-md">
+    <nav className="fixed inset-x-0 bottom-0 z-40 mx-auto flex w-full max-w-md justify-around border-t border-border bg-background/90 px-3 pt-3 pb-5 backdrop-blur-md">
       {items.map(({ to, icon: Icon, label }) => {
         const active = path === to;
         return (
@@ -22,15 +22,16 @@ export function BottomNav() {
             key={to}
             to={to}
             className={cn(
-              "flex flex-col items-center gap-1 rounded-xl px-4 py-1.5 text-[11px] font-medium",
+              "flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-4 py-2 text-sm font-medium",
               active ? "text-primary" : "text-muted-foreground",
             )}
           >
-            <Icon className="size-5" />
+            <Icon className="size-6" />
             {label}
           </Link>
         );
       })}
     </nav>
   );
+
 }
