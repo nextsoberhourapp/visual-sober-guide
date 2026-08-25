@@ -234,22 +234,23 @@ export function IconTile({
       preload="intent"
       to={to as never}
       search={search as never}
-      className="flex min-h-[5.25rem] flex-col items-center justify-center gap-2 rounded-2xl bg-surface p-2.5 text-center"
+      className="flex min-h-[6.5rem] flex-col items-center justify-center gap-2 rounded-2xl bg-surface p-2.5 text-center"
     >
       <span
         className={cn(
-          "flex size-11 items-center justify-center rounded-full",
+          "flex size-12 items-center justify-center rounded-full",
           tone === "calm" && "grad-calm text-primary-foreground",
           tone === "warm" && "grad-warm text-accent-foreground",
           tone === "plain" && "bg-surface-2 text-foreground",
         )}
       >
-        <Icon className="size-5" />
+        <Icon className="size-6" />
       </span>
-      <span className="text-[11px] leading-tight font-medium">{label}</span>
+      <span className="text-sm leading-tight font-medium">{label}</span>
     </Link>
   );
 }
+
 
 export function ImageRow({
   items,
