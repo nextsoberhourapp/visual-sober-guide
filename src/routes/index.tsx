@@ -132,6 +132,9 @@ function Index() {
           <h1 className="mt-1.5 text-[1.75rem] leading-[1.15] font-semibold">
             I want to drink right now.
           </h1>
+          <p className="mt-1.5 text-sm text-muted-foreground">
+            Forget forever. Just protect the next hour.
+          </p>
           <div className="mt-4 flex gap-2">
             {minutes.map((m) => (
               <Link
@@ -269,7 +272,7 @@ function Index() {
           className="flex items-center justify-between rounded-2xl bg-surface px-4 py-3.5"
         >
           <span className="text-sm font-medium text-muted-foreground">
-            What makes Next Sober Hour different?
+            See what makes this different
           </span>
           <span className="text-xs text-muted-foreground">Guide</span>
         </Link>

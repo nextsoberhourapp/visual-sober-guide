@@ -39,14 +39,14 @@ const times = [5, 15, 30, 60] as const;
 export const Route = createFileRoute("/activities")({
   head: () => ({
     meta: [
-      { title: "Do This Instead — Sober Activity Ideas" },
+      { title: "Do This Instead — What Sounds Good Right Now?" },
       {
         name: "description",
         content:
-          "Pick how long you have, then pick what sounds good. Picture-first sober activity ideas for the next hour.",
+          "Pick how long you have, then pick what sounds good. Picture-first ideas for the next hour.",
       },
       { property: "og:title", content: "Do This Instead" },
-      { property: "og:description", content: "Pick a picture, fill the hour." },
+      { property: "og:description", content: "One hour. One choice. Something different." },
     ],
   }),
   component: Activities,
@@ -79,7 +79,7 @@ function Activities() {
         />
         <div className="absolute inset-0 scrim" />
         <p className="absolute inset-x-0 bottom-0 p-4 text-lg font-semibold">
-          Fill the hour.
+          What sounds good right now?
         </p>
       </section>
 

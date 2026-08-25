@@ -27,16 +27,16 @@ export const Route = createFileRoute("/win")({
   },
   head: () => ({
     meta: [
-      { title: "You Did It — Another Hour Stayed Sober" },
+      { title: "You Did It — One Hour, One Choice" },
       {
         name: "description",
         content:
-          "A quick celebration for the moment you just got through sober, plus your running proof of protected hours.",
+          "A quick celebration for the hour you just protected, plus proof of the hours you've won.",
       },
       { property: "og:title", content: "You did it" },
       {
         property: "og:description",
-        content: "You just protected this hour. Here's your proof.",
+        content: "One hour. One choice. You protected it.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

@@ -61,14 +61,14 @@ export const Route = createFileRoute("/pick")({
   },
   head: () => ({
     meta: [
-      { title: "Picked For You — Your Next Sober Step" },
+      { title: "Picked For You — Your Next Sober Adventure" },
       {
         name: "description",
         content:
-          "One personalized suggestion at a time, based on your mood, energy, time and what you already like.",
+          "Your next sober adventure starts here — one idea at a time, picked for your mood, energy and time.",
       },
       { property: "og:title", content: "Picked For You" },
-      { property: "og:description", content: "Try this, or get something completely different." },
+      { property: "og:description", content: "Not feeling that? Let's find something different." },
     ],
   }),
   component: Pick,

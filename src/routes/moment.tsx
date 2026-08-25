@@ -52,16 +52,16 @@ export const Route = createFileRoute("/moment")({
   }),
   head: () => ({
     meta: [
-      { title: "This Moment — Start Your Sober Adventure" },
+      { title: "This Moment — What Do You Want To Do Next?" },
       {
         name: "description",
         content:
-          "Answer a few quick taps about right now and get a real-time sober adventure built for the moment you're in.",
+          "A few quick taps about right now, then give this moment somewhere better to go.",
       },
       { property: "og:title", content: "This Moment" },
       {
         property: "og:description",
-        content: "Tap what's true right now. Get an adventure, not a lecture.",
+        content: "Give this moment somewhere better to go.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -259,6 +259,9 @@ function Moment() {
               <h1 className="text-2xl leading-tight font-semibold">
                 How much time do you need?
               </h1>
+              <p className="mt-1.5 text-sm text-muted-foreground">
+                Don't lose your power for one tempting hour.
+              </p>
               <div className="mt-5 grid grid-cols-3 gap-3">
                 {timeOptions.map((t) => (
                   <button

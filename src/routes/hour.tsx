@@ -30,14 +30,14 @@ export const Route = createFileRoute("/hour")({
       .parse(search),
   head: () => ({
     meta: [
-      { title: "Your Sober Hour — Stay Steady Right Now" },
+      { title: "Your Sober Hour — See Where This Hour Takes You" },
       {
         name: "description",
         content:
-          "A guided countdown with breathing, voice support and an AI sober companion for the next 15 to 60 minutes.",
+          "A guided countdown with breathing, voice support and an AI companion for the next 5 to 60 minutes.",
       },
       { property: "og:title", content: "Your Sober Hour" },
-      { property: "og:description", content: "Breathe, talk, ride it out." },
+      { property: "og:description", content: "See where this sober hour takes you." },
     ],
   }),
   component: Hour,
@@ -112,7 +112,7 @@ function Hour() {
             {mm}:{ss}
           </p>
           <p className="relative mt-1 text-xs text-muted-foreground">
-            Adventure in progress
+            See where this hour takes you
           </p>
         </div>
       </section>

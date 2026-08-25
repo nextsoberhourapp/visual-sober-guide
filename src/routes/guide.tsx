@@ -12,12 +12,12 @@ export const Route = createFileRoute("/guide")({
       {
         name: "description",
         content:
-          "Ask how to use Next Sober Hour: find features, set up your profile, voice settings, trusted contacts and safe ride.",
+          "Forget forever. Just protect the next hour — ask how anything in the app works.",
       },
       { property: "og:title", content: "Next Sober Hour Guide" },
       {
         property: "og:description",
-        content: "Ask how anything in the app works.",
+        content: "Forget forever. Just protect the next hour.",
       },
     ],
   }),
@@ -32,7 +32,7 @@ function Guide() {
     {
       role: "assistant",
       content:
-        "I explain how this app works. Ask me where to find anything or how to set it up.",
+        "Forget forever. Just protect the next hour. Ask me where to find anything in the app.",
     },
   ]);
   const [text, setText] = useState("");
