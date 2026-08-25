@@ -337,6 +337,18 @@ function Profile() {
         ))}
       </div>
 
+      <div className="px-5 pt-6">
+        <LinkButton to="/plus" tone="warm" icon={Crown}>
+          Go Plus
+        </LinkButton>
+      </div>
+
+      <div className="px-5 pt-3">
+        <LinkButton to="/founding-supporter" tone="calm" icon={Users}>
+          Support Next Sober Hour
+        </LinkButton>
+      </div>
+
       <SectionTitle>Your privacy</SectionTitle>
 
       <div className="px-5 pb-2.5">
@@ -356,7 +368,11 @@ function Profile() {
         <LinkButton to="/privacy" tone="quiet" icon={ShieldCheck}>
           What we do with your info
         </LinkButton>
+      </div>
 
+      <MedicalDisclaimer className="px-5 pt-6" />
+
+      <div className="grid gap-2.5 px-5 pt-2.5">
         <button
           type="button"
           onClick={() => {
@@ -376,25 +392,12 @@ function Profile() {
         </button>
       </div>
 
-      <div className="px-5 pt-6">
-        <LinkButton to="/plus" tone="warm" icon={Crown}>
-          Go Plus
-        </LinkButton>
-      </div>
-
-      <div className="px-5 pt-3">
-        <LinkButton to="/founding-supporter" tone="calm" icon={Users}>
-          Support Next Sober Hour
-        </LinkButton>
-      </div>
-
-      <MedicalDisclaimer className="px-5 pt-6" />
-
       <div className="flex items-center justify-center gap-2 px-5 pt-4 text-xs text-muted-foreground">
         <Link to="/privacy">Privacy</Link>
         <span aria-hidden>·</span>
         <Link to="/terms">Terms</Link>
       </div>
+
 
     </Screen>
   );
