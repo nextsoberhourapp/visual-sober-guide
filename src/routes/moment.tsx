@@ -52,16 +52,16 @@ export const Route = createFileRoute("/moment")({
   }),
   head: () => ({
     meta: [
-      { title: "This Moment — Start Your Sober Adventure" },
+      { title: "This Moment — What Do You Want To Do Next?" },
       {
         name: "description",
         content:
-          "Answer a few quick taps about right now and get a real-time sober adventure built for the moment you're in.",
+          "A few quick taps about right now, then give this moment somewhere better to go.",
       },
       { property: "og:title", content: "This Moment" },
       {
         property: "og:description",
-        content: "Tap what's true right now. Get an adventure, not a lecture.",
+        content: "Give this moment somewhere better to go.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
