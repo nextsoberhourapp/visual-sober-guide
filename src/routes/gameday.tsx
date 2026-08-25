@@ -21,7 +21,7 @@ export const Route = createFileRoute("/gameday")({
       {
         name: "description",
         content:
-          "Visual game-day plan: what to order, where to stand, who to text and how to get home.",
+          "What to hold, where to stand, how to get home. One hour at a time.",
       },
       { property: "og:title", content: "Game Day, Sober" },
       { property: "og:description", content: "A plan for tailgates, bars and stadiums." },

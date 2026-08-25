@@ -21,7 +21,7 @@ export const Route = createFileRoute("/progress")({
       {
         name: "description",
         content:
-          "The hours you got through, and proof you can share. No streaks, no counting forever.",
+          "Every hour you protected, and a card you can share. One hour at a time.",
       },
       { property: "og:title", content: "Proof of the Hour" },
       { property: "og:description", content: "Hours you protected. Here's yours." },

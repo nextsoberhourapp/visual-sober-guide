@@ -33,7 +33,7 @@ export const Route = createFileRoute("/support")({
       {
         name: "description",
         content:
-          "Call, text or share your location with a trusted contact, or book a safe ride in one tap.",
+          "One tap to your person, your ride, or a meeting. Right now.",
       },
       { property: "og:title", content: "Support" },
       { property: "og:description", content: "Help is one tap away." },
