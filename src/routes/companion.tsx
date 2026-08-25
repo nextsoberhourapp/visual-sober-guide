@@ -104,12 +104,13 @@ function Companion() {
         />
         <div className="absolute inset-0 scrim" />
         <p className="absolute inset-x-0 bottom-0 p-4 text-lg font-semibold">
-          Type or talk. No judgment.
+          Talk it out right now. No judgment.
         </p>
+
       </section>
 
       <div className="pt-4">
-        <VoiceBar text="I'm here with you. Tell me what's going on right now." />
+        <VoiceBar text="I'm here. Tell me what's going on right now." />
       </div>
 
       <div className="mt-4 grid gap-2.5 px-5">
@@ -165,7 +166,7 @@ function Companion() {
         <input
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="Say anything"
+          placeholder="What's going on right now?"
           className="flex-1 rounded-full bg-surface px-4 py-3 text-sm outline-none"
         />
         <button
