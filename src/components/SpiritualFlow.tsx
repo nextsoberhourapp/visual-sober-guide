@@ -414,9 +414,10 @@ export function SpiritualFlow({
             onClick={() => chooseReading(r.v)}
             className={
               readingStyle === r.v
-                ? "shrink-0 rounded-full bg-primary px-3.5 py-2 text-[11px] font-semibold text-primary-foreground"
-                : "shrink-0 rounded-full bg-surface-2 px-3.5 py-2 text-[11px] font-semibold text-muted-foreground"
+                ? "min-h-11 shrink-0 rounded-full bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground"
+                : "min-h-11 shrink-0 rounded-full bg-surface-2 px-3.5 py-2 text-xs font-semibold text-muted-foreground"
             }
+
           >
             {r.l}
           </button>
