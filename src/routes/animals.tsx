@@ -590,22 +590,22 @@ function Animals() {
                     }
                     target="_blank"
                     rel="noreferrer"
-                    className="flex flex-col items-center gap-1 rounded-2xl bg-surface-2 py-3 text-[11px] font-semibold"
+                    className="flex min-h-11 flex-col items-center justify-center gap-1 rounded-2xl bg-surface-2 py-3 text-xs font-semibold"
                   >
-                    <Navigation className="size-4 text-primary" />
+                    <Navigation className="size-5 text-primary" />
                     DIRECTIONS
                   </a>
                   {p.phone ? (
                     <a
                       href={`tel:${p.phone.replace(/[^\d+]/g, "")}`}
-                      className="flex flex-col items-center gap-1 rounded-2xl bg-surface-2 py-3 text-[11px] font-semibold"
+                      className="flex min-h-11 flex-col items-center justify-center gap-1 rounded-2xl bg-surface-2 py-3 text-xs font-semibold"
                     >
-                      <Phone className="size-4 text-accent" />
+                      <Phone className="size-5 text-accent" />
                       CALL
                     </a>
                   ) : (
-                    <span className="flex flex-col items-center gap-1 rounded-2xl bg-surface-2 py-3 text-[11px] font-semibold text-muted-foreground">
-                      <Phone className="size-4" />
+                    <span className="flex min-h-11 flex-col items-center justify-center gap-1 rounded-2xl bg-surface-2 py-3 text-xs font-semibold text-muted-foreground">
+                      <Phone className="size-5" />
                       NO PHONE
                     </span>
                   )}
@@ -613,11 +613,12 @@ function Animals() {
                     href={p.website ?? p.mapsUri ?? "#"}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex flex-col items-center gap-1 rounded-2xl bg-surface-2 py-3 text-[11px] font-semibold"
+                    className="flex min-h-11 flex-col items-center justify-center gap-1 rounded-2xl bg-surface-2 py-3 text-xs font-semibold"
                   >
-                    <Info className="size-4 text-primary" />
+                    <Info className="size-5 text-primary" />
                     MORE INFO
                   </a>
+
                 </div>
               </div>
             </article>
