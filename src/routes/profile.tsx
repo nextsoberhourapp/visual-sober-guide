@@ -268,9 +268,10 @@ function Profile() {
                   }}
                   className={
                     confirmId === c.id
-                      ? "shrink-0 rounded-full bg-surface-2 px-2 py-1 text-[10px] font-semibold text-destructive uppercase"
-                      : "flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-2 text-muted-foreground"
+                      ? "shrink-0 rounded-full bg-surface-2 px-3 py-2 text-xs font-semibold text-destructive uppercase"
+                      : "flex size-11 shrink-0 items-center justify-center rounded-full bg-surface-2 text-muted-foreground"
                   }
+
                 >
                   {confirmId === c.id ? "Sure?" : <Trash2 className="size-3.5" />}
                 </button>
