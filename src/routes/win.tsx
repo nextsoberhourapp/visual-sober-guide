@@ -31,7 +31,7 @@ export const Route = createFileRoute("/win")({
       {
         name: "description",
         content:
-          "A quick celebration for the hour you just protected, plus proof of the hours you've won.",
+          "You protected the hour. Here's the proof, and it's yours to keep.",
       },
       { property: "og:title", content: "You did it" },
       {
