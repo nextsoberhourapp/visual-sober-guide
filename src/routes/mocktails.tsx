@@ -317,11 +317,12 @@ function Mocktails() {
               <CupSoda className="size-4" />
               {trigger ? "TRIGGER-SAFE MODE ON" : "DRINK-LIKE OPTIONS TRIGGER ME"}
             </button>
-            <p className="mt-2 text-[11px] text-muted-foreground">
+            <p className="mt-2 text-xs text-muted-foreground">
               {trigger
                 ? "Showing simple options only. Saved for next time."
                 : "Switch to simple options like tea, lemonade, juice or coffee."}
             </p>
+
           </div>
         </>
       )}
