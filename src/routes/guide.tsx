@@ -32,7 +32,7 @@ function Guide() {
     {
       role: "assistant",
       content:
-        "I explain how this app works. Ask me where to find anything or how to set it up.",
+        "Forget forever. Just protect the next hour. Ask me where to find anything in the app.",
     },
   ]);
   const [text, setText] = useState("");
