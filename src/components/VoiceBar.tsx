@@ -35,17 +35,17 @@ export function VoiceBar({ text }: { text: string }) {
           type="button"
           aria-label={v.speaking ? "Pause voice" : "Listen"}
           onClick={() => v.toggle(text)}
-          className="flex size-10 shrink-0 items-center justify-center rounded-full grad-calm text-primary-foreground"
+          className="flex size-12 shrink-0 items-center justify-center rounded-full grad-calm text-primary-foreground"
         >
           {v.loading ? (
-            <Loader2 className="size-4.5 animate-spin" />
+            <Loader2 className="size-5 animate-spin" />
           ) : v.speaking ? (
-            <Pause className="size-4.5" />
+            <Pause className="size-5" />
           ) : (
-            <Play className="size-4.5" />
+            <Play className="size-5" />
           )}
         </button>
-        <p className="flex-1 text-sm leading-snug">{text}</p>
+        <p className="flex-1 text-base leading-snug">{text}</p>
         <button
           type="button"
           aria-label={v.muted ? "Unmute voice" : "Mute voice"}
@@ -53,9 +53,9 @@ export function VoiceBar({ text }: { text: string }) {
             if (!v.muted) v.setMuted(true);
             else v.setMuted(false);
           }}
-          className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-2 text-foreground"
+          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface-2 text-foreground"
         >
-          {v.muted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
+          {v.muted ? <VolumeX className="size-5" /> : <Volume2 className="size-5" />}
         </button>
       </div>
 
@@ -66,7 +66,7 @@ export function VoiceBar({ text }: { text: string }) {
             type="button"
             onClick={() => v.setVoice(name)}
             className={cn(
-              "rounded-full px-3 py-1.5 text-[11px] font-semibold",
+              "min-h-11 rounded-full px-3 py-1.5 text-xs font-semibold",
               v.voice === name
                 ? "grad-calm text-primary-foreground"
                 : "bg-surface-2 text-muted-foreground",
@@ -80,7 +80,7 @@ export function VoiceBar({ text }: { text: string }) {
           onClick={() => v.setAutoplay(!v.autoplay)}
           aria-pressed={v.autoplay}
           className={cn(
-            "ml-auto rounded-full px-3 py-1.5 text-[11px] font-semibold",
+            "ml-auto min-h-11 rounded-full px-3 py-1.5 text-xs font-semibold",
             v.autoplay ? "grad-warm text-accent-foreground" : "bg-surface-2 text-muted-foreground",
           )}
         >
@@ -89,10 +89,11 @@ export function VoiceBar({ text }: { text: string }) {
       </div>
 
       {v.failed ? (
-        <p className="mt-2 text-[11px] text-muted-foreground">
+        <p className="mt-2 text-xs text-muted-foreground">
           Voice is unavailable right now — the text above still says it all.
         </p>
       ) : null}
     </div>
   );
+
 }

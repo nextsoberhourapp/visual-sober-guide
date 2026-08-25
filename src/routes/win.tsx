@@ -126,10 +126,11 @@ function Win() {
         </div>
 
         <div className="absolute inset-x-0 bottom-0 p-5">
-          <span className="inline-flex animate-pop-in items-center gap-1.5 rounded-full bg-background/60 px-3 py-1.5 text-[11px] font-semibold backdrop-blur-sm">
+          <span className="inline-flex animate-pop-in items-center gap-1.5 rounded-full bg-background/60 px-3 py-1.5 text-xs font-semibold backdrop-blur-sm">
             <PartyPopper className="size-3.5 text-accent" />
             {m} min protected
           </span>
+
           <h1 className="mt-2 animate-pop-in font-display text-3xl leading-tight font-semibold">
             {headline}
           </h1>

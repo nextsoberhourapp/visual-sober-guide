@@ -392,12 +392,14 @@ export function SpiritualFlow({
               }}
               className={
                 on
-                  ? "flex shrink-0 items-center gap-1.5 rounded-full bg-primary px-3.5 py-2 text-[11px] font-semibold text-primary-foreground"
-                  : "flex shrink-0 items-center gap-1.5 rounded-full bg-surface px-3.5 py-2 text-[11px] font-semibold text-muted-foreground"
+                  ? "flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground"
+                  : "flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-surface px-3.5 py-2 text-xs font-semibold text-muted-foreground"
               }
             >
-              <Icon className="size-3.5" />
+              <Icon className="size-4" />
               {m.label}
+
+
             </button>
           );
         })}
@@ -412,9 +414,10 @@ export function SpiritualFlow({
             onClick={() => chooseReading(r.v)}
             className={
               readingStyle === r.v
-                ? "shrink-0 rounded-full bg-primary px-3.5 py-2 text-[11px] font-semibold text-primary-foreground"
-                : "shrink-0 rounded-full bg-surface-2 px-3.5 py-2 text-[11px] font-semibold text-muted-foreground"
+                ? "min-h-11 shrink-0 rounded-full bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground"
+                : "min-h-11 shrink-0 rounded-full bg-surface-2 px-3.5 py-2 text-xs font-semibold text-muted-foreground"
             }
+
           >
             {r.l}
           </button>
@@ -601,9 +604,10 @@ export function SpiritualFlow({
                       className="flex animate-rise-in items-center gap-3 rounded-2xl bg-surface p-3"
                       style={{ animationDelay: `${n * 90}ms` }}
                     >
-                      <span className="relative flex size-9 shrink-0 items-center justify-center rounded-full grad-calm text-sm font-semibold text-primary-foreground">
+                      <span className="relative flex size-11 shrink-0 items-center justify-center rounded-full grad-calm text-base font-semibold text-primary-foreground">
                         <span className="relative">{n + 1}</span>
                       </span>
+
                       <span className="text-sm leading-snug">{s}</span>
                     </li>
                   ),
@@ -611,16 +615,17 @@ export function SpiritualFlow({
               </ol>
 
               <div className="mt-3 flex flex-wrap gap-2">
-                <span className="rounded-full bg-surface-2 px-3 py-1.5 text-[11px] font-medium text-muted-foreground">
+                <span className="rounded-full bg-surface-2 px-3 py-1.5 text-xs font-medium text-muted-foreground">
                   {current.minutes || mins} min
                 </span>
-                <span className="rounded-full bg-surface-2 px-3 py-1.5 text-[11px] font-medium text-muted-foreground">
+                <span className="rounded-full bg-surface-2 px-3 py-1.5 text-xs font-medium text-muted-foreground">
                   {tradition}
                 </span>
-                <span className="rounded-full bg-surface-2 px-3 py-1.5 text-[11px] font-medium text-muted-foreground">
+                <span className="rounded-full bg-surface-2 px-3 py-1.5 text-xs font-medium text-muted-foreground">
                   {intent.label}
                 </span>
               </div>
+
 
               <div className="mt-4 grid gap-2.5">
                 <ActionButton icon={Check} onClick={() => onContinue(mins)}>

@@ -85,32 +85,33 @@ function Index() {
           href="https://m.uber.com/ul/"
           target="_blank"
           rel="noreferrer"
-          className="flex shrink-0 items-center gap-1.5 min-h-11 rounded-full bg-surface px-4 py-2.5 text-xs font-semibold"
+          className="flex shrink-0 items-center gap-1.5 min-h-12 rounded-full bg-surface px-4 py-2.5 text-sm font-semibold"
         >
-          <Car className="size-3.5 text-muted-foreground" /> Uber
+          <Car className="size-4 text-muted-foreground" /> Uber
         </a>
         <a
           href="https://ride.lyft.com/"
           target="_blank"
           rel="noreferrer"
-          className="flex shrink-0 items-center gap-1.5 min-h-11 rounded-full bg-surface px-4 py-2.5 text-xs font-semibold"
+          className="flex shrink-0 items-center gap-1.5 min-h-12 rounded-full bg-surface px-4 py-2.5 text-sm font-semibold"
         >
-          <Car className="size-3.5 text-muted-foreground" /> Lyft
+          <Car className="size-4 text-muted-foreground" /> Lyft
         </a>
         <Link
           to="/support"
-          className="flex shrink-0 items-center gap-1.5 min-h-11 rounded-full bg-surface px-4 py-2.5 text-xs font-semibold"
+          className="flex shrink-0 items-center gap-1.5 min-h-12 rounded-full bg-surface px-4 py-2.5 text-sm font-semibold"
         >
-          <Phone className="size-3.5 text-muted-foreground" /> Safe person
+          <Phone className="size-4 text-muted-foreground" /> Safe person
         </Link>
         <a
           href="tel:988"
-          className="flex shrink-0 items-center gap-1.5 min-h-11 rounded-full bg-destructive/15 px-4 py-2.5 text-xs font-semibold text-destructive"
+          className="flex shrink-0 items-center gap-1.5 min-h-12 rounded-full bg-destructive/15 px-4 py-2.5 text-sm font-semibold text-destructive"
         >
-          <span className="size-1.5 rounded-full bg-destructive" /> 988
+          <span className="size-2 rounded-full bg-destructive" /> 988
         </a>
         <DisclaimerButton className="shrink-0" />
       </div>
+
 
       <section className="relative mx-4 mt-3 h-[46svh] max-h-[26rem] min-h-64 overflow-hidden rounded-3xl ring-2 ring-destructive/40 ring-offset-2 ring-offset-background">
         <img
@@ -147,12 +148,13 @@ function Index() {
                 <span
                   className={
                     m === 15
-                      ? "text-[11px] text-destructive-foreground/80"
-                      : "text-[11px] text-muted-foreground"
+                      ? "text-xs text-destructive-foreground/80"
+                      : "text-xs text-muted-foreground"
                   }
                 >
                   min
                 </span>
+
               </Link>
             ))}
           </div>
@@ -275,11 +277,12 @@ function Index() {
 
       <MedicalDisclaimer className="pt-3" />
 
-      <div className="flex items-center justify-center gap-2 px-4 pt-4 text-[11px] text-muted-foreground">
+      <div className="flex items-center justify-center gap-2 px-4 pt-4 text-xs text-muted-foreground">
         <Link to="/privacy">Privacy</Link>
         <span aria-hidden>·</span>
         <Link to="/terms">Terms</Link>
       </div>
+
     </Screen>
   );
 }

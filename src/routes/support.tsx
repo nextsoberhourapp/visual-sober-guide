@@ -120,26 +120,28 @@ function Support() {
                 <a
                   href={smsHref(p.phone, "Hey — I'm white-knuckling it right now. Can you talk?")}
                   aria-label={`Text ${p.name}`}
-                  className="flex size-9 items-center justify-center rounded-full bg-surface-2 text-foreground"
+                  className="flex size-11 items-center justify-center rounded-full bg-surface-2 text-foreground"
                 >
-                  <MessageSquare className="size-4" />
+                  <MessageSquare className="size-5" />
                 </a>
                 <a
                   href={telHref(p.phone)}
                   aria-label={`Call ${p.name}`}
-                  className="flex size-9 items-center justify-center rounded-full grad-calm text-primary-foreground"
+                  className="flex size-11 items-center justify-center rounded-full grad-calm text-primary-foreground"
                 >
-                  <PhoneCall className="size-4" />
+                  <PhoneCall className="size-5" />
                 </a>
               </div>
+
             ) : (
               <Link
                 to="/profile"
-                className="rounded-full bg-surface-2 px-3 py-2 text-xs font-semibold"
+                className="flex min-h-11 items-center rounded-full bg-surface-2 px-3 text-sm font-semibold"
               >
                 Add number
               </Link>
             )}
+
           </div>
         ))}
       </div>

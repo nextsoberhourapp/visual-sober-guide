@@ -234,8 +234,9 @@ function Mocktails() {
                   className="aspect-square w-full object-cover"
                 />
                 <div className="absolute inset-0 scrim" />
-                <span className="absolute inset-x-0 bottom-0 line-clamp-2 p-2 text-[11px] font-semibold">
+                <span className="absolute inset-x-0 bottom-0 line-clamp-2 p-2 text-sm font-semibold">
                   {d.name}
+
                 </span>
               </button>
             ))}
@@ -259,8 +260,9 @@ function Mocktails() {
                       className="aspect-square w-full object-cover"
                     />
                     <div className="absolute inset-0 scrim" />
-                    <span className="absolute inset-x-0 bottom-0 line-clamp-2 p-2 text-[11px] font-semibold">
+                    <span className="absolute inset-x-0 bottom-0 line-clamp-2 p-2 text-sm font-semibold">
                       {d.name}
+
                     </span>
                   </button>
                 ))}
@@ -315,11 +317,12 @@ function Mocktails() {
               <CupSoda className="size-4" />
               {trigger ? "TRIGGER-SAFE MODE ON" : "DRINK-LIKE OPTIONS TRIGGER ME"}
             </button>
-            <p className="mt-2 text-[11px] text-muted-foreground">
+            <p className="mt-2 text-xs text-muted-foreground">
               {trigger
                 ? "Showing simple options only. Saved for next time."
                 : "Switch to simple options like tea, lemonade, juice or coffee."}
             </p>
+
           </div>
         </>
       )}

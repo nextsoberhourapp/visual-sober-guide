@@ -21,18 +21,19 @@ export default function SpeakButton({
       onClick={() => toggle(clean)}
       aria-label={speaking ? "Stop reading aloud" : "Read this aloud"}
       className={cn(
-        "inline-flex min-h-9 items-center gap-1.5 rounded-full bg-surface-2 px-3 py-1.5 text-[11px] font-semibold tracking-wide uppercase",
+        "inline-flex min-h-11 items-center gap-1.5 rounded-full bg-surface-2 px-3 py-1.5 text-xs font-semibold tracking-wide uppercase",
         className,
       )}
     >
       {loading ? (
-        <Loader2 className="size-3.5 animate-spin text-primary" />
+        <Loader2 className="size-4 animate-spin text-primary" />
       ) : speaking ? (
-        <Square className="size-3.5 text-primary" />
+        <Square className="size-4 text-primary" />
       ) : (
-        <Volume2 className="size-3.5 text-primary" />
+        <Volume2 className="size-4 text-primary" />
       )}
       <span>{failed ? "Try again" : speaking ? "Stop" : label}</span>
     </button>
   );
+
 }

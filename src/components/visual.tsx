@@ -38,13 +38,14 @@ export function AppLogo({ className }: { className?: string }) {
     <img
       src={appLogo}
       alt="Next Sober Hour"
-      width={32}
-      height={32}
+      width={44}
+      height={44}
       decoding="async"
-      className={cn("size-8 shrink-0 rounded-full bg-white/95 p-0.5 object-contain", className)}
+      className={cn("size-11 shrink-0 rounded-full bg-white/95 p-0.5 object-contain", className)}
     />
   );
 }
+
 
 export function TopBar({ title, back = "/" }: { title: string; back?: string }) {
   const router = useRouter();
@@ -63,13 +64,14 @@ export function TopBar({ title, back = "/" }: { title: string; back?: string }) 
             router.history.back();
           }
         }}
-        className="flex size-10 items-center justify-center rounded-full bg-surface-2 text-foreground"
+        className="flex size-12 items-center justify-center rounded-full bg-surface-2 text-foreground"
       >
         <ArrowLeft className="size-5" />
       </Link>
       <AppLogo />
       <h1 className="min-w-0 truncate text-lg font-semibold">{title}</h1>
     </header>
+
   );
 }
 
@@ -136,6 +138,7 @@ export function ListCard({
       to={to as never}
       search={search as never}
       className="flex min-h-[4.5rem] items-center gap-3 rounded-2xl bg-surface p-3 transition-transform duration-200 active:scale-[0.99]"
+
     >
       <img
         src={image}
@@ -147,14 +150,15 @@ export function ListCard({
         className="size-[3.25rem] shrink-0 rounded-xl object-cover"
       />
       <span className="min-w-0">
-        <span className="block truncate text-sm font-semibold">{title}</span>
+        <span className="block truncate text-base font-semibold">{title}</span>
         {caption ? (
-          <span className="block truncate text-xs text-muted-foreground">{caption}</span>
+          <span className="block truncate text-sm text-muted-foreground">{caption}</span>
         ) : null}
       </span>
     </Link>
   );
 }
+
 
 type PhotoCardProps = {
   to: string;
@@ -203,14 +207,15 @@ export function PhotoCard({
       />
       <div className={cn("absolute inset-0", scrimClass)} />
       {Icon ? (
-        <span className="absolute top-3 left-3 flex size-9 items-center justify-center rounded-full bg-background/55 backdrop-blur-sm">
-          <Icon className="size-4.5 text-primary" />
+        <span className="absolute top-3 left-3 flex size-11 items-center justify-center rounded-full bg-background/55 backdrop-blur-sm">
+          <Icon className="size-5 text-primary" />
         </span>
       ) : null}
       <div className="absolute inset-x-0 bottom-0 p-3.5">
-        <p className="text-[15px] leading-tight font-semibold">{title}</p>
-        {caption ? <p className="mt-0.5 text-xs text-muted-foreground">{caption}</p> : null}
+        <p className="text-base leading-tight font-semibold">{title}</p>
+        {caption ? <p className="mt-0.5 text-sm text-muted-foreground">{caption}</p> : null}
       </div>
+
     </Link>
   );
 }
@@ -233,22 +238,23 @@ export function IconTile({
       preload="intent"
       to={to as never}
       search={search as never}
-      className="flex min-h-[5.25rem] flex-col items-center justify-center gap-2 rounded-2xl bg-surface p-2.5 text-center"
+      className="flex min-h-[6.5rem] flex-col items-center justify-center gap-2 rounded-2xl bg-surface p-2.5 text-center"
     >
       <span
         className={cn(
-          "flex size-11 items-center justify-center rounded-full",
+          "flex size-12 items-center justify-center rounded-full",
           tone === "calm" && "grad-calm text-primary-foreground",
           tone === "warm" && "grad-warm text-accent-foreground",
           tone === "plain" && "bg-surface-2 text-foreground",
         )}
       >
-        <Icon className="size-5" />
+        <Icon className="size-6" />
       </span>
-      <span className="text-[11px] leading-tight font-medium">{label}</span>
+      <span className="text-sm leading-tight font-medium">{label}</span>
     </Link>
   );
 }
+
 
 export function ImageRow({
   items,
@@ -306,13 +312,13 @@ export function ActionButton({
     <button
       onClick={onClick}
       className={cn(
-        "flex w-full items-center justify-center gap-2 rounded-full px-5 py-3.5 text-sm font-semibold transition-transform duration-200 active:scale-[0.99]",
+        "flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-5 py-3.5 text-base font-semibold transition-transform duration-200 active:scale-[0.99]",
         tone === "calm" && "grad-calm text-primary-foreground shadow-glow",
         tone === "warm" && "grad-warm text-accent-foreground",
         tone === "quiet" && "bg-surface-2 text-foreground",
       )}
     >
-      {Icon ? <Icon className="size-4.5" /> : null}
+      {Icon ? <Icon className="size-5" /> : null}
       {children}
     </button>
   );
@@ -340,17 +346,18 @@ export function LinkButton({
       search={search as never}
       onClick={onClick}
       className={cn(
-        "flex w-full items-center justify-center gap-2 rounded-full px-5 py-3.5 text-sm font-semibold transition-transform duration-200 active:scale-[0.99]",
+        "flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-5 py-3.5 text-base font-semibold transition-transform duration-200 active:scale-[0.99]",
         tone === "calm" && "grad-calm text-primary-foreground shadow-glow",
         tone === "warm" && "grad-warm text-accent-foreground",
         tone === "quiet" && "bg-surface-2 text-foreground",
       )}
     >
-      {Icon ? <Icon className="size-4.5" /> : null}
+      {Icon ? <Icon className="size-5" /> : null}
       {children}
     </Link>
   );
 }
+
 
 export function MoreOptions({
   children,
@@ -385,9 +392,9 @@ export function WhyChip({ tags }: { tags: WhyTag[] }) {
         e.stopPropagation();
         setN((v) => v + 1);
       }}
-      className="mt-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-primary"
+      className="mt-1.5 flex min-h-11 items-center gap-1.5 text-sm font-semibold text-primary"
     >
-      <Icon className="size-3.5 shrink-0" />
+      <Icon className="size-4 shrink-0" />
       {tag.label}
       <span className="flex gap-1 pl-1">
         {tags.map((t, i) => (
@@ -403,6 +410,7 @@ export function WhyChip({ tags }: { tags: WhyTag[] }) {
     </button>
   );
 }
+
 
 /** Small "listen" control that reads a block of text aloud in the chosen voice. */
 const SpeakButtonImpl = lazy(() => import("./SpeakButton"));
@@ -521,13 +529,14 @@ export function DisclaimerButton({ className }: { className?: string }) {
           setOpen(true);
         }}
         className={cn(
-          "flex min-h-11 items-center gap-2 rounded-full bg-surface px-4 py-2.5 text-xs font-semibold text-muted-foreground",
+          "flex min-h-11 items-center gap-2 rounded-full bg-surface px-4 py-2.5 text-sm font-semibold text-muted-foreground",
           className,
         )}
       >
-        <ShieldCheck className="size-3.5 text-destructive" />
+        <ShieldCheck className="size-4 text-destructive" />
         Read the disclaimer
       </button>
+
       {mounted && (
         <Suspense fallback={null}>
           <DisclaimerSheet open={open} onOpenChange={setOpen} />

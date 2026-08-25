@@ -332,9 +332,10 @@ function Animals() {
           className="h-52 w-full object-cover"
         />
         <div className="absolute inset-0 scrim" />
-        <span className="absolute top-3 left-3 flex size-9 items-center justify-center rounded-full bg-background/55 backdrop-blur-sm">
-          <PawPrint className="size-4.5 text-primary" />
+        <span className="absolute top-3 left-3 flex size-11 items-center justify-center rounded-full bg-background/55 backdrop-blur-sm">
+          <PawPrint className="size-5 text-primary" />
         </span>
+
         <p className="absolute inset-x-0 bottom-0 p-4 text-lg font-semibold">
           Let an animal carry this hour.
         </p>
@@ -372,17 +373,18 @@ function Animals() {
             />
             <div className="absolute inset-0 scrim" />
             {ai.isFetching && (
-              <span className="absolute top-3 right-3 flex items-center gap-1.5 rounded-full bg-background/60 px-3 py-1.5 text-[11px] font-semibold backdrop-blur-sm">
+              <span className="absolute top-3 right-3 flex items-center gap-1.5 rounded-full bg-background/60 px-3 py-1.5 text-xs font-semibold backdrop-blur-sm">
                 <Sparkles className="size-3.5 text-primary" />
                 Finding animal ideas
               </span>
             )}
             {surprised && !ai.isFetching && (
-              <span className="absolute top-3 right-3 flex animate-pop-in items-center gap-1.5 rounded-full bg-background/60 px-3 py-1.5 text-[11px] font-semibold backdrop-blur-sm">
+              <span className="absolute top-3 right-3 flex animate-pop-in items-center gap-1.5 rounded-full bg-background/60 px-3 py-1.5 text-xs font-semibold backdrop-blur-sm">
                 <Sparkles className="size-3.5 text-accent" />
                 Didn't see that coming
               </span>
             )}
+
             <div className="absolute inset-x-0 bottom-0 p-4">
               <p className="text-xl font-semibold">{current.title}</p>
               <p className="mt-0.5 text-xs text-muted-foreground">{current.caption}</p>
@@ -479,9 +481,10 @@ function Animals() {
                       className="aspect-square w-full object-cover"
                     />
                     <div className="absolute inset-0 scrim" />
-                    <span className="absolute inset-x-0 bottom-0 line-clamp-2 p-2 text-[11px] font-semibold">
+                    <span className="absolute inset-x-0 bottom-0 line-clamp-2 p-2 text-sm font-semibold">
                       {c.title}
                     </span>
+
                   </button>
                 ))}
               </div>
@@ -587,22 +590,22 @@ function Animals() {
                     }
                     target="_blank"
                     rel="noreferrer"
-                    className="flex flex-col items-center gap-1 rounded-2xl bg-surface-2 py-3 text-[11px] font-semibold"
+                    className="flex min-h-11 flex-col items-center justify-center gap-1 rounded-2xl bg-surface-2 py-3 text-xs font-semibold"
                   >
-                    <Navigation className="size-4 text-primary" />
+                    <Navigation className="size-5 text-primary" />
                     DIRECTIONS
                   </a>
                   {p.phone ? (
                     <a
                       href={`tel:${p.phone.replace(/[^\d+]/g, "")}`}
-                      className="flex flex-col items-center gap-1 rounded-2xl bg-surface-2 py-3 text-[11px] font-semibold"
+                      className="flex min-h-11 flex-col items-center justify-center gap-1 rounded-2xl bg-surface-2 py-3 text-xs font-semibold"
                     >
-                      <Phone className="size-4 text-accent" />
+                      <Phone className="size-5 text-accent" />
                       CALL
                     </a>
                   ) : (
-                    <span className="flex flex-col items-center gap-1 rounded-2xl bg-surface-2 py-3 text-[11px] font-semibold text-muted-foreground">
-                      <Phone className="size-4" />
+                    <span className="flex min-h-11 flex-col items-center justify-center gap-1 rounded-2xl bg-surface-2 py-3 text-xs font-semibold text-muted-foreground">
+                      <Phone className="size-5" />
                       NO PHONE
                     </span>
                   )}
@@ -610,11 +613,12 @@ function Animals() {
                     href={p.website ?? p.mapsUri ?? "#"}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex flex-col items-center gap-1 rounded-2xl bg-surface-2 py-3 text-[11px] font-semibold"
+                    className="flex min-h-11 flex-col items-center justify-center gap-1 rounded-2xl bg-surface-2 py-3 text-xs font-semibold"
                   >
-                    <Info className="size-4 text-primary" />
+                    <Info className="size-5 text-primary" />
                     MORE INFO
                   </a>
+
                 </div>
               </div>
             </article>

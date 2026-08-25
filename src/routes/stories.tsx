@@ -72,10 +72,11 @@ function Stories() {
               type="button"
               aria-label="Close"
               onClick={() => setDraft(null)}
-              className="flex size-8 items-center justify-center rounded-full bg-surface-2"
+              className="flex size-11 items-center justify-center rounded-full bg-surface-2"
             >
-              <X className="size-4" />
+              <X className="size-5" />
             </button>
+
           </div>
 
           <div className="mt-4 flex items-center gap-4">
@@ -159,9 +160,9 @@ function Stories() {
                     type="button"
                     aria-label={`Edit ${s.name}`}
                     onClick={() => setDraft({ ...s })}
-                    className="flex size-9 items-center justify-center rounded-full bg-background/60 backdrop-blur-sm"
+                    className="flex size-11 items-center justify-center rounded-full bg-background/60 backdrop-blur-sm"
                   >
-                    <Pencil className="size-4 text-primary" />
+                    <Pencil className="size-5 text-primary" />
                   </button>
                   <button
                     type="button"
@@ -174,13 +175,14 @@ function Stories() {
                     }}
                     className={
                       confirmId === s.id
-                        ? "rounded-full bg-background/70 px-3 py-2 text-[10px] font-semibold text-destructive uppercase backdrop-blur-sm"
-                        : "flex size-9 items-center justify-center rounded-full bg-background/60 backdrop-blur-sm"
+                        ? "min-h-11 rounded-full bg-background/70 px-3 py-2 text-xs font-semibold text-destructive uppercase backdrop-blur-sm"
+                        : "flex size-11 items-center justify-center rounded-full bg-background/60 backdrop-blur-sm"
                     }
                   >
-                    {confirmId === s.id ? "Sure?" : <Trash2 className="size-4" />}
+                    {confirmId === s.id ? "Sure?" : <Trash2 className="size-5" />}
                   </button>
                 </div>
+
 
                 <div className="absolute inset-x-0 bottom-0 p-4">
                   <p className="text-base font-semibold">"{s.line}"</p>
