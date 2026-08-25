@@ -136,7 +136,7 @@ export function ListCard({
       preload="intent"
       to={to as never}
       search={search as never}
-      className="flex min-h-[4.5rem] items-center gap-3 rounded-2xl bg-surface p-3 transition-transform duration-200 active:scale-[0.99]"
+      className="flex min-h-[3.75rem] items-center gap-3 rounded-2xl bg-surface p-3 transition-transform duration-200 active:scale-[0.99]"
     >
       <img
         src={image}
@@ -148,14 +148,15 @@ export function ListCard({
         className="size-[3.25rem] shrink-0 rounded-xl object-cover"
       />
       <span className="min-w-0">
-        <span className="block truncate text-sm font-semibold">{title}</span>
+        <span className="block truncate text-base font-semibold">{title}</span>
         {caption ? (
-          <span className="block truncate text-xs text-muted-foreground">{caption}</span>
+          <span className="block truncate text-sm text-muted-foreground">{caption}</span>
         ) : null}
       </span>
     </Link>
   );
 }
+
 
 type PhotoCardProps = {
   to: string;
