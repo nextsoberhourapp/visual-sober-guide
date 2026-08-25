@@ -8,7 +8,7 @@ import {
   newContactId,
   type Profile as ProfileData,
 } from "@/lib/profile";
-import { Bell, Church, Trophy, CupSoda, Mic, Crown, Map, Heart, PhoneCall, Trash2, UserPlus, Eye, EyeOff, Lock, ShieldCheck } from "lucide-react";
+import { Bell, Church, Trophy, CupSoda, Mic, Crown, Map, Heart, PhoneCall, Trash2, UserPlus, Users, Eye, EyeOff, Lock, ShieldCheck } from "lucide-react";
 import { wipeEverything } from "@/lib/wipe";
 
 import story from "@/assets/story.jpg";
@@ -376,6 +376,12 @@ function Profile() {
       <div className="px-5 pt-6">
         <LinkButton to="/plus" tone="warm" icon={Crown}>
           Go Plus
+        </LinkButton>
+      </div>
+
+      <div className="px-5 pt-3">
+        <LinkButton to="/founding-supporter" tone="calm" icon={Users}>
+          Support Next Sober Hour
         </LinkButton>
       </div>
 
