@@ -307,13 +307,13 @@ export function ActionButton({
     <button
       onClick={onClick}
       className={cn(
-        "flex w-full items-center justify-center gap-2 rounded-full px-5 py-3.5 text-sm font-semibold transition-transform duration-200 active:scale-[0.99]",
+        "flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-5 py-3.5 text-base font-semibold transition-transform duration-200 active:scale-[0.99]",
         tone === "calm" && "grad-calm text-primary-foreground shadow-glow",
         tone === "warm" && "grad-warm text-accent-foreground",
         tone === "quiet" && "bg-surface-2 text-foreground",
       )}
     >
-      {Icon ? <Icon className="size-4.5" /> : null}
+      {Icon ? <Icon className="size-5" /> : null}
       {children}
     </button>
   );
@@ -341,17 +341,18 @@ export function LinkButton({
       search={search as never}
       onClick={onClick}
       className={cn(
-        "flex w-full items-center justify-center gap-2 rounded-full px-5 py-3.5 text-sm font-semibold transition-transform duration-200 active:scale-[0.99]",
+        "flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-5 py-3.5 text-base font-semibold transition-transform duration-200 active:scale-[0.99]",
         tone === "calm" && "grad-calm text-primary-foreground shadow-glow",
         tone === "warm" && "grad-warm text-accent-foreground",
         tone === "quiet" && "bg-surface-2 text-foreground",
       )}
     >
-      {Icon ? <Icon className="size-4.5" /> : null}
+      {Icon ? <Icon className="size-5" /> : null}
       {children}
     </Link>
   );
 }
+
 
 export function MoreOptions({
   children,
