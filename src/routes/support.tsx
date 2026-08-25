@@ -76,7 +76,7 @@ function Support() {
         />
         <div className="absolute inset-0 scrim" />
         <p className="absolute inset-x-0 bottom-0 p-4 text-lg font-semibold">
-          You don't have to do this alone.
+          Your person is one tap away.
         </p>
       </section>
 
