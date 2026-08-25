@@ -112,7 +112,7 @@ function Hour() {
             {mm}:{ss}
           </p>
           <p className="relative mt-1 text-xs text-muted-foreground">
-            Adventure in progress
+            See where this hour takes you
           </p>
         </div>
       </section>
