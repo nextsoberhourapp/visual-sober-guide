@@ -31,6 +31,11 @@ export const VOICE_RULES = {
     "stay strong",
     "one day at a time",
     "dashboard",
+    "keep going",
+    "you're doing it",
+    "please wait",
+    "proud of",
+
   ],
   /** Screens whose title or description must carry an immediate cue. */
   immediateScreens: [

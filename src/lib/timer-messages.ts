@@ -5,18 +5,19 @@
  */
 
 const timerMessages = [
-  { text: "You chose something different. Keep going.", tags: ["general", "choice"] },
-  { text: "One small move at a time. You're doing it.", tags: ["move", "active"] },
+  { text: "You chose different. This hour is yours.", tags: ["general", "choice"] },
+  { text: "One small move. That's the whole job right now.", tags: ["move", "active"] },
   { text: "Stay with this moment.", tags: ["calm", "breathe", "quiet"] },
   { text: "You're already moving in a new direction.", tags: ["move", "active", "outside"] },
-  { text: "Keep going. This moment will pass.", tags: ["craving", "calm", "breathe"] },
+  { text: "This one passes. Stay in the hour.", tags: ["craving", "calm", "breathe"] },
   { text: "You picked something better for yourself.", tags: ["choice", "drink", "social"] },
   { text: "Enjoy this moment sober.", tags: ["general", "drink", "quiet", "outside"] },
   { text: "This is part of your adventure.", tags: ["adventure", "outside", "creative", "social"] },
   { text: "Every sober choice opens up something new.", tags: ["choice", "creative", "social", "adventure"] },
   { text: "You're doing this moment differently.", tags: ["general", "choice"] },
   { text: "Small step, big win.", tags: ["general", "move", "active"] },
-  { text: "You don't have to figure out forever. Just this moment.", tags: ["general", "calm"] },
+  { text: "Forget forever. Just this hour.", tags: ["general", "calm"] },
+
 ];
 
 function tagsForActivity(activity?: string): string[] {

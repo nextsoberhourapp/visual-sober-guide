@@ -320,7 +320,7 @@ function GamePlan() {
               <Car className="size-5 text-accent" /> Safe ride or exit
             </Link>
             <ActionButton icon={Sparkles} onClick={() => setSafety(false)}>
-              KEEP GOING
+              BACK TO MY HOUR
             </ActionButton>
           </div>
         </div>

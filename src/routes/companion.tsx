@@ -28,10 +28,11 @@ export const Route = createFileRoute("/companion")({
       {
         name: "description",
         content:
-          "Type or talk. A calm, nonjudgmental companion that knows your triggers and suggests your next sober step.",
+          "Type or talk right now. No judgment — just the next sober move for the hour you're in.",
       },
       { property: "og:title", content: "AI Sober Companion" },
-      { property: "og:description", content: "Type or talk. No judgment." },
+      { property: "og:description", content: "Talk it out right now. No judgment." },
+
     ],
   }),
   component: Companion,
@@ -43,17 +44,18 @@ function reply(input: string, p: Profile): string {
   const t = input.toLowerCase();
   const top = rankedFor(p)[0];
   if (/drive|driving|car|keys/.test(t))
-    return "Don't drive tonight. Tap Safe ride below and I'll stay with you until it's booked.";
+    return "Don't drive tonight. Tap Safe ride below — I'll stay here until it's booked.";
   if (/help|scared|bad|can't|cant|slip|drink/.test(t))
-    return `You're not failing — this is the loud part and it fades. ${p.minutes} minutes is all we're doing. Want your person, or something to do?`;
+    return `This is the loud part, and it fades. We're only doing the next ${p.minutes} minutes. Your person, or something to do?`;
   if (/bored|nothing/.test(t))
     return top
-      ? `Boredom is your usual one. Try this: ${top.title} — ${top.caption}.`
-      : "Let's start a short hour together.";
+      ? `Bored is your usual one. Right now: ${top.title} — ${top.caption}.`
+      : "Let's take the next hour together.";
   if (/lonely|alone/.test(t))
-    return "Alone makes it heavier. Text one person — even 'rough night' counts. Support is one tap below.";
-  return `Got it. Nothing to fix right now, just get through the next ${p.minutes} minutes. Start the hour and I'll check in.`;
+    return "Alone makes it heavier. Text one person now — even \u201Crough night\u201D counts. Support is one tap below.";
+  return `Nothing to fix. Just the next ${p.minutes} minutes — start the hour and I'll check in.`;
 }
+
 
 function Companion() {
   const [profile, setProfile] = useState<Profile>(defaultProfile);
@@ -103,12 +105,13 @@ function Companion() {
         />
         <div className="absolute inset-0 scrim" />
         <p className="absolute inset-x-0 bottom-0 p-4 text-lg font-semibold">
-          Type or talk. No judgment.
+          Talk it out right now. No judgment.
         </p>
+
       </section>
 
       <div className="pt-4">
-        <VoiceBar text="I'm here with you. Tell me what's going on right now." />
+        <VoiceBar text="I'm here. Tell me what's going on right now." />
       </div>
 
       <div className="mt-4 grid gap-2.5 px-5">
@@ -164,7 +167,7 @@ function Companion() {
         <input
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="Say anything"
+          placeholder="What's going on right now?"
           className="flex-1 rounded-full bg-surface px-4 py-3 text-sm outline-none"
         />
         <button

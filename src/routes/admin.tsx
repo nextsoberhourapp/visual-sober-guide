@@ -116,7 +116,7 @@ function Admin() {
     return (
       <Screen>
         <TopBar title="Beta testers" />
-        <p className="px-5 text-sm text-muted-foreground">Loading… please wait.</p>
+        <p className="px-5 text-lg text-muted-foreground">Finding something great for you…</p>
       </Screen>
     );
   }
