@@ -65,7 +65,7 @@ export const Route = createFileRoute("/pick")({
       {
         name: "description",
         content:
-          "Your next sober adventure starts here — one idea at a time, picked for your mood, energy and time.",
+          "One good idea for the time you have right now. Not feeling it? Get another.",
       },
       { property: "og:title", content: "Picked For You" },
       { property: "og:description", content: "Not feeling that? Let's find something different." },
