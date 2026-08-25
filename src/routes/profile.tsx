@@ -58,10 +58,10 @@ function Chips<T extends string | number | boolean>({
 }) {
   return (
     <div className="px-5">
-      <p className="pb-2 text-xs font-semibold tracking-wide text-muted-foreground">
+      <p className="pb-2 text-sm font-semibold tracking-wide text-muted-foreground">
         {label}
       </p>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-3">
         {options.map((o) => (
           <button
             key={String(o.v)}
@@ -70,8 +70,8 @@ function Chips<T extends string | number | boolean>({
             onClick={() => onPick(o.v)}
             className={
               value === o.v
-                ? "rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground"
-                : "rounded-full bg-surface px-4 py-2 text-xs font-semibold"
+                ? "min-h-11 rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground"
+                : "min-h-11 rounded-full bg-surface px-5 py-2 text-sm font-semibold"
             }
           >
             {o.l}
@@ -80,6 +80,7 @@ function Chips<T extends string | number | boolean>({
       </div>
     </div>
   );
+
 }
 
 function Profile() {
