@@ -391,7 +391,7 @@ export function WhyChip({ tags }: { tags: WhyTag[] }) {
         e.stopPropagation();
         setN((v) => v + 1);
       }}
-      className="mt-1.5 flex min-h-6 items-center gap-1.5 text-sm font-semibold text-primary"
+      className="mt-1.5 flex min-h-11 items-center gap-1.5 text-sm font-semibold text-primary"
     >
       <Icon className="size-4 shrink-0" />
       {tag.label}
