@@ -72,12 +72,27 @@ export function TopBar({ title, back = "/" }: { title: string; back?: string }) 
   );
 }
 
-/** Friendly centered loading notice for AI-driven screens. */
+/**
+ * Friendly centered loading notice. It only appears once the wait passes
+ * ~1s, so quick loads never flash a message.
+ */
 export function LoadingMessage({
-  message = "Finding something for right now… please wait while we finish loading.",
+  message = "Finding something great for you…",
+  delayMs = 900,
 }: {
   message?: string;
+  delayMs?: number;
 }) {
+  const [show, setShow] = useState(delayMs === 0);
+
+  useEffect(() => {
+    if (delayMs === 0) return;
+    const t = setTimeout(() => setShow(true), delayMs);
+    return () => clearTimeout(t);
+  }, [delayMs]);
+
+  if (!show) return <div className="py-12" aria-hidden />;
+
   return (
     <div className="flex flex-col items-center justify-center gap-3 px-5 py-12 text-center">
       <span className="flex size-12 items-center justify-center rounded-full bg-surface">
@@ -87,6 +102,7 @@ export function LoadingMessage({
     </div>
   );
 }
+
 
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
