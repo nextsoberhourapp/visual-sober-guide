@@ -97,7 +97,7 @@ function Progress() {
         ))}
       </div>
 
-      <SectionTitle>Hours you're proud of</SectionTitle>
+      <SectionTitle>Hours you got through</SectionTitle>
       <div className="grid grid-cols-3 gap-3 px-5">
         {[
           { img: gameday, label: "Game night" },

@@ -422,8 +422,9 @@ function Pick() {
         <LoadingMessage />
       ) : (
         <p className="px-5 text-sm text-muted-foreground">
-          Pick a different kind of thing below.
+          Pick a different kind of thing for this hour.
         </p>
+
       )}
 
       {!current && !ai.isLoading && (

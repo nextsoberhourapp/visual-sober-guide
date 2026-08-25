@@ -279,9 +279,10 @@ function Nearby() {
 
       {state === "ok" && options.length === 0 && (
         <p className="mx-5 text-sm text-muted-foreground">
-          Nothing open nearby for that. Try SHOW ME ANOTHER.
+          Nothing open nearby for that right now. Tap SOMETHING DIFFERENT.
         </p>
       )}
+
 
       {options.length > 0 && (
         <div className="mt-1 grid gap-4 px-5">
