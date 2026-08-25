@@ -148,12 +148,13 @@ function Index() {
                 <span
                   className={
                     m === 15
-                      ? "text-[11px] text-destructive-foreground/80"
-                      : "text-[11px] text-muted-foreground"
+                      ? "text-xs text-destructive-foreground/80"
+                      : "text-xs text-muted-foreground"
                   }
                 >
                   min
                 </span>
+
               </Link>
             ))}
           </div>
