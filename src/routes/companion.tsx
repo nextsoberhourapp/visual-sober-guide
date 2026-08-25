@@ -43,17 +43,18 @@ function reply(input: string, p: Profile): string {
   const t = input.toLowerCase();
   const top = rankedFor(p)[0];
   if (/drive|driving|car|keys/.test(t))
-    return "Don't drive tonight. Tap Safe ride below and I'll stay with you until it's booked.";
+    return "Don't drive tonight. Tap Safe ride below — I'll stay here until it's booked.";
   if (/help|scared|bad|can't|cant|slip|drink/.test(t))
-    return `You're not failing — this is the loud part and it fades. ${p.minutes} minutes is all we're doing. Want your person, or something to do?`;
+    return `This is the loud part, and it fades. We're only doing the next ${p.minutes} minutes. Your person, or something to do?`;
   if (/bored|nothing/.test(t))
     return top
-      ? `Boredom is your usual one. Try this: ${top.title} — ${top.caption}.`
-      : "Let's start a short hour together.";
+      ? `Bored is your usual one. Right now: ${top.title} — ${top.caption}.`
+      : "Let's take the next hour together.";
   if (/lonely|alone/.test(t))
-    return "Alone makes it heavier. Text one person — even 'rough night' counts. Support is one tap below.";
-  return `Got it. Nothing to fix right now, just get through the next ${p.minutes} minutes. Start the hour and I'll check in.`;
+    return "Alone makes it heavier. Text one person now — even \u201Crough night\u201D counts. Support is one tap below.";
+  return `Nothing to fix. Just the next ${p.minutes} minutes — start the hour and I'll check in.`;
 }
+
 
 function Companion() {
   const [profile, setProfile] = useState<Profile>(defaultProfile);
