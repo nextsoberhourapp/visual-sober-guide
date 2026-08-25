@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { Suspense, lazy, useMemo, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
@@ -10,7 +10,6 @@ import {
   SpeakButton,
 } from "@/components/visual";
 import { alternates, nextDifferentIndex, surpriseIndex } from "@/lib/deck";
-import { SpiritualFlow } from "@/components/SpiritualFlow";
 import { generateAdventures } from "@/lib/adventures.functions";
 import {
   loadProfile,
@@ -21,6 +20,8 @@ import {
 import { rankedFor } from "@/lib/activity-images";
 import { photoFor } from "@/lib/activity-photo";
 import { plainTitle, plainLine } from "@/lib/plain-title";
+
+const SpiritualFlow = lazy(() => import("@/components/SpiritualFlow").then((m) => ({ default: m.SpiritualFlow })));
 
 export type MomentAnswers = {
   minutes: number | null;
@@ -149,12 +150,14 @@ export default function MomentResult({
   if (answers.tone === "spiritual") {
     return (
       <div className="mt-5">
-        <SpiritualFlow
-          minutes={minutes}
-          onContinue={(mins) =>
-            navigate({ to: "/hour", search: { m: mins, a: "Spiritual practice" } })
-          }
-        />
+        <Suspense fallback={<LoadingMessage />}>
+          <SpiritualFlow
+            minutes={minutes}
+            onContinue={(mins) =>
+              navigate({ to: "/hour", search: { m: mins, a: "Spiritual practice" } })
+            }
+          />
+        </Suspense>
       </div>
     );
   }
