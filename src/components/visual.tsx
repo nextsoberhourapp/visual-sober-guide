@@ -52,6 +52,7 @@ export function TopBar({ title, back = "/" }: { title: string; back?: string }) 
   return (
     <header className="sticky top-0 z-30 flex items-center gap-2.5 bg-background/85 px-5 py-4 backdrop-blur-md">
       <Link
+        preload="intent"
         to={back}
         aria-label="Go back"
         onClick={(e) => {
@@ -131,6 +132,7 @@ export function ListCard({
 }) {
   return (
     <Link
+      preload="intent"
       to={to as never}
       search={search as never}
       className="flex min-h-[4.5rem] items-center gap-3 rounded-2xl bg-surface p-3 transition-transform duration-200 active:scale-[0.99]"
@@ -182,6 +184,7 @@ export function PhotoCard({
 }: PhotoCardProps) {
   return (
     <Link
+      preload="intent"
       to={to as never}
       search={search as never}
       className={cn(
@@ -227,6 +230,7 @@ export function IconTile({
 }) {
   return (
     <Link
+      preload="intent"
       to={to as never}
       search={search as never}
       className="flex min-h-[5.25rem] flex-col items-center justify-center gap-2 rounded-2xl bg-surface p-2.5 text-center"
@@ -261,6 +265,7 @@ export function ImageRow({
     <div className="no-scrollbar flex snap-x gap-3 overflow-x-auto px-5 pb-1">
       {items.map((it) => (
         <Link
+          preload="intent"
           key={it.title}
           to={(it.to ?? "/pick") as never}
           search={it.search as never}
@@ -330,6 +335,7 @@ export function LinkButton({
 }) {
   return (
     <Link
+      preload="intent"
       to={to as never}
       search={search as never}
       onClick={onClick}

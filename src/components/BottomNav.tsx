@@ -18,6 +18,7 @@ export function BottomNav() {
         const active = path === to;
         return (
           <Link
+            preload="intent"
             key={to}
             to={to}
             className={cn(
