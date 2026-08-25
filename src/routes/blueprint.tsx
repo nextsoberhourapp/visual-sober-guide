@@ -51,7 +51,7 @@ export const Route = createFileRoute("/blueprint")({
       {
         name: "description",
         content:
-          "Build a simple plan ahead of a wedding, tailgate or dinner: your drink, your ride, your exit.",
+          "Decide now, not there. Your drink, your ride, your exit.",
       },
       { property: "og:title", content: "Blueprint" },
       { property: "og:description", content: "Decide now, not there." },
