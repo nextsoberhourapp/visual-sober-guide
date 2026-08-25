@@ -66,7 +66,7 @@ export const Route = createFileRoute("/confidence")({
       {
         name: "description",
         content:
-          "Turn borrowed confidence into the real thing: small sober challenges for talking, flirting, dancing and being present.",
+          "Turn borrowed confidence into the real thing — one small move at a time.",
       },
       { property: "og:title", content: "Dating & Confidence" },
       {
