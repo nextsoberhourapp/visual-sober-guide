@@ -181,7 +181,7 @@ function Win() {
           icon={Compass}
           onClick={() => noteAction("keep_going")}
         >
-          KEEP GOING
+          ONE MORE HOUR
         </LinkButton>
         <LinkButton
           to="/moment"

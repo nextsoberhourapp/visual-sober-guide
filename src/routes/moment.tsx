@@ -219,7 +219,7 @@ function Moment() {
             Let's get a person with you first.
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            One tap. Then we keep going.
+            One tap. Then back to your hour.
           </p>
           <div className="mt-5 grid gap-2.5">
             <a
@@ -241,7 +241,7 @@ function Moment() {
               <Car className="size-5 text-accent" /> Safe ride or exit
             </Link>
             <ActionButton icon={Sparkles} onClick={() => setSafety(false)}>
-              KEEP GOING
+              BACK TO MY HOUR
             </ActionButton>
           </div>
         </div>
