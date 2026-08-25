@@ -615,16 +615,17 @@ export function SpiritualFlow({
               </ol>
 
               <div className="mt-3 flex flex-wrap gap-2">
-                <span className="rounded-full bg-surface-2 px-3 py-1.5 text-[11px] font-medium text-muted-foreground">
+                <span className="rounded-full bg-surface-2 px-3 py-1.5 text-xs font-medium text-muted-foreground">
                   {current.minutes || mins} min
                 </span>
-                <span className="rounded-full bg-surface-2 px-3 py-1.5 text-[11px] font-medium text-muted-foreground">
+                <span className="rounded-full bg-surface-2 px-3 py-1.5 text-xs font-medium text-muted-foreground">
                   {tradition}
                 </span>
-                <span className="rounded-full bg-surface-2 px-3 py-1.5 text-[11px] font-medium text-muted-foreground">
+                <span className="rounded-full bg-surface-2 px-3 py-1.5 text-xs font-medium text-muted-foreground">
                   {intent.label}
                 </span>
               </div>
+
 
               <div className="mt-4 grid gap-2.5">
                 <ActionButton icon={Check} onClick={() => onContinue(mins)}>
