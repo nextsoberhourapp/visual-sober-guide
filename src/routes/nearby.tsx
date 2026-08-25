@@ -255,7 +255,7 @@ function Nearby() {
       )}
 
       {state === "loading" && (
-        <LoadingMessage message={`Looking for ${query} near you… please wait while we finish loading.`} />
+        <LoadingMessage />
       )}
 
       {state === "needs_connection" && (

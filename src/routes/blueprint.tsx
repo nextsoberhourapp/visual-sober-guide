@@ -273,7 +273,7 @@ function Blueprint() {
 
       {win ? (
         ai.isFetching && !doIdeas.length ? (
-          <LoadingMessage message="Building your plan… please wait while we finish loading." />
+          <LoadingMessage />
         ) : (
           <>
             <SectionTitle

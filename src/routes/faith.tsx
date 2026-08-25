@@ -1,7 +1,9 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import faith from "@/assets/faith.jpg";
-import { Screen, TopBar } from "@/components/visual";
-import { SpiritualFlow } from "@/components/SpiritualFlow";
+import { Suspense, lazy } from "react";
+import { LoadingMessage, Screen, TopBar } from "@/components/visual";
+
+const SpiritualFlow = lazy(() => import("@/components/SpiritualFlow").then((m) => ({ default: m.SpiritualFlow })));
 
 export const Route = createFileRoute("/faith")({
   head: () => ({
@@ -35,7 +37,7 @@ function Faith() {
         <img
           src={faith}
           alt="Candle and open book in morning light"
-          loading="lazy" decoding="async"
+          loading="eager" fetchPriority="high" decoding="async"
           className="h-44 w-full object-cover"
         />
         <div className="absolute inset-0 scrim-warm" />
@@ -45,11 +47,13 @@ function Faith() {
       </section>
 
       <div className="mt-5">
-        <SpiritualFlow
-          onContinue={(mins) =>
-            navigate({ to: "/hour", search: { m: mins, a: "Spiritual practice" } })
-          }
-        />
+        <Suspense fallback={<LoadingMessage />}>
+          <SpiritualFlow
+            onContinue={(mins) =>
+              navigate({ to: "/hour", search: { m: mins, a: "Spiritual practice" } })
+            }
+          />
+        </Suspense>
       </div>
     </Screen>
   );

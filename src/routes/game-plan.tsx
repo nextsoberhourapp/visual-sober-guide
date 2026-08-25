@@ -413,7 +413,7 @@ function GamePlan() {
           </div>
 
           {ai.isFetching && (
-            <LoadingMessage message="Building plays for your spot… please wait while we finish loading." />
+            <LoadingMessage />
           )}
 
           <div className="mt-4 grid gap-2.5">

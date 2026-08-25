@@ -528,7 +528,7 @@ function Animals() {
       )}
 
       {placeState === "loading" && (
-        <LoadingMessage message={`Looking for ${query} near you… please wait while we finish loading.`} />
+        <LoadingMessage />
       )}
 
       {placeState === "needs_connection" && (

@@ -14,7 +14,11 @@ const PERSISTED_KEYS = [
   "animals",
   "game-plan",
   "nearby",
+  "confidence-challenge",
+  "confidence-help",
+  "confidence-nearby",
 ];
+
 
 /** No-op storage so the same provider can render during SSR. */
 const memoryStorage: Storage = {

@@ -12,7 +12,7 @@ import {
   Zap,
   type LucideIcon,
 } from "lucide-react";
-import { Suspense, lazy, useRef, useState, type ReactNode } from "react";
+import { Suspense, lazy, useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 // Rendered at 32 CSS px, so a small variant keeps the app shell light.
 import appLogo from "@/assets/logo.png";
@@ -52,6 +52,7 @@ export function TopBar({ title, back = "/" }: { title: string; back?: string }) 
   return (
     <header className="sticky top-0 z-30 flex items-center gap-2.5 bg-background/85 px-5 py-4 backdrop-blur-md">
       <Link
+        preload="intent"
         to={back}
         aria-label="Go back"
         onClick={(e) => {
@@ -72,12 +73,27 @@ export function TopBar({ title, back = "/" }: { title: string; back?: string }) 
   );
 }
 
-/** Friendly centered loading notice for AI-driven screens. */
+/**
+ * Friendly centered loading notice. It only appears once the wait passes
+ * ~1s, so quick loads never flash a message.
+ */
 export function LoadingMessage({
-  message = "Finding something for right now… please wait while we finish loading.",
+  message = "Finding something great for you…",
+  delayMs = 900,
 }: {
   message?: string;
+  delayMs?: number;
 }) {
+  const [show, setShow] = useState(delayMs === 0);
+
+  useEffect(() => {
+    if (delayMs === 0) return;
+    const t = setTimeout(() => setShow(true), delayMs);
+    return () => clearTimeout(t);
+  }, [delayMs]);
+
+  if (!show) return <div className="py-12" aria-hidden />;
+
   return (
     <div className="flex flex-col items-center justify-center gap-3 px-5 py-12 text-center">
       <span className="flex size-12 items-center justify-center rounded-full bg-surface">
@@ -87,6 +103,7 @@ export function LoadingMessage({
     </div>
   );
 }
+
 
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
@@ -115,6 +132,7 @@ export function ListCard({
 }) {
   return (
     <Link
+      preload="intent"
       to={to as never}
       search={search as never}
       className="flex min-h-[4.5rem] items-center gap-3 rounded-2xl bg-surface p-3 transition-transform duration-200 active:scale-[0.99]"
@@ -166,6 +184,7 @@ export function PhotoCard({
 }: PhotoCardProps) {
   return (
     <Link
+      preload="intent"
       to={to as never}
       search={search as never}
       className={cn(
@@ -211,6 +230,7 @@ export function IconTile({
 }) {
   return (
     <Link
+      preload="intent"
       to={to as never}
       search={search as never}
       className="flex min-h-[5.25rem] flex-col items-center justify-center gap-2 rounded-2xl bg-surface p-2.5 text-center"
@@ -245,6 +265,7 @@ export function ImageRow({
     <div className="no-scrollbar flex snap-x gap-3 overflow-x-auto px-5 pb-1">
       {items.map((it) => (
         <Link
+          preload="intent"
           key={it.title}
           to={(it.to ?? "/pick") as never}
           search={it.search as never}
@@ -314,6 +335,7 @@ export function LinkButton({
 }) {
   return (
     <Link
+      preload="intent"
       to={to as never}
       search={search as never}
       onClick={onClick}
