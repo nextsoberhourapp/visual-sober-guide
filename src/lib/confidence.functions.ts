@@ -52,7 +52,6 @@ const baseRules = [
   "Tone: modern, adult, direct, warm, a little playful. Never clinical, never preachy, never parental.",
   "VOICE: short sentences, present tense, right now. This hour only — no forever, no journey,",
   "no streaks or day counts, no 'keep going' pep talk.",
-
   "",
   "HARD BANS:",
   "- No pickup lines, negging, scripts that manipulate, or anything cheesy.",
