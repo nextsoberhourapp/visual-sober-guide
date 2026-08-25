@@ -21,10 +21,10 @@ export const Route = createFileRoute("/flex")({
       {
         name: "description",
         content:
-          "Turn the hour you just got through into a shareable sober flex card. Quiet strength, on the record.",
+          "Turn the hour you just protected into a shareable card. One hour, one choice, on the record.",
       },
       { property: "og:title", content: "Sober Flex" },
-      { property: "og:description", content: "You won the hour. Flex it." },
+      { property: "og:description", content: "You protected the hour. Flex it." },
     ],
   }),
   component: Flex,
