@@ -604,9 +604,10 @@ export function SpiritualFlow({
                       className="flex animate-rise-in items-center gap-3 rounded-2xl bg-surface p-3"
                       style={{ animationDelay: `${n * 90}ms` }}
                     >
-                      <span className="relative flex size-9 shrink-0 items-center justify-center rounded-full grad-calm text-sm font-semibold text-primary-foreground">
+                      <span className="relative flex size-11 shrink-0 items-center justify-center rounded-full grad-calm text-base font-semibold text-primary-foreground">
                         <span className="relative">{n + 1}</span>
                       </span>
+
                       <span className="text-sm leading-snug">{s}</span>
                     </li>
                   ),
