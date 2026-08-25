@@ -79,7 +79,7 @@ function Activities() {
         />
         <div className="absolute inset-0 scrim" />
         <p className="absolute inset-x-0 bottom-0 p-4 text-lg font-semibold">
-          Fill the hour.
+          What sounds good right now?
         </p>
       </section>
 
