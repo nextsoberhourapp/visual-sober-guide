@@ -72,10 +72,11 @@ function Stories() {
               type="button"
               aria-label="Close"
               onClick={() => setDraft(null)}
-              className="flex size-8 items-center justify-center rounded-full bg-surface-2"
+              className="flex size-11 items-center justify-center rounded-full bg-surface-2"
             >
-              <X className="size-4" />
+              <X className="size-5" />
             </button>
+
           </div>
 
           <div className="mt-4 flex items-center gap-4">
