@@ -379,6 +379,12 @@ function Profile() {
         </LinkButton>
       </div>
 
+      <div className="px-5 pt-3">
+        <LinkButton to="/founding-supporter" tone="calm" icon={Users}>
+          Support Next Sober Hour
+        </LinkButton>
+      </div>
+
       <MedicalDisclaimer className="px-5 pt-6" />
 
       <div className="flex items-center justify-center gap-2 px-5 pt-4 text-[11px] text-muted-foreground">

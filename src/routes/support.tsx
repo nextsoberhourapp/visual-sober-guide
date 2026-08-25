@@ -261,9 +261,6 @@ function Support() {
         >
           Crisis help line
         </ActionButton>
-        <LinkButton to="/founding-supporter" tone="calm" icon={Users}>
-          Become a $10 Founding Supporter
-        </LinkButton>
       </div>
     </Screen>
   );
