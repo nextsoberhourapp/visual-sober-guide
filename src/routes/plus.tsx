@@ -58,9 +58,14 @@ function Plus() {
           className="h-52 w-full object-cover"
         />
         <div className="absolute inset-0 scrim" />
-        <div className="absolute inset-x-0 bottom-0 flex items-center gap-2 p-4">
-          <Crown className="size-5 text-accent" />
-          <p className="text-lg font-semibold">7 days free</p>
+        <div className="absolute inset-x-0 bottom-0 p-4">
+          <div className="flex items-center gap-2">
+            <Crown className="size-5 text-accent" />
+            <p className="text-lg font-semibold">7 days free</p>
+          </div>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Forget forever. Just protect the next hour.
+          </p>
         </div>
       </section>
 
