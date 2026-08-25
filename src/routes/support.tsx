@@ -1,15 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import {
-  Car,
-  PhoneCall,
-  MessageSquare,
-  Share2,
-  Users,
-  LifeBuoy,
-  MapPin,
-  Video,
-} from "lucide-react";
+import { Car, PhoneCall, MessageSquare, Share2, Users, LifeBuoy, MapPin, Video } from "lucide-react";
 import { defaultProfile, loadProfile, smsHref, telHref, type Contact } from "@/lib/profile";
 
 import support from "@/assets/support.jpg";

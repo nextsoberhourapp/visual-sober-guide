@@ -8,7 +8,7 @@ import {
   newContactId,
   type Profile as ProfileData,
 } from "@/lib/profile";
-import { Bell, Church, Trophy, CupSoda, Mic, Crown, Map, Heart, PhoneCall, Trash2, UserPlus, Eye, EyeOff, Lock, ShieldCheck } from "lucide-react";
+import { Bell, Church, Trophy, CupSoda, Mic, Crown, Map, Heart, PhoneCall, Trash2, UserPlus, Users, Eye, EyeOff, Lock, ShieldCheck } from "lucide-react";
 import { wipeEverything } from "@/lib/wipe";
 
 import story from "@/assets/story.jpg";
