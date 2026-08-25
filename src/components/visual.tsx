@@ -391,9 +391,9 @@ export function WhyChip({ tags }: { tags: WhyTag[] }) {
         e.stopPropagation();
         setN((v) => v + 1);
       }}
-      className="mt-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-primary"
+      className="mt-1.5 flex min-h-6 items-center gap-1.5 text-sm font-semibold text-primary"
     >
-      <Icon className="size-3.5 shrink-0" />
+      <Icon className="size-4 shrink-0" />
       {tag.label}
       <span className="flex gap-1 pl-1">
         {tags.map((t, i) => (
@@ -409,6 +409,7 @@ export function WhyChip({ tags }: { tags: WhyTag[] }) {
     </button>
   );
 }
+
 
 /** Small "listen" control that reads a block of text aloud in the chosen voice. */
 const SpeakButtonImpl = lazy(() => import("./SpeakButton"));
