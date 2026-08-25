@@ -136,7 +136,8 @@ export function ListCard({
       preload="intent"
       to={to as never}
       search={search as never}
-      className="flex min-h-[3.75rem] items-center gap-3 rounded-2xl bg-surface p-3 transition-transform duration-200 active:scale-[0.99]"
+      className="flex min-h-[4.5rem] items-center gap-3 rounded-2xl bg-surface p-3 transition-transform duration-200 active:scale-[0.99]"
+
     >
       <img
         src={image}
