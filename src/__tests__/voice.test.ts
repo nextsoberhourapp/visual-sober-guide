@@ -59,40 +59,43 @@ export const VOICE_RULES = {
 
 type RouteFile = { name: string; path: string; source: string };
 
-function routeFiles(): RouteFile[] {
-  return readdirSync(VOICE_RULES.routesDir)
-    .filter((f) => f.endsWith(".tsx"))
-    .filter((f) => !VOICE_RULES.exemptFiles.includes(f))
-    .map((name) => {
-      const path = join(VOICE_RULES.routesDir, name);
-      return { name, path, source: readFileSync(path, "utf8") };
-    });
-}
+const files: RouteFile[] = readdirSync(VOICE_RULES.routesDir)
+  .filter((f) => f.endsWith(".tsx"))
+  .filter((f) => !VOICE_RULES.exemptFiles.includes(f))
+  .map((name) => {
+    const path = join(VOICE_RULES.routesDir, name);
+    return { name, path, source: readFileSync(path, "utf8") };
+  });
 
-const files = routeFiles();
-
-function metaValue(source: string, key: string): string | null {
+function metaValue(source: string, key: "title" | "description"): string {
   const re =
     key === "title"
       ? /\{\s*title:\s*(["'`])([\s\S]*?)\1/
       : /\{\s*name:\s*["']description["'],\s*content:\s*(["'`])([\s\S]*?)\1/;
   const m = re.exec(source);
-  return m ? m[2] : null;
+  return m?.[2] ?? "";
 }
 
 function ctaLabels(source: string): string[] {
   const labels: string[] = [];
   const jsx = /<(ActionButton|LinkButton)\b[^>]*>([\s\S]*?)<\/\1>/g;
-  let m: RegExpExecArray | null;
-  while ((m = jsx.exec(source))) {
-    const inner = m[2];
+  let m = jsx.exec(source);
+  while (m) {
+    const inner = m[2] ?? "";
     // Skip labels built from expressions — only plain text is checked.
-    if (inner.includes("{") || inner.includes("<")) continue;
-    const text = inner.replace(/\s+/g, " ").trim();
-    if (text) labels.push(text);
+    if (!inner.includes("{") && !inner.includes("<")) {
+      const text = inner.replace(/\s+/g, " ").trim();
+      if (text) labels.push(text);
+    }
+    m = jsx.exec(source);
   }
   const attr = /\blabel=(["'])([^"'{}]+)\1/g;
-  while ((m = attr.exec(source))) labels.push(m[2].trim());
+  let a = attr.exec(source);
+  while (a) {
+    const text = (a[2] ?? "").trim();
+    if (text) labels.push(text);
+    a = attr.exec(source);
+  }
   return labels;
 }
 
@@ -100,93 +103,76 @@ function wordCount(label: string): number {
   return label.split(/[\s—–-]+/).filter(Boolean).length;
 }
 
-describe("voice: banned wording", () => {
-  it.each(files.map((f) => [f.name, f] as const))(
-    "%s avoids tracker/competitor phrases",
-    (_name, file) => {
-      const lower = file.source.toLowerCase();
-      const hits = VOICE_RULES.bannedPhrases.filter((p) => lower.includes(p));
-      expect(
-        hits,
-        `${file.path} contains off-voice wording: ${hits.join(", ")}`,
-      ).toEqual([]);
-    },
-  );
-});
+function report(problems: string[]) {
+  expect(problems, `Voice rule violations:\n${problems.join("\n")}`).toEqual([]);
+}
 
-describe("voice: head metadata", () => {
-  it.each(files.map((f) => [f.name, f] as const))(
-    "%s has a short unique title and description",
-    (_name, file) => {
+describe("voice guardrails", () => {
+  it("no tracker or competitor-style wording", () => {
+    const problems: string[] = [];
+    for (const file of files) {
+      const lower = file.source.toLowerCase();
+      for (const phrase of VOICE_RULES.bannedPhrases) {
+        if (lower.includes(phrase)) {
+          problems.push(`${file.path}: banned phrase "${phrase}"`);
+        }
+      }
+    }
+    report(problems);
+  });
+
+  it("every route has a short, unique title and description", () => {
+    const problems: string[] = [];
+    const seen = new Map<string, string>();
+    for (const file of files) {
       const title = metaValue(file.source, "title");
       const description = metaValue(file.source, "description");
-      expect(title, `${file.path} is missing a head title`).toBeTruthy();
-      expect(
-        description,
-        `${file.path} is missing a head description`,
-      ).toBeTruthy();
-      expect(
-        title!.length,
-        `${file.path} title is too long: "${title}"`,
-      ).toBeLessThanOrEqual(VOICE_RULES.maxTitleChars);
-      expect(
-        description!.length,
-        `${file.path} description is too long: "${description}"`,
-      ).toBeLessThanOrEqual(VOICE_RULES.maxDescriptionChars);
-      expect(
-        title!.toLowerCase(),
-        `${file.path} uses a placeholder title`,
-      ).not.toContain("lovable");
-    },
-  );
-
-  it("titles are unique across routes", () => {
-    const titles = files
-      .map((f) => metaValue(f.source, "title"))
-      .filter(Boolean) as string[];
-    expect(new Set(titles).size, "duplicate route titles found").toBe(
-      titles.length,
-    );
+      if (!title) problems.push(`${file.path}: missing head title`);
+      if (!description) problems.push(`${file.path}: missing head description`);
+      if (title.length > VOICE_RULES.maxTitleChars) {
+        problems.push(`${file.path}: title too long -> "${title}"`);
+      }
+      if (description.length > VOICE_RULES.maxDescriptionChars) {
+        problems.push(`${file.path}: description too long -> "${description}"`);
+      }
+      if (title.toLowerCase().includes("lovable")) {
+        problems.push(`${file.path}: placeholder title -> "${title}"`);
+      }
+      const prev = seen.get(title);
+      if (title && prev) {
+        problems.push(`${file.path}: duplicate title with ${prev} -> "${title}"`);
+      } else if (title) {
+        seen.set(title, file.path);
+      }
+    }
+    report(problems);
   });
-});
 
-describe("voice: CTA labels stay short", () => {
-  it.each(files.map((f) => [f.name, f] as const))(
-    "%s keeps button labels at %s words or fewer".replace(
-      "%s words",
-      `${VOICE_RULES.maxCtaWords} words`,
-    ),
-    (_name, file) => {
-      const tooLong = ctaLabels(file.source).filter(
-        (l) => wordCount(l) > VOICE_RULES.maxCtaWords,
-      );
-      expect(
-        tooLong,
-        `${file.path} has long CTA labels: ${tooLong.join(" | ")}`,
-      ).toEqual([]);
-    },
-  );
-});
+  it(`CTA labels stay at ${VOICE_RULES.maxCtaWords} words or fewer`, () => {
+    const problems: string[] = [];
+    for (const file of files) {
+      for (const label of ctaLabels(file.source)) {
+        if (wordCount(label) > VOICE_RULES.maxCtaWords) {
+          problems.push(`${file.path}: long CTA -> "${label}"`);
+        }
+      }
+    }
+    report(problems);
+  });
 
-describe("voice: immediate cue present", () => {
-  const immediate = files.filter((f) =>
-    VOICE_RULES.immediateScreens.includes(f.name),
-  );
-
-  it.each(immediate.map((f) => [f.name, f] as const))(
-    "%s leads with a next-hour cue",
-    (_name, file) => {
-      const text = [
-        metaValue(file.source, "title") ?? "",
-        metaValue(file.source, "description") ?? "",
-      ]
-        .join(" ")
-        .toLowerCase();
+  it("main action screens lead with a next-hour cue", () => {
+    const problems: string[] = [];
+    for (const file of files) {
+      if (!VOICE_RULES.immediateScreens.includes(file.name)) continue;
+      const text = `${metaValue(file.source, "title")} ${metaValue(
+        file.source,
+        "description",
+      )}`.toLowerCase();
       const hasCue = VOICE_RULES.immediateCues.some((c) => text.includes(c));
-      expect(
-        hasCue,
-        `${file.path} title/description has no immediate cue: "${text.trim()}"`,
-      ).toBe(true);
-    },
-  );
+      if (!hasCue) {
+        problems.push(`${file.path}: no immediate cue -> "${text.trim()}"`);
+      }
+    }
+    report(problems);
+  });
 });
