@@ -23,7 +23,7 @@ const appMap = [
   "I can handle this (/myself): low-key tools to ride out an urge alone.",
   "Game day (/gameday), Triggers (/triggers), Faith & quiet (/faith), Drink ideas (/mocktails), Dating & confidence (/confidence).",
   "Blueprint (/blueprint): plan ahead for an upcoming event.",
-  "Proof of the hour (/progress) and Sober flex (/flex): streaks, logging and sharing wins.",
+  "Proof of the hour (/progress) and Sober flex (/flex): hours you protected and a card you can share.",
   "Sober stories (/stories): short real testimonials.",
   "Support (/support): trusted contacts (call/text), safe ride, crisis line.",
   "Profile (/profile): adventure setup (energy, body & movement, time, solo/social, budget, faith), triggers, voice settings (choose voice, autoplay on/off, mute) and trusted contact phone numbers.",
