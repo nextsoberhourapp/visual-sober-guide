@@ -12,7 +12,7 @@ import {
   Zap,
   type LucideIcon,
 } from "lucide-react";
-import { Suspense, lazy, useRef, useState, type ReactNode } from "react";
+import { Suspense, lazy, useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 // Rendered at 32 CSS px, so a small variant keeps the app shell light.
 import appLogo from "@/assets/logo.png";
