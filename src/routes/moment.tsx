@@ -259,6 +259,9 @@ function Moment() {
               <h1 className="text-2xl leading-tight font-semibold">
                 How much time do you need?
               </h1>
+              <p className="mt-1.5 text-sm text-muted-foreground">
+                Don't lose your power for one tempting hour.
+              </p>
               <div className="mt-5 grid grid-cols-3 gap-3">
                 {timeOptions.map((t) => (
                   <button
