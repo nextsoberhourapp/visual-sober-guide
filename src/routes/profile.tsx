@@ -131,10 +131,11 @@ function Profile() {
           type="button"
           onClick={() => setHidden((v) => !v)}
           aria-label={hidden ? "Show my details" : "Hide my details"}
-          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-2 text-primary"
+          className="flex size-12 shrink-0 items-center justify-center rounded-full bg-surface-2 text-primary"
         >
-          {hidden ? <Eye className="size-4" /> : <EyeOff className="size-4" />}
+          {hidden ? <Eye className="size-5" /> : <EyeOff className="size-5" />}
         </button>
+
       </section>
 
 
