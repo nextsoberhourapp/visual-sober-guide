@@ -1,74 +1,84 @@
-# Next Sober Hour — Android (Google Play) build guide
+# Next Sober Hour — Android (Google Play) build
 
 The app itself is unchanged. This adds a native Android shell that opens
-Next Sober Hour full screen, with no browser bars.
+Next Sober Hour full screen, with no browser bars, built in the cloud by
+Codemagic.
 
 - App name: **Next Sober Hour**
 - Package ID: **com.mmlegacyholdings.nextsoberhour**
 - Loads: https://visual-sober-guide.lovable.app
+- Repo: `nextsoberhourapp/visual-sober-guide`, branch `main`
 
 Because the shell loads your published site, anything you publish in Lovable
 shows up in the Android app right away — no new Play Store upload needed.
 
----
-
-## What you need on your computer
-
-1. **Node.js** — https://nodejs.org (take the LTS button)
-2. **Android Studio** — https://developer.android.com/studio (free)
-
-The signed `.aab` must be built on your own computer. Google's signing tools
-only run in Android Studio.
+There is no `android/` folder in the repo on purpose. Codemagic creates it
+fresh on every build with `npx cap add android`, so it can never drift.
 
 ---
 
-## Step 1 — Get the code
+## Step 1 — Add the app in Codemagic
 
-In Lovable, top right: **GitHub → Connect / Export to GitHub**.
-Then on GitHub press the green **Code** button → **Download ZIP**, and unzip it.
+1. Go to https://codemagic.io and sign in with GitHub.
+2. **Add application** → GitHub → `nextsoberhourapp/visual-sober-guide`.
+3. Pick **Other / codemagic.yaml** as the project type. Codemagic will read
+   the `codemagic.yaml` in the repo root.
 
-## Step 2 — Create the Android project
+## Step 2 — Create your signing keystore
 
-Open Terminal (Mac) or Command Prompt (Windows), go into the unzipped folder, and run:
+Codemagic → your app → **Settings → Code signing identities → Android keystores**
+→ **Generate keystore** (or upload one you already have).
 
-```bash
-npm install
-npx cap add android
-npx cap sync android
-```
+Write down the keystore password, key alias, and key password, and download a
+copy of the keystore file. Google Play requires the same key for every future
+update — if you lose it you cannot update the app.
 
-You now have an `android` folder. That is the Android project.
+## Step 3 — Add the signing environment variables
 
-## Step 3 — Open it in Android Studio
-
-Android Studio → **Open** → select the **android** folder inside your project.
-Wait for the bottom status bar to finish ("Gradle sync finished").
-
-## Step 4 — Build the signed .aab
-
-Menu: **Build → Generate Signed App Bundle / APK…**
-
-1. Choose **Android App Bundle** → Next
-2. Click **Create new…** for the key store
-   - Pick a location you will never lose (also back it up to cloud storage)
-   - Set a password, key alias, and key password — **write these down**
-   - Google Play requires this same key for every future update. If you lose it,
-     you cannot update your app.
-3. Next → build variant **release** → **Create / Finish**
-
-When it finishes, Android Studio shows a "locate" link. The file is at:
+Codemagic → your app → **Environment variables**. Create a group named exactly:
 
 ```
-android/app/release/app-release.aab
+google_play_signing
 ```
+
+Add these four variables to that group, all marked **Secure**:
+
+| Variable | Value |
+| --- | --- |
+| `CM_KEYSTORE` | the keystore file (add as a **file** variable — Codemagic base64-encodes it) |
+| `CM_KEYSTORE_PASSWORD` | keystore password |
+| `CM_KEY_ALIAS` | key alias |
+| `CM_KEY_PASSWORD` | key password |
+
+Nothing secret is ever stored in the repository.
+
+## Step 4 — Run the build
+
+Codemagic → **Start new build** → branch `main` → workflow
+**Next Sober Hour - Android Release (.aab)** → Start.
+
+The build installs dependencies, builds the web app, generates and syncs the
+Android project, wires release signing from your variables, and runs
+`bundleRelease`.
+
+When it finishes, the **Artifacts** panel has:
+
+```
+app-release.aab
+```
+
+Download it.
 
 ## Step 5 — Upload to Google Play
 
-1. Go to https://play.google.com/console
+1. https://play.google.com/console
 2. Create the app (name: Next Sober Hour)
-3. Left menu: **Release → Production → Create new release**
+3. **Release → Production → Create new release**
 4. Upload `app-release.aab`
 5. Fill out the store listing, then **Send for review**
+
+Nothing is published to Google Play automatically — the upload is always yours
+to do by hand.
 
 ---
 
@@ -86,5 +96,6 @@ android/app/release/app-release.aab
 ## Later updates
 
 - Changed the app in Lovable? Just publish. Phones get it automatically.
-- Changed the app name, icon, or package settings? Run `npx cap sync android`,
-  bump `versionCode` in `android/app/build.gradle`, rebuild the `.aab`, upload it.
+- Need a new Play Store build (name, icon, package settings)? Bump the version
+  in `capacitor.config.ts`/Codemagic, start a new Codemagic build, and upload
+  the new `.aab`.
