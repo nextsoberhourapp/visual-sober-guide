@@ -96,6 +96,9 @@ to do by hand.
 ## Later updates
 
 - Changed the app in Lovable? Just publish. Phones get it automatically.
-- Need a new Play Store build (name, icon, package settings)? Bump the version
-  in `capacitor.config.ts`/Codemagic, start a new Codemagic build, and upload
-  the new `.aab`.
+- Need a new Play Store build (name, icon, package settings)? Google Play
+  rejects a second upload with the same version, so bump `versionCode` and
+  `versionName` first. The Android project is generated per build, so set them
+  in Codemagic: **Environment variables** → add `ANDROID_VERSION_CODE` (2, 3, …)
+  and `ANDROID_VERSION_NAME` (1.0.1, …), then start a new build and upload the
+  new `.aab`.
