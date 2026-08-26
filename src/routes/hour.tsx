@@ -140,13 +140,16 @@ function Hour() {
             <button
               key={t}
               type="button"
-              onClick={() =>
+              onClick={() => {
+                // Picking a length you've already passed starts that shorter
+                // moment fresh — it never counts as an instant win.
+                if (elapsed >= t * 60) setElapsed(0);
                 navigate({
                   to: "/hour",
                   search: { m: t, a },
                   replace: true,
-                })
-              }
+                });
+              }}
               className={
                 t === m
                   ? "rounded-full grad-calm px-4 py-2 text-xs font-semibold text-primary-foreground"
