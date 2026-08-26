@@ -1,0 +1,119 @@
+workflows:
+  android-release:
+    name: Next Sober Hour - Android Release (.aab)
+    max_build_duration: 60
+    instance_type: linux_x2
+    environment:
+      groups:
+        # Create this group in Codemagic and add:
+        #   CM_KEYSTORE            (secure file, base64 - upload the .jks/.keystore)
+        #   CM_KEYSTORE_PASSWORD   (secure)
+        #   CM_KEY_ALIAS           (secure)
+        #   CM_KEY_PASSWORD        (secure)
+        - google_play_signing
+      node: 20.11.0
+      java: 17
+      vars:
+        PACKAGE_NAME: "com.mmlegacyholdings.nextsoberhour"
+    scripts:
+      - name: Install dependencies
+        script: |
+          # No package-lock.json in the repo (Lovable uses bun.lock), so use install.
+          npm install --legacy-peer-deps
+
+      - name: Build the web app
+        script: |
+          npm run build
+          # Capacitor requires webDir to exist. The Android shell loads the
+          # published site, so this folder only needs to be present.
+          mkdir -p dist
+          [ -f dist/index.html ] || echo "<!doctype html><title>Next Sober Hour</title>" > dist/index.html
+
+      - name: Generate and sync the Android project
+        script: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: Apply version code / name (optional)
+        script: |
+          if [ -n "$ANDROID_VERSION_CODE" ]; then
+            sed -i.bak -E "s/versionCode [0-9]+/versionCode $ANDROID_VERSION_CODE/" android/app/build.gradle
+          fi
+          if [ -n "$ANDROID_VERSION_NAME" ]; then
+            sed -i.bak -E "s/versionName \"[^\"]*\"/versionName \"$ANDROID_VERSION_NAME\"/" android/app/build.gradle
+          fi
+          grep -n "versionCode\|versionName" android/app/build.gradle
+
+      - name: Set up release signing
+        script: |
+          set -e
+          if [ -z "$CM_KEYSTORE" ]; then
+            echo "CM_KEYSTORE is not set. Add the google_play_signing environment group."
+            exit 1
+          fi
+          echo "$CM_KEYSTORE" | base64 --decode > "$CM_BUILD_DIR/release.keystore"
+          cat > android/key.properties <<EOF
+          storeFile=$CM_BUILD_DIR/release.keystore
+          storePassword=$CM_KEYSTORE_PASSWORD
+          keyAlias=$CM_KEY_ALIAS
+          keyPassword=$CM_KEY_PASSWORD
+          EOF
+
+          python3 - <<'PY'
+          import re, pathlib
+          p = pathlib.Path("android/app/build.gradle")
+          s = p.read_text()
+
+          if "keystoreProperties" not in s:
+              header = (
+                  "def keystorePropertiesFile = rootProject.file('key.properties')\n"
+                  "def keystoreProperties = new Properties()\n"
+                  "if (keystorePropertiesFile.exists()) {\n"
+                  "    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))\n"
+                  "}\n\n"
+              )
+              s = header + s
+
+              signing = (
+                  "    signingConfigs {\n"
+                  "        release {\n"
+                  "            if (keystorePropertiesFile.exists()) {\n"
+                  "                storeFile file(keystoreProperties['storeFile'])\n"
+                  "                storePassword keystoreProperties['storePassword']\n"
+                  "                keyAlias keystoreProperties['keyAlias']\n"
+                  "                keyPassword keystoreProperties['keyPassword']\n"
+                  "            }\n"
+                  "        }\n"
+                  "    }\n"
+              )
+              s = re.sub(r"android\s*\{", "android {\n" + signing, s, count=1)
+
+              s = re.sub(
+                  r"(buildTypes\s*\{\s*release\s*\{)",
+                  r"\1\n            signingConfig signingConfigs.release",
+                  s,
+                  count=1,
+              )
+
+          p.write_text(s)
+          print(s[:1200])
+          PY
+
+      - name: Build release App Bundle
+        script: |
+          cd android
+          chmod +x gradlew
+          ./gradlew clean bundleRelease --no-daemon
+
+      - name: Verify the bundle is signed
+        script: |
+          AAB=$(find android/app/build/outputs/bundle/release -name "*.aab" | head -n 1)
+          echo "Bundle: $AAB"
+          unzip -l "$AAB" | grep -i "META-INF/.*\.RSA\|META-INF/.*\.EC\|META-INF/MANIFEST.MF"
+    artifacts:
+      - android/app/build/outputs/bundle/release/*.aab
+      - android/app/build/outputs/**/mapping.txt
+    # No automatic Google Play publishing: download the .aab from the
+    # Artifacts panel and upload it manually in Google Play Console.
