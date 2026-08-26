@@ -18,7 +18,8 @@ workflows:
     scripts:
       - name: Install dependencies
         script: |
-          npm ci
+          # No package-lock.json in the repo (Lovable uses bun.lock), so use install.
+          npm install --legacy-peer-deps
 
       - name: Build the web app
         script: |
