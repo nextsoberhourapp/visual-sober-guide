@@ -10,7 +10,9 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "test": "vitest run",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "android:init": "cap add android && cap sync android",
+    "android:sync": "cap sync android"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.30",
