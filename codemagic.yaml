@@ -2,7 +2,7 @@ workflows:
   android-release:
     name: Next Sober Hour - Android Release (.aab)
     max_build_duration: 60
-    instance_type: mac_mini_m2
+    instance_type: linux_x2
     environment:
       groups:
         # Create this group in Codemagic and add:
@@ -104,8 +104,5 @@ workflows:
     artifacts:
       - android/app/build/outputs/bundle/release/*.aab
       - android/app/build/outputs/**/mapping.txt
-    publishing:
-      # No automatic Google Play publishing. Download the .aab and upload it
-      # manually in Google Play Console.
-      email:
-        recipients: []
+    # No automatic Google Play publishing: download the .aab from the
+    # Artifacts panel and upload it manually in Google Play Console.
