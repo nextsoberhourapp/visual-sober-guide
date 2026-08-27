@@ -11,7 +11,7 @@ workflows:
         #   CM_KEY_ALIAS           (secure)
         #   CM_KEY_PASSWORD        (secure)
         - google_play_signing
-      node: 20.11.0
+      node: v22.11.0
       java: 17
       vars:
         PACKAGE_NAME: "com.mmlegacyholdings.nextsoberhour"
