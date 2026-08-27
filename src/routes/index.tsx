@@ -220,6 +220,7 @@ function Index() {
           to="/pick"
           image={activities}
           title="Find me something to do"
+          caption="A mini-adventure for the next hour"
           icon={Sparkles}
           className="aspect-[16/9]"
           scrimClass="scrim-warm"
