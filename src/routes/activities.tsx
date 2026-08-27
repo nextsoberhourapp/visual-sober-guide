@@ -43,7 +43,7 @@ export const Route = createFileRoute("/activities")({
       {
         name: "description",
         content:
-          "Pick how long you have, then pick what sounds good. Picture-first ideas for the next hour.",
+          "What sounds good right now? Pick your time, then pick a mini-adventure for the next hour.",
       },
       { property: "og:title", content: "Do This Instead" },
       { property: "og:description", content: "One hour. One choice. Something different." },

@@ -23,7 +23,7 @@ export const Route = createFileRoute("/plus")({
       {
         name: "description",
         content:
-          "Voice support any hour, picks made for you, and plans you can keep.",
+          "Voice support any hour, picks made for you, and plans you can keep — for the next hour and the one after.",
       },
       { property: "og:title", content: "Sober Hour Plus" },
       { property: "og:description", content: "7 days free, cancel anytime." },
@@ -64,7 +64,7 @@ function Plus() {
             <p className="text-lg font-semibold">7 days free</p>
           </div>
           <p className="mt-1 text-xs text-muted-foreground">
-            Forget forever. Just protect the next hour.
+            Don't lose your power for one tempting hour.
           </p>
         </div>
       </section>

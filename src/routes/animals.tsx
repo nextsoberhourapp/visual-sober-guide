@@ -60,7 +60,7 @@ export const Route = createFileRoute("/animals")({
       {
         name: "description",
         content:
-          "Warm, sober animal activities picked for you: time with your pet, dog parks, cat cafés, shelters and animal outings near you.",
+          "Sober fun with animals right now: your pet, dog parks, cat cafés, shelters and animal outings near you.",
       },
       { property: "og:title", content: "Animal Lovers" },
       {

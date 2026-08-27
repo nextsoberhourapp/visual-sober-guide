@@ -34,7 +34,7 @@ export const Route = createFileRoute("/hour")({
       {
         name: "description",
         content:
-          "A guided countdown with breathing, voice support and an AI companion for the next 5 to 60 minutes.",
+          "Your mini-adventure is running. Breathing, voice support and a companion for the next 5 to 60 minutes.",
       },
       { property: "og:title", content: "Your Sober Hour" },
       { property: "og:description", content: "See where this sober hour takes you." },
