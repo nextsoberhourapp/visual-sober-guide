@@ -133,7 +133,8 @@ function Index() {
             I want to drink right now.
           </h1>
           <p className="mt-1.5 text-sm text-muted-foreground">
-            Forget forever. Just protect the next hour.
+            Don't figure out forever. Let's make the next hour worth staying
+            sober for.
           </p>
           <div className="mt-4 flex gap-2">
             {minutes.map((m) => (
