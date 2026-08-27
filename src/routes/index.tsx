@@ -50,16 +50,16 @@ import {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Next Sober Hour — Get Through the Next Hour" },
+      { title: "Next Sober Hour — Make the Next Hour Worth It" },
       {
         name: "description",
         content:
-          "A calm, visual companion that helps adults get through the next 15, 30, or 60 minutes without alcohol.",
+          "Don't figure out forever. Find something good to do right now and make the next hour worth staying sober for.",
       },
-      { property: "og:title", content: "Next Sober Hour — Get Through the Next Hour" },
+      { property: "og:title", content: "Next Sober Hour — Make the Next Hour Worth It" },
       {
         property: "og:description",
-        content: "Tap a picture. Start your hour. Stay steady.",
+        content: "Tap a picture. Start your hour. Find something good.",
       },
     ],
     links: [{ rel: "preload", as: "image", href: hero }],
