@@ -203,7 +203,6 @@ function Profile() {
               spiritual
                 ? { spiritual, tradition: p.tradition === "Not spiritual" ? "" : p.tradition }
                 : { spiritual, tradition: "Not spiritual" },
-                : { spiritual, tradition: "Not spiritual" },
             )
           }
         />
