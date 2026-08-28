@@ -204,13 +204,17 @@ export function SpiritualFlow({
   const [intent, setIntent] = useState<Intent | null>(null);
   const [moment, setMoment] = useState<string>("");
   const [readingStyle, setReadingStyle] = useState<ReadingStyle>("verse");
+  const [secularStyle, setSecularStyle] = useState<string>("quote");
   const [batch, setBatch] = useState(0);
   const [i, setI] = useState(0);
+
+  /** NOT SPIRITUAL: nothing faith-related may appear anywhere below. */
+  const secular = tradition === SECULAR;
 
   useEffect(() => {
     const p = loadProfile();
     setProfile(p);
-    setTradition(p.tradition ?? "");
+    setTradition(p.tradition ?? (p.spiritual === false ? SECULAR : ""));
     setReadingStyle(p.readingStyle ?? "verse");
     setReady(true);
   }, []);
@@ -220,7 +224,7 @@ export function SpiritualFlow({
 
   const ai = useQuery({
     enabled: ready && !!intent,
-    queryKey: ["faith", tradition, intent?.value, mins, profile.energy, profile.body, profile.cause, readingStyle, moment, batch],
+    queryKey: ["faith", tradition, intent?.value, mins, profile.energy, profile.body, profile.cause, secular ? secularStyle : readingStyle, moment, batch],
     staleTime: 5 * 60 * 1000,
     retry: false,
     queryFn: ({ signal }) =>
@@ -233,19 +237,21 @@ export function SpiritualFlow({
           budget: profile.budget,
           social: profile.social,
           mobility: profile.mobility,
-          spiritual: true,
+          spiritual: !secular,
           triggers: profile.triggers,
           interests: profile.interests,
           liked: profile.liked.slice(-8),
           rejected: profile.rejected.slice(-12),
-          cat: "faith",
+          cat: secular ? "quiet" : "faith",
           place: null,
           urge: null,
           alcoholNear: null,
-          supportTone: "spiritual",
-          faithTradition: tradition || "spiritual but not religious",
-          faithIntent: intent?.value ?? null,
-          readingStyle,
+          supportTone: secular ? "straight" : "spiritual",
+          faithTradition: secular ? null : tradition || "spiritual but not religious",
+          faithIntent: secular ? null : (intent?.value ?? null),
+          secularIntent: secular ? (intent?.value ?? null) : null,
+          secularStyle: secular ? secularStyle : null,
+          readingStyle: secular ? null : readingStyle,
           faithMoment: moment || null,
           cause: profile.cause || null,
         },
@@ -257,17 +263,25 @@ export function SpiritualFlow({
 
   const fallback = useMemo(
     () =>
-      intent
-        ? faithFallbackCards({
-            intent: intent.value,
-            tradition: tradition || null,
-            moment: moment || null,
-            energy: profile.energy,
-            readingStyle,
-            minutes: mins,
-          })
-        : [],
-    [intent, tradition, moment, profile.energy, readingStyle, mins],
+      !intent
+        ? []
+        : secular
+          ? secularFallbackCards({
+              intent: intent.value,
+              moment: moment || null,
+              energy: profile.energy,
+              style: secularStyle,
+              minutes: mins,
+            })
+          : faithFallbackCards({
+              intent: intent.value,
+              tradition: tradition || null,
+              moment: moment || null,
+              energy: profile.energy,
+              readingStyle,
+              minutes: mins,
+            }),
+    [intent, secular, tradition, moment, profile.energy, readingStyle, secularStyle, mins],
   );
 
   const aiItems = ai.data?.adventures ?? [];
