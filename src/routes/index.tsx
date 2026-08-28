@@ -244,7 +244,7 @@ function Index() {
             to="/blueprint"
             image={blueprintImg}
             title="My tempting hour blueprint"
-            caption="Plan the next few hours, tonight, or a custom time"
+            caption="Give this moment somewhere better to go"
           />
         </div>
       </MoreOptions>
