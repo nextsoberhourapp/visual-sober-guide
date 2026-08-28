@@ -57,13 +57,16 @@ function Hour() {
   const finished = useRef(false);
 
   // Anonymous id for this one timer, so we can see which message worked.
-  const sessionId = useMemo(
-    () =>
+  // Created after mount: a random id during render would differ between the
+  // server-rendered link and the browser (hydration mismatch).
+  const [sessionId, setSessionId] = useState("");
+  useEffect(() => {
+    setSessionId(
       typeof crypto !== "undefined" && crypto.randomUUID
         ? crypto.randomUUID()
         : "",
-    [],
-  );
+    );
+  }, []);
 
   useEffect(() => {
     const id = setInterval(() => setElapsed((s) => s + 1), 1000);
