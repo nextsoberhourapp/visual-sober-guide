@@ -232,7 +232,7 @@ function Profile() {
 
 
       <SectionTitle>Trusted contacts</SectionTitle>
-      <div className="grid gap-2.5 px-5">
+      <div className="grid grid-cols-1 gap-2.5 px-5">
         {(p.contacts ?? []).map((c) => {
           const patch = (x: Partial<typeof c>) =>
             update({
