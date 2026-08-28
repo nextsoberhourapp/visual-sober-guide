@@ -201,7 +201,8 @@ function Profile() {
           onPick={(spiritual) =>
             update(
               spiritual
-                ? { spiritual, tradition: p.tradition === "Not spiritual" ? null : p.tradition }
+                ? { spiritual, tradition: p.tradition === "Not spiritual" ? "" : p.tradition }
+                : { spiritual, tradition: "Not spiritual" },
                 : { spiritual, tradition: "Not spiritual" },
             )
           }
