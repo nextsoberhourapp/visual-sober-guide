@@ -313,29 +313,28 @@ export function SpiritualFlow({
 
   /** One distinct photo per card in the deck. */
   const deckImages = useMemo(() => {
-    const used = new Set<string>();
     const map = new Map<string, string>();
+    const used = new Set<string>();
+    const pool = secular ? secularImageMap : imageMap;
+    const all = secular ? allSecularImages : allFaithImages;
+    const last = secular ? walkImg : prayImg;
     for (const a of items) {
       const t = `${a.title} ${a.why} ${(a.steps ?? []).join(" ")}`.toLowerCase();
       let chosen: string | undefined;
-      for (const [imgs, words] of imageMap) {
+      for (const [imgs, words] of pool) {
         if (!words.some((w) => t.includes(w))) continue;
         chosen = imgs.find((im) => !used.has(im)) ?? undefined;
         if (chosen) break;
       }
-      chosen =
-        chosen ??
-        allFaithImages.find((im) => !used.has(im)) ??
-        intent?.image ??
-        prayImg;
+      chosen = chosen ?? all.find((im) => !used.has(im)) ?? intent?.image ?? last;
       used.add(chosen);
       map.set(a.id, chosen);
     }
     return map;
-  }, [items, intent]);
+  }, [items, intent, secular]);
 
   const pickImage = (a: { id: string }) =>
-    deckImages.get(a.id) ?? intent?.image ?? prayImg;
+    deckImages.get(a.id) ?? intent?.image ?? (secular ? walkImg : prayImg);
 
   const skip = () => {
     if (current) {
