@@ -103,6 +103,38 @@ const intents: Intent[] = [
   { value: "a faith-based activity", label: "Faith-based activity", icon: Sparkles, image: serveImg },
 ];
 
+/** NOT SPIRITUAL path: three plain actions, no religious language. */
+const SECULAR = "Not spiritual";
+
+const secularIntents: Intent[] = [
+  { value: "encourage me", label: "Encourage me", icon: HeartHandshake, image: supportImg },
+  { value: "help me reset", label: "Help me reset", icon: Waves, image: breatheImg },
+  { value: "give me something to do", label: "Give me something to do", icon: Compass, image: activitiesImg },
+];
+
+const secularStyles: { v: string; l: string }[] = [
+  { v: "quote", l: "Short quote" },
+  { v: "plain", l: "Plain meaning" },
+  { v: "science", l: "Science-based" },
+  { v: "philosophy", l: "Philosophy" },
+];
+
+/** Photos for the secular deck — nothing faith-related. */
+const secularImageMap: [string[], string[]][] = [
+  [[walkImg, stepsImg, outsideImg], ["walk", "hike", "outside", "outdoor", "park", "trail", "block", "stairs", "hill", "step"]],
+  [[gymImg, stretchImg], ["run", "workout", "push", "lift", "sweat", "bike", "stretch", "yoga", "dance", "move"]],
+  [[artImg, blueprintImg], ["paint", "draw", "sketch", "craft", "make", "build", "clay", "photo", "write", "journal", "letter", "list"]],
+  [[breatheImg, rideImg], ["breath", "breathe", "still", "sit", "quiet", "reset", "cold water", "ground", "exhale", "timer"]],
+  [[supportImg, companionImg], ["call", "text", "friend", "family", "someone", "neighbor", "together", "share"]],
+  [[shelterImg, activitiesImg], ["volunteer", "donate", "give", "serve", "clean", "litter", "help"]],
+  [[coffeeImg, animalsImg], ["cook", "eat", "coffee", "tea", "music", "album", "song", "plant", "seed"]],
+];
+
+const allSecularImages = [
+  walkImg, breatheImg, artImg, gymImg, supportImg, activitiesImg,
+  stepsImg, stretchImg, coffeeImg, shelterImg, rideImg, blueprintImg,
+];
+
 /** Friendly shimmer placeholder shown while the AI is finding ideas. */
 function SkeletonCard({ mins, intent }: { mins: number; intent: Intent }) {
   return (
