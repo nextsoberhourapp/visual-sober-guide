@@ -71,8 +71,10 @@ function Hour() {
   }, []);
 
   // Log which message was shown; never let analytics break the timer.
+  const logged = useRef(false);
   useEffect(() => {
-    if (!sessionId) return;
+    if (!sessionId || !message || logged.current) return;
+    logged.current = true;
     void logMessageShown({
       data: { sessionId, message, activity: a ?? "", minutes: m },
     }).catch(() => {});
@@ -83,7 +85,7 @@ function Hour() {
       }).catch(() => {});
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sessionId]);
+  }, [sessionId, message]);
 
   const total = m * 60;
   const left = Math.max(0, total - elapsed);
