@@ -267,7 +267,9 @@ export const generateAdventures = createServerFn({ method: "POST" })
       const out = await result.output;
       return {
         adventures: out.adventures.slice(0, 5).map((a, i) => {
-          const match = findScriptureBySource(a.quoteSource, candidates);
+          const match = data.secularIntent
+            ? findSecularBySource(a.quoteSource, candidates)
+            : findScriptureBySource(a.quoteSource, candidates);
           return {
           ...a,
           planAhead: a.planAhead === true,
@@ -277,9 +279,11 @@ export const generateAdventures = createServerFn({ method: "POST" })
           id: `ai-${Date.now()}-${i}`,
           cat: data.faithIntent
             ? ("faith" as const)
-            : data.cat && (cats as readonly string[]).includes(data.cat)
-              ? (data.cat as (typeof cats)[number])
-              : a.cat,
+            : data.secularIntent
+              ? ("quiet" as const)
+              : data.cat && (cats as readonly string[]).includes(data.cat)
+                ? (data.cat as (typeof cats)[number])
+                : a.cat,
           };
         }),
         error: null,
