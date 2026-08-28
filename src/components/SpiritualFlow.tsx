@@ -51,7 +51,19 @@ import trailImg from "@/assets/faith/trail.jpg";
 import gatherImg from "@/assets/faith/gather.jpg";
 import moveImg from "@/assets/faith/move.jpg";
 import starsImg from "@/assets/faith/stars.jpg";
+import walkImg from "@/assets/walk.jpg";
+import stepsImg from "@/assets/steps.jpg";
+import stretchImg from "@/assets/stretch.jpg";
+import breatheImg from "@/assets/breathe.jpg";
+import rideImg from "@/assets/ride.jpg";
+import coffeeImg from "@/assets/coffee.jpg";
+import animalsImg from "@/assets/animals.jpg";
+import activitiesImg from "@/assets/activities.jpg";
+import blueprintImg from "@/assets/blueprint.jpg";
+import companionImg from "@/assets/companion.jpg";
 import { faithFallbackCards } from "@/lib/faith-fallbacks";
+import { secularFallbackCards } from "@/lib/secular-fallbacks";
+import { isVerbatimSource } from "@/lib/secular-quotes";
 import { plainTitle, plainLine } from "@/lib/plain-title";
 
 
