@@ -665,7 +665,9 @@ export function SpiritualFlow({
               {current.quote ? (
                 <figure className="mt-3 animate-rise-in rounded-2xl bg-surface-2 p-4">
                   <blockquote className="text-sm leading-snug italic">
-                    “{current.quote}”
+                    {secular && !isVerbatimSource(current.quoteSource ?? null)
+                      ? current.quote
+                      : `“${current.quote}”`}
                   </blockquote>
                   {current.quoteSource ? (
                     <figcaption className="mt-1.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
@@ -677,7 +679,9 @@ export function SpiritualFlow({
                 <div className="mt-3 flex items-start gap-2.5 rounded-2xl bg-surface-2 p-4">
                   <BookOpen className="mt-0.5 size-4 shrink-0 text-primary" />
                   <p className="text-xs leading-snug text-muted-foreground">
-                    We're choosing a verse that matches this moment. It will appear as soon as it's ready.
+                    {secular
+                      ? "We're picking a line that matches this moment. It will appear as soon as it's ready."
+                      : "We're choosing a verse that matches this moment. It will appear as soon as it's ready."}
                   </p>
                 </div>
               )}
