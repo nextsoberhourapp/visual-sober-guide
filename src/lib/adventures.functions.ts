@@ -35,6 +35,10 @@ const Input = z.object({
   faithIntent: z.string().nullable().default(null),
   readingStyle: z.string().nullable().default(null),
   faithMoment: z.string().nullable().default(null),
+  /** NOT SPIRITUAL path: one of "encourage me" | "help me reset" | "give me something to do". */
+  secularIntent: z.string().nullable().default(null),
+  /** NOT SPIRITUAL path: "quote" | "plain" | "science" | "philosophy". */
+  secularStyle: z.string().nullable().default(null),
   // Kept short on purpose: only a few words are ever needed for service ideas.
   cause: z.string().max(60).nullable().default(null),
 });
