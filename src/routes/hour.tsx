@@ -45,7 +45,12 @@ export const Route = createFileRoute("/hour")({
 
 function Hour() {
   const { m, a } = Route.useSearch();
-  const message = useMemo(() => messageFor(a), [a]);
+  // Picked in the browser after mount: the choice is random, so doing it during
+  // render would make the server and client disagree (hydration error/flicker).
+  const [message, setMessage] = useState("");
+  useEffect(() => {
+    setMessage(messageFor(a));
+  }, [a]);
   const navigate = useNavigate();
   // Elapsed time is kept when the user changes the length, so progress is never lost.
   const [elapsed, setElapsed] = useState(0);
