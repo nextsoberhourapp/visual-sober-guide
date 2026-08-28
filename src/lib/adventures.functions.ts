@@ -217,7 +217,29 @@ export const generateAdventures = createServerFn({ method: "POST" })
             "Make them unique and interesting, never generic 'pray for 5 minutes' or 'read your Bible'. Concrete, vivid, doable right now.",
             "Absolutely no drinks, mocktails, recipes, food rituals or kitchen ideas.",
           ].join("\n")
-        : "For non-spiritual ideas, set quote and quoteSource to null.",
+        : data.secularIntent
+          ? [
+              "SECULAR REQUEST. This person is NOT spiritual.",
+              "ABSOLUTE BAN: no prayer, scripture, verses, parables, God, faith, blessing, worship, church, soul, sacred, holy or any religious framing anywhere in the output.",
+              `What they need: ${data.secularIntent}.`,
+              data.faithMoment
+                ? `RIGHT NOW they feel: ${data.faithMoment}. Speak to that exact feeling in the \`why\` line and make the activity meet it.`
+                : "",
+              candidates.length
+                ? [
+                    "APPROVED LINES. You may ONLY use lines from this list. Never use any other quote, never change the wording, never invent a source.",
+                    ...candidates.map((c) => `- "${c.text}" — ${c.source}`),
+                    "For each idea, pick the line that fits best, copy its text into `quote` and its exact source string into `quoteSource`.",
+                    "If no listed line fits an idea, set quote and quoteSource to null.",
+                  ].join("\n")
+                : "No approved line list is available: set quote and quoteSource to null for every idea.",
+              `Style they asked for: ${data.secularStyle ?? "quote"} (quote = a short verified line; plain = plain meaning, no jargon; science = what the research suggests, plainly; philosophy = a practical idea from a thinker).`,
+              `Energy tier: ${energyRule[data.energy] ?? ""}`,
+              "Across the 5 ideas mix: one still/grounding, one creative, one outdoors or movement, one small act for someone else, one free choice.",
+              "Keep everything practical: breathing, grounding, music, art, movement, cooking, making, helping.",
+              "Absolutely no drinks, mocktails, recipes, food rituals or kitchen ideas.",
+            ].join("\n")
+          : "For non-spiritual ideas, set quote and quoteSource to null.",
       data.liked.length ? `They liked before: ${data.liked.join(", ")}.` : "",
       data.rejected.length
         ? `They rejected these, never repeat or echo them: ${data.rejected.join(", ")}.`
