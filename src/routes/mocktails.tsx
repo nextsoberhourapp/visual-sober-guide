@@ -33,7 +33,7 @@ export const Route = createFileRoute("/mocktails")({
       {
         name: "description",
         content:
-          "Simple alcohol-free drink ideas you can order or build anywhere, plus a card to show your server.",
+          "Something cold and interesting in your hand — order it or build it anywhere.",
       },
       { property: "og:title", content: "Alcohol-Free Drink Ideas" },
       {
