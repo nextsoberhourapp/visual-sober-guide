@@ -370,8 +370,13 @@ export function SpiritualFlow({
 
   const chooseTradition = (t: string) => {
     setTradition(t);
+    setIntent(null);
     setI(0);
-    const next = { ...loadProfile(), tradition: t, spiritual: true };
+    const next = {
+      ...loadProfile(),
+      tradition: t,
+      spiritual: t !== SECULAR,
+    };
     setProfile(next);
     saveProfile(next);
   };
@@ -381,10 +386,10 @@ export function SpiritualFlow({
     return (
       <div className="animate-fade-in px-4">
         <h1 className="text-2xl leading-tight font-semibold">
-          What's your faith background?
+          What fits you better?
         </h1>
         <p className="mt-1.5 text-sm text-muted-foreground">
-          One tap. We keep it respectful.
+          One tap. We keep it respectful either way.
         </p>
         <div className="mt-5 grid grid-cols-2 gap-2.5">
           {traditions.map((t) => {
@@ -403,10 +408,19 @@ export function SpiritualFlow({
           })}
           <button
             type="button"
-            onClick={() => chooseTradition("Other")}
-            className="col-span-2 min-h-12 rounded-2xl bg-surface-2 py-3.5 text-sm font-semibold"
+            onClick={() => chooseTradition(SECULAR)}
+            className="flex min-h-[5.5rem] flex-col items-start justify-center gap-2.5 rounded-2xl bg-surface p-4 text-left transition-transform duration-200 active:scale-[0.99]"
           >
-            Other / prefer not to say
+            <Brain className="size-6 text-primary" />
+            <span className="text-sm font-semibold">Not spiritual</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => chooseTradition("Other")}
+            className="flex min-h-[5.5rem] flex-col items-start justify-center gap-2.5 rounded-2xl bg-surface-2 p-4 text-left transition-transform duration-200 active:scale-[0.99]"
+          >
+            <Sparkles className="size-6 text-muted-foreground" />
+            <span className="text-sm font-semibold">Prefer not to say</span>
           </button>
         </div>
       </div>
