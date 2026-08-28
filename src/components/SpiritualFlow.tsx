@@ -477,29 +477,42 @@ export function SpiritualFlow({
         })}
       </div>
 
+      <p className="mt-3 text-[11px] font-semibold tracking-[0.18em] text-muted-foreground uppercase">
+        How do you want this said?
+      </p>
       <div className="mt-2 -mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
-        {readingStyles.map((r) => (
-          <button
-            key={r.v}
-            type="button"
-            aria-pressed={readingStyle === r.v}
-            onClick={() => chooseReading(r.v)}
-            className={
-              readingStyle === r.v
-                ? "min-h-11 shrink-0 rounded-full bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground"
-                : "min-h-11 shrink-0 rounded-full bg-surface-2 px-3.5 py-2 text-xs font-semibold text-muted-foreground"
-            }
-
-          >
-            {r.l}
-          </button>
-        ))}
+        {(secular ? secularStyles : readingStyles).map((r) => {
+          const on = secular ? secularStyle === r.v : readingStyle === r.v;
+          return (
+            <button
+              key={String(r.v)}
+              type="button"
+              aria-pressed={on}
+              onClick={() => {
+                if (secular) {
+                  setSecularStyle(String(r.v));
+                  setI(0);
+                } else {
+                  chooseReading(r.v as ReadingStyle);
+                }
+              }}
+              className={
+                on
+                  ? "min-h-11 shrink-0 rounded-full bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground"
+                  : "min-h-11 shrink-0 rounded-full bg-surface-2 px-3.5 py-2 text-xs font-semibold text-muted-foreground"
+              }
+            >
+              {r.l}
+            </button>
+          );
+        })}
       </div>
 
       <div className="mt-2 grid grid-cols-2 gap-2.5">
-        {intents.map((o) => {
+        {(secular ? secularIntents : intents).map((o, n) => {
           const Icon = o.icon;
           const on = intent?.value === o.value;
+          const wide = secular && n === secularIntents.length - 1;
           return (
             <button
               key={o.value}
@@ -509,9 +522,10 @@ export function SpiritualFlow({
                 setI(0);
               }}
                 className={
-                on
+                (on
                   ? "relative flex min-h-[5.5rem] flex-col items-start justify-center gap-2.5 overflow-hidden rounded-2xl bg-surface p-4 text-left ring-2 ring-primary transition-transform duration-200 active:scale-[0.99]"
-                  : "relative flex min-h-[5.5rem] flex-col items-start justify-center gap-2.5 overflow-hidden rounded-2xl bg-surface p-4 text-left transition-transform duration-200 active:scale-[0.99]"
+                  : "relative flex min-h-[5.5rem] flex-col items-start justify-center gap-2.5 overflow-hidden rounded-2xl bg-surface p-4 text-left transition-transform duration-200 active:scale-[0.99]") +
+                (wide ? " col-span-2" : "")
                 }
             >
               <Icon className={on ? "size-6 text-primary" : "size-6 text-muted-foreground"} />
