@@ -3,6 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import {
+  Brain,
   Check,
   Church,
   Compass,
@@ -51,7 +52,19 @@ import trailImg from "@/assets/faith/trail.jpg";
 import gatherImg from "@/assets/faith/gather.jpg";
 import moveImg from "@/assets/faith/move.jpg";
 import starsImg from "@/assets/faith/stars.jpg";
+import walkImg from "@/assets/walk.jpg";
+import stepsImg from "@/assets/steps.jpg";
+import stretchImg from "@/assets/stretch.jpg";
+import breatheImg from "@/assets/breathe.jpg";
+import rideImg from "@/assets/ride.jpg";
+import coffeeImg from "@/assets/coffee.jpg";
+import animalsImg from "@/assets/animals.jpg";
+import activitiesImg from "@/assets/activities.jpg";
+import blueprintImg from "@/assets/blueprint.jpg";
+import companionImg from "@/assets/companion.jpg";
 import { faithFallbackCards } from "@/lib/faith-fallbacks";
+import { secularFallbackCards } from "@/lib/secular-fallbacks";
+import { isVerbatimSource } from "@/lib/secular-quotes";
 import { plainTitle, plainLine } from "@/lib/plain-title";
 
 
@@ -101,6 +114,38 @@ const intents: Intent[] = [
   { value: "prayer or reflection", label: "Pray or reflect", icon: HandHeart, image: prayImg },
   { value: "spiritual guidance", label: "Spiritual guidance", icon: Compass, image: guidanceImg },
   { value: "a faith-based activity", label: "Faith-based activity", icon: Sparkles, image: serveImg },
+];
+
+/** NOT SPIRITUAL path: three plain actions, no religious language. */
+const SECULAR = "Not spiritual";
+
+const secularIntents: Intent[] = [
+  { value: "encourage me", label: "Encourage me", icon: HeartHandshake, image: supportImg },
+  { value: "help me reset", label: "Help me reset", icon: Waves, image: breatheImg },
+  { value: "give me something to do", label: "Give me something to do", icon: Compass, image: activitiesImg },
+];
+
+const secularStyles: { v: string; l: string }[] = [
+  { v: "quote", l: "Short quote" },
+  { v: "plain", l: "Plain meaning" },
+  { v: "science", l: "Science-based" },
+  { v: "philosophy", l: "Philosophy" },
+];
+
+/** Photos for the secular deck — nothing faith-related. */
+const secularImageMap: [string[], string[]][] = [
+  [[walkImg, stepsImg, outsideImg], ["walk", "hike", "outside", "outdoor", "park", "trail", "block", "stairs", "hill", "step"]],
+  [[gymImg, stretchImg], ["run", "workout", "push", "lift", "sweat", "bike", "stretch", "yoga", "dance", "move"]],
+  [[artImg, blueprintImg], ["paint", "draw", "sketch", "craft", "make", "build", "clay", "photo", "write", "journal", "letter", "list"]],
+  [[breatheImg, rideImg], ["breath", "breathe", "still", "sit", "quiet", "reset", "cold water", "ground", "exhale", "timer"]],
+  [[supportImg, companionImg], ["call", "text", "friend", "family", "someone", "neighbor", "together", "share"]],
+  [[shelterImg, activitiesImg], ["volunteer", "donate", "give", "serve", "clean", "litter", "help"]],
+  [[coffeeImg, animalsImg], ["cook", "eat", "coffee", "tea", "music", "album", "song", "plant", "seed"]],
+];
+
+const allSecularImages = [
+  walkImg, breatheImg, artImg, gymImg, supportImg, activitiesImg,
+  stepsImg, stretchImg, coffeeImg, shelterImg, rideImg, blueprintImg,
 ];
 
 /** Friendly shimmer placeholder shown while the AI is finding ideas. */
@@ -160,13 +205,17 @@ export function SpiritualFlow({
   const [intent, setIntent] = useState<Intent | null>(null);
   const [moment, setMoment] = useState<string>("");
   const [readingStyle, setReadingStyle] = useState<ReadingStyle>("verse");
+  const [secularStyle, setSecularStyle] = useState<string>("quote");
   const [batch, setBatch] = useState(0);
   const [i, setI] = useState(0);
+
+  /** NOT SPIRITUAL: nothing faith-related may appear anywhere below. */
+  const secular = tradition === SECULAR;
 
   useEffect(() => {
     const p = loadProfile();
     setProfile(p);
-    setTradition(p.tradition ?? "");
+    setTradition(p.tradition ?? (p.spiritual === false ? SECULAR : ""));
     setReadingStyle(p.readingStyle ?? "verse");
     setReady(true);
   }, []);
@@ -176,7 +225,7 @@ export function SpiritualFlow({
 
   const ai = useQuery({
     enabled: ready && !!intent,
-    queryKey: ["faith", tradition, intent?.value, mins, profile.energy, profile.body, profile.cause, readingStyle, moment, batch],
+    queryKey: ["faith", tradition, intent?.value, mins, profile.energy, profile.body, profile.cause, secular ? secularStyle : readingStyle, moment, batch],
     staleTime: 5 * 60 * 1000,
     retry: false,
     queryFn: ({ signal }) =>
@@ -189,19 +238,21 @@ export function SpiritualFlow({
           budget: profile.budget,
           social: profile.social,
           mobility: profile.mobility,
-          spiritual: true,
+          spiritual: !secular,
           triggers: profile.triggers,
           interests: profile.interests,
           liked: profile.liked.slice(-8),
           rejected: profile.rejected.slice(-12),
-          cat: "faith",
+          cat: secular ? "quiet" : "faith",
           place: null,
           urge: null,
           alcoholNear: null,
-          supportTone: "spiritual",
-          faithTradition: tradition || "spiritual but not religious",
-          faithIntent: intent?.value ?? null,
-          readingStyle,
+          supportTone: secular ? "straight" : "spiritual",
+          faithTradition: secular ? null : tradition || "spiritual but not religious",
+          faithIntent: secular ? null : (intent?.value ?? null),
+          secularIntent: secular ? (intent?.value ?? null) : null,
+          secularStyle: secular ? secularStyle : null,
+          readingStyle: secular ? null : readingStyle,
           faithMoment: moment || null,
           cause: profile.cause || null,
         },
@@ -213,17 +264,25 @@ export function SpiritualFlow({
 
   const fallback = useMemo(
     () =>
-      intent
-        ? faithFallbackCards({
-            intent: intent.value,
-            tradition: tradition || null,
-            moment: moment || null,
-            energy: profile.energy,
-            readingStyle,
-            minutes: mins,
-          })
-        : [],
-    [intent, tradition, moment, profile.energy, readingStyle, mins],
+      !intent
+        ? []
+        : secular
+          ? secularFallbackCards({
+              intent: intent.value,
+              moment: moment || null,
+              energy: profile.energy,
+              style: secularStyle,
+              minutes: mins,
+            })
+          : faithFallbackCards({
+              intent: intent.value,
+              tradition: tradition || null,
+              moment: moment || null,
+              energy: profile.energy,
+              readingStyle,
+              minutes: mins,
+            }),
+    [intent, secular, tradition, moment, profile.energy, readingStyle, secularStyle, mins],
   );
 
   const aiItems = ai.data?.adventures ?? [];
@@ -255,29 +314,28 @@ export function SpiritualFlow({
 
   /** One distinct photo per card in the deck. */
   const deckImages = useMemo(() => {
-    const used = new Set<string>();
     const map = new Map<string, string>();
+    const used = new Set<string>();
+    const pool = secular ? secularImageMap : imageMap;
+    const all = secular ? allSecularImages : allFaithImages;
+    const last = secular ? walkImg : prayImg;
     for (const a of items) {
       const t = `${a.title} ${a.why} ${(a.steps ?? []).join(" ")}`.toLowerCase();
       let chosen: string | undefined;
-      for (const [imgs, words] of imageMap) {
+      for (const [imgs, words] of pool) {
         if (!words.some((w) => t.includes(w))) continue;
         chosen = imgs.find((im) => !used.has(im)) ?? undefined;
         if (chosen) break;
       }
-      chosen =
-        chosen ??
-        allFaithImages.find((im) => !used.has(im)) ??
-        intent?.image ??
-        prayImg;
+      chosen = chosen ?? all.find((im) => !used.has(im)) ?? intent?.image ?? last;
       used.add(chosen);
       map.set(a.id, chosen);
     }
     return map;
-  }, [items, intent]);
+  }, [items, intent, secular]);
 
   const pickImage = (a: { id: string }) =>
-    deckImages.get(a.id) ?? intent?.image ?? prayImg;
+    deckImages.get(a.id) ?? intent?.image ?? (secular ? walkImg : prayImg);
 
   const skip = () => {
     if (current) {
@@ -313,8 +371,13 @@ export function SpiritualFlow({
 
   const chooseTradition = (t: string) => {
     setTradition(t);
+    setIntent(null);
     setI(0);
-    const next = { ...loadProfile(), tradition: t, spiritual: true };
+    const next = {
+      ...loadProfile(),
+      tradition: t,
+      spiritual: t !== SECULAR,
+    };
     setProfile(next);
     saveProfile(next);
   };
@@ -324,10 +387,10 @@ export function SpiritualFlow({
     return (
       <div className="animate-fade-in px-4">
         <h1 className="text-2xl leading-tight font-semibold">
-          What's your faith background?
+          What fits you better?
         </h1>
         <p className="mt-1.5 text-sm text-muted-foreground">
-          One tap. We keep it respectful.
+          One tap. We keep it respectful either way.
         </p>
         <div className="mt-5 grid grid-cols-2 gap-2.5">
           {traditions.map((t) => {
@@ -346,10 +409,19 @@ export function SpiritualFlow({
           })}
           <button
             type="button"
-            onClick={() => chooseTradition("Other")}
-            className="col-span-2 min-h-12 rounded-2xl bg-surface-2 py-3.5 text-sm font-semibold"
+            onClick={() => chooseTradition(SECULAR)}
+            className="flex min-h-[5.5rem] flex-col items-start justify-center gap-2.5 rounded-2xl bg-surface p-4 text-left transition-transform duration-200 active:scale-[0.99]"
           >
-            Other / prefer not to say
+            <Brain className="size-6 text-primary" />
+            <span className="text-sm font-semibold">Not spiritual</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => chooseTradition("Other")}
+            className="flex min-h-[5.5rem] flex-col items-start justify-center gap-2.5 rounded-2xl bg-surface-2 p-4 text-left transition-transform duration-200 active:scale-[0.99]"
+          >
+            <Sparkles className="size-6 text-muted-foreground" />
+            <span className="text-sm font-semibold">Prefer not to say</span>
           </button>
         </div>
       </div>
@@ -405,29 +477,42 @@ export function SpiritualFlow({
         })}
       </div>
 
+      <p className="mt-3 text-[11px] font-semibold tracking-[0.18em] text-muted-foreground uppercase">
+        How do you want this said?
+      </p>
       <div className="mt-2 -mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
-        {readingStyles.map((r) => (
-          <button
-            key={r.v}
-            type="button"
-            aria-pressed={readingStyle === r.v}
-            onClick={() => chooseReading(r.v)}
-            className={
-              readingStyle === r.v
-                ? "min-h-11 shrink-0 rounded-full bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground"
-                : "min-h-11 shrink-0 rounded-full bg-surface-2 px-3.5 py-2 text-xs font-semibold text-muted-foreground"
-            }
-
-          >
-            {r.l}
-          </button>
-        ))}
+        {(secular ? secularStyles : readingStyles).map((r) => {
+          const on = secular ? secularStyle === r.v : readingStyle === r.v;
+          return (
+            <button
+              key={String(r.v)}
+              type="button"
+              aria-pressed={on}
+              onClick={() => {
+                if (secular) {
+                  setSecularStyle(String(r.v));
+                  setI(0);
+                } else {
+                  chooseReading(r.v as ReadingStyle);
+                }
+              }}
+              className={
+                on
+                  ? "min-h-11 shrink-0 rounded-full bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground"
+                  : "min-h-11 shrink-0 rounded-full bg-surface-2 px-3.5 py-2 text-xs font-semibold text-muted-foreground"
+              }
+            >
+              {r.l}
+            </button>
+          );
+        })}
       </div>
 
       <div className="mt-2 grid grid-cols-2 gap-2.5">
-        {intents.map((o) => {
+        {(secular ? secularIntents : intents).map((o, n) => {
           const Icon = o.icon;
           const on = intent?.value === o.value;
+          const wide = secular && n === secularIntents.length - 1;
           return (
             <button
               key={o.value}
@@ -437,9 +522,10 @@ export function SpiritualFlow({
                 setI(0);
               }}
                 className={
-                on
+                (on
                   ? "relative flex min-h-[5.5rem] flex-col items-start justify-center gap-2.5 overflow-hidden rounded-2xl bg-surface p-4 text-left ring-2 ring-primary transition-transform duration-200 active:scale-[0.99]"
-                  : "relative flex min-h-[5.5rem] flex-col items-start justify-center gap-2.5 overflow-hidden rounded-2xl bg-surface p-4 text-left transition-transform duration-200 active:scale-[0.99]"
+                  : "relative flex min-h-[5.5rem] flex-col items-start justify-center gap-2.5 overflow-hidden rounded-2xl bg-surface p-4 text-left transition-transform duration-200 active:scale-[0.99]") +
+                (wide ? " col-span-2" : "")
                 }
             >
               <Icon className={on ? "size-6 text-primary" : "size-6 text-muted-foreground"} />
@@ -579,7 +665,9 @@ export function SpiritualFlow({
               {current.quote ? (
                 <figure className="mt-3 animate-rise-in rounded-2xl bg-surface-2 p-4">
                   <blockquote className="text-sm leading-snug italic">
-                    “{current.quote}”
+                    {secular && !isVerbatimSource(current.quoteSource ?? null)
+                      ? current.quote
+                      : `“${current.quote}”`}
                   </blockquote>
                   {current.quoteSource ? (
                     <figcaption className="mt-1.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
@@ -591,7 +679,9 @@ export function SpiritualFlow({
                 <div className="mt-3 flex items-start gap-2.5 rounded-2xl bg-surface-2 p-4">
                   <BookOpen className="mt-0.5 size-4 shrink-0 text-primary" />
                   <p className="text-xs leading-snug text-muted-foreground">
-                    We're choosing a verse that matches this moment. It will appear as soon as it's ready.
+                    {secular
+                      ? "We're picking a line that matches this moment. It will appear as soon as it's ready."
+                      : "We're choosing a verse that matches this moment. It will appear as soon as it's ready."}
                   </p>
                 </div>
               )}

@@ -198,14 +198,22 @@ function Profile() {
             { v: true, l: "On" },
             { v: false, l: "Off" },
           ]}
-          onPick={(spiritual) => update({ spiritual })}
+          onPick={(spiritual) =>
+            update(
+              spiritual
+                ? { spiritual, tradition: p.tradition === "Not spiritual" ? "" : p.tradition }
+                : { spiritual, tradition: "Not spiritual" },
+            )
+          }
         />
-        <Chips
-          label="SCRIPTURE READING STYLE"
-          value={p.readingStyle}
-          options={readingStyles.map((r) => ({ v: r.v, l: r.l }))}
-          onPick={(readingStyle) => update({ readingStyle })}
-        />
+        {p.spiritual && (
+          <Chips
+            label="SCRIPTURE READING STYLE"
+            value={p.readingStyle}
+            options={readingStyles.map((r) => ({ v: r.v, l: r.l }))}
+            onPick={(readingStyle) => update({ readingStyle })}
+          />
+        )}
         <div className="px-5">
           <p className="text-[11px] font-semibold tracking-[0.18em] text-muted-foreground uppercase">
             A cause you care about
