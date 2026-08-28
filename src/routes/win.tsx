@@ -49,8 +49,8 @@ const praise = [
   "That urge showed up and you outlasted it.",
   "You chose yourself for the whole stretch. That counts.",
   "Nothing dramatic. Just you, sober, all the way through.",
-  "That's one more hour the old habit didn't get.",
-  "You proved it to yourself again — you can do the next one too.",
+  "That's one more hour the old life didn't get.",
+  "This is what self-trust looks like being built.",
 ];
 
 const confetti = Array.from({ length: 22 }, (_, i) => ({
