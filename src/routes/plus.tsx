@@ -64,7 +64,7 @@ function Plus() {
             <p className="text-lg font-semibold">7 days free</p>
           </div>
           <p className="mt-1 text-xs text-muted-foreground">
-            Don't lose your power for one tempting hour.
+            Build the life you want to be present for — one hour at a time.
           </p>
         </div>
       </section>

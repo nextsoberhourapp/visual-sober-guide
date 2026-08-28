@@ -74,8 +74,8 @@ function Progress() {
           </p>
           <p className="text-xs text-muted-foreground">
             {totals.count
-              ? `this week · ${totals.hours} total, one at a time`
-              : "this week — finish one moment to start your proof"}
+              ? `this week · ${totals.hours} total — proof you can trust yourself`
+              : "this week — finish one moment and the proof starts here"}
           </p>
         </div>
         <span className="absolute top-3 right-3 flex items-center gap-1 rounded-full bg-background/60 px-3 py-1.5 text-xs font-semibold backdrop-blur-sm">
