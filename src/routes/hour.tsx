@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Mic, MessageCircle, Compass, Sparkles } from "lucide-react";
 import { z } from "zod";
 import { messageFor } from "@/lib/timer-messages";
@@ -45,20 +45,28 @@ export const Route = createFileRoute("/hour")({
 
 function Hour() {
   const { m, a } = Route.useSearch();
-  const message = useMemo(() => messageFor(a), [a]);
+  // Picked in the browser after mount: the choice is random, so doing it during
+  // render would make the server and client disagree (hydration error/flicker).
+  const [message, setMessage] = useState("");
+  useEffect(() => {
+    setMessage(messageFor(a));
+  }, [a]);
   const navigate = useNavigate();
   // Elapsed time is kept when the user changes the length, so progress is never lost.
   const [elapsed, setElapsed] = useState(0);
   const finished = useRef(false);
 
   // Anonymous id for this one timer, so we can see which message worked.
-  const sessionId = useMemo(
-    () =>
+  // Created after mount: a random id during render would differ between the
+  // server-rendered link and the browser (hydration mismatch).
+  const [sessionId, setSessionId] = useState("");
+  useEffect(() => {
+    setSessionId(
       typeof crypto !== "undefined" && crypto.randomUUID
         ? crypto.randomUUID()
         : "",
-    [],
-  );
+    );
+  }, []);
 
   useEffect(() => {
     const id = setInterval(() => setElapsed((s) => s + 1), 1000);
@@ -66,8 +74,10 @@ function Hour() {
   }, []);
 
   // Log which message was shown; never let analytics break the timer.
+  const logged = useRef(false);
   useEffect(() => {
-    if (!sessionId) return;
+    if (!sessionId || !message || logged.current) return;
+    logged.current = true;
     void logMessageShown({
       data: { sessionId, message, activity: a ?? "", minutes: m },
     }).catch(() => {});
@@ -78,7 +88,7 @@ function Hour() {
       }).catch(() => {});
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sessionId]);
+  }, [sessionId, message]);
 
   const total = m * 60;
   const left = Math.max(0, total - elapsed);
