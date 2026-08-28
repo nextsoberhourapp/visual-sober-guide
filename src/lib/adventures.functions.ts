@@ -111,6 +111,7 @@ export const generateAdventures = createServerFn({ method: "POST" })
     });
 
     const { pickScriptureCandidates, findScriptureBySource } = await import("./scriptures");
+    const { pickSecularCandidates, findSecularBySource } = await import("./secular-quotes");
     const candidates = data.faithIntent
       ? pickScriptureCandidates({
           tradition: data.faithTradition,
@@ -119,7 +120,14 @@ export const generateAdventures = createServerFn({ method: "POST" })
           energy: data.energy,
           readingStyle: data.readingStyle,
         })
-      : [];
+      : data.secularIntent
+        ? pickSecularCandidates({
+            intent: data.secularIntent,
+            moment: data.faithMoment,
+            energy: data.energy,
+            style: data.secularStyle,
+          })
+        : [];
 
     const system = [
       "You suggest real, genuinely fun things an adult can do instead of drinking alcohol right now.",
