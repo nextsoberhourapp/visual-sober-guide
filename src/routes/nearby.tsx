@@ -58,7 +58,7 @@ export const Route = createFileRoute("/nearby")({
       { property: "og:title", content: "Fun Near You" },
       {
         property: "og:description",
-        content: "Verified sober-friendly places close by, three at a time.",
+        content: "Real places worth the next hour, close by.",
       },
     ],
   }),
