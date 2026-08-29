@@ -261,7 +261,7 @@ function Index() {
       </div>
       <MoreOptions>
         <div className="grid gap-2.5">
-          <ListCard to="/support" image={supportImg} title="Find a meeting" caption="Local & online" />
+          <ListCard to="/support" image={supportImg} title="Find a meeting" caption="One hour with people who get it" />
           <ListCard to="/plus" image={artImg} title="Start free 7-day trial" caption="Cancel anytime" />
           <ListCard to="/confidence" image={dating} title="Dating & intimacy" caption="Optional · 18+" />
         </div>

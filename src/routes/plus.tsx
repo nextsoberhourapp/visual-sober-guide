@@ -26,7 +26,7 @@ export const Route = createFileRoute("/plus")({
           "Voice support any hour, picks made for you, and plans you can keep — for the next hour and the one after.",
       },
       { property: "og:title", content: "Sober Hour Plus" },
-      { property: "og:description", content: "7 days free, cancel anytime." },
+      { property: "og:description", content: "More hours worth staying sober for. 7 days free." },
     ],
   }),
   component: Plus,

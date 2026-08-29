@@ -71,7 +71,7 @@ export const Route = createFileRoute("/confidence")({
       { property: "og:title", content: "Dating & Confidence" },
       {
         property: "og:description",
-        content: "Borrowed confidence to real confidence. Show up as you.",
+        content: "Real confidence, one small move at a time.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
