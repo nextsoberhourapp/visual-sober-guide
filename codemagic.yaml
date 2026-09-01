@@ -15,6 +15,10 @@ workflows:
       java: 21
       vars:
         PACKAGE_NAME: "com.mmlegacyholdings.nextsoberhour"
+        # Bump these before each new Google Play upload.
+        # A Codemagic environment variable of the same name overrides them.
+        ANDROID_VERSION_CODE: "2"
+        ANDROID_VERSION_NAME: "1.0.1"
     scripts:
       - name: Install dependencies
         script: |
