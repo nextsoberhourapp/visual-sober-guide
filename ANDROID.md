@@ -117,5 +117,7 @@ always matches the Play Store listing icon.
 Use `next-sober-hour-play-icon-512-v2.png` as the Play Console store listing
 icon — it is exported from the exact same master artwork.
 
-Before each new upload, bump `ANDROID_VERSION_CODE` in Codemagic (2, 3, …)
-and optionally `ANDROID_VERSION_NAME`, then start a new build.
+Before each new upload, bump `ANDROID_VERSION_CODE` (2, 3, …) and optionally
+`ANDROID_VERSION_NAME`, then start a new build. These now live in
+`codemagic.yaml` under `environment.vars` (currently `2` / `1.0.1`); a
+Codemagic environment variable of the same name overrides them.
