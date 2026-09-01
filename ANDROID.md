@@ -102,3 +102,20 @@ to do by hand.
   in Codemagic: **Environment variables** → add `ANDROID_VERSION_CODE` (2, 3, …)
   and `ANDROID_VERSION_NAME` (1.0.1, …), then start a new build and upload the
   new `.aab`.
+
+---
+
+## App icon
+
+The launcher icon is generated at build time from `resources/icon.png`
+(master), `resources/icon-foreground.png` (adaptive foreground) and
+`resources/icon-background.png` (flat white). The `Generate the Next Sober
+Hour app icons` step in `codemagic.yaml` stamps every launcher density, the
+round icon and the adaptive layers from those files, so the on-device icon
+always matches the Play Store listing icon.
+
+Use `next-sober-hour-play-icon-512-v2.png` as the Play Console store listing
+icon — it is exported from the exact same master artwork.
+
+Before each new upload, bump `ANDROID_VERSION_CODE` in Codemagic (2, 3, …)
+and optionally `ANDROID_VERSION_NAME`, then start a new build.
