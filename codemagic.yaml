@@ -36,6 +36,18 @@ workflows:
           fi
           npx cap sync android
 
+      - name: Generate the Next Sober Hour app icons
+        script: |
+          set -e
+          # Replaces Capacitor's default placeholder launcher icon with the
+          # official Next Sober Hour mark (launcher, round, and adaptive).
+          npx @capacitor/assets generate --android \
+            --assetPath resources \
+            --iconBackgroundColor "#ffffff" \
+            --iconBackgroundColorDark "#ffffff"
+          ls -R android/app/src/main/res | head -n 40
+
+
       - name: Apply version code / name (optional)
         script: |
           if [ -n "$ANDROID_VERSION_CODE" ]; then
