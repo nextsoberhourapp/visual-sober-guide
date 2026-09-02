@@ -27,6 +27,7 @@ What YOU personally enter in Codemagic (one secure environment group, e.g. `app_
 - `APP_STORE_CONNECT_ISSUER_ID` — your App Store Connect Issuer ID (required)
 - `APP_STORE_CONNECT_PRIVATE_KEY` — the contents of your `.p8` App Store Connect API private key (required, secure)
 - `CERTIFICATE_PRIVATE_KEY` — **required** when `--create` may need to create a new Apple Distribution certificate.
+- `APP_STORE_APPLE_ID` — your app's Apple ID (the numeric App Store Connect app identifier, required for build-number lookup)
 
 What `CERTIFICATE_PRIVATE_KEY` is and how to create/store it:
 
