@@ -228,7 +228,7 @@ workflows:
           EXPORT_PATH="$CM_BUILD_DIR/export"
 
           xcodebuild \
-            -workspace App.xcworkspace \
+            -project App.xcodeproj \
             -scheme App \
             -configuration Release \
             -archivePath "$ARCHIVE_PATH" \
