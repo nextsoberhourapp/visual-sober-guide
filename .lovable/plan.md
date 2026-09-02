@@ -1,35 +1,43 @@
-# Fix Failed iOS Codemagic Build — Add CocoaPods Install Step
+# Fix Failed iOS Codemagic Build — Use .xcodeproj Instead of .xcworkspace
 
 ## Problem
-The iOS Codemagic build failed because `ios/App/App.xcworkspace` does not exist when `xcodebuild -workspace App.xcworkspace` runs.
-
-## Root cause
-`npx cap sync ios` generates the Xcode project, but CocoaPods dependencies are not installed automatically before the archive step on this runner. Running `pod install` inside `ios/App` creates the `.xcworkspace` required by the subsequent `xcodebuild` command.
+The iOS Codemagic build failed because the script references `ios/App/App.xcworkspace`, which does not exist. This project uses Capacitor 8, which generates iOS projects with Swift Package Manager by default, so the expected build target is `ios/App/App.xcodeproj`.
 
 ## Change
-Edit ONLY `codemagic.yaml`, inside the `ios-release` workflow scripts, immediately before the existing "Apply Codemagic code signing profiles" step.
+Edit ONLY `codemagic.yaml`, inside the `ios-release` workflow, in the "Build release iOS archive and export .ipa" step.
 
-Add this step:
+Replace the `xcodebuild archive` command's `-workspace App.xcworkspace` argument with `-project App.xcodeproj`. The rest of the command stays the same.
 
+### Before
 ```yaml
-      - name: Install iOS CocoaPods
-        script: |
-          set -e
-          cd ios/App
-          pod install
+          xcodebuild \
+            -workspace App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -archivePath "$ARCHIVE_PATH" \
+            archive
+```
+
+### After
+```yaml
+          xcodebuild \
+            -project App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -archivePath "$ARCHIVE_PATH" \
+            archive
 ```
 
 ## What stays untouched
-- `xcode-project use-profiles`
-- Existing Apple Distribution certificate / App Store provisioning profile
-- Bundle ID `com.mmlegacyholdings.nextsoberhour`
-- All current iOS signing settings (`ios_signing`, `app_store_connect` group variables)
-- The `android-release` workflow
-- App screens, wording, branding, navigation, subscriptions, pricing
-- Share, Geolocation, Haptics, voice behavior
-- Location permission and no microphone permission
+- No CocoaPods installation step is added.
+- `xcode-project use-profiles` remains.
+- Existing Apple Distribution certificate and App Store provisioning profile remain.
+- Bundle ID `com.mmlegacyholdings.nextsoberhour` remains.
+- All current iOS signing settings remain.
+- The `android-release` workflow is not changed.
+- App screens, wording, branding, navigation, subscriptions, pricing, plugins, and permissions are not changed.
 
 ## Verification
-After the edit, confirm `codemagic.yaml` contains the new `Install iOS CocoaPods` step in the correct order and that no other workflow or app file changed.
+After the edit, confirm `codemagic.yaml` references `-project App.xcodeproj` in the archive step and that no other workflow or app file changed.
 
 READY FOR APPROVAL — NO CHANGES MADE
