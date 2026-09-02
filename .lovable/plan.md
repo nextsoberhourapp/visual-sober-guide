@@ -1,53 +1,82 @@
-# iOS App Store Build for Next Sober Hour
+# Revised iOS App Store Build Plan — Next Sober Hour
 
-Goal: produce a signed iOS `.ipa` of the existing app (with the new native Share, Geolocation, and Haptics plugins) ready to upload to App Store Connect. Bundle ID stays `com.mmlegacyholdings.nextsoberhour`.
+Goal: add a Codemagic iOS workflow that produces a signed App Store `.ipa` for the existing app (including the native Share, Geolocation, and Haptics integrations already added). Bundle ID stays `com.mmlegacyholdings.nextsoberhour`.
 
-## What changes
+## What stays untouched
 
-1. **Install `@capacitor/ios`** (dependency only — the `ios/` project itself is generated on the Codemagic build machine, same approach as Android).
+- No changes to screens, wording, images, branding, navigation, subscriptions, pricing, or user flow.
+- No changes to the Android workflow or Android package ID; web and Android keep working as-is.
+- The native integrations remain intact: `@capacitor/share` (native iOS Share Sheet), `@capacitor/geolocation` (native iOS Geolocation), `@capacitor/haptics` (the two subtle haptic moments), all with existing web/Android fallbacks.
 
-2. **Add an `ios-release` workflow to `codemagic.yaml`** alongside the existing Android one:
-   - Instance: `mac_mini_m2` (required for Xcode builds), Node `v22.11.0`.
-   - Steps:
-     - `npm install --legacy-peer-deps`
-     - Build web app (`npm run build`) and ensure `dist/` exists (the shell loads the published site via `server.url`, same as Android)
-     - `npx cap add ios` (if missing) + `npx cap sync ios` — sync automatically wires in the Share, Geolocation, and Haptics plugins
-     - Generate iOS app icons from the existing `resources/` assets (`npx @capacitor/assets generate --ios`)
-     - Set build version via environment variables (`IOS_BUILD_NUMBER`, `IOS_VERSION`) so each App Store upload can bump the build number
-     - Fetch signing assets via App Store Connect API key, then `xcode-project use-profiles` / `xcodebuild -archive` + `-exportArchive` to produce a signed App Store `.ipa`
-   - Artifacts: the `.ipa` (downloaded from Codemagic Artifacts and uploaded manually with Transporter/Xcode — no auto-publishing)
+## 1. Dependencies and config
 
-3. **Set iOS permission descriptions** in the generated `Info.plist` during the build (so App Review sees honest, specific text):
-   - `NSLocationWhenInUseUsageDescription` — used by the native Geolocation plugin ("find sober-friendly spots near you")
-   - No `NSMicrophoneUsageDescription` — voice features are playback-only; no mic is requested
+- Keep installed: `@capacitor/ios`, `@capacitor/share`, `@capacitor/geolocation`, `@capacitor/haptics`.
+- `capacitor.config.ts` unchanged (appId `com.mmlegacyholdings.nextsoberhour`, appName "Next Sober Hour").
+- The iOS Xcode project (`ios/`) is generated on the Codemagic build machine via `npx cap add ios` + `npx cap sync ios`, which wires in the three plugins automatically — same pattern as the existing Android workflow.
 
-4. **Update `ANDROID.md`-style docs** (extend or add a short iOS section) with the exact credentials list and submission steps.
+## 2. Signing approach — ONE method only
 
-## What does NOT change
+**Method: Codemagic automatic iOS code signing via the App Store Connect API integration.**
 
-- No changes to app code, design, routes, or the Android workflow.
-- The app still loads the published site via `server.url`, so future Lovable publishes reach iOS users without resubmission (only plugin/native changes need a new build).
+- Codemagic uses your App Store Connect API key to securely create/fetch the Apple Distribution certificate and the App Store provisioning profile for `com.mmlegacyholdings.nextsoberhour` on the build machine.
+- No separate manual certificate/private-key handling is mixed in.
 
-## Credentials you must add in Codemagic (environment group, e.g. `app_store_connect`)
+What YOU personally enter in Codemagic (one environment group, e.g. `app_store_connect`):
 
-- `APP_STORE_CONNECT_KEY_ID` — App Store Connect API key ID
-- `APP_STORE_CONNECT_ISSUER_ID` — Issuer ID
-- `APP_STORE_CONNECT_KEY` — the `.p8` private key (secure)
-- `CERTIFICATE_PRIVATE_KEY` — private key (.p12 export password or PEM key) for the Apple Distribution certificate
-- Codemagic uses these to auto-create/fetch the distribution certificate and App Store provisioning profile for `com.mmlegacyholdings.nextsoberhour`
+- `APP_STORE_CONNECT_KEY_ID` — App Store Connect API Key ID (required)
+- `APP_STORE_CONNECT_ISSUER_ID` — Issuer ID (required)
+- `APP_STORE_CONNECT_PRIVATE_KEY` — contents of the `.p8` API private key (required, secure)
 
-## Before the first build, you also need
+NOT required:
 
-- A paid Apple Developer Program account
-- The app created in App Store Connect with bundle ID `com.mmlegacyholdings.nextsoberhour`
+- `CERTIFICATE_PRIVATE_KEY` — not needed with automatic signing; will not be referenced
+- No manual upload of an Apple Distribution certificate — Codemagic fetches/creates it via the API
+- No manual upload of a provisioning profile — Codemagic fetches/creates the App Store profile for the bundle ID before archive/export
 
-## Verification
+## 3. Distribution settings
 
-- Build runs green on Codemagic and produces a signed `.ipa` artifact
-- I'll confirm the `ios-release` workflow passes locally-simulatable steps (npm install, web build, cap sync) before you trigger the Codemagic build
+- `distribution_type: app_store` (App Store provisioning profile, not ad-hoc/development)
+- Bundle identifier: `com.mmlegacyholdings.nextsoberhour`
+- The fetched App Store provisioning profile is applied before `xcodebuild archive` / `-exportArchive`, producing a signed `.ipa` suitable for App Store Connect upload (via Transporter/Xcode — no auto-publishing in this plan)
+- Unique, increasing build number on every upload: the workflow sets `CFBundleVersion` from an env var (`IOS_BUILD_NUMBER`), and when it is not set it falls back to the Codemagic build number (`$BUILD_NUMBER`), which increases automatically with every build — so each `.ipa` always has a unique, higher build number
+- Marketing version (`CFBundleShortVersionString`) set from `IOS_VERSION` (e.g. `1.0`)
 
-## Technical details
+## 4. iOS permissions — minimal and accurate
 
-- Files changed: `codemagic.yaml` (new workflow), `package.json` (`@capacitor/ios`), doc note
-- The Share/Geolocation/Haptics plugins are already in the app code with web/Android fallbacks; this plan only adds the iOS native project and build pipeline
-- Build number strategy: bump `IOS_BUILD_NUMBER` (Codemagic env var) for each new App Store upload
+- Keep `NSLocationWhenInUseUsageDescription` with honest text describing the existing Nearby Places feature, e.g.: "Next Sober Hour uses your location to show sober-friendly places and activities near you."
+- Do NOT add `NSMicrophoneUsageDescription` — the voice features are audio playback only; the app never records or listens through the microphone.
+- No other permission keys are added.
+
+## 5. Remote updates — accurate wording (no review-bypass design)
+
+The existing `server.url` remote-site architecture is kept as-is, but described accurately:
+
+- Content-only updates may be delivered through the existing remote-site architecture when permitted by Apple.
+- Updates that introduce or materially change app features or functionality must remain compliant with Apple App Review requirements and may require a new App Store submission.
+- The iOS build process is NOT a way to bypass Apple App Review.
+
+## 6. Workflow steps (new `ios-release` workflow in `codemagic.yaml`)
+
+1. Instance `mac_mini_m2`, Node `v22.11.0`, Xcode latest stable, CocoaPods default
+2. `npm install --legacy-peer-deps`
+3. Build web app (`npm run build`) and ensure `dist/` exists
+4. `npx cap add ios` (if missing) + `npx cap sync ios`
+5. Generate iOS icons from the existing `resources/` assets (`npx @capacitor/assets generate --ios`)
+6. Write `NSLocationWhenInUseUsageDescription` into the generated `Info.plist`
+7. Apply `IOS_VERSION` / build number to the Xcode project
+8. Fetch signing assets via App Store Connect API and apply the App Store profile (`distribution_type: app_store`)
+9. `xcodebuild -workspace ios/App/App.xcworkspace -scheme App -archivePath ... archive` then `-exportArchive` with an App Store export options plist
+10. Artifact: the signed `.ipa`
+
+## 7. Verification
+
+- Before you trigger Codemagic, I verify the locally-simulatable steps: `npm install`, web build, and `cap sync ios` plugin wiring.
+- After the Codemagic build: confirm the `.ipa` artifact exists and is signed for App Store distribution with the correct bundle ID.
+
+## Files changed
+
+- `codemagic.yaml` — adds the `ios-release` workflow; the `android-release` workflow is left byte-for-byte unchanged
+- `package.json` / lockfile — `@capacitor/ios` kept/added
+- Optional short doc note (iOS section) with the credentials list and submission steps
+
+READY FOR APPROVAL — NO CHANGES MADE
