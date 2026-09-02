@@ -203,11 +203,9 @@ function Win() {
           icon={PartyPopper}
           onClick={() => {
             const text = `${totals.hours} hours protected, one hour at a time.`;
-            if (typeof navigator !== "undefined" && navigator.share) {
-              void navigator.share({ text });
-            } else {
-              navigator.clipboard?.writeText(text);
-            }
+            void shareText({ text }).then((shared) => {
+              if (!shared) navigator.clipboard?.writeText(text);
+            });
           }}
         >
           Share this win

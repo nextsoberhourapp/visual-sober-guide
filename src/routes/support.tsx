@@ -153,13 +153,14 @@ function Support() {
           onClick={() => {
             const first = contacts.find((c) => c.phone);
             const text = "I'm heading out — checking in so you know where I am.";
-            if (typeof navigator !== "undefined" && navigator.share) {
-              void navigator.share({ title: "Checking in", text });
-            } else if (first) {
-              window.location.href = smsHref(first.phone, text);
-            } else {
-              window.location.href = "/profile";
-            }
+            void shareText({ title: "Checking in", text }).then((shared) => {
+              if (shared) return;
+              if (first) {
+                window.location.href = smsHref(first.phone, text);
+              } else {
+                window.location.href = "/profile";
+              }
+            });
           }}
         >
           Share where I am

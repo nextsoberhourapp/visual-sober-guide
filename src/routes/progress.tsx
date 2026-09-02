@@ -120,11 +120,9 @@ function Progress() {
           icon={Share2}
           onClick={() => {
             const text = `${totals.hours} hours sober, one hour at a time.`;
-            if (typeof navigator !== "undefined" && navigator.share) {
-              void navigator.share({ text });
-            } else {
-              navigator.clipboard?.writeText(text);
-            }
+            void shareText({ text }).then((shared) => {
+              if (!shared) navigator.clipboard?.writeText(text);
+            });
           }}
         >Share this hour</ActionButton>
         <LinkButton to="/flex" tone="warm" icon={Flame}>
