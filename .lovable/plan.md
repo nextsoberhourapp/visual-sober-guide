@@ -76,9 +76,11 @@ The existing `server.url` remote-site architecture is kept as-is, but described 
    - `keychain initialize` — create a temporary build keychain
    - `app-store-connect fetch-signing-files "com.mmlegacyholdings.nextsoberhour" --type IOS_APP_STORE --create` — fetch or create the Apple Distribution certificate and App Store provisioning profile via the App Store Connect API key (using `CERTIFICATE_PRIVATE_KEY` if a new certificate must be created)
    - `keychain add-certificates` — import the fetched certificate + matching private key into the keychain
-   - `xcode-project use-profiles` — apply the fetched App Store provisioning profile to the Xcode project (`CODE_SIGN_STYLE=Manual` with the fetched profile/identity)
-9. `xcodebuild -workspace ios/App/App.xcworkspace -scheme App -archivePath ... archive` then `-exportArchive` with an App Store export options plist (`method: app-store`)
-10. Artifact: the signed `.ipa` (downloaded from Codemagic Artifacts; uploaded to App Store Connect manually with Transporter/Xcode — no auto-publishing)
+   - `xcode-project use-profiles` — apply the fetched App Store provisioning profile to the Xcode project
+9. Resolve the next build number from App Store Connect:
+   - `app-store-connect get-latest-app-store-build-number "$APP_STORE_APPLE_ID"` to fetch the latest uploaded build number, then set `CFBundleVersion` to `latest + 1` (starting at `1` if no build exists)
+10. `xcodebuild -workspace ios/App/App.xcworkspace -scheme App -archivePath ... archive` then `-exportArchive` with an App Store export options plist (`method: app-store`)
+11. Artifact: the signed `.ipa` (downloaded from Codemagic Artifacts; uploaded to App Store Connect manually with Transporter/Xcode — no auto-publishing)
 
 ## 7. Verification
 
