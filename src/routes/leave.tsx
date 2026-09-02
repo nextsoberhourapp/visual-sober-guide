@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Car, PhoneCall, MessageSquare, MapPin, DoorOpen } from "lucide-react";
 import { loadProfile, smsHref } from "@/lib/profile";
+import { shareText } from "@/lib/native";
 import leave from "@/assets/leave.jpg";
 import support from "@/assets/support.jpg";
 import myself from "@/assets/myself.jpg";
@@ -64,13 +65,14 @@ function LeavePage() {
             onClick={() => {
               const text = "I'm heading out — here's where I am.";
               const first = (loadProfile().contacts ?? []).find((c) => c.phone);
-              if (typeof navigator !== "undefined" && navigator.share) {
-                void navigator.share({ title: "My location", text });
-              } else if (first) {
-                window.location.href = smsHref(first.phone, text);
-              } else {
-                window.location.href = "sms:?&body=" + encodeURIComponent(text);
-              }
+              void shareText({ title: "My location", text }).then((shared) => {
+                if (shared) return;
+                if (first) {
+                  window.location.href = smsHref(first.phone, text);
+                } else {
+                  window.location.href = "sms:?&body=" + encodeURIComponent(text);
+                }
+              });
             }}
           >
             Share location

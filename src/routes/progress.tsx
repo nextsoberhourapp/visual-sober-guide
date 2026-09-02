@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { loadWins, winTotals, type Win } from "@/lib/profile";
+import { shareText } from "@/lib/native";
 import { Share2, Flame, Clock }  from "lucide-react";
 import progress from "@/assets/progress.jpg";
 import myself from "@/assets/myself.jpg";
@@ -120,11 +121,9 @@ function Progress() {
           icon={Share2}
           onClick={() => {
             const text = `${totals.hours} hours sober, one hour at a time.`;
-            if (typeof navigator !== "undefined" && navigator.share) {
-              void navigator.share({ text });
-            } else {
-              navigator.clipboard?.writeText(text);
-            }
+            void shareText({ text }).then((shared) => {
+              if (!shared) navigator.clipboard?.writeText(text);
+            });
           }}
         >Share this hour</ActionButton>
         <LinkButton to="/flex" tone="warm" icon={Flame}>

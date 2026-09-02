@@ -10,6 +10,7 @@ import {
   TopBar,
 } from "@/components/visual";
 import { logWin, loadWins, winTotals, timeOptions } from "@/lib/profile";
+import { shareText } from "@/lib/native";
 import { playCelebrationChime } from "@/lib/chime";
 import { logMessageOutcome } from "@/lib/analytics.functions";
 
@@ -203,11 +204,9 @@ function Win() {
           icon={PartyPopper}
           onClick={() => {
             const text = `${totals.hours} hours protected, one hour at a time.`;
-            if (typeof navigator !== "undefined" && navigator.share) {
-              void navigator.share({ text });
-            } else {
-              navigator.clipboard?.writeText(text);
-            }
+            void shareText({ text }).then((shared) => {
+              if (!shared) navigator.clipboard?.writeText(text);
+            });
           }}
         >
           Share this win

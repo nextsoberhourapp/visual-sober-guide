@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Car, PhoneCall, MessageSquare, Share2, Users, LifeBuoy, MapPin, Video } from "lucide-react";
 import { defaultProfile, loadProfile, smsHref, telHref, type Contact } from "@/lib/profile";
+import { shareText } from "@/lib/native";
 
 import support from "@/assets/support.jpg";
 import leave from "@/assets/leave.jpg";
@@ -153,13 +154,14 @@ function Support() {
           onClick={() => {
             const first = contacts.find((c) => c.phone);
             const text = "I'm heading out — checking in so you know where I am.";
-            if (typeof navigator !== "undefined" && navigator.share) {
-              void navigator.share({ title: "Checking in", text });
-            } else if (first) {
-              window.location.href = smsHref(first.phone, text);
-            } else {
-              window.location.href = "/profile";
-            }
+            void shareText({ title: "Checking in", text }).then((shared) => {
+              if (shared) return;
+              if (first) {
+                window.location.href = smsHref(first.phone, text);
+              } else {
+                window.location.href = "/profile";
+              }
+            });
           }}
         >
           Share where I am

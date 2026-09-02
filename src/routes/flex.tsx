@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Share2, Flame, Trophy, Clock } from "lucide-react";
+import { shareText } from "@/lib/native";
 import flex from "@/assets/flex.jpg";
 import progress from "@/assets/progress.jpg";
 import gameday from "@/assets/gameday.jpg";
@@ -63,11 +64,9 @@ function Flex() {
           icon={Share2}
           onClick={() => {
             const text = "20 hours sober, one hour at a time.";
-            if (typeof navigator !== "undefined" && navigator.share) {
-              void navigator.share({ text });
-            } else {
-              navigator.clipboard?.writeText(text);
-            }
+            void shareText({ text }).then((shared) => {
+              if (!shared) navigator.clipboard?.writeText(text);
+            });
           }}
         >Share my flex</ActionButton>
       </div>
