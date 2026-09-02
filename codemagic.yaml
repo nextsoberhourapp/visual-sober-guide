@@ -144,12 +144,14 @@ workflows:
         #   APP_STORE_CONNECT_KEY_IDENTIFIER  (App Store Connect API Key ID)
         #   APP_STORE_CONNECT_ISSUER_ID         (Issuer ID)
         #   APP_STORE_CONNECT_PRIVATE_KEY     (contents of the .p8 key)
-        #   CERTIFICATE_PRIVATE_KEY           (RSA private key PEM for cert creation)
         #   APP_STORE_APPLE_ID                (numeric App Store Connect app ID)
         - app_store_connect
       node: v22.11.0
       xcode: latest
       cocoapods: default
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.mmlegacyholdings.nextsoberhour
       vars:
         BUNDLE_ID: "com.mmlegacyholdings.nextsoberhour"
         IOS_VERSION: "1.0"
@@ -212,12 +214,9 @@ workflows:
           /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $NEXT_BUILD_NUMBER" "$INFO_PLIST"
           /usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$INFO_PLIST"
 
-      - name: Set up automatic iOS signing
+      - name: Apply Codemagic code signing profiles
         script: |
           set -e
-          keychain initialize
-          app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --create
-          keychain add-certificates
           xcode-project use-profiles
 
       - name: Build release iOS archive and export .ipa
