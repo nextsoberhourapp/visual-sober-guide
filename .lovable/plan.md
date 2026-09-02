@@ -27,6 +27,7 @@ What YOU personally enter in Codemagic (one secure environment group, e.g. `app_
 - `APP_STORE_CONNECT_ISSUER_ID` — your App Store Connect Issuer ID (required)
 - `APP_STORE_CONNECT_PRIVATE_KEY` — the contents of your `.p8` App Store Connect API private key (required, secure)
 - `CERTIFICATE_PRIVATE_KEY` — **required** when `--create` may need to create a new Apple Distribution certificate.
+- `APP_STORE_APPLE_ID` — your app's Apple ID (the numeric App Store Connect app identifier, required for build-number lookup)
 
 What `CERTIFICATE_PRIVATE_KEY` is and how to create/store it:
 
@@ -43,11 +44,10 @@ NOT required:
 
 ## 3. Distribution settings
 
-- `distribution_type: app_store` (App Store provisioning profile, not ad-hoc/development)
 - Bundle identifier: `com.mmlegacyholdings.nextsoberhour`
 - The fetched App Store provisioning profile is applied before `xcodebuild archive` / `-exportArchive`, producing a signed `.ipa` suitable for App Store Connect upload (via Transporter/Xcode — no auto-publishing in this plan)
-- Unique, increasing build number on every upload: the workflow sets `CFBundleVersion` from an env var (`IOS_BUILD_NUMBER`), and when it is not set it falls back to the Codemagic build number (`$BUILD_NUMBER`), which increases automatically with every build — so each `.ipa` always has a unique, higher build number
-- Marketing version (`CFBundleShortVersionString`) set from `IOS_VERSION` (e.g. `1.0`)
+- Unique, increasing build number on every upload: the workflow queries App Store Connect for the latest uploaded iOS build number for `APP_STORE_APPLE_ID` and sets the next `CFBundleVersion` to `latest + 1`. If no iOS build has ever been uploaded, the first build number starts at `1`.
+- Marketing version (`CFBundleShortVersionString`) set from `IOS_VERSION` (default `1.0`)
 
 ## 4. iOS permissions — minimal and accurate
 
@@ -76,9 +76,11 @@ The existing `server.url` remote-site architecture is kept as-is, but described 
    - `keychain initialize` — create a temporary build keychain
    - `app-store-connect fetch-signing-files "com.mmlegacyholdings.nextsoberhour" --type IOS_APP_STORE --create` — fetch or create the Apple Distribution certificate and App Store provisioning profile via the App Store Connect API key (using `CERTIFICATE_PRIVATE_KEY` if a new certificate must be created)
    - `keychain add-certificates` — import the fetched certificate + matching private key into the keychain
-   - `xcode-project use-profiles` — apply the fetched App Store provisioning profile to the Xcode project (`CODE_SIGN_STYLE=Manual` with the fetched profile/identity)
-9. `xcodebuild -workspace ios/App/App.xcworkspace -scheme App -archivePath ... archive` then `-exportArchive` with an App Store export options plist (`method: app-store`)
-10. Artifact: the signed `.ipa` (downloaded from Codemagic Artifacts; uploaded to App Store Connect manually with Transporter/Xcode — no auto-publishing)
+   - `xcode-project use-profiles` — apply the fetched App Store provisioning profile to the Xcode project
+9. Resolve the next build number from App Store Connect:
+   - `app-store-connect get-latest-app-store-build-number "$APP_STORE_APPLE_ID"` to fetch the latest uploaded build number, then set `CFBundleVersion` to `latest + 1` (starting at `1` if no build exists)
+10. `xcodebuild -workspace ios/App/App.xcworkspace -scheme App -archivePath ... archive` then `-exportArchive` with an App Store export options plist (`method: app-store`)
+11. Artifact: the signed `.ipa` (downloaded from Codemagic Artifacts; uploaded to App Store Connect manually with Transporter/Xcode — no auto-publishing)
 
 ## 7. Verification
 
