@@ -30,12 +30,12 @@ You do this in your Apple accounts — no secrets ever go in the repo:
 
 ### 4. Capabilities / entitlements
 
-The app is a native shell loading your published site full screen. Required:
+The app is a native shell loading your published site full screen. I verified every existing feature against the code:
 
+- **Microphone: NOT needed.** All voice features are playback only — the server generates speech (ElevenLabs via `/api/voice`) and the app plays it through an audio element (`src/lib/voice.ts`, `VoiceBar`, `SpeakButton`). There is no `getUserMedia`, `MediaRecorder`, or speech-recognition call anywhere. No `NSMicrophoneUsageDescription` will be added.
 - **Location When In Use** usage description (`NSLocationWhenInUseUsageDescription`) — the "nearby places" feature asks for location. iOS rejects apps that request location without this string. Wording: "Next Sober Hour uses your location to suggest nearby sober-friendly places and activities."
-- **Microphone** usage description (`NSMicrophoneUsageDescription`) — included only as a safety net for voice features; the app plays audio but does not record, so no prompt appears unless a future feature asks.
 - **No push notifications, no HealthKit, no Sign in with Apple, no App Tracking Transparency prompt** — the app does not use any of these.
-- Both descriptions are injected into `ios/App/App/Info.plist` at build time by the workflow script; no repo file carries them.
+- The location description is injected into `ios/App/App/Info.plist` at build time by the workflow script; no repo file carries it.
 
 ### 5. Exact steps from current project to a signed .ipa
 
@@ -45,7 +45,7 @@ The app is a native shell loading your published site full screen. Required:
    - installs dependencies and builds the web app (same as Android)
    - runs `npx cap add ios` + `npx cap sync ios`
    - generates the iOS app icon set from the existing official artwork (`@capacitor/assets`)
-   - injects the location/microphone usage descriptions into `Info.plist`
+   - injects the location usage description into `Info.plist` (no microphone entry — nothing records audio)
    - increments the build number (`CURRENT_PROJECT_VERSION`) each run via the App Store Connect API so every upload is accepted
    - builds and signs the archive with `xcodebuild` using Codemagic's automatic signing (certificate + profile created from your API key)
    - exports a signed `.ipa` and publishes it as a downloadable artifact
