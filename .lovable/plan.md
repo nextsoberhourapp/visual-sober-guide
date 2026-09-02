@@ -45,7 +45,7 @@ The app is a native shell loading your published site full screen. I verified ev
    - installs dependencies and builds the web app (same as Android)
    - runs `npx cap add ios` + `npx cap sync ios`
    - generates the iOS app icon set from the existing official artwork (`@capacitor/assets`)
-   - injects the location/microphone usage descriptions into `Info.plist`
+   - injects the location usage description into `Info.plist` (no microphone entry — nothing records audio)
    - increments the build number (`CURRENT_PROJECT_VERSION`) each run via the App Store Connect API so every upload is accepted
    - builds and signs the archive with `xcodebuild` using Codemagic's automatic signing (certificate + profile created from your API key)
    - exports a signed `.ipa` and publishes it as a downloadable artifact
