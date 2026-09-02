@@ -24,12 +24,20 @@ So the answer to the open question: the value Xcode requires is the **Apple prov
 
 ## Exact proposed change
 
-In `codemagic.yaml`, step **"Build release iOS archive and export .ipa"** only:
+In `codemagic.yaml`, step **"Apply Codemagic code signing profiles"** and step **"Build release iOS archive and export .ipa"** only:
 
-1. Delete the `cat > "$CM_BUILD_DIR/ExportOptions.plist" <<EOF ... EOF` heredoc block (the one with `<key>method</key><string>app-store</string>`).
-2. Change the export command's plist argument from the deleted file to the generated one:
+1. In the signing step, explicitly generate the export options plist:
 
 ```yaml
+xcode-project use-profiles --export-options-plist "$HOME/export_options.plist"
+```
+
+2. In the build/export step, delete the `cat > "$CM_BUILD_DIR/ExportOptions.plist" <<EOF ... EOF` heredoc block (the one with `<key>method</key><string>app-store</string>`).
+3. Change the export command's plist argument from the deleted file to the generated one, and print the generated plist before exporting so the next build log shows the resolved profile mapping:
+
+```yaml
+/usr/libexec/PlistBuddy -c "Print" "$HOME/export_options.plist"
+
 xcodebuild \
   -exportArchive \
   -archivePath "$ARCHIVE_PATH" \
@@ -37,23 +45,7 @@ xcodebuild \
   -exportPath "$EXPORT_PATH"
 ```
 
-3. Immediately before that export, force the modern method name (replaces deprecated `app-store`) on the generated plist, leaving its profile mapping intact:
-
-```yaml
-/usr/libexec/PlistBuddy -c "Set :method app-store-connect" "$HOME/export_options.plist" || \
-/usr/libexec/PlistBuddy -c "Add :method string app-store-connect" "$HOME/export_options.plist"
-/usr/libexec/PlistBuddy -c "Print" "$HOME/export_options.plist"
-```
-
-The final `Print` logs the resolved profile mapping so the next build's log shows exactly which profile name was used.
-
-Also add, in the existing signing step, the flag that guarantees the plist is written:
-
-```yaml
-xcode-project use-profiles --export-options-plist "$HOME/export_options.plist"
-```
-
-(Same command, same behavior — just an explicit output path instead of relying on the default.)
+Do not manually overwrite `:method` with PlistBuddy unless the generated plist contains an outdated or invalid value. The `use-profiles` generated plist is expected to already contain the correct `method`, `signingStyle`, `teamID`, `signingCertificate`, and `provisioningProfiles` mapping for `com.mmlegacyholdings.nextsoberhour`.
 
 ## Untouched
 
