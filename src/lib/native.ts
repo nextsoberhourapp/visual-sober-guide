@@ -34,7 +34,12 @@ export async function getPosition(options?: {
 }
 
 // Native iOS Share Sheet on device; existing navigator.share on web/Android.
-export async function shareText(data: { title?: string; text: string }) {
+// Returns true when a share UI was shown, false so callers can fall back
+// (clipboard copy / sms link) exactly as they do today.
+export async function shareText(data: {
+  title?: string;
+  text: string;
+}): Promise<boolean> {
   if (isNativeIOS()) {
     try {
       const { Share } = await import("@capacitor/share");
@@ -42,7 +47,7 @@ export async function shareText(data: { title?: string; text: string }) {
     } catch {
       // User dismissed the sheet — nothing to do.
     }
-    return;
+    return true;
   }
   if (typeof navigator !== "undefined" && navigator.share) {
     try {
@@ -50,7 +55,9 @@ export async function shareText(data: { title?: string; text: string }) {
     } catch {
       // User dismissed — nothing to do.
     }
+    return true;
   }
+  return false;
 }
 
 // Two subtle haptics only: timer start (light) and celebration (success).
