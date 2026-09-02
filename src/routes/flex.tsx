@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Share2, Flame, Trophy, Clock } from "lucide-react";
+import { shareText } from "@/lib/native";
 import flex from "@/assets/flex.jpg";
 import progress from "@/assets/progress.jpg";
 import gameday from "@/assets/gameday.jpg";

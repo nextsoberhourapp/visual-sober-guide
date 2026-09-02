@@ -10,6 +10,7 @@ import {
   TopBar,
 } from "@/components/visual";
 import { logWin, loadWins, winTotals, timeOptions } from "@/lib/profile";
+import { shareText } from "@/lib/native";
 import { playCelebrationChime } from "@/lib/chime";
 import { logMessageOutcome } from "@/lib/analytics.functions";
 

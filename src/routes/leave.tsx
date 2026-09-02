@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Car, PhoneCall, MessageSquare, MapPin, DoorOpen } from "lucide-react";
 import { loadProfile, smsHref } from "@/lib/profile";
+import { shareText } from "@/lib/native";
 import leave from "@/assets/leave.jpg";
 import support from "@/assets/support.jpg";
 import myself from "@/assets/myself.jpg";

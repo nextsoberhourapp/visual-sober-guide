@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { loadWins, winTotals, type Win } from "@/lib/profile";
+import { shareText } from "@/lib/native";
 import { Share2, Flame, Clock }  from "lucide-react";
 import progress from "@/assets/progress.jpg";
 import myself from "@/assets/myself.jpg";
