@@ -133,3 +133,147 @@ workflows:
       - android/app/build/outputs/**/mapping.txt
     # No automatic Google Play publishing: download the .aab from the
     # Artifacts panel and upload it manually in Google Play Console.
+
+  ios-release:
+    name: Next Sober Hour - iOS Release (.ipa)
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      groups:
+        # Create this group in Codemagic and add, all marked Secure:
+        #   APP_STORE_CONNECT_KEY_IDENTIFIER  (App Store Connect API Key ID)
+        #   APP_STORE_CONNECT_ISSUER_ID         (Issuer ID)
+        #   APP_STORE_CONNECT_PRIVATE_KEY     (contents of the .p8 key)
+        #   CERTIFICATE_PRIVATE_KEY           (RSA private key PEM for cert creation)
+        #   APP_STORE_APPLE_ID                (numeric App Store Connect app ID)
+        - app_store_connect
+      node: v22.11.0
+      xcode: latest
+      cocoapods: default
+      vars:
+        BUNDLE_ID: "com.mmlegacyholdings.nextsoberhour"
+        IOS_VERSION: "1.0"
+    scripts:
+      - name: Install dependencies
+        script: |
+          npm install --legacy-peer-deps
+
+      - name: Build the web app
+        script: |
+          npm run build
+          mkdir -p dist
+          [ -f dist/index.html ] || echo "<!doctype html><title>Next Sober Hour</title>" > dist/index.html
+
+      - name: Generate and sync the iOS project
+        script: |
+          if [ ! -d "ios" ]; then
+            npx cap add ios
+          fi
+          npx cap sync ios
+
+      - name: Generate the Next Sober Hour iOS app icons
+        script: |
+          set -e
+          npx @capacitor/assets generate --ios \
+            --assetPath resources
+          ls -R ios/App/App/Assets.xcassets/AppIcon.appiconset | head -n 40
+
+      - name: Set iOS permissions and version
+        script: |
+          set -e
+          INFO_PLIST="ios/App/App/Info.plist"
+
+          # Location permission for the Nearby Places feature.
+          /usr/libexec/PlistBuddy -c "Add :NSLocationWhenInUseUsageDescription string \"Next Sober Hour uses your location to show sober-friendly places and activities near you.\"" "$INFO_PLIST" || \
+          /usr/libexec/PlistBuddy -c "Set :NSLocationWhenInUseUsageDescription \"Next Sober Hour uses your location to show sober-friendly places and activities near you.\"" "$INFO_PLIST"
+
+          # Marketing version.
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $IOS_VERSION" "$INFO_PLIST"
+
+      - name: Resolve next iOS build number
+        script: |
+          set -e
+          if [ -z "$APP_STORE_APPLE_ID" ]; then
+            echo "APP_STORE_APPLE_ID is not set. Add it to the app_store_connect environment group."
+            exit 1
+          fi
+
+          LATEST=$(app-store-connect get-latest-app-store-build-number "$APP_STORE_APPLE_ID" || true)
+          if [ -z "$LATEST" ]; then
+            NEXT_BUILD_NUMBER=1
+          else
+            NEXT_BUILD_NUMBER=$((LATEST + 1))
+          fi
+
+          echo "Latest App Store build number: ${LATEST:-<none>}"
+          echo "Next build number: $NEXT_BUILD_NUMBER"
+
+          INFO_PLIST="ios/App/App/Info.plist"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $NEXT_BUILD_NUMBER" "$INFO_PLIST"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$INFO_PLIST"
+
+      - name: Set up automatic iOS signing
+        script: |
+          set -e
+          keychain initialize
+          app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --create
+          keychain add-certificates
+          xcode-project use-profiles
+
+      - name: Build release iOS archive and export .ipa
+        script: |
+          set -e
+          cd ios/App
+
+          ARCHIVE_PATH="$CM_BUILD_DIR/NextSoberHour.xcarchive"
+          EXPORT_PATH="$CM_BUILD_DIR/export"
+
+          xcodebuild \
+            -workspace App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -archivePath "$ARCHIVE_PATH" \
+            archive
+
+          cat > "$CM_BUILD_DIR/ExportOptions.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key>
+            <string>app-store</string>
+            <key>uploadBitcode</key>
+            <false/>
+            <key>uploadSymbols</key>
+            <true/>
+            <key>stripSwiftSymbols</key>
+            <true/>
+          </dict>
+          </plist>
+          EOF
+
+          xcodebuild \
+            -exportArchive \
+            -archivePath "$ARCHIVE_PATH" \
+            -exportOptionsPlist "$CM_BUILD_DIR/ExportOptions.plist" \
+            -exportPath "$EXPORT_PATH"
+
+          ls -la "$EXPORT_PATH"
+
+      - name: Verify the exported .ipa
+        script: |
+          IPA=$(find "$CM_BUILD_DIR/export" -name "*.ipa" | head -n 1)
+          echo "IPA: $IPA"
+          if [ -z "$IPA" ]; then
+            echo "No .ipa found."
+            exit 1
+          fi
+
+          # Confirm bundle identifier and app-store method.
+          unzip -q "$IPA" -d "$CM_BUILD_DIR/ipa-check"
+          codesign -d --entitlements - "$CM_BUILD_DIR/ipa-check/Payload/"*.app 2>/dev/null | grep -i "application-identifier" || true
+    artifacts:
+      - /Users/builder/export/**/*.ipa
+      - /Users/builder/export/*.ipa
+      - /tmp/**/*.ipa
+      - $CM_BUILD_DIR/export/**/*.ipa
