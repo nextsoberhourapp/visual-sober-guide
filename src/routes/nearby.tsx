@@ -24,6 +24,7 @@ import {
   WhyChip,
 } from "@/components/visual";
 import { findNearby, type NearbyPlace } from "@/lib/nearby.functions";
+import { getPosition } from "@/lib/native";
 import {
   isSavedSpot,
   loadSavedSpots,
@@ -147,15 +148,11 @@ function Nearby() {
   );
 
   const requestLocation = () => {
-    if (typeof navigator === "undefined" || !navigator.geolocation) {
-      setDenied(true);
-      return;
-    }
-    navigator.geolocation.getCurrentPosition(
-      (p) => setCoords({ lat: p.coords.latitude, lng: p.coords.longitude }),
-      () => setDenied(true),
-      { timeout: 10000 },
-    );
+    // Uses native iOS geolocation on device, browser geolocation elsewhere.
+    void getPosition({ timeout: 10000 }).then((pos) => {
+      if (pos) setCoords(pos);
+      else setDenied(true);
+    });
   };
 
   // Cached per rough location + search, so reopening this screen reuses the

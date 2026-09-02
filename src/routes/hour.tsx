@@ -19,6 +19,7 @@ import {
 } from "@/components/visual";
 import { VoiceBar } from "@/components/VoiceBar";
 import { timeOptions } from "@/lib/profile";
+import { hapticLight, hapticSuccess } from "@/lib/native";
 
 export const Route = createFileRoute("/hour")({
   validateSearch: (search: Record<string, unknown>) =>
@@ -96,10 +97,17 @@ function Hour() {
   const mm = String(Math.floor(left / 60)).padStart(2, "0");
   const ss = String(left % 60).padStart(2, "0");
 
+  // Timer starts when this screen mounts — a light haptic marks the moment
+  // (native iOS only; no-op on web/Android).
+  useEffect(() => {
+    void hapticLight();
+  }, []);
+
   // Timer hits 0:00 → go straight to the celebration (it plays the chime).
   useEffect(() => {
     if (left > 0 || finished.current) return;
     finished.current = true;
+    void hapticSuccess();
     void navigate({ to: "/win", search: { m, s: sessionId }, replace: true });
   }, [left, m, navigate, sessionId]);
 
