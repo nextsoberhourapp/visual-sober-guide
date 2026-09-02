@@ -1,36 +1,35 @@
-# iOS signing switch — Codemagic Code Signing Identities
+# Fix Failed iOS Codemagic Build — Add CocoaPods Install Step
 
-Change scope: the signing pieces of the `ios-release` workflow in `codemagic.yaml` only. Nothing else in the file, the app, or the Android workflow is touched.
+## Problem
+The iOS Codemagic build failed because `ios/App/App.xcworkspace` does not exist when `xcodebuild -workspace App.xcworkspace` runs.
 
-## What changes and why
+## Root cause
+`npx cap sync ios` generates the Xcode project, but CocoaPods dependencies are not installed automatically before the archive step on this runner. Running `pod install` inside `ios/App` creates the `.xcworkspace` required by the subsequent `xcodebuild` command.
 
-1. `codemagic.yaml` lines 143-149 (the `app_store_connect` group comment block)
-   - Remove the `CERTIFICATE_PRIVATE_KEY` line from the comment list.
-   - Keep `APP_STORE_CONNECT_KEY_IDENTIFIER`, `APP_STORE_CONNECT_ISSUER_ID`, `APP_STORE_CONNECT_PRIVATE_KEY`, `APP_STORE_APPLE_ID`.
-   - Why: with Code Signing Identities, Codemagic pulls the Apple Distribution certificate already stored in your account; no private key is needed to create one.
+## Change
+Edit ONLY `codemagic.yaml`, inside the `ios-release` workflow scripts, immediately before the existing "Apply Codemagic code signing profiles" step.
 
-2. `codemagic.yaml` under `ios-release: environment:` (after `cocoapods: default`, before `vars:`)
-   - Add:
-     ```yaml
-     ios_signing:
-       distribution_type: app_store
-       bundle_identifier: com.mmlegacyholdings.nextsoberhour
-     ```
-   - Why: this is the declarative YAML method. Codemagic fetches/creates the App Store provisioning profile using your App Store Connect API key and uses your stored distribution certificate, then installs both into the build keychain automatically.
+Add this step:
 
-3. `codemagic.yaml` lines 215-221 (the "Set up automatic iOS signing" script)
-   - Delete `keychain initialize`, `app-store-connect fetch-signing-files ... --create`, and `keychain add-certificates`.
-   - Why: `ios_signing` performs all three automatically before the scripts run. Running them again would re-create or duplicate certificates.
-   - Keep the step, reduced to `xcode-project use-profiles` (Codemagic still requires this to apply the fetched profile to the generated Capacitor Xcode project). Rename the step to "Apply iOS signing profiles".
+```yaml
+      - name: Install iOS CocoaPods
+        script: |
+          set -e
+          cd ios/App
+          pod install
+```
 
-## What stays exactly as-is
-
+## What stays untouched
+- `xcode-project use-profiles`
+- Existing Apple Distribution certificate / App Store provisioning profile
 - Bundle ID `com.mmlegacyholdings.nextsoberhour`
-- `IOS_VERSION`, the App Store build-number lookup via `APP_STORE_APPLE_ID`
-- Web build, `cap add ios` / `cap sync ios`, icon generation, Info.plist location permission (no microphone key)
-- `xcodebuild archive` + `-exportArchive` with `method: app-store`, `.ipa` verification, artifacts
-- The whole `android-release` workflow, and all app screens, wording, branding, navigation, subscriptions, Share/Geolocation/Haptics/voice
+- All current iOS signing settings (`ios_signing`, `app_store_connect` group variables)
+- The `android-release` workflow
+- App screens, wording, branding, navigation, subscriptions, pricing
+- Share, Geolocation, Haptics, voice behavior
+- Location permission and no microphone permission
 
-## Docs follow-up
+## Verification
+After the edit, confirm `codemagic.yaml` contains the new `Install iOS CocoaPods` step in the correct order and that no other workflow or app file changed.
 
-`IOS.md` Step 3 (creating `ios_distribution_private_key.pem`) and the `CERTIFICATE_PRIVATE_KEY` row in the Step 4 table are replaced with a short note: upload/keep your Apple Distribution certificate in Codemagic → Team/Personal settings → Code signing identities, and confirm the App Store Connect API key integration is enabled.
+READY FOR APPROVAL — NO CHANGES MADE
