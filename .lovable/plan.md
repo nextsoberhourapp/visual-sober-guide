@@ -16,22 +16,30 @@ Goal: add a Codemagic iOS workflow that produces a signed App Store `.ipa` for t
 
 ## 2. Signing approach — ONE method only
 
-**Method: Codemagic automatic iOS code signing via the App Store Connect API integration.**
+**Method: Codemagic CLI automatic iOS code signing using the App Store Connect API integration (`app-store-connect fetch-signing-files ... --type IOS_APP_STORE --create`).**
 
-- Codemagic uses your App Store Connect API key to securely create/fetch the Apple Distribution certificate and the App Store provisioning profile for `com.mmlegacyholdings.nextsoberhour` on the build machine.
-- No separate manual certificate/private-key handling is mixed in.
+- Codemagic's CLI uses your App Store Connect API key to fetch (or create, with `--create`) the Apple Distribution certificate and the App Store provisioning profile for `com.mmlegacyholdings.nextsoberhour`, then imports them into a temporary keychain on the build machine.
+- This is the ONLY signing method used. No manual certificate upload, no manual provisioning profile upload, no mixing with a separate manual signing approach.
 
-What YOU personally enter in Codemagic (one environment group, e.g. `app_store_connect`):
+What YOU personally enter in Codemagic (one secure environment group, e.g. `app_store_connect`; mark each variable as secure):
 
-- `APP_STORE_CONNECT_KEY_ID` — App Store Connect API Key ID (required)
-- `APP_STORE_CONNECT_ISSUER_ID` — Issuer ID (required)
-- `APP_STORE_CONNECT_PRIVATE_KEY` — contents of the `.p8` API private key (required, secure)
+- `APP_STORE_CONNECT_KEY_IDENTIFIER` — your App Store Connect API Key ID (required)
+- `APP_STORE_CONNECT_ISSUER_ID` — your App Store Connect Issuer ID (required)
+- `APP_STORE_CONNECT_PRIVATE_KEY` — the contents of your `.p8` App Store Connect API private key (required, secure)
+- `CERTIFICATE_PRIVATE_KEY` — **required** when `--create` may need to create a new Apple Distribution certificate.
+
+What `CERTIFICATE_PRIVATE_KEY` is and how to create/store it:
+
+- It is the RSA private key (PEM) that pairs with the Apple Distribution certificate. When Codemagic creates a new distribution certificate via the App Store Connect API, it generates a CSR from this key, and the resulting certificate is only usable with this matching private key.
+- Generate it locally once (never in this chat, never in project files): `openssl genrsa -out ios_distribution_private_key.pem 2048`
+- Copy the PEM contents and paste them into the Codemagic UI as a secure environment variable named `CERTIFICATE_PRIVATE_KEY` inside the `app_store_connect` group. Codemagic stores it encrypted; it is only exposed to build scripts on the build machine.
+- Delete the local `.pem` file after saving it in Codemagic (or store it in a password manager as backup — if the key is lost and no existing certificate matches, you would need to revoke/recreate the certificate in your Apple Developer account).
+- Never paste this key into app source code, the repository, or chat.
 
 NOT required:
 
-- `CERTIFICATE_PRIVATE_KEY` — not needed with automatic signing; will not be referenced
-- No manual upload of an Apple Distribution certificate — Codemagic fetches/creates it via the API
-- No manual upload of a provisioning profile — Codemagic fetches/creates the App Store profile for the bundle ID before archive/export
+- No manual upload of an Apple Distribution certificate — the CLI fetches/creates it via the API
+- No manual upload of a provisioning profile — the CLI fetches/creates the App Store profile for the bundle ID before archive/export
 
 ## 3. Distribution settings
 
@@ -64,9 +72,13 @@ The existing `server.url` remote-site architecture is kept as-is, but described 
 5. Generate iOS icons from the existing `resources/` assets (`npx @capacitor/assets generate --ios`)
 6. Write `NSLocationWhenInUseUsageDescription` into the generated `Info.plist`
 7. Apply `IOS_VERSION` / build number to the Xcode project
-8. Fetch signing assets via App Store Connect API and apply the App Store profile (`distribution_type: app_store`)
-9. `xcodebuild -workspace ios/App/App.xcworkspace -scheme App -archivePath ... archive` then `-exportArchive` with an App Store export options plist
-10. Artifact: the signed `.ipa`
+8. Automatic signing sequence (Codemagic CLI, single method):
+   - `keychain initialize` — create a temporary build keychain
+   - `app-store-connect fetch-signing-files "com.mmlegacyholdings.nextsoberhour" --type IOS_APP_STORE --create` — fetch or create the Apple Distribution certificate and App Store provisioning profile via the App Store Connect API key (using `CERTIFICATE_PRIVATE_KEY` if a new certificate must be created)
+   - `keychain add-certificates` — import the fetched certificate + matching private key into the keychain
+   - `xcode-project use-profiles` — apply the fetched App Store provisioning profile to the Xcode project (`CODE_SIGN_STYLE=Manual` with the fetched profile/identity)
+9. `xcodebuild -workspace ios/App/App.xcworkspace -scheme App -archivePath ... archive` then `-exportArchive` with an App Store export options plist (`method: app-store`)
+10. Artifact: the signed `.ipa` (downloaded from Codemagic Artifacts; uploaded to App Store Connect manually with Transporter/Xcode — no auto-publishing)
 
 ## 7. Verification
 
