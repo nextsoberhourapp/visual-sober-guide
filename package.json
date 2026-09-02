@@ -12,7 +12,9 @@
     "test": "vitest run",
     "format": "prettier --write .",
     "android:init": "cap add android && cap sync android",
-    "android:sync": "cap sync android"
+    "android:sync": "cap sync android",
+    "ios:init": "cap add ios && cap sync ios",
+    "ios:sync": "cap sync ios"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.30",
