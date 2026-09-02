@@ -234,27 +234,12 @@ workflows:
             -archivePath "$ARCHIVE_PATH" \
             archive
 
-          cat > "$CM_BUILD_DIR/ExportOptions.plist" <<EOF
-          <?xml version="1.0" encoding="UTF-8"?>
-          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0">
-          <dict>
-            <key>method</key>
-            <string>app-store</string>
-            <key>uploadBitcode</key>
-            <false/>
-            <key>uploadSymbols</key>
-            <true/>
-            <key>stripSwiftSymbols</key>
-            <true/>
-          </dict>
-          </plist>
-          EOF
+          /usr/libexec/PlistBuddy -c "Print" "$HOME/export_options.plist"
 
           xcodebuild \
             -exportArchive \
             -archivePath "$ARCHIVE_PATH" \
-            -exportOptionsPlist "$CM_BUILD_DIR/ExportOptions.plist" \
+            -exportOptionsPlist "$HOME/export_options.plist" \
             -exportPath "$EXPORT_PATH"
 
           ls -la "$EXPORT_PATH"
