@@ -43,11 +43,10 @@ NOT required:
 
 ## 3. Distribution settings
 
-- `distribution_type: app_store` (App Store provisioning profile, not ad-hoc/development)
 - Bundle identifier: `com.mmlegacyholdings.nextsoberhour`
 - The fetched App Store provisioning profile is applied before `xcodebuild archive` / `-exportArchive`, producing a signed `.ipa` suitable for App Store Connect upload (via Transporter/Xcode — no auto-publishing in this plan)
-- Unique, increasing build number on every upload: the workflow sets `CFBundleVersion` from an env var (`IOS_BUILD_NUMBER`), and when it is not set it falls back to the Codemagic build number (`$BUILD_NUMBER`), which increases automatically with every build — so each `.ipa` always has a unique, higher build number
-- Marketing version (`CFBundleShortVersionString`) set from `IOS_VERSION` (e.g. `1.0`)
+- Unique, increasing build number on every upload: the workflow queries App Store Connect for the latest uploaded iOS build number for `APP_STORE_APPLE_ID` and sets the next `CFBundleVersion` to `latest + 1`. If no iOS build has ever been uploaded, the first build number starts at `1`.
+- Marketing version (`CFBundleShortVersionString`) set from `IOS_VERSION` (default `1.0`)
 
 ## 4. iOS permissions — minimal and accurate
 
