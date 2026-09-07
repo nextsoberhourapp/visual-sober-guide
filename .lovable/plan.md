@@ -1,49 +1,39 @@
-# Fix Codemagic iOS Build — npm Rollup Native Binding Error
+# Fix the iOS Codemagic build: missing native binding
 
 ## Problem
 
-The ios-release build fails in "Build the web app" with "Cannot find native binding. npm has a bug related to optional dependencies."
+The ios-release build fails during "Build the web app" with:
+"Cannot find native binding. npm has a bug related to optional dependencies."
 
-Root cause: this repo has no `package-lock.json` (it uses `bun.lock`). A known npm bug (npm/cli#4828) skips installing optional platform-specific native packages in that situation. On the Codemagic Mac (Apple Silicon), the web build then fails because Rollup's native binding `@rollup/rollup-darwin-arm64` is missing (LightningCSS has the same failure mode via Tailwind v4).
+Verified in the project: this app builds with **Vite 8, which bundles using Rolldown** (plus Lightning CSS). The native Mac packages it needs are `@rolldown/binding-darwin-arm64` and `lightningcss-darwin-arm64`. The repo has no `package-lock.json` (it uses `bun.lock`), and a known npm bug then skips those platform-specific optional packages — so the Mac build can't find its native binding.
 
-## Change — `codemagic.yaml` only, ios-release "Install dependencies" step
+Note: the previously suggested `@rollup/rollup-darwin-arm64` is the wrong package — Rollup is not part of this project's build stack. Installing it would not fix the error.
 
-### Before
-```yaml
-      - name: Install dependencies
-        script: |
-          npm install --legacy-peer-deps
-```
+## Change (one file only: `codemagic.yaml`)
 
-### After
+Replace the `ios-release > scripts > "Install dependencies"` step body:
+
 ```yaml
       - name: Install dependencies
         script: |
           set -e
-          # This repo has no package-lock.json (it uses bun.lock), which triggers
-          # a known npm bug where optional native bindings (Rollup, LightningCSS)
-          # are not installed and the web build fails with
-          # "Cannot find native binding". Install them explicitly.
+          # No package-lock.json in the repo (bun.lock is used), so a known
+          # npm bug skips platform-specific optional native packages.
+          # Install the Mac ARM bindings Vite 8 / Rolldown and Lightning CSS need.
           npm install --legacy-peer-deps --include=optional
           npm install --no-save --legacy-peer-deps \
-            @rollup/rollup-darwin-arm64 \
-            lightningcss-darwin-arm64 || true
+            @rolldown/binding-darwin-arm64@1.2.0 \
+            lightningcss-darwin-arm64@1.33.0
 ```
 
-Notes:
-- `--include=optional` asks npm to install optional deps; the explicit `--no-save` install of the two Mac ARM64 bindings guarantees the bindings exist even if the npm bug still skips them.
-- `--no-save` means `package.json` is not modified; nothing is added to the app's real dependencies.
-- The `|| true` keeps the install step from failing if a binding package is already present.
+Versions are pinned to the exact versions in the project's lockfile so npm can't pull a binding that mismatches the JS wrapper.
 
-## What stays untouched
+## What stays the same
 
-- No changes to app screens, pricing, subscriptions, product IDs, navigation, branding, plugins, permissions, or iOS features.
-- No changes to `package.json` / lockfile contents.
-- The entire `android-release` workflow is unchanged.
-- All other ios-release steps (build, sync, icons, permissions, signing, archive, export, App Store Connect upload) are unchanged.
-- Bundle ID `com.mmlegacyholdings.nextsoberhour` unchanged.
+- Android workflow: completely unchanged (per your instruction)
+- All other iOS scripts: signing, export, artifacts, publishing, build numbers — unchanged
+- Bundle ID, app code, screens, pricing, subscriptions — unchanged
 
-## After approval
+## After the change
 
-- I apply the edit above, verify the YAML structure, and report exactly what changed.
-- I will NOT start a Codemagic build — you run it yourself when ready.
+Start the `ios-release` workflow in Codemagic; it should pass "Build the web app" and continue to the .ipa export and App Store Connect upload.
