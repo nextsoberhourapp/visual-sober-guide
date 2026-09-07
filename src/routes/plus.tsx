@@ -74,7 +74,7 @@ function Plus() {
         <div className="absolute inset-x-0 bottom-0 p-4">
           <div className="flex items-center gap-2">
             <Crown className="size-5 text-accent" />
-            <p className="text-lg font-semibold">7 days free</p>
+            <p className="text-lg font-semibold">Sober Hour Plus</p>
           </div>
           <p className="mt-1 text-xs text-muted-foreground">
             Build the life you want to be present for — one hour at a time.
