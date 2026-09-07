@@ -33,8 +33,21 @@ export const Route = createFileRoute("/plus")({
 });
 
 const plans = [
-  { name: "Monthly", price: "$7.99", note: "billed monthly" },
-  { name: "Yearly", price: "$49", note: "save 48%", best: true },
+  {
+    name: "Monthly",
+    price: "$7.99",
+    period: "/month",
+    note: "billed monthly",
+    terms: "$7.99/month. Auto-renews until canceled.",
+  },
+  {
+    name: "Yearly",
+    price: "$49",
+    period: "/year",
+    note: "save 48%",
+    best: true,
+    terms: "7 days free, then $49/year. Auto-renews until canceled.",
+  },
 ];
 
 function Plus() {
