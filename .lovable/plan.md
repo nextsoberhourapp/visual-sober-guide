@@ -1,41 +1,49 @@
-# Run iOS Release Build, Upload .ipa to App Store Connect, and Submit
+# Fix Codemagic iOS Build — npm Rollup Native Binding Error
 
-## What I can and cannot do
+## Problem
 
-- The build runs on Codemagic's machines, not here. No file changes are needed — `codemagic.yaml` is already configured with the `ios-release` workflow, signing, and App Store Connect upload (`publishing.app_store_connect` with `auth: integration`, `submit_to_app_store: false`).
-- I cannot start the Codemagic build or submit for App Review. Those two clicks are yours (steps below).
-- Uploading the .ipa to App Store Connect does NOT make the app live. Apple must review and approve it first. That is expected and required — the workflow intentionally does not auto-submit.
+The ios-release build fails in "Build the web app" with "Cannot find native binding. npm has a bug related to optional dependencies."
 
-## Step 1 — You: Start the build in Codemagic
+Root cause: this repo has no `package-lock.json` (it uses `bun.lock`). A known npm bug (npm/cli#4828) skips installing optional platform-specific native packages in that situation. On the Codemagic Mac (Apple Silicon), the web build then fails because Rollup's native binding `@rollup/rollup-darwin-arm64` is missing (LightningCSS has the same failure mode via Tailwind v4).
 
-1. Open your Codemagic app → select the **ios-release** workflow ("Next Sober Hour - iOS Release (.ipa)").
-2. Click **Start new build**.
-3. Before starting, confirm:
-   - The App Store Connect integration **Codemagic NSH 4** is connected (used for upload).
-   - A matching App Store provisioning profile for `com.mmlegacyholdings.nextsoberhour` exists in Codemagic Code Signing Identities (`Next_Sober_Hour_App_Store`).
-   - The `app_store_connect` environment group has `APP_STORE_APPLE_ID` set (used for build-number lookup).
+## Change — `codemagic.yaml` only, ios-release "Install dependencies" step
 
-## Step 2 — The build does this automatically
+### Before
+```yaml
+      - name: Install dependencies
+        script: |
+          npm install --legacy-peer-deps
+```
 
-1. Builds the web app and syncs the Capacitor iOS project (Swift Package Manager, `App.xcodeproj`).
-2. Generates icons, sets the location permission text, sets version `1.0`.
-3. Auto-increments the build number from App Store Connect (latest + 1, or `1` for the first build).
-4. Archives and exports a signed App Store `.ipa`.
-5. Uploads the `.ipa` to App Store Connect via the Codemagic NSH 4 integration. Upload only — no App Review submission.
+### After
+```yaml
+      - name: Install dependencies
+        script: |
+          set -e
+          # This repo has no package-lock.json (it uses bun.lock), which triggers
+          # a known npm bug where optional native bindings (Rollup, LightningCSS)
+          # are not installed and the web build fails with
+          # "Cannot find native binding". Install them explicitly.
+          npm install --legacy-peer-deps --include=optional
+          npm install --no-save --legacy-peer-deps \
+            @rollup/rollup-darwin-arm64 \
+            lightningcss-darwin-arm64 || true
+```
 
-## Step 3 — You: Finish in App Store Connect
+Notes:
+- `--include=optional` asks npm to install optional deps; the explicit `--no-save` install of the two Mac ARM64 bindings guarantees the bindings exist even if the npm bug still skips them.
+- `--no-save` means `package.json` is not modified; nothing is added to the app's real dependencies.
+- The `|| true` keeps the install step from failing if a binding package is already present.
 
-1. Wait for the build to finish processing in App Store Connect → your app → **TestFlight / Builds** (processing can take 15–60 minutes).
-2. Complete the App Store listing if not done: screenshots, description, privacy details (nutrition labels — location usage must be declared), age rating, support URL.
-3. Select the uploaded build under **App Store → your version (1.0) → Build**.
-4. Answer export-compliance and content-rights questions.
-5. Click **Add for Review** → **Submit to App Review**.
+## What stays untouched
 
-## Step 4 — Apple review
+- No changes to app screens, pricing, subscriptions, product IDs, navigation, branding, plugins, permissions, or iOS features.
+- No changes to `package.json` / lockfile contents.
+- The entire `android-release` workflow is unchanged.
+- All other ios-release steps (build, sync, icons, permissions, signing, archive, export, App Store Connect upload) are unchanged.
+- Bundle ID `com.mmlegacyholdings.nextsoberhour` unchanged.
 
-- Apple reviews (typically 24–48 hours). If approved and you chose manual release, click **Release this version** — then the app is live.
-- If Apple rejects, send me the rejection message and I'll plan the fix (we've already addressed the 3.1.2(c) paywall and 4.2 web-wrapper concerns).
+## After approval
 
-## What stays unchanged
-
-- No changes to `codemagic.yaml`, signing, bundle ID `com.mmlegacyholdings.nextsoberhour`, build commands, Android workflow, or any app files, screens, subscriptions, pricing, plugins, or permissions.
+- I apply the edit above, verify the YAML structure, and report exactly what changed.
+- I will NOT start a Codemagic build — you run it yourself when ready.
