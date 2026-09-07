@@ -162,7 +162,14 @@ workflows:
     scripts:
       - name: Install dependencies
         script: |
-          npm install --legacy-peer-deps
+          set -e
+          # No package-lock.json in the repo (bun.lock is used), so a known
+          # npm bug skips platform-specific optional native packages.
+          # Install the Mac ARM bindings Vite 8 / Rolldown and Lightning CSS need.
+          npm install --legacy-peer-deps --include=optional
+          npm install --no-save --legacy-peer-deps \
+            @rolldown/binding-darwin-arm64@1.2.0 \
+            lightningcss-darwin-arm64@1.33.0
 
       - name: Build the web app
         script: |
