@@ -121,23 +121,33 @@ function Plus() {
           >
 
             <p className="text-xs font-semibold uppercase">{p.name}</p>
-            <p className="mt-1 font-display text-2xl font-semibold">{p.price}</p>
-            <p className="text-[11px] opacity-80">{p.note}</p>
+            {/* Billed price is the most prominent text on the paywall (Apple 3.1.2(c)). */}
+            <p className="mt-1 font-display text-3xl leading-none font-bold">
+              {p.price}
+              <span className="text-sm font-medium opacity-80">{p.period}</span>
+            </p>
+            <p className="mt-0.5 text-[10px] opacity-70 uppercase">{p.note}</p>
+            <p className="mt-2 text-[11px] leading-snug opacity-80">{p.terms}</p>
           </button>
         ))}
       </div>
 
       <div className="px-5 pt-6">
         <LinkButton to="/profile" icon={Crown}>
-          Start free trial
+          Continue
         </LinkButton>
-        <p className="pt-3 text-center text-[11px] text-muted-foreground">
-          Cancel anytime. By starting a trial you agree to the{" "}
-          <Link to="/terms" className="underline">
-            Terms of use
-          </Link>
-          .
-        </p>
+        {(() => {
+          const plan = plans.find((p) => p.name === selected) ?? plans[0]!;
+          return (
+            <p className="pt-3 text-center text-[11px] text-muted-foreground">
+              {plan.terms} By continuing you agree to the{" "}
+              <Link to="/terms" className="underline">
+                Terms of use
+              </Link>
+              .
+            </p>
+          );
+        })()}
       </div>
 
       <MedicalDisclaimer className="px-5 pt-6" />
