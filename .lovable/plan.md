@@ -1,57 +1,53 @@
-# Fix Apple 2.1(a) — iOS app launches Safari
+# Fix Apple Rejection 2.1(a): iOS app launches Safari instead of opening in-app
 
-## Root cause (verified, not assumed)
+## Confirmed root cause (verified by live test this turn)
 
-The iOS shell is configured to load `https://visual-sober-guide.lovable.app`
-(`capacitor.config.ts`, `server.url`).
+- The iOS shell loads `https://visual-sober-guide.lovable.app` from `capacitor.config.ts` → `server.url`.
+- Live check: that URL responds with a cross-host redirect to `https://www.nextsoberhourapp.com/`.
+- Because the first navigation leaves the WebView's original host, iOS hands it to Safari → "the app launched to Safari" (Guideline 2.1(a)).
+- `https://www.nextsoberhourapp.com` itself loads directly: status 200, zero redirects — safe as the launch host.
+- `https://nextsoberhourapp.com` (apex) does not resolve yet (DNS pending); included in the allowlist anyway per scope, harmless.
 
-That address no longer serves the app directly. Checked live just now:
+## Change — file: `capacitor.config.ts` ONLY
 
-```text
-GET https://visual-sober-guide.lovable.app/
-  -> 302 redirect to https://www.nextsoberhourapp.com/
-GET https://www.nextsoberhourapp.com/  -> 200 (the real app)
+### 1. `server.url`
+
+```diff
+- url: "https://visual-sober-guide.lovable.app",
++ url: "https://www.nextsoberhourapp.com",
 ```
 
-On iOS, Capacitor only keeps navigation inside the app for the host listed in
-`server.url` (plus anything in `allowNavigation`). Everything else is handed to
-the system browser. So at launch the app requests the old address, immediately
-gets redirected to a *different* host, and iOS hands that off to Safari —
-exactly what the reviewer saw on the iPad. It has nothing to do with device
-size; it happens on iPhone and iPad identically.
+### 2. Add `server.allowNavigation` (same `server` block)
 
-Nothing in the app code redirects on launch; the only `window.location` calls
-are user-tapped links (SMS, Uber, 988, Stripe), which are unaffected.
+```ts
+server: {
+  url: "https://www.nextsoberhourapp.com",
+  allowNavigation: [
+    "www.nextsoberhourapp.com",
+    "nextsoberhourapp.com",
+    "visual-sober-guide.lovable.app",
+  ],
+  androidScheme: "https",
+  cleartext: false,
+},
+```
 
-## The fix
+Capacitor's `allowNavigation` entries are hostnames; keeping navigation between the app's own domains inside the WebView instead of opening Safari.
 
-One file: `capacitor.config.ts`.
+## What stays untouched
 
-1. Point `server.url` at the address that actually serves the app:
-   `https://www.nextsoberhourapp.com`.
-2. Add `server.allowNavigation` listing the app's own hosts
-   (`www.nextsoberhourapp.com`, `nextsoberhourapp.com`,
-   `visual-sober-guide.lovable.app`) so any future redirect between them stays
-   inside the app instead of bouncing to Safari.
-3. Add an `ios` section mirroring the existing `android` one (background color
-   only) — no behavior change.
+- Bundle ID `com.mmlegacyholdings.nextsoberhour`, app name, `webDir`, `androidScheme`, `cleartext`, background colors, Android config.
+- All app screens, copy, pricing, subscriptions, product IDs, purchase logic, navigation, branding.
+- Intentional external links (Stripe, Uber, Lyft, Maps directions, phone/SMS, emergency links) — they still open outside the app; `allowNavigation` only covers the three app domains above.
+- Codemagic signing, build-number logic, archive/export, App Store Connect upload. Android workflow untouched.
+- No new plugins, no permission changes.
 
-Nothing else changes: bundle ID, design, screens, copy, pricing,
-subscriptions, product IDs, purchase logic, navigation, branding, the Android
-workflow, and every iOS build/signing/upload step in `codemagic.yaml` stay
-exactly as they are. Links the user deliberately taps (Stripe, Uber, maps,
-phone, SMS) still open outside the app as they do today.
+## Verification before build (no Codemagic build started)
 
-## Testing before you build
+- Re-run live checks: `https://www.nextsoberhourapp.com` → 200, no redirect; apex noted as DNS-pending; old Lovable host still cross-host redirects (now no longer the launch URL).
+- Playwright against the live site at iPhone (390×844) and iPad Air 11-inch (820×1180) viewports: first screen renders, no external navigation on startup.
+- Explicit note: a true device-level iOS launch test requires a new native build installed on a device — not claimed here.
 
-- Confirm each allowed address returns 200 with no cross-host redirect.
-- Load the app at iPhone and iPad Air (11-inch) viewport sizes and confirm the
-  first screen renders and stays put with no external navigation.
-- Note: the true device-level check (tapping the icon on an iPad) can only be
-  done after a Codemagic build, which I will not start.
+## Deliverables
 
-## Remaining iOS note
-
-Even after this fix the iOS app loads the live website rather than bundled
-files. That is allowed, but it is why a redirect breaks launch — worth keeping
-the published address and `server.url` in sync from now on.
+Report: confirmed root cause, exact file changed, exact config values, final `server.url`, final `allowNavigation`, confirmation no unrelated files changed, any remaining iOS warnings.
