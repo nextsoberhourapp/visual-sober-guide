@@ -9,7 +9,12 @@ const config: CapacitorConfig = {
   // instead of a frozen copy of it. Every Lovable publish reaches phones
   // immediately, with no Play Store resubmission.
   server: {
-    url: "https://visual-sober-guide.lovable.app",
+    url: "https://www.nextsoberhourapp.com",
+    allowNavigation: [
+      "www.nextsoberhourapp.com",
+      "nextsoberhourapp.com",
+      "visual-sober-guide.lovable.app",
+    ],
     androidScheme: "https",
     cleartext: false,
   },
