@@ -222,7 +222,7 @@ workflows:
             exit 1
           fi
 
-          LATEST=$(app-store-connect get-latest-app-store-build-number "$APP_STORE_APPLE_ID" || true)
+          LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" || true)
           if [ -z "$LATEST" ]; then
             NEXT_BUILD_NUMBER=1
           else
