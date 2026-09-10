@@ -196,9 +196,20 @@ workflows:
           set -e
           INFO_PLIST="ios/App/App/Info.plist"
 
-          # Location permission for the Nearby Places feature.
-          /usr/libexec/PlistBuddy -c "Add :NSLocationWhenInUseUsageDescription string \"Next Sober Hour uses your location to show sober-friendly places and activities near you.\"" "$INFO_PLIST" || \
-          /usr/libexec/PlistBuddy -c "Set :NSLocationWhenInUseUsageDescription \"Next Sober Hour uses your location to show sober-friendly places and activities near you.\"" "$INFO_PLIST"
+          # Location permission for the Nearby Places feature (foreground only).
+          # Both keys are required by Apple's binary validation (ITMS-90683)
+          # because the Capacitor Geolocation plugin references Always-location
+          # APIs. The app never requests Always authorization.
+          LOCATION_PURPOSE="Next Sober Hour uses your location to show nearby sober activities, support options, and safe places when you use location-based features."
+
+          /usr/libexec/PlistBuddy -c "Add :NSLocationWhenInUseUsageDescription string \"$LOCATION_PURPOSE\"" "$INFO_PLIST" || \
+          /usr/libexec/PlistBuddy -c "Set :NSLocationWhenInUseUsageDescription \"$LOCATION_PURPOSE\"" "$INFO_PLIST"
+
+          /usr/libexec/PlistBuddy -c "Add :NSLocationAlwaysAndWhenInUseUsageDescription string \"$LOCATION_PURPOSE\"" "$INFO_PLIST" || \
+          /usr/libexec/PlistBuddy -c "Set :NSLocationAlwaysAndWhenInUseUsageDescription \"$LOCATION_PURPOSE\"" "$INFO_PLIST"
+
+          /usr/libexec/PlistBuddy -c "Print :NSLocationWhenInUseUsageDescription" "$INFO_PLIST"
+          /usr/libexec/PlistBuddy -c "Print :NSLocationAlwaysAndWhenInUseUsageDescription" "$INFO_PLIST"
 
           # Marketing version.
           /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $IOS_VERSION" "$INFO_PLIST"
