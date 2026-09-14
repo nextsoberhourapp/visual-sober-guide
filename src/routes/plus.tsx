@@ -1,6 +1,20 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
-import { Check, Crown, Mic, Sparkles, Map } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Check, Crown, Mic, Sparkles, Map, RotateCcw } from "lucide-react";
+
+import { isNativeIOS } from "@/lib/native";
+import {
+  MONTHLY_ID,
+  YEARLY_ID,
+  billingSupported,
+  cachedPlus,
+  checkEntitlement,
+  loadPlans,
+  purchase,
+  restore,
+  watchTransactions,
+  type StorePlan,
+} from "@/lib/iap";
 
 import hero from "@/assets/hero.jpg";
 import companion from "@/assets/companion.jpg";
