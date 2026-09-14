@@ -21,6 +21,7 @@ import companion from "@/assets/companion.jpg";
 import activities from "@/assets/activities.jpg";
 import blueprint from "@/assets/blueprint.jpg";
 import {
+  ActionButton,
   DisclaimerButton,
   ImageRow,
   LinkButton,
