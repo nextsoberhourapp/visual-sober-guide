@@ -475,6 +475,9 @@ export function PhotoPicker({
           Remove photo
         </button>
       ) : null}
+      {photoError ? (
+        <p className="text-[10px] text-destructive">{photoError}</p>
+      ) : null}
       <input
         ref={inputRef}
         type="file"
@@ -483,10 +486,14 @@ export function PhotoPicker({
         onChange={async (e) => {
           const file = e.target.files?.[0];
           e.target.value = "";
+          // Cancelling the camera / picker is normal — stay silent.
           if (!file) return;
           setBusy(true);
+          setPhotoError(null);
           try {
             onPick(await fileToSmallDataUrl(file));
+          } catch {
+            setPhotoError("Couldn't use that photo.");
           } finally {
             setBusy(false);
           }
