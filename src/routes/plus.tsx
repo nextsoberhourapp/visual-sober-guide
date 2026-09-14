@@ -199,47 +199,77 @@ function Plus() {
 
       <SectionTitle>Pick a plan</SectionTitle>
       <div className="grid grid-cols-2 gap-3 px-5">
-        {plans.map((p) => (
-          <button
-            key={p.name}
-            type="button"
-            aria-pressed={selected === p.name}
-            onClick={() => setSelected(p.name)}
-            className={
-              selected === p.name
-                ? "rounded-2xl grad-warm p-4 text-left text-accent-foreground"
-                : "rounded-2xl bg-surface p-4 text-left"
-            }
-          >
-
-            <p className="text-xs font-semibold uppercase">{p.name}</p>
-            {/* Billed price is the most prominent text on the paywall (Apple 3.1.2(c)). */}
-            <p className="mt-1 font-display text-3xl leading-none font-bold">
-              {p.price}
-              <span className="text-sm font-medium opacity-80">{p.period}</span>
-            </p>
-            <p className="mt-0.5 text-[10px] opacity-70 uppercase">{p.note}</p>
-            <p className="mt-2 text-[11px] leading-snug opacity-80">{p.terms}</p>
-          </button>
-        ))}
+        {plans.map((p) => {
+          const sp = store[p.productId];
+          // On native iOS the App Store's own localized price is authoritative.
+          const price = native ? (sp?.priceString ?? "—") : p.price;
+          const terms = planTerms(p, sp, native);
+          return (
+            <button
+              key={p.name}
+              type="button"
+              aria-pressed={selected === p.name}
+              disabled={native && !sp}
+              onClick={() => setSelected(p.name)}
+              className={
+                selected === p.name
+                  ? "rounded-2xl grad-warm p-4 text-left text-accent-foreground"
+                  : "rounded-2xl bg-surface p-4 text-left disabled:opacity-60"
+              }
+            >
+              <p className="text-xs font-semibold uppercase">{p.name}</p>
+              {/* Billed price is the most prominent text on the paywall (Apple 3.1.2(c)). */}
+              <p className="mt-1 font-display text-3xl leading-none font-bold">
+                {price}
+                <span className="text-sm font-medium opacity-80">{p.period}</span>
+              </p>
+              <p className="mt-0.5 text-[10px] opacity-70 uppercase">{p.note}</p>
+              <p className="mt-2 text-[11px] leading-snug opacity-80">{terms}</p>
+            </button>
+          );
+        })}
       </div>
 
       <div className="px-5 pt-6">
-        <LinkButton to="/profile" icon={Crown}>
-          Continue
-        </LinkButton>
-        {(() => {
-          const plan = plans.find((p) => p.name === selected) ?? plans[0]!;
-          return (
-            <p className="pt-3 text-center text-[11px] text-muted-foreground">
-              {plan.terms} By continuing you agree to the{" "}
-              <Link to="/terms" className="underline">
-                Terms of use
-              </Link>
-              .
-            </p>
-          );
-        })()}
+        {native ? (
+          <>
+            <ActionButton
+              tone="warm"
+              icon={Crown}
+              onClick={busy || !canBuy ? undefined : onContinue}
+            >
+              {busy ? "Working…" : plus ? "You're on Plus" : "Continue"}
+            </ActionButton>
+            <div className="pt-3">
+              <ActionButton
+                tone="quiet"
+                icon={RotateCcw}
+                onClick={busy ? undefined : onRestore}
+              >
+                Restore purchases
+              </ActionButton>
+            </div>
+            {storeError ? (
+              <p className="pt-3 text-center text-[11px] text-destructive">{storeError}</p>
+            ) : null}
+            {notice ? (
+              <p className="pt-3 text-center text-[11px] text-muted-foreground">
+                {notice}
+              </p>
+            ) : null}
+          </>
+        ) : (
+          <LinkButton to="/profile" icon={Crown}>
+            Continue
+          </LinkButton>
+        )}
+        <p className="pt-3 text-center text-[11px] text-muted-foreground">
+          {planTerms(selectedPlan, selectedStore, native)} By continuing you agree to the{" "}
+          <Link to="/terms" className="underline">
+            Terms of use
+          </Link>
+          .
+        </p>
       </div>
 
       <MedicalDisclaimer className="px-5 pt-6" />
