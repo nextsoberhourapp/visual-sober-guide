@@ -1,68 +1,98 @@
-# Fix Apple Build 4 rejection: camera crash + real Apple subscriptions
+# Apple Build 4 fix: camera crash + real Apple subscriptions
 
-Two fixes only. Prices, branding, Android, signing and build settings stay as they are.
+Two Apple-reported failures. Nothing else in the app changes.
 
-## Issue 1 — "Take Photo" crash
+## Verified before planning
 
-The photo button opens Apple's picker; choosing "Take Photo" starts the camera, and iOS
-shuts down any app without a camera purpose string. Ours has none.
+- Photo API: the photo button in `src/components/visual.tsx` is a plain
+  `<input type="file" accept="image/*">`. Choosing "Take Photo" in Apple's sheet opens the
+  camera, so only `NSCameraUsageDescription` is required. The app never reads the photo
+  library through code and never writes to it, and records no audio — no photo-library or
+  microphone keys.
+- `codemagic.yaml` "Set iOS permissions and version" currently adds only the two location
+  keys; no camera key exists.
+- `src/routes/plus.tsx` Continue is a link to `/profile` — no purchase code anywhere.
+- Purchase plugin: `@capgo/native-purchases` 8.7.0, peer `@capacitor/core >= 8.0.0`
+  (project is on Capacitor 8.5). Its iOS sources import StoreKit and use StoreKit 2
+  (`Transaction.currentEntitlements`, `Transaction.updates`, `AppStore.sync()`). API covers
+  `isBillingSupported`, `getProducts`, `purchaseProduct`, `getPurchases`,
+  `restorePurchases`, `acknowledgePurchase`, and `transactionUpdated` /
+  `transactionVerificationFailed` listeners, with localized `priceString`.
 
-- `codemagic.yaml`: add `NSCameraUsageDescription` using the same Add/Set pattern as the
-  location keys, with the text:
-  "Next Sober Hour uses your camera only when you choose to take a photo for your sober
-  reflection, activity, or personal progress."
-- No photo-library or microphone keys — the app never reads the library or records audio.
-- `src/components/visual.tsx`: the photo handler gets error handling so a denied or
-  failed camera leaves the user in the app with a short "Couldn't use that photo" message
-  instead of an unhandled failure. Android and web behaviour unchanged.
+## Issue 1 — Take Photo crash
 
-## Issue 2 — "Continue" does nothing on Sober Hour Plus
+`codemagic.yaml`, inside the existing permissions step, same Add/Set fallback as the
+location keys plus a `Print` line for the build log:
 
-Today Continue is just a link to the You page; there is no purchase code in the app.
+"Next Sober Hour uses your camera only when you choose to take a photo for your sober
+reflection, activity, or personal progress."
 
-Plugin: `@capgo/native-purchases` 8.7.0 — requires Capacitor core 8 or newer, and this
-project runs Capacitor 8.5, so it is compatible.
+`src/components/visual.tsx` photo handler:
+- cancel (no file chosen) stays silent as today
+- read/convert failure or an unavailable picker is caught, the busy state clears, the user
+  stays on the screen and sees "Couldn't use that photo."
+- no navigation, no crash. Web and Android behaviour unchanged.
 
-New `src/lib/iap.ts` (all dynamic-imported, native-iOS guard like `src/lib/native.ts`):
-- billing-support check, product load for
+## Issue 2 — Real StoreKit subscriptions
+
+Install `@capgo/native-purchases@8.7.0` with the project's package manager; the native iOS
+project picks it up through the existing `npx cap sync ios` step. Android workflow untouched.
+
+New `src/lib/iap.ts` — native-iOS guard and dynamic import, mirroring `src/lib/native.ts`:
+- `isBillingSupported`, `loadProducts` for
   `com.mmlegacyholdings.nextsoberhour.monthly` and
-  `com.mmlegacyholdings.nextsoberhour.yearly`
-- purchase, entitlement check, restore, transaction-update listener (registered once)
+  `com.mmlegacyholdings.nextsoberhour.yearly`, matched back by product identifier
+- `purchase(productId)`, silent `checkEntitlement()` via `getPurchases`, `restore()` via
+  `restorePurchases` then a fresh entitlement read
+- one-time `transactionUpdated` listener registration (guarded module-level flag, no
+  duplicates), acknowledging transactions per the plugin's flow; unverified transactions
+  (`transactionVerificationFailed`) never grant access
 
-`src/routes/plus.tsx`:
-- On open (native iOS only) loads both products and shows Apple's own localized prices.
-  A product that fails to load shows a plain message and its plan can't be bought; the
-  screen never navigates away. Web and Android keep today's static prices and behaviour.
-- Trial wording: yearly keeps "7 days free" only when Apple reports that offer; monthly
-  never claims a trial.
-- Continue buys the selected plan and Apple's sheet appears:
-  - success: verified transaction, product ID checked against the two approved IDs,
-    transaction finished, Plus unlocked, short confirmation, stays on the screen
-  - cancelled: stays on the Plus screen, nothing unlocked
-  - pending: stays, shows "Waiting for approval from Apple."
-  - error / unavailable: stays, shows a plain error
-  - never routes to the You page as a purchase outcome
-- "Restore purchases" button under Continue (native iOS only), user-initiated only. Finds
-  an active subscription → unlocks Plus; otherwise a simple "No active subscription found."
-- Plus access is decided by current Apple subscription state, refreshed on launch/resume
-  and when entering a paid feature, without any interactive prompt. A cached value is
-  only used to avoid flicker and never overrides Apple.
+`src/routes/plus.tsx` (native iOS only; web and Android keep today's screen exactly):
+- On open: billing check, then load both products. Prices shown come from Apple's localized
+  `priceString`, not the hard-coded strings. A product that fails to load is not purchasable
+  and shows a short message; the screen never navigates away.
+- Trial copy: monthly shows no trial claim; the yearly "7 days free" line renders only when
+  Apple reports an introductory offer on that product.
+- Layout and hierarchy unchanged — billed amount stays the most prominent pricing text,
+  trial text stays subordinate.
+- Continue purchases the selected product and Apple's sheet appears:
+  - success: verified transaction whose product ID is one of the two approved IDs,
+    entitlement re-read from Apple, transaction acknowledged, Plus unlocked, short
+    confirmation, user stays on the screen
+  - cancelled: stays on Plus, nothing unlocked, no error shown
+  - pending/deferred: stays on Plus, shows "Waiting for approval from Apple."
+  - error or unavailable: stays on Plus, plain error, nothing unlocked
+  - never navigates to You/Settings as any purchase outcome
+- "Restore purchases" button under Continue, user-initiated only. Active subscription found
+  → Plus unlocked; none → "No active subscription found."; failure → plain retry message.
+- Entitlement: Apple's current state decides Plus. Silent, non-interactive checks run on
+  launch/resume, when Plus opens, and after a purchase. A cached value only prevents UI
+  flicker and never overrides Apple; expired, refunded or revoked means no Plus.
 
 ## Founding Supporter (Stripe)
 
-`src/routes/profile.tsx` hides the Founding Supporter entry on native iOS, and
-`src/routes/founding-supporter.tsx` hides the $10 Stripe button there. Web and Android
-unchanged.
+Hidden on native iOS only — the entry button on `src/routes/profile.tsx` and the $10 CTA on
+`src/routes/founding-supporter.tsx`. Web and Android unchanged; the website campaign itself
+is untouched.
 
 ## Not touched
 
-Bundle ID, product IDs, App Store prices, subscription group, the Safari fix,
-`server.url`, `server.allowNavigation`, location keys, Android workflow, signing,
-build numbering, archive/export, publishing. No Codemagic build is started.
+Bundle ID, product IDs, App Store prices, subscription group, the Safari fix, `server.url`,
+`server.allowNavigation`, location keys, Android workflow and purchases, branding, unrelated
+screens and navigation, Codemagic signing, build numbering, archive/export, publishing.
+No Codemagic build is started.
 
-## What you need in App Store Connect
+## Testing note
 
-Both product IDs must exist in one subscription group, with localization, review info and
-storefront availability complete, and be attached to this version's submission if they
-have not been approved before. Paid-apps agreement, banking and tax must be active, or
-Apple returns "product unavailable" at purchase time.
+I can verify the web/Android paths and that the iOS code paths compile, but I cannot run a
+real device or Sandbox purchase from here. Camera and purchase behaviour on an iPad still
+need your TestFlight/Sandbox pass before resubmission, and I will not claim device testing.
+
+## App Store Connect before resubmission
+
+Both subscriptions must exist in one subscription group with localization, pricing,
+storefront availability and review information complete, and the yearly introductory offer
+must match what the app shows. Since these are your first auto-renewable subscriptions,
+submit the new build, both subscriptions and the group together in one App Review
+submission. Paid Apps Agreement, banking and tax must be active.
