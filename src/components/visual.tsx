@@ -442,6 +442,7 @@ export function PhotoPicker({
 }) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [busy, setBusy] = useState(false);
+  const [photoError, setPhotoError] = useState<string | null>(null);
 
   return (
     <div className="flex flex-col items-center gap-1">
