@@ -1,3 +1,4 @@
+import { isNativeIOS } from "@/lib/native";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import {
@@ -350,11 +351,14 @@ function Profile() {
         </LinkButton>
       </div>
 
-      <div className="px-5 pt-3">
-        <LinkButton to="/founding-supporter" tone="calm" icon={Users}>
-          Support Next Sober Hour
-        </LinkButton>
-      </div>
+      {/* Apple 3.1.1: no outside payment path for digital access inside the iOS app. */}
+      {isNativeIOS() ? null : (
+        <div className="px-5 pt-3">
+          <LinkButton to="/founding-supporter" tone="calm" icon={Users}>
+            Support Next Sober Hour
+          </LinkButton>
+        </div>
+      )}
 
       <SectionTitle>Your privacy</SectionTitle>
 
