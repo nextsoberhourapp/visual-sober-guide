@@ -113,8 +113,15 @@ function Plus() {
           setStoreError("We couldn't load the plans from Apple. Please try again later.");
       }
     })();
+    // Silent re-check when the app comes back to the foreground — never interactive.
+    const onResume = () => {
+      if (document.visibilityState === "visible")
+        void checkEntitlement().then((active) => alive && setPlus(active));
+    };
+    document.addEventListener("visibilitychange", onResume);
     return () => {
       alive = false;
+      document.removeEventListener("visibilitychange", onResume);
     };
   }, [native]);
 
