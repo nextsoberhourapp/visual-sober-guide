@@ -49,6 +49,7 @@ export const Route = createFileRoute("/plus")({
 const plans = [
   {
     name: "Monthly",
+    productId: MONTHLY_ID,
     price: "$7.99",
     period: "/month",
     note: "billed monthly",
@@ -56,6 +57,7 @@ const plans = [
   },
   {
     name: "Yearly",
+    productId: YEARLY_ID,
     price: "$49",
     period: "/year",
     note: "save 48%",
@@ -68,6 +70,82 @@ function Plus() {
   const [selected, setSelected] = useState(
     plans.find((p) => p.best)?.name ?? plans[0]!.name,
   );
+  const native = isNativeIOS();
+  const [store, setStore] = useState<Record<string, StorePlan>>({});
+  const [storeError, setStoreError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [plus, setPlus] = useState(() => (native ? cachedPlus() : false));
+
+  // Native iOS only: load Apple's products and read current entitlement silently.
+  useEffect(() => {
+    if (!native) return;
+    let alive = true;
+    void (async () => {
+      void watchTransactions((active) => alive && setPlus(active));
+      void checkEntitlement().then((active) => alive && setPlus(active));
+      if (!(await billingSupported())) {
+        if (alive) setStoreError("Purchases aren't available on this device right now.");
+        return;
+      }
+      try {
+        const loaded = await loadPlans();
+        if (!alive) return;
+        setStore(loaded);
+        const missing = plans.filter((p) => !loaded[p.productId]);
+        if (missing.length)
+          setStoreError("We couldn't load the plans from Apple. Please try again later.");
+      } catch {
+        if (alive)
+          setStoreError("We couldn't load the plans from Apple. Please try again later.");
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [native]);
+
+  const selectedPlan = plans.find((p) => p.name === selected) ?? plans[0]!;
+  const selectedStore = store[selectedPlan.productId];
+  const canBuy = !native || !!selectedStore;
+
+  async function onContinue() {
+    if (!native) return;
+    if (!selectedStore) {
+      setNotice("That plan isn't available right now.");
+      return;
+    }
+    setBusy(true);
+    setNotice(null);
+    const result = await purchase(selectedPlan.productId);
+    setBusy(false);
+    if (result.status === "success") {
+      setPlus(true);
+      setNotice("You're on Sober Hour Plus. Thank you.");
+    } else if (result.status === "cancelled") {
+      setNotice(null);
+    } else if (result.status === "pending") {
+      setNotice("Waiting for approval from Apple.");
+    } else {
+      setNotice(result.message);
+    }
+  }
+
+  async function onRestore() {
+    setBusy(true);
+    setNotice(null);
+    const result = await restore();
+    setBusy(false);
+    if (result.status === "active") {
+      setPlus(true);
+      setNotice("Your subscription is active. Plus is unlocked.");
+    } else if (result.status === "none") {
+      setNotice("No active subscription found.");
+    } else {
+      setNotice("We couldn't reach Apple. Please try again.");
+    }
+  }
+
 
   return (
     <Screen>
