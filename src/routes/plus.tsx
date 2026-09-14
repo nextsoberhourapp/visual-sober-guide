@@ -67,6 +67,18 @@ const plans = [
   },
 ];
 
+type PlanDef = (typeof plans)[number];
+
+/**
+ * Terms line. On native iOS the trial claim is shown only when Apple actually
+ * reports an introductory offer on that product.
+ */
+function planTerms(plan: PlanDef, sp: StorePlan | undefined, native: boolean) {
+  if (!native || !sp) return plan.terms;
+  const billed = `${sp.priceString}${plan.period}. Auto-renews until canceled.`;
+  return sp.hasIntroOffer ? `7 days free, then ${billed}` : billed;
+}
+
 function Plus() {
   const [selected, setSelected] = useState(
     plans.find((p) => p.best)?.name ?? plans[0]!.name,
@@ -237,7 +249,9 @@ function Plus() {
             <ActionButton
               tone="warm"
               icon={Crown}
-              onClick={busy || !canBuy ? undefined : onContinue}
+              onClick={() => {
+                if (!busy && canBuy) void onContinue();
+              }}
             >
               {busy ? "Working…" : plus ? "You're on Plus" : "Continue"}
             </ActionButton>
@@ -245,7 +259,9 @@ function Plus() {
               <ActionButton
                 tone="quiet"
                 icon={RotateCcw}
-                onClick={busy ? undefined : onRestore}
+                onClick={() => {
+                  if (!busy) void onRestore();
+                }}
               >
                 Restore purchases
               </ActionButton>
