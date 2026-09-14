@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { ActionButton, Screen, TopBar } from "@/components/visual";
+import { isNativeIOS } from "@/lib/native";
 
 export const Route = createFileRoute("/founding-supporter")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -93,7 +94,7 @@ function FoundingSupporter() {
               hour.
             </p>
           </div>
-        ) : (
+        ) : isNativeIOS() ? null : (
           <ActionButton
             onClick={() =>
               (window.location.href = "https://buy.stripe.com/aFa00l9fC2Jg8xIdtH38400")

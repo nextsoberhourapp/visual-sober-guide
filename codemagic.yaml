@@ -211,6 +211,17 @@ workflows:
           /usr/libexec/PlistBuddy -c "Print :NSLocationWhenInUseUsageDescription" "$INFO_PLIST"
           /usr/libexec/PlistBuddy -c "Print :NSLocationAlwaysAndWhenInUseUsageDescription" "$INFO_PLIST"
 
+          # Camera purpose string. The profile/story photo picker lets the user
+          # choose "Take Photo", which opens the camera; iOS terminates the app
+          # without this key. No photo-library or microphone keys are added:
+          # the app never reads from or writes to the library and records no audio.
+          CAMERA_PURPOSE="Next Sober Hour uses your camera only when you choose to take a photo for your sober reflection, activity, or personal progress."
+
+          /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string \"$CAMERA_PURPOSE\"" "$INFO_PLIST" || \
+          /usr/libexec/PlistBuddy -c "Set :NSCameraUsageDescription \"$CAMERA_PURPOSE\"" "$INFO_PLIST"
+
+          /usr/libexec/PlistBuddy -c "Print :NSCameraUsageDescription" "$INFO_PLIST"
+
           # Marketing version.
           /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $IOS_VERSION" "$INFO_PLIST"
 

@@ -1,12 +1,27 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
-import { Check, Crown, Mic, Sparkles, Map } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Check, Crown, Mic, Sparkles, Map, RotateCcw } from "lucide-react";
+
+import { isNativeIOS } from "@/lib/native";
+import {
+  MONTHLY_ID,
+  YEARLY_ID,
+  billingSupported,
+  cachedPlus,
+  checkEntitlement,
+  loadPlans,
+  purchase,
+  restore,
+  watchTransactions,
+  type StorePlan,
+} from "@/lib/iap";
 
 import hero from "@/assets/hero.jpg";
 import companion from "@/assets/companion.jpg";
 import activities from "@/assets/activities.jpg";
 import blueprint from "@/assets/blueprint.jpg";
 import {
+  ActionButton,
   DisclaimerButton,
   ImageRow,
   LinkButton,
@@ -35,6 +50,7 @@ export const Route = createFileRoute("/plus")({
 const plans = [
   {
     name: "Monthly",
+    productId: MONTHLY_ID,
     price: "$7.99",
     period: "/month",
     note: "billed monthly",
@@ -42,6 +58,7 @@ const plans = [
   },
   {
     name: "Yearly",
+    productId: YEARLY_ID,
     price: "$49",
     period: "/year",
     note: "save 48%",
@@ -50,10 +67,105 @@ const plans = [
   },
 ];
 
+type PlanDef = (typeof plans)[number];
+
+/**
+ * Terms line. On native iOS the trial claim is shown only when Apple actually
+ * reports an introductory offer on that product.
+ */
+function planTerms(plan: PlanDef, sp: StorePlan | undefined, native: boolean) {
+  if (!native || !sp) return plan.terms;
+  const billed = `${sp.priceString}${plan.period}. Auto-renews until canceled.`;
+  return sp.hasIntroOffer ? `7 days free, then ${billed}` : billed;
+}
+
 function Plus() {
   const [selected, setSelected] = useState(
     plans.find((p) => p.best)?.name ?? plans[0]!.name,
   );
+  const native = isNativeIOS();
+  const [store, setStore] = useState<Record<string, StorePlan>>({});
+  const [storeError, setStoreError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [plus, setPlus] = useState(() => (native ? cachedPlus() : false));
+
+  // Native iOS only: load Apple's products and read current entitlement silently.
+  useEffect(() => {
+    if (!native) return;
+    let alive = true;
+    void (async () => {
+      void watchTransactions((active) => alive && setPlus(active));
+      void checkEntitlement().then((active) => alive && setPlus(active));
+      if (!(await billingSupported())) {
+        if (alive) setStoreError("Purchases aren't available on this device right now.");
+        return;
+      }
+      try {
+        const loaded = await loadPlans();
+        if (!alive) return;
+        setStore(loaded);
+        const missing = plans.filter((p) => !loaded[p.productId]);
+        if (missing.length)
+          setStoreError("We couldn't load the plans from Apple. Please try again later.");
+      } catch {
+        if (alive)
+          setStoreError("We couldn't load the plans from Apple. Please try again later.");
+      }
+    })();
+    // Silent re-check when the app comes back to the foreground — never interactive.
+    const onResume = () => {
+      if (document.visibilityState === "visible")
+        void checkEntitlement().then((active) => alive && setPlus(active));
+    };
+    document.addEventListener("visibilitychange", onResume);
+    return () => {
+      alive = false;
+      document.removeEventListener("visibilitychange", onResume);
+    };
+  }, [native]);
+
+  const selectedPlan = plans.find((p) => p.name === selected) ?? plans[0]!;
+  const selectedStore = store[selectedPlan.productId];
+  const canBuy = !native || !!selectedStore;
+
+  async function onContinue() {
+    if (!native) return;
+    if (!selectedStore) {
+      setNotice("That plan isn't available right now.");
+      return;
+    }
+    setBusy(true);
+    setNotice(null);
+    const result = await purchase(selectedPlan.productId);
+    setBusy(false);
+    if (result.status === "success") {
+      setPlus(true);
+      setNotice("You're on Sober Hour Plus. Thank you.");
+    } else if (result.status === "cancelled") {
+      setNotice(null);
+    } else if (result.status === "pending") {
+      setNotice("Waiting for approval from Apple.");
+    } else {
+      setNotice(result.message);
+    }
+  }
+
+  async function onRestore() {
+    setBusy(true);
+    setNotice(null);
+    const result = await restore();
+    setBusy(false);
+    if (result.status === "active") {
+      setPlus(true);
+      setNotice("Your subscription is active. Plus is unlocked.");
+    } else if (result.status === "none") {
+      setNotice("No active subscription found.");
+    } else {
+      setNotice("We couldn't reach Apple. Please try again.");
+    }
+  }
+
 
   return (
     <Screen>
@@ -107,47 +219,81 @@ function Plus() {
 
       <SectionTitle>Pick a plan</SectionTitle>
       <div className="grid grid-cols-2 gap-3 px-5">
-        {plans.map((p) => (
-          <button
-            key={p.name}
-            type="button"
-            aria-pressed={selected === p.name}
-            onClick={() => setSelected(p.name)}
-            className={
-              selected === p.name
-                ? "rounded-2xl grad-warm p-4 text-left text-accent-foreground"
-                : "rounded-2xl bg-surface p-4 text-left"
-            }
-          >
-
-            <p className="text-xs font-semibold uppercase">{p.name}</p>
-            {/* Billed price is the most prominent text on the paywall (Apple 3.1.2(c)). */}
-            <p className="mt-1 font-display text-3xl leading-none font-bold">
-              {p.price}
-              <span className="text-sm font-medium opacity-80">{p.period}</span>
-            </p>
-            <p className="mt-0.5 text-[10px] opacity-70 uppercase">{p.note}</p>
-            <p className="mt-2 text-[11px] leading-snug opacity-80">{p.terms}</p>
-          </button>
-        ))}
+        {plans.map((p) => {
+          const sp = store[p.productId];
+          // On native iOS the App Store's own localized price is authoritative.
+          const price = native ? (sp?.priceString ?? "—") : p.price;
+          const terms = planTerms(p, sp, native);
+          return (
+            <button
+              key={p.name}
+              type="button"
+              aria-pressed={selected === p.name}
+              disabled={native && !sp}
+              onClick={() => setSelected(p.name)}
+              className={
+                selected === p.name
+                  ? "rounded-2xl grad-warm p-4 text-left text-accent-foreground"
+                  : "rounded-2xl bg-surface p-4 text-left disabled:opacity-60"
+              }
+            >
+              <p className="text-xs font-semibold uppercase">{p.name}</p>
+              {/* Billed price is the most prominent text on the paywall (Apple 3.1.2(c)). */}
+              <p className="mt-1 font-display text-3xl leading-none font-bold">
+                {price}
+                <span className="text-sm font-medium opacity-80">{p.period}</span>
+              </p>
+              <p className="mt-0.5 text-[10px] opacity-70 uppercase">{p.note}</p>
+              <p className="mt-2 text-[11px] leading-snug opacity-80">{terms}</p>
+            </button>
+          );
+        })}
       </div>
 
       <div className="px-5 pt-6">
-        <LinkButton to="/profile" icon={Crown}>
-          Continue
-        </LinkButton>
-        {(() => {
-          const plan = plans.find((p) => p.name === selected) ?? plans[0]!;
-          return (
-            <p className="pt-3 text-center text-[11px] text-muted-foreground">
-              {plan.terms} By continuing you agree to the{" "}
-              <Link to="/terms" className="underline">
-                Terms of use
-              </Link>
-              .
-            </p>
-          );
-        })()}
+        {native ? (
+          <>
+            <ActionButton
+              tone="warm"
+              icon={Crown}
+              onClick={() => {
+                if (!busy && canBuy) void onContinue();
+              }}
+            >
+              {busy ? "Working…" : plus ? "You're on Plus" : "Continue"}
+            </ActionButton>
+            <div className="pt-3">
+              <ActionButton
+                tone="quiet"
+                icon={RotateCcw}
+                onClick={() => {
+                  if (!busy) void onRestore();
+                }}
+              >
+                Restore purchases
+              </ActionButton>
+            </div>
+            {storeError ? (
+              <p className="pt-3 text-center text-[11px] text-destructive">{storeError}</p>
+            ) : null}
+            {notice ? (
+              <p className="pt-3 text-center text-[11px] text-muted-foreground">
+                {notice}
+              </p>
+            ) : null}
+          </>
+        ) : (
+          <LinkButton to="/profile" icon={Crown}>
+            Continue
+          </LinkButton>
+        )}
+        <p className="pt-3 text-center text-[11px] text-muted-foreground">
+          {planTerms(selectedPlan, selectedStore, native)} By continuing you agree to the{" "}
+          <Link to="/terms" className="underline">
+            Terms of use
+          </Link>
+          .
+        </p>
       </div>
 
       <MedicalDisclaimer className="px-5 pt-6" />
