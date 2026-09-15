@@ -260,7 +260,14 @@ function Plus() {
       </div>
 
       <div className="px-5 pt-6">
-        {native ? (
+        {native === null ? (
+          // Platform not resolved yet: never render the web-only /profile link.
+          <div className="pointer-events-none opacity-60">
+            <ActionButton tone="warm" icon={Crown}>
+              Continue
+            </ActionButton>
+          </div>
+        ) : native ? (
           <>
             <ActionButton
               tone="warm"
@@ -297,7 +304,7 @@ function Plus() {
           </LinkButton>
         )}
         <p className="pt-3 text-center text-[11px] text-muted-foreground">
-          {planTerms(selectedPlan, selectedStore, native)} By continuing you agree to the{" "}
+          {planTerms(selectedPlan, selectedStore, isNative)} By continuing you agree to the{" "}
           <Link to="/terms" className="underline">
             Terms of use
           </Link>
