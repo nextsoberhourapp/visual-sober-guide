@@ -137,9 +137,14 @@ export async function loadPlans(): Promise<Record<string, StorePlan>> {
   }
   diag("IAP_PRODUCT_REQUEST", { requested: APPROVED_IDS });
   try {
-    const { products } = await (await plugin()).getProducts({
-      productIdentifiers: [...APPROVED_IDS],
-    });
+    const { products } = await withTimeout(
+      (async () =>
+        (await plugin()).getProducts({
+          productIdentifiers: [...APPROVED_IDS],
+        }))(),
+      15000,
+      "getProducts",
+    );
     const out: Record<string, StorePlan> = {};
     const returnedIds: string[] = [];
     for (const p of products ?? []) {
