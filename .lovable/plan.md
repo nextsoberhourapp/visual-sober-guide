@@ -1,45 +1,54 @@
-# Apple IAP audit — Continue does nothing on iOS
+# Apple IAP diagnostics fix — make the failure visible
 
-Audit only so far. No code changed.
+Only two files change: `src/routes/plus.tsx` and `src/lib/iap.ts`. No architecture change, no plugin change, no price/ID/trial/entitlement change, no Android change, no Codemagic.
 
-## What the code actually does when Continue is tapped
+## 1. Continue is never a dead tap again
 
-`src/routes/plus.tsx` — the native iOS Continue is a real `<button>` (via `ActionButton`), not a link, not covered, and its handler is:
+Old behaviour (`src/routes/plus.tsx`):
 
 ```
+const canBuy = isNative && !!selectedStore;
 onClick={() => { if (!busy && canBuy) void onContinue(); }}
-const canBuy = isNative && !!selectedStore;   // selectedStore = store[selectedPlan.productId]
 ```
 
-**This is the failure point.** When Apple has not returned the selected product, `canBuy` is `false`, so the tap calls nothing at all: no purchase, no loading state, no message. That is exactly the reported "nothing happens". The same condition also greys out the plan cards (`disabled={isNative && !sp}`) and shows the price as `—`.
+New behaviour: on native iOS, Continue calls `onContinue()` whenever a purchase is not already in progress. The missing-product case is handled inside the handler:
 
-So the handler (`onContinue` → `purchase(productId)` in `src/lib/iap.ts`) is almost certainly never reached, because the product list from Apple came back empty.
+- product not loaded at all → stay on Plus, no navigation, no entitlement, show
+  "Apple purchase options are still loading. Please try again." and return.
+- loading previously failed → "Apple purchase options are temporarily unavailable. Please try again."
+- only the selected plan is missing → "This Apple subscription option is not available right now. Please try again."
 
-## Required report (answers)
+A purchase is never started without a StoreKit product. The plan cards stay selectable so the tester can try either plan.
 
-1. **Did the tap reach the handler?** No — blocked by the `canBuy` guard.
-2. **Handler name:** `onContinue()` in `src/routes/plus.tsx`, which calls `purchase()` in `src/lib/iap.ts`.
-3. **Native iOS detected?** Detection is `Capacitor.isNativePlatform() && getPlatform() === 'ios'` (`src/lib/native.ts`), resolved in a `useEffect`. Since Restore Purchases is visible on device, native iOS was detected correctly.
-4. **Selected product ID:** `com.mmlegacyholdings.nextsoberhour.yearly` by default (Yearly is pre-selected), or `...monthly` if switched.
-5–6. **Did Apple return the products / localized prices?** Cannot be answered from here — no device log exists. Evidence points to no. Needs a device run with logging.
-7. **Plugin available?** `@capgo/native-purchases` 8.7.0 is in `package.json` and `npx cap sync ios` runs in the iOS build, so the native side is bundled. Availability at runtime is unlogged.
-8. **Purchase function called?** No.
-9. **Return/throw?** Not applicable — never invoked.
-10. **Errors swallowed?** Yes, in three places: `billingSupported()` returns `false` on any thrown error, `loadPlans()` errors collapse into one generic sentence, and the Continue guard fails silently with no message at all.
-11. **Failure type:** TYPE 2 (product retrieval) surfaced as a TYPE 1 silent UI dead end. The root cause behind empty products is most commonly TYPE 5 (App Store Connect configuration) — unconfirmed until the diagnostics run.
-12. **Smallest fix:** see below.
-13. **Files that would change:** `src/routes/plus.tsx` and `src/lib/iap.ts` only.
-14. **Needs manual App Store Connect verification** (cannot be inspected from here): Paid Apps Agreement Active; banking complete; tax complete; both subscriptions have reference name, product ID, localization, price, availability and are in "Ready to Submit"; the App ID is explicit (not wildcard) with In-App Purchase capability enabled; the distribution provisioning profile matches that App ID; both subscriptions attached to the next submission. Bundle ID and the two product IDs in code match exactly what you specified.
-15. **New iOS build required?** No new native build is needed for the fix itself — the app loads the published website, so publishing is enough. A TestFlight build is only needed if the native plugin turns out to be missing.
+## 2. Diagnostics (temporary, safe)
 
-## Proposed change (pending your approval)
+Both a `console.log` line and a small monospace diagnostics block at the bottom of the Plus screen on native iOS only, so a TestFlight tester can read it without a Mac attached. Markers: `PLUS_CONTINUE_TAPPED`, `NATIVE_IOS_STATUS`, `IAP_BILLING_SUPPORTED`, `IAP_PRODUCT_REQUEST`, `IAP_PRODUCTS_RETURNED`, `IAP_SELECTED_PRODUCT_FOUND`, `IAP_PURCHASE_START`, `IAP_RESULT_SUCCESS`, `IAP_RESULT_CANCELLED`, `IAP_RESULT_PENDING`, `IAP_RESULT_ERROR`.
 
-Diagnostics-first, behaviour-preserving:
+Logged: requested product IDs, count returned, returned identifiers, monthly found yes/no, yearly found yes/no, error name/message. Never receipts, tokens, credentials, account, payment or personal data.
 
-1. **Never let Continue be a dead tap.** Continue always runs `onContinue()`. If the product is not loaded it shows: "Apple purchase options are still loading. Please try again." Selection, prices, entitlement logic and Restore stay exactly as they are.
-2. **Stop swallowing load failures.** `billingSupported()` and `loadPlans()` report the real reason on screen (short, safe text) instead of a generic sentence; a missing single product names which plan failed.
-3. **Temporary on-screen/console diagnostics** behind the Plus screen only: `PLUS_CONTINUE_TAPPED`, native status, selected product ID, `IAP_PLUGIN_AVAILABLE`, `IAP_PRODUCT_FOUND`, `IAP_PURCHASE_START`, and the result marker (success / cancelled / pending / error). No receipts, credentials or personal data.
+## 3. Stop swallowing load failures
 
-Nothing else changes: prices, product IDs, trial, subscription group, paywall design, entitlement logic, Restore, the cancellation fix, Safari fix, `server.url`, `allowNavigation`, location permissions, Android, Google Maps, bundle ID, Codemagic signing and build-number logic all stay untouched. No Codemagic build.
+- `billingSupported()` currently returns `false` on any throw — the thrown error is discarded. It will still return `false` to callers, but the error name/message goes to diagnostics first.
+- `loadPlans()` currently throws with no detail and the screen collapses every cause into one sentence. It will record the requested IDs, the returned identifiers, and any error into diagnostics; the customer-facing text stays plain.
 
-After publishing, a single TestFlight tap on Continue will tell us definitively whether it is TYPE 2/5 (Apple returns no products → App Store Connect work) or TYPE 3/4 (plugin or payment request).
+## 4. Plugin path verified (no change)
+
+`@capgo/native-purchases` 8.7.0, used exactly as documented and unchanged:
+
+- `isBillingSupported()` — `src/lib/iap.ts`, `billingSupported()`
+- `getProducts({ productIdentifiers: [monthly, yearly] })` — `src/lib/iap.ts`, `loadPlans()`
+- `purchaseProduct({ productIdentifier: selectedId })` — `src/lib/iap.ts`, `purchase()`
+
+Checked the plugin's own type definitions: `productType` is documented as Android-only and ignored on iOS, so the current call is correct for iOS subscriptions. Product IDs remain exactly `com.mmlegacyholdings.nextsoberhour.monthly` and `com.mmlegacyholdings.nextsoberhour.yearly`, matched back by identifier.
+
+## 5. Outcomes preserved
+
+Success (verified Apple entitlement only), cancelled (immediate return, stay on Plus, no entitlement), pending ("Waiting for approval from Apple."), error (plain message, stay on Plus), Restore Purchases — all unchanged apart from adding a diagnostic marker.
+
+## 6. Publish and verify
+
+Publish to https://www.nextsoberhourapp.com and confirm the live `/plus` bundle contains the new Continue behaviour, the diagnostics markers, the StoreKit purchase flow, Restore Purchases, and the cancellation fix. No Codemagic build.
+
+## Expected outcome
+
+Because the prices already show `—`, the tester's next tap should print `IAP_PRODUCTS_RETURNED 0` — which will point at App Store Connect (agreements, banking, tax, subscription state, IAP capability on the App ID) rather than the app. Those items still need manual App Store Connect verification; I cannot read them from here.
