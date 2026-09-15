@@ -48,14 +48,39 @@ function setCachedPlus(active: boolean) {
 // payment, or personal data are ever logged. Removed before App Store review.
 // ---------------------------------------------------------------------------
 type DiagEntry = { marker: string; details: string; time: number };
-const diagLog: DiagEntry[] = [];
+let diagLog: DiagEntry[] = [];
+
+// Listeners let the Plus screen re-render as entries arrive; the array itself
+// is not reactive, so without this the block can stay invisible on device.
+const diagListeners = new Set<() => void>();
+
+export function subscribeDiagnostics(cb: () => void): () => void {
+  diagListeners.add(cb);
+  return () => diagListeners.delete(cb);
+}
 
 export function getDiagnostics(): readonly DiagEntry[] {
   return diagLog;
 }
 
 export function clearDiagnostics() {
-  diagLog.length = 0;
+  diagLog = [];
+  diagListeners.forEach((cb) => cb());
+}
+
+/** Rejects if a native call never settles, so the UI can never hang silently. */
+async function withTimeout<T>(p: Promise<T>, ms: number, label: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      p,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms);
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
 }
 
 function diag(marker: string, details?: unknown) {
