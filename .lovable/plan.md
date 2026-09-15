@@ -1,32 +1,25 @@
-# Fix the Capacitor dynamic-import plugin hang (web-only, Build 5)
+# Safe NativePurchases loader (web-only fix, diagnostics v4)
 
-## Audit result — the unsafe pattern IS present
+Fix the unsafe Capacitor plugin-loader pattern in `src/lib/iap.ts`: the current `plugin()` helper is an async function whose resolved Promise value is the Capacitor plugin proxy itself. Per the documented Capacitor behavior, passing the plugin proxy directly through a Promise/async boundary can hang before the native method is ever called — matching the TestFlight symptom (`getPluginVersion()` / `isBillingSupported()` timing out). One website publish may fix the subscription flow on the existing Build 5, with no new Apple upload.
 
-`src/lib/iap.ts` line 105:
+## Changes
+
+### 1. src/lib/iap.ts — replace the loader
+Remove entirely:
 
 ```ts
 async function plugin() {
   const mod = await import("@capgo/native-purchases");
-  return mod.NativePurchases;   // plugin proxy resolved through a Promise
+  return mod.NativePurchases;
 }
 ```
 
-Against the five checks:
-
-1. Returns `NativePurchases` directly from an async function — YES (line 107).
-2. Returns it from `.then(...)` — no.
-3. Stores `Promise<NativePurchases>` — no (not cached, but every call recreates the same hazard).
-4. Passes the proxy through `Promise.resolve` — only via the async return above.
-5. Otherwise resolves a Promise directly with the proxy — YES, same line.
-
-Every call site then does `(await plugin()).method(...)`, so all seven native calls cross the unsafe boundary: `getPluginVersion`, `isBillingSupported`, `getProducts`, `getPurchases`, `purchaseProduct`, `restorePurchases`, `addListener`.
-
-## The fix (1 file: `src/lib/iap.ts`)
-
-Keep the dynamic import, but never let the proxy be the resolved value:
+Replace with a plain-object wrapper so the plugin proxy is never the resolved Promise value:
 
 ```ts
-let pluginPromise: Promise<{ plugin: NativePurchasesPlugin }> | undefined;
+let pluginPromise: Promise<{
+  plugin: typeof import("@capgo/native-purchases")["NativePurchases"];
+}> | undefined;
 
 function loadNativePurchases() {
   pluginPromise ??= import("@capgo/native-purchases").then((mod) => ({
@@ -36,37 +29,45 @@ function loadNativePurchases() {
 }
 ```
 
-Replace the old `plugin()` helper entirely and update all seven call sites to:
+No other async helper returns NativePurchases directly.
+
+### 2. src/lib/iap.ts — update all call sites
+Every `(await plugin()).someMethod(...)` becomes:
 
 ```ts
 const { plugin } = await loadNativePurchases();
-await plugin.isBillingSupported();
+await plugin.someMethod(...);
 ```
 
-No other async helper returns the proxy. Timeout wrappers stay exactly as they are (5 s version probe, 10 s billing, 15 s products) — only what's inside them changes.
+Call sites verified and converted (all seven):
+1. `getPluginVersion` (in `probePlugin()`)
+2. `isBillingSupported` (in `billingSupported()`)
+3. `getProducts` (in `loadPlans()`)
+4. `getPurchases` (in `checkEntitlement()`)
+5. `purchaseProduct` (in `purchase()`)
+6. `restorePurchases` (in `restore()`)
+7. `addListener` ×2 (in `watchTransactions()`)
 
-## Diagnostics
+The plugin proxy is never returned through an async function, `.then()` result, `Promise.resolve()`, or another Promise boundary.
 
-Unchanged in content and order — `IAP_PLUGIN_AVAILABLE`, `IAP_PLUGIN_VERSION`, `IAP_BILLING_SUPPORTED`, then the normal product load if billing succeeds. Heading in `src/routes/plus.tsx` changes from `v3` to `Diagnostics (testing only) · v4` so you can confirm Build 5 picked up the new web code.
+### 3. Keep all existing timeouts
+Unchanged: 5 s `getPluginVersion()`, 10 s `isBillingSupported()`, 15 s product loading. Only the loader pattern changes.
 
-## Not changed
+### 4. src/routes/plus.tsx — diagnostics label
+Change the heading `Diagnostics (testing only) · v3` to `Diagnostics (testing only) · v4` (keeping `· tick {diagTick}`). Diagnostics order stays: IAP_PLUGIN_AVAILABLE, IAP_PLUGIN_VERSION, IAP_BILLING_SUPPORTED, then normal product loading if billing succeeds.
 
-Purchase, cancel, pending, error and entitlement handling, Restore Purchases, product IDs, prices, free trial, subscription group, App Store Connect, bundle ID, IAP capability, native iOS project, Codemagic, Capacitor and plugin versions, signing, build numbers, Android, camera fix, location, Google Maps, unrelated screens, branding.
+## Explicitly unchanged
+Product IDs, prices, free trial, subscription group, App Store Connect, bundle ID, IAP capability, purchase/cancel/pending/error handling, entitlement architecture, Restore Purchases, native iOS project, Capacitor versions, @capgo/native-purchases version, server.url, allowNavigation, Codemagic, signing, build numbers, Android, camera/photo fix, location permissions, Google Maps, unrelated screens, branding. Visible diagnostics remain until approved for removal.
 
-## Steps
+## Verification
+1. `bunx tsgo --noEmit` — must pass.
+2. Publish the website. No Codemagic build.
+3. Report: exact old loader removed, exact replacement, confirmation all seven call sites use the safe loader, confirmation no native/build/Android files changed.
 
-1. Rewrite the loader and the seven call sites in `src/lib/iap.ts`.
-2. Bump the diagnostics heading to v4 in `src/routes/plus.tsx`.
-3. Run the type-check.
-4. Publish the website. No Codemagic build.
-5. Report: old pattern, exact replacement, each verified call site, and confirmation no native/build/Android file changed.
+## Expected TestFlight Build 1.0 (5) result
+No promise that prices load yet; first expected verification:
+- `IAP_PLUGIN_AVAILABLE: {"available":true}`
+- `IAP_PLUGIN_VERSION: {"version":"8.7.0"}`
+- `IAP_BILLING_SUPPORTED: {"supported":true}`
 
-## Expected on Build 5 after the publish
-
-```text
-IAP_PLUGIN_AVAILABLE: {"available":true}
-IAP_PLUGIN_VERSION:   {"version":"8.7.0"}
-IAP_BILLING_SUPPORTED:{"supported":true}
-```
-
-Then the monthly and yearly prices should load instead of showing `—`.
+If those succeed, existing `getProducts()` logic reports whether Apple returns the monthly and yearly subscriptions.
