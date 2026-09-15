@@ -231,14 +231,14 @@ function Plus() {
         {plans.map((p) => {
           const sp = store[p.productId];
           // On native iOS the App Store's own localized price is authoritative.
-          const price = native ? (sp?.priceString ?? "—") : p.price;
-          const terms = planTerms(p, sp, native);
+          const price = isNative ? (sp?.priceString ?? "—") : p.price;
+          const terms = planTerms(p, sp, isNative);
           return (
             <button
               key={p.name}
               type="button"
               aria-pressed={selected === p.name}
-              disabled={native && !sp}
+              disabled={isNative && !sp}
               onClick={() => setSelected(p.name)}
               className={
                 selected === p.name
