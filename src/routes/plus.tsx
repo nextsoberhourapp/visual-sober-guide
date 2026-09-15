@@ -11,6 +11,7 @@ import {
   checkEntitlement,
   getDiagnostics,
   loadPlans,
+  probePlugin,
   purchase,
   restore,
   subscribeDiagnostics,
@@ -114,6 +115,7 @@ function Plus() {
     void (async () => {
       void watchTransactions((active) => alive && setPlus(active));
       void checkEntitlement().then((active) => alive && setPlus(active));
+      await probePlugin();
       if (!(await billingSupported())) {
         if (alive) setStoreError("Purchases aren't available on this device right now.");
         return;
@@ -361,7 +363,7 @@ function Plus() {
       {isNative ? (
         <div className="mx-5 mt-6 rounded-2xl bg-surface p-3 font-mono text-[10px] text-muted-foreground">
           <p className="mb-1 text-[9px] font-semibold uppercase tracking-wide">
-            Diagnostics (testing only) · v2 · tick {diagTick}
+            Diagnostics (testing only) · v3 · tick {diagTick}
           </p>
           <div className="space-y-0.5">
             {diagnostics.length === 0 ? (
