@@ -102,9 +102,17 @@ function diag(marker: string, details?: unknown) {
   diagListeners.forEach((cb) => cb());
 }
 
-async function plugin() {
-  const mod = await import("@capgo/native-purchases");
-  return mod.NativePurchases;
+// The Capacitor plugin proxy is never the resolved value of a Promise — it is
+// always wrapped in a plain object, so no async boundary can swallow the call.
+let pluginPromise: Promise<{
+  plugin: typeof import("@capgo/native-purchases")["NativePurchases"];
+}> | undefined;
+
+function loadNativePurchases() {
+  pluginPromise ??= import("@capgo/native-purchases").then((mod) => ({
+    plugin: mod.NativePurchases,
+  }));
+  return pluginPromise;
 }
 
 /**
@@ -124,7 +132,10 @@ export async function probePlugin() {
     }
     try {
       const { version } = await withTimeout(
-        (async () => (await plugin()).getPluginVersion())(),
+        (async () => {
+          const { plugin } = await loadNativePurchases();
+          return plugin.getPluginVersion();
+        })(),
         5000,
         "getPluginVersion",
       );
