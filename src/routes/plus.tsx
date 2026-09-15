@@ -9,6 +9,7 @@ import {
   billingSupported,
   cachedPlus,
   checkEntitlement,
+  getDiagnostics,
   loadPlans,
   purchase,
   restore,
@@ -91,6 +92,7 @@ function Plus() {
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [plus, setPlus] = useState(false);
+  const [diagTick, setDiagTick] = useState(0);
 
   useEffect(() => {
     const isIOS = isNativeIOS();
@@ -100,7 +102,9 @@ function Plus() {
 
   // Native iOS only: load Apple's products and read current entitlement silently.
   useEffect(() => {
-    if (!native) return;
+    if (native === null) return;
+    const isIOS = native === true;
+    if (!isIOS) return;
     let alive = true;
     void (async () => {
       void watchTransactions((active) => alive && setPlus(active));
@@ -136,14 +140,25 @@ function Plus() {
   const selectedPlan = plans.find((p) => p.name === selected) ?? plans[0]!;
   const selectedStore = store[selectedPlan.productId];
   const isNative = native === true;
-  const canBuy = isNative && !!selectedStore;
 
   async function onContinue() {
     if (!isNative) return;
-    if (!selectedStore) {
-      setNotice("That plan isn't available right now.");
+
+    // The Continue tap must never be silently swallowed. If Apple's product data
+    // is not ready yet, tell the user exactly that and stay on Plus.
+    if (Object.keys(store).length === 0 && !storeError) {
+      setNotice("Apple purchase options are still loading. Please try again.");
       return;
     }
+    if (storeError) {
+      setNotice("Apple purchase options are temporarily unavailable. Please try again.");
+      return;
+    }
+    if (!selectedStore) {
+      setNotice("This Apple subscription option is not available right now. Please try again.");
+      return;
+    }
+
     setBusy(true);
     setNotice(null);
     const result = await purchase(selectedPlan.productId);
@@ -184,6 +199,7 @@ function Plus() {
     }
   }
 
+  const diagnostics = isNative ? getDiagnostics() : [];
 
   return (
     <Screen>
@@ -282,7 +298,10 @@ function Plus() {
               tone="warm"
               icon={Crown}
               onClick={() => {
-                if (!busy && canBuy) void onContinue();
+                if (!busy) {
+                  setDiagTick((n) => n + 1);
+                  void onContinue();
+                }
               }}
             >
               {busy ? "Working…" : plus ? "You're on Plus" : "Continue"}
@@ -320,6 +339,23 @@ function Plus() {
           .
         </p>
       </div>
+
+      {/* Temporary native-iOS diagnostics block for TestFlight troubleshooting only.
+          Removed before App Store review submission. */}
+      {isNative && diagnostics.length > 0 ? (
+        <div className="mx-5 mt-6 rounded-2xl bg-surface p-3 font-mono text-[10px] text-muted-foreground">
+          <p className="mb-1 text-[9px] font-semibold uppercase tracking-wide">
+            Diagnostics (testing only)
+          </p>
+          <div className="space-y-0.5">
+            {diagnostics.slice(-12).map((d, i) => (
+              <p key={`${d.time}-${i}`}>
+                {new Date(d.time).toLocaleTimeString()} {d.marker}: {d.details}
+              </p>
+            ))}
+          </div>
+        </div>
+      ) : null}
 
       <MedicalDisclaimer className="px-5 pt-6" />
     </Screen>
