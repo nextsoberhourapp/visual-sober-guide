@@ -95,9 +95,10 @@ function diag(marker: string, details?: unknown) {
             return value;
           });
   const entry: DiagEntry = { marker, details: safe, time: Date.now() };
-  diagLog.push(entry);
+  diagLog = [...diagLog, entry];
   // eslint-disable-next-line no-console
   console.log(`[NSH-IAP] ${marker}`, safe);
+  diagListeners.forEach((cb) => cb());
 }
 
 async function plugin() {
@@ -111,7 +112,11 @@ export async function billingSupported(): Promise<boolean> {
     return false;
   }
   try {
-    const { isBillingSupported } = await (await plugin()).isBillingSupported();
+    const { isBillingSupported } = await withTimeout(
+      (async () => (await plugin()).isBillingSupported())(),
+      10000,
+      "isBillingSupported",
+    );
     diag("IAP_BILLING_SUPPORTED", { supported: !!isBillingSupported });
     return !!isBillingSupported;
   } catch (e) {
