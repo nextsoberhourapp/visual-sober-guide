@@ -36,6 +36,7 @@ Change only `src/routes/plus.tsx` and `src/lib/iap.ts`. No purchase-architecture
   - `IAP_SELECTED_PRODUCT_FOUND` — yes/no at purchase time (plus.tsx)
   - `IAP_PURCHASE_START`, `IAP_RESULT_SUCCESS`, `IAP_RESULT_CANCELLED`, `IAP_RESULT_PENDING`, `IAP_RESULT_ERROR` (iap.ts / plus.tsx)
 - `src/routes/plus.tsx` shows a small, muted diagnostic text block at the bottom of the Plus screen, native iOS only, listing the marker lines so a TestFlight run can be read on-device.
+- **TESTING-ONLY REQUIREMENT**: this visible on-screen diagnostics block is temporary and only for our TestFlight/device troubleshooting. The app must NOT be submitted to Apple App Review with the diagnostic block visible to normal users. After we identify and fix the StoreKit product-loading problem and verify that (a) Monthly Apple product loads, (b) Yearly Apple product loads, (c) localized Apple prices display, (d) Continue opens Apple's purchase sheet, (e) Cancel remains on Plus, (f) successful purchase works, and (g) Restore Purchases works, the visible diagnostics block will be removed before the App Store review submission. Only safe internal console diagnostics may remain if still needed. The diagnostics block will not be removed until you approve it after the device test.
 
 ### 3. Stop swallowing product-load failures (`src/lib/iap.ts`)
 
