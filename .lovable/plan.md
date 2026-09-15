@@ -2,25 +2,21 @@
 
 ## What the audit found
 
-Two separate things, both in the Plus screen (`src/routes/plus.tsx`):
+1. **Confirmed cause: the published site is stale.** The iOS app loads the live
+   website, and that live Plus page is still the older paywall whose Continue is a
+   plain link to the You page, with no Apple purchase code at all. That fully
+   explains what the reviewer saw. Publishing the current app is the actual fix.
 
-1. **The cancel branch itself is already safe.** When Apple reports a cancelled
-   purchase, the handler only clears the message — it never navigates. No fix is
-   strictly needed there, but the branch will be made an explicit early `return`
-   so nothing added later can fall through into other behavior.
+2. **The cancel branch in the current source is already safe.** When Apple reports
+   a cancelled purchase the handler only clears the message — it never navigates.
+   It will still be made an explicit early `return` so nothing can ever fall
+   through into other behavior.
 
-2. **The real redirect risk: the web-only Continue link can appear on iPhone/iPad.**
-   The screen decides which Continue control to show by asking Capacitor
-   "am I native iOS?" *during rendering*. On first paint (server-rendered HTML and
-   the first client render before Capacitor's bridge is ready) that answer can be
-   "no", so the page briefly renders the plain website Continue, which is a link to
-   `/profile`. A tap in that window — including the moment right after the Apple
-   sheet closes on cancel — navigates to the You page. This matches exactly what
-   the reviewer saw.
-
-A third, separate fact: the published website the iOS app loads is still the older
-paywall that had no Apple purchase code at all. Publishing the current app is part
-of this fix.
+3. **A timing risk exists but has not been reproduced.** The screen asks Capacitor
+   "am I native iOS?" during rendering, so on the very first paint the answer can
+   be "no" and the website Continue link could appear briefly. This will be
+   reported as unreproduced, not claimed as the cause — but it will be hardened so
+   the iOS app can never show or run that link.
 
 ## The fix
 
