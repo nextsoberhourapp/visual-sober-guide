@@ -1,67 +1,61 @@
-# Update Only the iOS Signing Profile Reference for the Next Build
+# Switch iOS signing to the newly fetched provisioning profile (Codemagic Code Signing Identities method)
 
-Pin the next iOS build to the newly fetched Codemagic provisioning profile
-`Next_Sober_Hour_App_Store_Curre` for bundle ID
-`com.mmlegacyholdings.nextsoberhour`, instead of relying only on automatic
-matching by distribution_type + bundle_identifier.
+Change only the `ios_signing` block in `codemagic.yaml`. Nothing else changes. No build is started.
 
-## 1. Old iOS signing configuration (current file)
+## 1. Certificate Reference name — NOT verifiable from the project
 
-`environment.ios_signing` (kept unchanged — this is the Apple Distribution
-certificate reference the user said to keep):
+`codemagic.yaml` never names a certificate. The only signing configuration in the project is:
 
 ```yaml
-      ios_signing:
-        distribution_type: app_store
-        bundle_identifier: com.mmlegacyholdings.nextsoberhour
+ios_signing:
+  distribution_type: app_store
+  bundle_identifier: com.mmlegacyholdings.nextsoberhour
 ```
 
-Profile-application step, `ios-release` → "Apply Codemagic code signing
-profiles" (currently lets Codemagic auto-pick any matching profile):
+Certificate and provisioning-profile Reference names are stored in Codemagic's Code Signing Identities (Teams > iOS / code signing identities), which is outside this project and cannot be read from here. So the certificate Reference name `Next Sober Hour Distribution` cannot be confirmed character-for-character from the current project/build configuration — it must be read from the Codemagic UI. The plan below assumes it; if the Codemagic UI shows any difference (spelling, case, trailing characters), that exact value is used instead.
+
+## 2. Exact old ios_signing block (codemagic.yaml lines 156-158)
 
 ```yaml
-      - name: Apply Codemagic code signing profiles
-        script: |
-          set -e
-          xcode-project use-profiles --export-options-plist "$HOME/export_options.plist"
+ios_signing:
+  distribution_type: app_store
+  bundle_identifier: com.mmlegacyholdings.nextsoberhour
 ```
 
-## 2. New profile-application step (the only change)
-
-The existing step gains an explicit `--profile` argument that forces
-Codemagic to apply the `Next_Sober_Hour_App_Store_Curre` profile for
-`com.mmlegacyholdings.nextsoberhour`. The certificate, `ios_signing` block,
-export-options plist generation, archive/export commands, build-number logic,
-and App Store Connect upload all stay exactly as they are.
+## 3. Exact corrected ios_signing block
 
 ```yaml
-      - name: Apply Codemagic code signing profiles
-        script: |
-          set -e
-          xcode-project use-profiles \
-            --profile='{"Next_Sober_Hour_App_Store_Curre":{"com.mmlegacyholdings.nextsoberhour":null}}' \
-            --export-options-plist "$HOME/export_options.plist"
+ios_signing:
+  provisioning_profiles:
+    - Next_Sober_Hour_App_Store_Curre
+  certificates:
+    - Next Sober Hour Distribution
 ```
 
-This is Codemagic's documented `xcode-project use-profiles --profile` syntax:
-a mapping of stored profile name → bundle ID. With it, the signing step uses
-only `Next_Sober_Hour_App_Store_Curre` for this bundle ID and the generated
-export options plist carries that same profile into `xcodebuild -exportArchive`.
+This is Codemagic's documented "select specific stored signing files by Reference name" form. `distribution_type` and `bundle_identifier` are removed because the explicit profile reference already pins the App Store profile for `com.mmlegacyholdings.nextsoberhour`.
 
-## 3. Confirmation of scope
+## 4. Profile-application step — unchanged
 
-- Only that one script step in the `ios-release` workflow changes.
-- No other workflow, step, certificate, bundle ID, entitlement, build-number
-  logic, or app code changes.
-- The old `Next_Sober_Hour_App_Store` profile is not deleted — both profiles
-  remain stored in Codemagic.
-- No Android changes, no app/web code changes, no website publish needed.
-- No build is started by this change; the user triggers Build 6 in Codemagic.
+```yaml
+- name: Apply Codemagic code signing profiles
+  script: |
+    set -e
+    xcode-project use-profiles --export-options-plist "$HOME/export_options.plist"
+```
 
-## Notes for Build 6 verification
+No `--profile` flag is added. With exactly one profile selected in `ios_signing`, `use-profiles` applies that profile and writes the export options plist as before.
 
-- The build log for "Apply Codemagic code signing profiles" will name the
-  profile it applied — it must read `Next_Sober_Hour_App_Store_Curre`.
-- If that build still returns zero StoreKit products, the developer-side
-  TN3186 checklist is exhausted and the next step is Apple App Store
-  Commerce support.
+## 5. Explicitly not changed
+
+- Certificate itself, bundle ID, build-number logic, publishing/upload integration ("Codemagic NSH 4", submit_to_app_store: false)
+- Product IDs, prices, free trial, subscription group, App Store Connect
+- NativePurchases loader, diagnostics v4, Plus screen, entitlement logic
+- server.url, allowNavigation, Safari-launch fix, permissions, Capacitor versions
+- Android workflow, unrelated screens, branding
+- Neither provisioning profile is deleted from Codemagic
+
+## Verification
+
+- Show the final `ios_signing` block back in chat after the edit.
+- No type-check needed (YAML config only, no code touched).
+- No Codemagic build is started — Build 6 waits for your explicit go-ahead.
