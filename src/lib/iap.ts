@@ -161,7 +161,10 @@ export async function billingSupported(): Promise<boolean> {
   }
   try {
     const { isBillingSupported } = await withTimeout(
-      (async () => (await plugin()).isBillingSupported())(),
+      (async () => {
+        const { plugin } = await loadNativePurchases();
+        return plugin.isBillingSupported();
+      })(),
       10000,
       "isBillingSupported",
     );
@@ -186,10 +189,12 @@ export async function loadPlans(): Promise<Record<string, StorePlan>> {
   diag("IAP_PRODUCT_REQUEST", { requested: APPROVED_IDS });
   try {
     const { products } = await withTimeout(
-      (async () =>
-        (await plugin()).getProducts({
+      (async () => {
+        const { plugin } = await loadNativePurchases();
+        return plugin.getProducts({
           productIdentifiers: [...APPROVED_IDS],
-        }))(),
+        });
+      })(),
       15000,
       "getProducts",
     );
@@ -260,7 +265,8 @@ function isActiveSub(tx: Tx): boolean {
 export async function checkEntitlement(): Promise<boolean> {
   if (!isNativeIOS()) return false;
   try {
-    const { purchases } = await (await plugin()).getPurchases({
+    const { plugin } = await loadNativePurchases();
+    const { purchases } = await plugin.getPurchases({
       onlyCurrentEntitlements: true,
     });
     const active = (purchases ?? []).some((t) => isActiveSub(t as Tx));
@@ -291,9 +297,8 @@ export async function purchase(productId: string): Promise<PurchaseOutcome> {
   }
   diag("IAP_PURCHASE_START", { productId });
   try {
-    const tx = (await (
-      await plugin()
-    ).purchaseProduct({ productIdentifier: productId })) as Tx;
+    const { plugin } = await loadNativePurchases();
+    const tx = (await plugin.purchaseProduct({ productIdentifier: productId })) as Tx;
 
     if (tx?.purchaseState === "0") {
       diag("IAP_RESULT_PENDING", { productId, purchaseState: tx.purchaseState });
@@ -341,7 +346,8 @@ export async function restore(): Promise<
 > {
   if (!isNativeIOS()) return { status: "none" };
   try {
-    await (await plugin()).restorePurchases();
+    const { plugin } = await loadNativePurchases();
+    await plugin.restorePurchases();
     return (await checkEntitlement()) ? { status: "active" } : { status: "none" };
   } catch {
     return { status: "error" };
@@ -355,11 +361,11 @@ export async function watchTransactions(onChange: (active: boolean) => void) {
   if (!isNativeIOS() || listenerReady) return;
   listenerReady = true;
   try {
-    const p = await plugin();
-    await p.addListener("transactionUpdated", () => {
+    const { plugin } = await loadNativePurchases();
+    await plugin.addListener("transactionUpdated", () => {
       void checkEntitlement().then(onChange);
     });
-    await p.addListener("transactionVerificationFailed", () => {
+    await plugin.addListener("transactionVerificationFailed", () => {
       // Unverified transactions never grant access.
       void checkEntitlement().then(onChange);
     });
