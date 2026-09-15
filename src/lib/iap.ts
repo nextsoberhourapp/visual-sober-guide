@@ -1,6 +1,7 @@
 // Native iOS in-app subscriptions (Apple StoreKit 2 via @capgo/native-purchases).
 // Everything here is guarded by isNativeIOS() and dynamically imported, so the web
 // and Android builds never load the plugin and keep their current behaviour.
+import { Capacitor } from "@capacitor/core";
 import { isNativeIOS } from "./native";
 
 export const MONTHLY_ID = "com.mmlegacyholdings.nextsoberhour.monthly";
