@@ -48,14 +48,39 @@ function setCachedPlus(active: boolean) {
 // payment, or personal data are ever logged. Removed before App Store review.
 // ---------------------------------------------------------------------------
 type DiagEntry = { marker: string; details: string; time: number };
-const diagLog: DiagEntry[] = [];
+let diagLog: DiagEntry[] = [];
+
+// Listeners let the Plus screen re-render as entries arrive; the array itself
+// is not reactive, so without this the block can stay invisible on device.
+const diagListeners = new Set<() => void>();
+
+export function subscribeDiagnostics(cb: () => void): () => void {
+  diagListeners.add(cb);
+  return () => diagListeners.delete(cb);
+}
 
 export function getDiagnostics(): readonly DiagEntry[] {
   return diagLog;
 }
 
 export function clearDiagnostics() {
-  diagLog.length = 0;
+  diagLog = [];
+  diagListeners.forEach((cb) => cb());
+}
+
+/** Rejects if a native call never settles, so the UI can never hang silently. */
+async function withTimeout<T>(p: Promise<T>, ms: number, label: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      p,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms);
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
 }
 
 function diag(marker: string, details?: unknown) {
@@ -70,9 +95,10 @@ function diag(marker: string, details?: unknown) {
             return value;
           });
   const entry: DiagEntry = { marker, details: safe, time: Date.now() };
-  diagLog.push(entry);
+  diagLog = [...diagLog, entry];
   // eslint-disable-next-line no-console
   console.log(`[NSH-IAP] ${marker}`, safe);
+  diagListeners.forEach((cb) => cb());
 }
 
 async function plugin() {
@@ -86,7 +112,11 @@ export async function billingSupported(): Promise<boolean> {
     return false;
   }
   try {
-    const { isBillingSupported } = await (await plugin()).isBillingSupported();
+    const { isBillingSupported } = await withTimeout(
+      (async () => (await plugin()).isBillingSupported())(),
+      10000,
+      "isBillingSupported",
+    );
     diag("IAP_BILLING_SUPPORTED", { supported: !!isBillingSupported });
     return !!isBillingSupported;
   } catch (e) {
@@ -107,9 +137,14 @@ export async function loadPlans(): Promise<Record<string, StorePlan>> {
   }
   diag("IAP_PRODUCT_REQUEST", { requested: APPROVED_IDS });
   try {
-    const { products } = await (await plugin()).getProducts({
-      productIdentifiers: [...APPROVED_IDS],
-    });
+    const { products } = await withTimeout(
+      (async () =>
+        (await plugin()).getProducts({
+          productIdentifiers: [...APPROVED_IDS],
+        }))(),
+      15000,
+      "getProducts",
+    );
     const out: Record<string, StorePlan> = {};
     const returnedIds: string[] = [];
     for (const p of products ?? []) {

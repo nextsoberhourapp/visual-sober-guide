@@ -13,6 +13,7 @@ import {
   loadPlans,
   purchase,
   restore,
+  subscribeDiagnostics,
   watchTransactions,
   type StorePlan,
 } from "@/lib/iap";
@@ -100,6 +101,10 @@ function Plus() {
     if (isIOS) setPlus(cachedPlus());
   }, []);
 
+  // Diagnostics live in a plain array, so the screen subscribes to redraw as
+  // entries arrive (testing only; removed before App Store review).
+  useEffect(() => subscribeDiagnostics(() => setDiagTick((n) => n + 1)), []);
+
   // Native iOS only: load Apple's products and read current entitlement silently.
   useEffect(() => {
     if (native === null) return;
@@ -161,41 +166,52 @@ function Plus() {
 
     setBusy(true);
     setNotice(null);
-    const result = await purchase(selectedPlan.productId);
-    setBusy(false);
+    try {
+      const result = await purchase(selectedPlan.productId);
 
-    // User cancelled the Apple purchase sheet: terminal branch. Stay on Plus —
-    // no navigation, no entitlement change, no success state.
-    if (result.status === "cancelled") {
-      setNotice(null);
-      return;
-    }
+      // User cancelled the Apple purchase sheet: terminal branch. Stay on Plus —
+      // no navigation, no entitlement change, no success state.
+      if (result.status === "cancelled") {
+        setNotice(null);
+        return;
+      }
 
-    if (result.status === "success") {
-      setPlus(true);
-      setNotice("You're on Sober Hour Plus. Thank you.");
-      return;
+      if (result.status === "success") {
+        setPlus(true);
+        setNotice("You're on Sober Hour Plus. Thank you.");
+        return;
+      }
+      if (result.status === "pending") {
+        // Apple has not completed the transaction — no entitlement granted.
+        setNotice("Waiting for approval from Apple.");
+        return;
+      }
+      setNotice(result.message);
+    } catch {
+      setNotice("Apple couldn't complete that purchase.");
+    } finally {
+      // "Working…" always clears, even if a native call never settles cleanly.
+      setBusy(false);
     }
-    if (result.status === "pending") {
-      // Apple has not completed the transaction — no entitlement granted.
-      setNotice("Waiting for approval from Apple.");
-      return;
-    }
-    setNotice(result.message);
   }
 
   async function onRestore() {
     setBusy(true);
     setNotice(null);
-    const result = await restore();
-    setBusy(false);
-    if (result.status === "active") {
-      setPlus(true);
-      setNotice("Your subscription is active. Plus is unlocked.");
-    } else if (result.status === "none") {
-      setNotice("No active subscription found.");
-    } else {
+    try {
+      const result = await restore();
+      if (result.status === "active") {
+        setPlus(true);
+        setNotice("Your subscription is active. Plus is unlocked.");
+      } else if (result.status === "none") {
+        setNotice("No active subscription found.");
+      } else {
+        setNotice("We couldn't reach Apple. Please try again.");
+      }
+    } catch {
       setNotice("We couldn't reach Apple. Please try again.");
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -342,17 +358,21 @@ function Plus() {
 
       {/* Temporary native-iOS diagnostics block for TestFlight troubleshooting only.
           Removed before App Store review submission. */}
-      {isNative && diagnostics.length > 0 ? (
+      {isNative ? (
         <div className="mx-5 mt-6 rounded-2xl bg-surface p-3 font-mono text-[10px] text-muted-foreground">
           <p className="mb-1 text-[9px] font-semibold uppercase tracking-wide">
-            Diagnostics (testing only)
+            Diagnostics (testing only) · v2 · tick {diagTick}
           </p>
           <div className="space-y-0.5">
-            {diagnostics.slice(-12).map((d, i) => (
-              <p key={`${d.time}-${i}`}>
-                {new Date(d.time).toLocaleTimeString()} {d.marker}: {d.details}
-              </p>
-            ))}
+            {diagnostics.length === 0 ? (
+              <p>No entries yet.</p>
+            ) : (
+              diagnostics.slice(-12).map((d, i) => (
+                <p key={`${d.time}-${i}`}>
+                  {new Date(d.time).toLocaleTimeString()} {d.marker}: {d.details}
+                </p>
+              ))
+            )}
           </div>
         </div>
       ) : null}
