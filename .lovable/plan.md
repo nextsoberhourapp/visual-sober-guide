@@ -1,34 +1,42 @@
-# Runtime probe: is the NativePurchases plugin inside TestFlight Build 5?
+# Add two read-only plugin probes to the IAP diagnostics (TestFlight Build 5 debugging)
 
-## What we're testing
-One safe, read-only web-only diagnostic update decides between two paths:
-- If `getPluginVersion()` times out → the plugin is missing from Build 5's binary → fix native build/plugin linking, new binary.
-- If it returns "8.7.0" → the plugin is present → investigate why `isBillingSupported()` alone fails (no rebuild yet).
+## Goal
+Determine whether the `@capgo/native-purchases` plugin is actually registered and callable inside the installed TestFlight iOS binary, using two new read-only checks that run **before** the existing billing check.
 
-## Changes (two files only — `src/lib/iap.ts`, `src/routes/plus.tsx`)
+## What changes (2 files only)
 
-### src/lib/iap.ts
-1. Import `Capacitor` from `@capacitor/core` (already part of the app bundle; safe static import).
-2. Add a small exported probe function, `runPluginProbe()`:
-   - Records `IAP_PLUGIN_AVAILABLE` with the result of `Capacitor.isPluginAvailable("NativePurchases")` into the existing diagnostics log.
-   - Calls `getPluginVersion()` through the existing dynamic plugin loader, wrapped in a **5-second** `withTimeout`.
-     - Success: records `IAP_PLUGIN_VERSION` with `{"version":"8.7.0"}`.
-     - Failure/timeout: records `IAP_PLUGIN_VERSION` with the exact error name and message (e.g. `getPluginVersion timed out after 5000ms`).
-   - Never throws — every outcome lands in the diagnostics array.
+### 1. `src/lib/iap.ts` — add a probe function
+Add one exported async function, `probePlugin()`, placed with the other diagnostics helpers:
 
-### src/routes/plus.tsx
-3. In the native-iOS init effect, call `runPluginProbe()` **before** `checkEntitlement()` and `billingSupported()`.
+1. **CHECK 1 — availability.** Statically import `Capacitor` from `@capacitor/core` (already in the bundle; no new dependency). Record:
+   - `IAP_PLUGIN_AVAILABLE: {"available":true|false}` using `Capacitor.isPluginAvailable("NativePurchases")`.
+
+2. **CHECK 2 — version.** Only when available is `true`: dynamically import the plugin and call `NativePurchases.getPluginVersion()` wrapped in the existing `withTimeout` helper at **5000 ms**:
+   - Success: `IAP_PLUGIN_VERSION: {"version":"8.7.0"}` (whatever the device returns).
+   - Timeout/failure: `IAP_PLUGIN_VERSION: {"error":"Error","message":"getPluginVersion timed out after 5000ms"}` (exact error name and message).
+   - When available is `false`, skip the version call and proceed (the matrix's "available false" interpretation needs no version line).
+
+All entries go through the existing `diag()` helper, so they appear in the live diagnostics box and console. Purely read-only: no store, no account, no network.
+
+### 2. `src/routes/plus.tsx` — run the probes first
+In the native-iOS loading effect, call `await probePlugin()` **before** `billingSupported()`, so the diagnostics order on device is:
+
+```
+IAP_PLUGIN_AVAILABLE
+IAP_PLUGIN_VERSION
+IAP_BILLING_SUPPORTED
+```
+
+Update the diagnostics header label to `v3` so you can confirm the TestFlight shell is serving the new code.
 
 ## Not changed
-- `isBillingSupported()` behavior/timeouts, `getProducts()`, `purchaseProduct()`, Restore Purchases, purchase/cancel/pending/error handling, entitlement logic, diagnostics box visibility/reactivity ("v2" label stays).
-- Product IDs, prices, trial, subscription group, App Store Connect settings, Android, Capacitor versions, `server.url`, `allowNavigation`, Codemagic, signing, build numbers, all other screens.
-- No Codemagic build is started.
+`isBillingSupported()` behavior and its 10 s timeout, `getProducts()`, `purchaseProduct()`, Restore Purchases, purchase/entitlement architecture, product IDs, prices, free trial, subscription group, App Store Connect, Android, Capacitor versions, `server.url`, `allowNavigation`, Codemagic, signing, build numbers, unrelated screens, branding.
 
-## Verification
-- Type-check passes (`bunx tsgo --noEmit`).
-- Publish the site (Build 5 loads the published web bundle), then report exactly what changed.
-- On the iPhone: quit and reopen Build 1.0 (5) → Sober Hour Plus → do NOT tap Continue → send the three diagnostics lines (`IAP_PLUGIN_AVAILABLE`, `IAP_PLUGIN_VERSION`, `IAP_BILLING_SUPPORTED`).
+## After publishing
+- Publish the website. **No Codemagic build is started.**
+- You then: fully quit Next Sober Hour, reopen Build 1.0 (5), open Sober Hour Plus, do not tap Continue, and send back the three diagnostic lines.
 
-## Interpretation key
-- `IAP_PLUGIN_VERSION` times out → plugin not linked into Build 5 → native build fix next.
-- `IAP_PLUGIN_VERSION` = 8.7.0 → plugin is in the binary → investigate `isBillingSupported()` only.
+## Interpretation (for reference)
+- `IAP_PLUGIN_AVAILABLE: false` → the native plugin is not registered in Build 5 — the fix is in the native build/plugin linking.
+- `available: true` and `version: "8.7.0"` → plugin is present and callable; investigate why `isBillingSupported()` alone fails.
+- `available: true` but version times out → JS half visible, native bridge not completing.
