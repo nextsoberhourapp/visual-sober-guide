@@ -135,10 +135,11 @@ function Plus() {
 
   const selectedPlan = plans.find((p) => p.name === selected) ?? plans[0]!;
   const selectedStore = store[selectedPlan.productId];
-  const canBuy = !native || !!selectedStore;
+  const isNative = native === true;
+  const canBuy = isNative && !!selectedStore;
 
   async function onContinue() {
-    if (!native) return;
+    if (!isNative) return;
     if (!selectedStore) {
       setNotice("That plan isn't available right now.");
       return;
