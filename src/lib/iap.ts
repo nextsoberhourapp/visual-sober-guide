@@ -102,9 +102,17 @@ function diag(marker: string, details?: unknown) {
   diagListeners.forEach((cb) => cb());
 }
 
-async function plugin() {
-  const mod = await import("@capgo/native-purchases");
-  return mod.NativePurchases;
+// The Capacitor plugin proxy is never the resolved value of a Promise — it is
+// always wrapped in a plain object, so no async boundary can swallow the call.
+let pluginPromise: Promise<{
+  plugin: typeof import("@capgo/native-purchases")["NativePurchases"];
+}> | undefined;
+
+function loadNativePurchases() {
+  pluginPromise ??= import("@capgo/native-purchases").then((mod) => ({
+    plugin: mod.NativePurchases,
+  }));
+  return pluginPromise;
 }
 
 /**
@@ -124,7 +132,10 @@ export async function probePlugin() {
     }
     try {
       const { version } = await withTimeout(
-        (async () => (await plugin()).getPluginVersion())(),
+        (async () => {
+          const { plugin } = await loadNativePurchases();
+          return plugin.getPluginVersion();
+        })(),
         5000,
         "getPluginVersion",
       );
@@ -150,7 +161,10 @@ export async function billingSupported(): Promise<boolean> {
   }
   try {
     const { isBillingSupported } = await withTimeout(
-      (async () => (await plugin()).isBillingSupported())(),
+      (async () => {
+        const { plugin } = await loadNativePurchases();
+        return plugin.isBillingSupported();
+      })(),
       10000,
       "isBillingSupported",
     );
@@ -175,10 +189,12 @@ export async function loadPlans(): Promise<Record<string, StorePlan>> {
   diag("IAP_PRODUCT_REQUEST", { requested: APPROVED_IDS });
   try {
     const { products } = await withTimeout(
-      (async () =>
-        (await plugin()).getProducts({
+      (async () => {
+        const { plugin } = await loadNativePurchases();
+        return plugin.getProducts({
           productIdentifiers: [...APPROVED_IDS],
-        }))(),
+        });
+      })(),
       15000,
       "getProducts",
     );
@@ -249,7 +265,8 @@ function isActiveSub(tx: Tx): boolean {
 export async function checkEntitlement(): Promise<boolean> {
   if (!isNativeIOS()) return false;
   try {
-    const { purchases } = await (await plugin()).getPurchases({
+    const { plugin } = await loadNativePurchases();
+    const { purchases } = await plugin.getPurchases({
       onlyCurrentEntitlements: true,
     });
     const active = (purchases ?? []).some((t) => isActiveSub(t as Tx));
@@ -280,9 +297,8 @@ export async function purchase(productId: string): Promise<PurchaseOutcome> {
   }
   diag("IAP_PURCHASE_START", { productId });
   try {
-    const tx = (await (
-      await plugin()
-    ).purchaseProduct({ productIdentifier: productId })) as Tx;
+    const { plugin } = await loadNativePurchases();
+    const tx = (await plugin.purchaseProduct({ productIdentifier: productId })) as Tx;
 
     if (tx?.purchaseState === "0") {
       diag("IAP_RESULT_PENDING", { productId, purchaseState: tx.purchaseState });
@@ -330,7 +346,8 @@ export async function restore(): Promise<
 > {
   if (!isNativeIOS()) return { status: "none" };
   try {
-    await (await plugin()).restorePurchases();
+    const { plugin } = await loadNativePurchases();
+    await plugin.restorePurchases();
     return (await checkEntitlement()) ? { status: "active" } : { status: "none" };
   } catch {
     return { status: "error" };
@@ -344,11 +361,11 @@ export async function watchTransactions(onChange: (active: boolean) => void) {
   if (!isNativeIOS() || listenerReady) return;
   listenerReady = true;
   try {
-    const p = await plugin();
-    await p.addListener("transactionUpdated", () => {
+    const { plugin } = await loadNativePurchases();
+    await plugin.addListener("transactionUpdated", () => {
       void checkEntitlement().then(onChange);
     });
-    await p.addListener("transactionVerificationFailed", () => {
+    await plugin.addListener("transactionVerificationFailed", () => {
       // Unverified transactions never grant access.
       void checkEntitlement().then(onChange);
     });
