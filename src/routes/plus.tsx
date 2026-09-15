@@ -13,6 +13,7 @@ import {
   loadPlans,
   purchase,
   restore,
+  subscribeDiagnostics,
   watchTransactions,
   type StorePlan,
 } from "@/lib/iap";
