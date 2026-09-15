@@ -148,16 +148,25 @@ function Plus() {
     setNotice(null);
     const result = await purchase(selectedPlan.productId);
     setBusy(false);
+
+    // User cancelled the Apple purchase sheet: terminal branch. Stay on Plus —
+    // no navigation, no entitlement change, no success state.
+    if (result.status === "cancelled") {
+      setNotice(null);
+      return;
+    }
+
     if (result.status === "success") {
       setPlus(true);
       setNotice("You're on Sober Hour Plus. Thank you.");
-    } else if (result.status === "cancelled") {
-      setNotice(null);
-    } else if (result.status === "pending") {
-      setNotice("Waiting for approval from Apple.");
-    } else {
-      setNotice(result.message);
+      return;
     }
+    if (result.status === "pending") {
+      // Apple has not completed the transaction — no entitlement granted.
+      setNotice("Waiting for approval from Apple.");
+      return;
+    }
+    setNotice(result.message);
   }
 
   async function onRestore() {
