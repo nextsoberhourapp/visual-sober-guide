@@ -83,12 +83,20 @@ function Plus() {
   const [selected, setSelected] = useState(
     plans.find((p) => p.best)?.name ?? plans[0]!.name,
   );
-  const native = isNativeIOS();
+  // Platform is resolved after mount so the server-rendered / pre-hydration pass
+  // can never show the web-only Continue link inside the native iOS app.
+  const [native, setNative] = useState<boolean | null>(null);
   const [store, setStore] = useState<Record<string, StorePlan>>({});
   const [storeError, setStoreError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [plus, setPlus] = useState(() => (native ? cachedPlus() : false));
+  const [plus, setPlus] = useState(false);
+
+  useEffect(() => {
+    const isIOS = isNativeIOS();
+    setNative(isIOS);
+    if (isIOS) setPlus(cachedPlus());
+  }, []);
 
   // Native iOS only: load Apple's products and read current entitlement silently.
   useEffect(() => {
@@ -127,10 +135,11 @@ function Plus() {
 
   const selectedPlan = plans.find((p) => p.name === selected) ?? plans[0]!;
   const selectedStore = store[selectedPlan.productId];
-  const canBuy = !native || !!selectedStore;
+  const isNative = native === true;
+  const canBuy = isNative && !!selectedStore;
 
   async function onContinue() {
-    if (!native) return;
+    if (!isNative) return;
     if (!selectedStore) {
       setNotice("That plan isn't available right now.");
       return;
@@ -139,16 +148,25 @@ function Plus() {
     setNotice(null);
     const result = await purchase(selectedPlan.productId);
     setBusy(false);
+
+    // User cancelled the Apple purchase sheet: terminal branch. Stay on Plus —
+    // no navigation, no entitlement change, no success state.
+    if (result.status === "cancelled") {
+      setNotice(null);
+      return;
+    }
+
     if (result.status === "success") {
       setPlus(true);
       setNotice("You're on Sober Hour Plus. Thank you.");
-    } else if (result.status === "cancelled") {
-      setNotice(null);
-    } else if (result.status === "pending") {
-      setNotice("Waiting for approval from Apple.");
-    } else {
-      setNotice(result.message);
+      return;
     }
+    if (result.status === "pending") {
+      // Apple has not completed the transaction — no entitlement granted.
+      setNotice("Waiting for approval from Apple.");
+      return;
+    }
+    setNotice(result.message);
   }
 
   async function onRestore() {
@@ -222,14 +240,14 @@ function Plus() {
         {plans.map((p) => {
           const sp = store[p.productId];
           // On native iOS the App Store's own localized price is authoritative.
-          const price = native ? (sp?.priceString ?? "—") : p.price;
-          const terms = planTerms(p, sp, native);
+          const price = isNative ? (sp?.priceString ?? "—") : p.price;
+          const terms = planTerms(p, sp, isNative);
           return (
             <button
               key={p.name}
               type="button"
               aria-pressed={selected === p.name}
-              disabled={native && !sp}
+              disabled={isNative && !sp}
               onClick={() => setSelected(p.name)}
               className={
                 selected === p.name
@@ -251,7 +269,14 @@ function Plus() {
       </div>
 
       <div className="px-5 pt-6">
-        {native ? (
+        {native === null ? (
+          // Platform not resolved yet: never render the web-only /profile link.
+          <div className="pointer-events-none opacity-60">
+            <ActionButton tone="warm" icon={Crown}>
+              Continue
+            </ActionButton>
+          </div>
+        ) : native ? (
           <>
             <ActionButton
               tone="warm"
@@ -288,7 +313,7 @@ function Plus() {
           </LinkButton>
         )}
         <p className="pt-3 text-center text-[11px] text-muted-foreground">
-          {planTerms(selectedPlan, selectedStore, native)} By continuing you agree to the{" "}
+          {planTerms(selectedPlan, selectedStore, isNative)} By continuing you agree to the{" "}
           <Link to="/terms" className="underline">
             Terms of use
           </Link>
