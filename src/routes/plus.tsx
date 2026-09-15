@@ -101,6 +101,10 @@ function Plus() {
     if (isIOS) setPlus(cachedPlus());
   }, []);
 
+  // Diagnostics live in a plain array, so the screen subscribes to redraw as
+  // entries arrive (testing only; removed before App Store review).
+  useEffect(() => subscribeDiagnostics(() => setDiagTick((n) => n + 1)), []);
+
   // Native iOS only: load Apple's products and read current entitlement silently.
   useEffect(() => {
     if (native === null) return;
