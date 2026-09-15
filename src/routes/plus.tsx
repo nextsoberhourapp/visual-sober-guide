@@ -363,7 +363,7 @@ function Plus() {
       {isNative ? (
         <div className="mx-5 mt-6 rounded-2xl bg-surface p-3 font-mono text-[10px] text-muted-foreground">
           <p className="mb-1 text-[9px] font-semibold uppercase tracking-wide">
-            Diagnostics (testing only) · v3 · tick {diagTick}
+            Diagnostics (testing only) · v4 · tick {diagTick}
           </p>
           <div className="space-y-0.5">
             {diagnostics.length === 0 ? (
