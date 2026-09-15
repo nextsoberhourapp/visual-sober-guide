@@ -107,6 +107,30 @@ async function plugin() {
   return mod.NativePurchases;
 }
 
+/**
+ * Read-only plugin probe: is NativePurchases registered in this binary, and does
+ * its native side actually answer? Runs before the billing check so the three
+ * diagnostics lines appear in order. No store, no account, no network.
+ */
+export async function probePlugin() {
+  const available = Capacitor.isPluginAvailable("NativePurchases");
+  diag("IAP_PLUGIN_AVAILABLE", { available });
+  if (!available) return;
+  try {
+    const { version } = await withTimeout(
+      (async () => (await plugin()).getPluginVersion())(),
+      5000,
+      "getPluginVersion",
+    );
+    diag("IAP_PLUGIN_VERSION", { version });
+  } catch (e) {
+    diag("IAP_PLUGIN_VERSION", {
+      error: e instanceof Error ? e.name : "unknown",
+      message: e instanceof Error ? e.message : String(e),
+    });
+  }
+}
+
 export async function billingSupported(): Promise<boolean> {
   if (!isNativeIOS()) {
     diag("IAP_BILLING_SUPPORTED", { supported: false, reason: "not native iOS" });
