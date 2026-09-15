@@ -358,17 +358,21 @@ function Plus() {
 
       {/* Temporary native-iOS diagnostics block for TestFlight troubleshooting only.
           Removed before App Store review submission. */}
-      {isNative && diagnostics.length > 0 ? (
+      {isNative ? (
         <div className="mx-5 mt-6 rounded-2xl bg-surface p-3 font-mono text-[10px] text-muted-foreground">
           <p className="mb-1 text-[9px] font-semibold uppercase tracking-wide">
-            Diagnostics (testing only)
+            Diagnostics (testing only) · v2 · tick {diagTick}
           </p>
           <div className="space-y-0.5">
-            {diagnostics.slice(-12).map((d, i) => (
-              <p key={`${d.time}-${i}`}>
-                {new Date(d.time).toLocaleTimeString()} {d.marker}: {d.details}
-              </p>
-            ))}
+            {diagnostics.length === 0 ? (
+              <p>No entries yet.</p>
+            ) : (
+              diagnostics.slice(-12).map((d, i) => (
+                <p key={`${d.time}-${i}`}>
+                  {new Date(d.time).toLocaleTimeString()} {d.marker}: {d.details}
+                </p>
+              ))
+            )}
           </div>
         </div>
       ) : null}
