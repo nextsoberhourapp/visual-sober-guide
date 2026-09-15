@@ -166,27 +166,33 @@ function Plus() {
 
     setBusy(true);
     setNotice(null);
-    const result = await purchase(selectedPlan.productId);
-    setBusy(false);
+    try {
+      const result = await purchase(selectedPlan.productId);
 
-    // User cancelled the Apple purchase sheet: terminal branch. Stay on Plus —
-    // no navigation, no entitlement change, no success state.
-    if (result.status === "cancelled") {
-      setNotice(null);
-      return;
-    }
+      // User cancelled the Apple purchase sheet: terminal branch. Stay on Plus —
+      // no navigation, no entitlement change, no success state.
+      if (result.status === "cancelled") {
+        setNotice(null);
+        return;
+      }
 
-    if (result.status === "success") {
-      setPlus(true);
-      setNotice("You're on Sober Hour Plus. Thank you.");
-      return;
+      if (result.status === "success") {
+        setPlus(true);
+        setNotice("You're on Sober Hour Plus. Thank you.");
+        return;
+      }
+      if (result.status === "pending") {
+        // Apple has not completed the transaction — no entitlement granted.
+        setNotice("Waiting for approval from Apple.");
+        return;
+      }
+      setNotice(result.message);
+    } catch {
+      setNotice("Apple couldn't complete that purchase.");
+    } finally {
+      // "Working…" always clears, even if a native call never settles cleanly.
+      setBusy(false);
     }
-    if (result.status === "pending") {
-      // Apple has not completed the transaction — no entitlement granted.
-      setNotice("Waiting for approval from Apple.");
-      return;
-    }
-    setNotice(result.message);
   }
 
   async function onRestore() {
