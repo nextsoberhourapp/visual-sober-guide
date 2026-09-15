@@ -11,6 +11,7 @@ import {
   checkEntitlement,
   getDiagnostics,
   loadPlans,
+  probePlugin,
   purchase,
   restore,
   subscribeDiagnostics,
