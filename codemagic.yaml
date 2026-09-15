@@ -154,8 +154,10 @@ workflows:
       xcode: latest
       cocoapods: default
       ios_signing:
-        distribution_type: app_store
-        bundle_identifier: com.mmlegacyholdings.nextsoberhour
+        provisioning_profiles:
+          - Next_Sober_Hour_App_Store_Curre
+        certificates:
+          - Next Sober Hour Distribution
       vars:
         BUNDLE_ID: "com.mmlegacyholdings.nextsoberhour"
         IOS_VERSION: "1.0"
