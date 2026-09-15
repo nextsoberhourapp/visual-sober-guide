@@ -198,15 +198,20 @@ function Plus() {
   async function onRestore() {
     setBusy(true);
     setNotice(null);
-    const result = await restore();
-    setBusy(false);
-    if (result.status === "active") {
-      setPlus(true);
-      setNotice("Your subscription is active. Plus is unlocked.");
-    } else if (result.status === "none") {
-      setNotice("No active subscription found.");
-    } else {
+    try {
+      const result = await restore();
+      if (result.status === "active") {
+        setPlus(true);
+        setNotice("Your subscription is active. Plus is unlocked.");
+      } else if (result.status === "none") {
+        setNotice("No active subscription found.");
+      } else {
+        setNotice("We couldn't reach Apple. Please try again.");
+      }
+    } catch {
       setNotice("We couldn't reach Apple. Please try again.");
+    } finally {
+      setBusy(false);
     }
   }
 
