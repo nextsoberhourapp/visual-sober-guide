@@ -1,4 +1,6 @@
-# Apple IAP Diagnostics Fix — Plus Screen
+- Have Lovable apply this exact plan and publish it to:
+- [https://www.nextsoberhourapp.com](https://www.nextsoberhourapp.com)
+- Apple IAP Diagnostics Fix — Plus Screen
 
 ## Confirmed cause of the silent tap
 
@@ -46,6 +48,7 @@ Change only `src/routes/plus.tsx` and `src/lib/iap.ts`. No purchase-architecture
 ### 4. Verify the Capgo path (no change)
 
 `@capgo/native-purchases` 8.7.0 stays as installed. Already confirmed in source:
+
 - `isBillingSupported()` — iap.ts line 54
 - `getProducts({ productIdentifiers: [...APPROVED_IDS] })` requesting exactly `com.mmlegacyholdings.nextsoberhour.monthly` and `com.mmlegacyholdings.nextsoberhour.yearly` — iap.ts lines 64–66
 - `purchaseProduct({ productIdentifier: productId })` with the selected ID — iap.ts lines 139–141

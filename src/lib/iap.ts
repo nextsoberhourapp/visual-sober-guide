@@ -43,38 +43,105 @@ function setCachedPlus(active: boolean) {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Temporary safe diagnostics (native iOS only). No receipts, tokens, account,
+// payment, or personal data are ever logged. Removed before App Store review.
+// ---------------------------------------------------------------------------
+type DiagEntry = { marker: string; details: string; time: number };
+const diagLog: DiagEntry[] = [];
+
+export function getDiagnostics(): readonly DiagEntry[] {
+  return diagLog;
+}
+
+export function clearDiagnostics() {
+  diagLog.length = 0;
+}
+
+function diag(marker: string, details?: unknown) {
+  const safe =
+    details == null
+      ? ""
+      : typeof details === "string"
+        ? details
+        : JSON.stringify(details, (key, value) => {
+            // Never let a stray receipt/token slip in.
+            if (typeof value === "string" && value.length > 120) return value.slice(0, 120) + "…";
+            return value;
+          });
+  const entry: DiagEntry = { marker, details: safe, time: Date.now() };
+  diagLog.push(entry);
+  // eslint-disable-next-line no-console
+  console.log(`[NSH-IAP] ${marker}`, safe);
+}
+
 async function plugin() {
   const mod = await import("@capgo/native-purchases");
   return mod.NativePurchases;
 }
 
 export async function billingSupported(): Promise<boolean> {
-  if (!isNativeIOS()) return false;
+  if (!isNativeIOS()) {
+    diag("IAP_BILLING_SUPPORTED", { supported: false, reason: "not native iOS" });
+    return false;
+  }
   try {
     const { isBillingSupported } = await (await plugin()).isBillingSupported();
+    diag("IAP_BILLING_SUPPORTED", { supported: !!isBillingSupported });
     return !!isBillingSupported;
-  } catch {
+  } catch (e) {
+    diag("IAP_BILLING_SUPPORTED", {
+      supported: false,
+      error: e instanceof Error ? e.name : "unknown",
+      message: e instanceof Error ? e.message : String(e),
+    });
     return false;
   }
 }
 
 /** Loads both approved subscriptions from Apple, matched back by product identifier. */
 export async function loadPlans(): Promise<Record<string, StorePlan>> {
-  if (!isNativeIOS()) return {};
-  const { products } = await (await plugin()).getProducts({
-    productIdentifiers: [...APPROVED_IDS],
-  });
-  const out: Record<string, StorePlan> = {};
-  for (const p of products ?? []) {
-    if (!APPROVED_IDS.includes(p.identifier as (typeof APPROVED_IDS)[number])) continue;
-    out[p.identifier] = {
-      id: p.identifier,
-      priceString: p.priceString,
-      // type 0 = introductory offer (free trial / intro price) per StoreKit.
-      hasIntroOffer: !!p.introductoryPrice && p.introductoryPrice.type === 0,
-    };
+  if (!isNativeIOS()) {
+    diag("IAP_PRODUCT_REQUEST", { requested: APPROVED_IDS, reason: "not native iOS" });
+    return {};
   }
-  return out;
+  diag("IAP_PRODUCT_REQUEST", { requested: APPROVED_IDS });
+  try {
+    const { products } = await (await plugin()).getProducts({
+      productIdentifiers: [...APPROVED_IDS],
+    });
+    const out: Record<string, StorePlan> = {};
+    const returnedIds: string[] = [];
+    for (const p of products ?? []) {
+      returnedIds.push(p.identifier);
+      if (!APPROVED_IDS.includes(p.identifier as (typeof APPROVED_IDS)[number])) continue;
+      out[p.identifier] = {
+        id: p.identifier,
+        priceString: p.priceString,
+        // type 0 = introductory offer (free trial / intro price) per StoreKit.
+        hasIntroOffer: !!p.introductoryPrice && p.introductoryPrice.type === 0,
+      };
+    }
+    diag("IAP_PRODUCTS_RETURNED", {
+      count: products?.length ?? 0,
+      returnedIds,
+      matchedIds: Object.keys(out),
+      monthlyFound: !!out[MONTHLY_ID],
+      yearlyFound: !!out[YEARLY_ID],
+    });
+    return out;
+  } catch (e) {
+    diag("IAP_PRODUCTS_RETURNED", {
+      count: 0,
+      returnedIds: [],
+      matchedIds: [],
+      monthlyFound: false,
+      yearlyFound: false,
+      error: e instanceof Error ? e.name : "unknown",
+      message: e instanceof Error ? e.message : String(e),
+    });
+    throw e;
+  }
 }
 
 type Tx = {
@@ -131,27 +198,56 @@ function looksPending(message: string) {
 
 /** Starts Apple's purchase sheet for one of the two approved subscriptions. */
 export async function purchase(productId: string): Promise<PurchaseOutcome> {
-  if (!isNativeIOS())
+  if (!isNativeIOS()) {
+    diag("IAP_PURCHASE_START", { productId, error: "not native iOS" });
     return { status: "error", message: "Purchases are only available in the app." };
-  if (!APPROVED_IDS.includes(productId as (typeof APPROVED_IDS)[number]))
+  }
+  if (!APPROVED_IDS.includes(productId as (typeof APPROVED_IDS)[number])) {
+    diag("IAP_PURCHASE_START", { productId, error: "not approved id" });
     return { status: "error", message: "That plan isn't available right now." };
+  }
+  diag("IAP_PURCHASE_START", { productId });
   try {
     const tx = (await (
       await plugin()
     ).purchaseProduct({ productIdentifier: productId })) as Tx;
 
-    if (tx?.purchaseState === "0") return { status: "pending" };
-    if (tx?.productIdentifier !== productId)
+    if (tx?.purchaseState === "0") {
+      diag("IAP_RESULT_PENDING", { productId, purchaseState: tx.purchaseState });
+      return { status: "pending" };
+    }
+    if (tx?.productIdentifier !== productId) {
+      diag("IAP_RESULT_ERROR", {
+        productId,
+        returnedProductId: tx?.productIdentifier,
+        reason: "product mismatch",
+      });
       return { status: "error", message: "We couldn't confirm that purchase with Apple." };
+    }
 
     // Apple's current entitlement state decides access, not the raw result.
     const active = await checkEntitlement();
-    if (!active) return { status: "pending" };
+    if (!active) {
+      diag("IAP_RESULT_PENDING", { productId, reason: "entitlement not active yet" });
+      return { status: "pending" };
+    }
+    diag("IAP_RESULT_SUCCESS", { productId });
     return { status: "success", productId };
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
-    if (looksCancelled(message)) return { status: "cancelled" };
-    if (looksPending(message)) return { status: "pending" };
+    if (looksCancelled(message)) {
+      diag("IAP_RESULT_CANCELLED", { productId, message });
+      return { status: "cancelled" };
+    }
+    if (looksPending(message)) {
+      diag("IAP_RESULT_PENDING", { productId, message });
+      return { status: "pending" };
+    }
+    diag("IAP_RESULT_ERROR", {
+      productId,
+      error: e instanceof Error ? e.name : "unknown",
+      message,
+    });
     return { status: "error", message: "Apple couldn't complete that purchase." };
   }
 }
