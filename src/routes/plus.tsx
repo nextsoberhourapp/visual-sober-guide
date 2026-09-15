@@ -83,12 +83,20 @@ function Plus() {
   const [selected, setSelected] = useState(
     plans.find((p) => p.best)?.name ?? plans[0]!.name,
   );
-  const native = isNativeIOS();
+  // Platform is resolved after mount so the server-rendered / pre-hydration pass
+  // can never show the web-only Continue link inside the native iOS app.
+  const [native, setNative] = useState<boolean | null>(null);
   const [store, setStore] = useState<Record<string, StorePlan>>({});
   const [storeError, setStoreError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [plus, setPlus] = useState(() => (native ? cachedPlus() : false));
+  const [plus, setPlus] = useState(false);
+
+  useEffect(() => {
+    const isIOS = isNativeIOS();
+    setNative(isIOS);
+    if (isIOS) setPlus(cachedPlus());
+  }, []);
 
   // Native iOS only: load Apple's products and read current entitlement silently.
   useEffect(() => {
