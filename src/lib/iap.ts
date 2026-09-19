@@ -146,6 +146,86 @@ export async function probePlugin() {
         message: e instanceof Error ? e.message : String(e),
       });
     }
+
+    // Storefront identity: which App Store country this device is billing in.
+    try {
+      const { countryCode, storefrontId } = await withTimeout(
+        (async () => {
+          const { plugin } = await loadNativePurchases();
+          return plugin.getStorefront();
+        })(),
+        5000,
+        "getStorefront",
+      );
+      diag("IAP_STOREFRONT", { countryCode, storefrontId });
+    } catch (e) {
+      diag("IAP_STOREFRONT", {
+        error: e instanceof Error ? e.name : "unknown",
+        message: e instanceof Error ? e.message : String(e),
+      });
+    }
+
+    // App transaction identity: proves which binary/environment StoreKit sees
+    // (environment "Sandbox" under TestFlight). The signed JWS is never logged.
+    try {
+      const { appTransaction } = await withTimeout(
+        (async () => {
+          const { plugin } = await loadNativePurchases();
+          return plugin.getAppTransaction();
+        })(),
+        5000,
+        "getAppTransaction",
+      );
+      diag("IAP_APP_TRANSACTION", {
+        bundleId: appTransaction?.bundleId,
+        appVersion: appTransaction?.appVersion,
+        environment: appTransaction?.environment,
+        originalAppVersion: appTransaction?.originalAppVersion,
+      });
+    } catch (e) {
+      diag("IAP_APP_TRANSACTION", {
+        error: e instanceof Error ? e.name : "unknown",
+        message: e instanceof Error ? e.message : String(e),
+      });
+    }
+
+    // Sequential single-product probes — strictly one at a time, never
+    // Promise.all (the plugin's native billing client does not support
+    // concurrent getProduct queries).
+    const probeSingle = async (marker: string, productId: string) => {
+      try {
+        const { product } = await withTimeout(
+          (async () => {
+            const { plugin } = await loadNativePurchases();
+            return plugin.getProduct({ productIdentifier: productId });
+          })(),
+          10000,
+          `getProduct(${productId})`,
+        );
+        if (product?.identifier) {
+          diag(marker, {
+            found: true,
+            identifier: product.identifier,
+            priceString: product.priceString,
+          });
+        } else {
+          diag(marker, {
+            found: false,
+            resolved: product
+              ? { identifier: product.identifier, priceString: product.priceString }
+              : null,
+          });
+        }
+      } catch (e) {
+        diag(marker, {
+          found: false,
+          error: e instanceof Error ? e.name : "unknown",
+          message: e instanceof Error ? e.message : String(e),
+        });
+      }
+    };
+    await probeSingle("IAP_MONTHLY_SINGLE_PRODUCT", MONTHLY_ID);
+    await probeSingle("IAP_YEARLY_SINGLE_PRODUCT", YEARLY_ID);
   } catch (e) {
     diag("IAP_PLUGIN_VERSION", {
       error: e instanceof Error ? e.name : "unknown",
