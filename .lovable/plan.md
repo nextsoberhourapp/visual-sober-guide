@@ -1,18 +1,20 @@
-# Android Google Play Billing: verification report (no new changes)
+# Android billing build: match your exact rules
 
-Everything this request needs was already saved in the last step. This plan adds no new edits. Apple/iOS stays unchanged.
+Most of this is already set up in the Android release workflow: version 3 / 1.0.2, a billing library check, a merged-manifest check, no Play publishing, and the `app-release.aab` artifact. One rule is different: right now the permission is added to the app's own manifest **before** the build, based on that file alone. It doesn't look at the final merged manifest. I'll change only that part.
 
-## Answers
+## Changes (Android workflow in codemagic.yaml only)
 
-1. **Is BILLING in the current Android build?**
-   - The build Play has now (version code 2) can't be inspected from here: there is no Android folder or build file to read. The add-on that supplies billing was added after that build was made, so it very likely **does not** have billing. That matches Play asking for a new APK.
-   - The **next** build will have it. The build steps now write `com.android.vending.BILLING` into the manifest, and a check step stops the build if the final manifest doesn't contain it.
-2. **Is `@capgo/native-purchases` synced for Android?** Yes. It's installed at 8.7.0 and includes Google Play Billing Library 8.3.0. Every Codemagic run adds it to the Android project fresh (`npx cap sync android`). The new check step also fails the build if the billing library is missing.
-3. **Is a new AAB needed?** Yes.
-4. **New version:** versionCode **3**, versionName **1.0.2**. This is already set in the Android build settings.
-5. **Internal Testing:** the build workflow has no Google Play publishing step, so nothing goes to Production automatically. You upload the file by hand under Testing → Internal testing. I can't start Codemagic, so the AAB exists once you run **Next Sober Hour - Android Release (.aab)**.
-6. **Apple/iOS:** unchanged. The iPhone build, Apple subscriptions, signing, app code, design, pricing, and the Founding Supporter link were not touched.
+1. **Remove** the "Add Google Play Billing permission" step that runs before the build.
+2. **After** "Build release App Bundle", add "Ensure BILLING in merged manifest":
+   - Read the final merged release manifest (`app/build/intermediates/merged_manifests/release/**/AndroidManifest.xml`).
+   - If `com.android.vending.BILLING` is already there (the purchase add-on normally declares it), print "BILLING already present". Nothing is edited.
+   - If it's missing, add `<uses-permission android:name="com.android.vending.BILLING" />` to `android/app/src/main/AndroidManifest.xml`, rebuild with `./gradlew bundleRelease`, and print "BILLING added".
+3. **Tighten the final check** so it looks only at the merged release manifest. It also keeps the existing `releaseRuntimeClasspath` billing library check. The build fails if either one is missing.
+4. The version stays 3 / 1.0.2. The artifact stays `android/app/build/outputs/bundle/release/app-release.aab`. There is still no Google Play publishing step.
 
-## Next
+Unchanged: the iOS workflow, iOS source, StoreKit, Apple product IDs, all app screens, pricing, buttons, and every other feature. No product IDs are added and no purchase buttons are connected.
 
-After you upload the build and create the subscription, send me the Product ID, Base Plan ID, and Offer ID (if you use one). Then I'll write a separate plan to connect the Android purchase flow.
+## What I can't do from here
+
+- **Confirm Play's highest version code:** I have no access to Play Console. Check **Test and release → App bundle explorer**. If anything shows 3 or higher, tell me and I'll set a higher number.
+- **Create the AAB:** Codemagic has to be started by you. The build log will show whether BILLING was already present or had to be added, and that the billing library is included.
