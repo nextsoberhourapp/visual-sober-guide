@@ -1,41 +1,29 @@
-# Fix Google Play membership purchasing (Android only)
+# Android: add Google Play Billing so Play Console allows subscriptions
 
-Apple / iOS / StoreKit code, product IDs, signing and build settings stay byte-identical.
+Android build settings only. Apple/iOS, app screens, prices, buttons and features stay the same. No product IDs are made up, and the purchase buttons are not connected yet.
 
-## What the audit found (verified in code)
+## What I found (checked)
 
-- The Android app has **no Google Play Billing connected at all**. Every purchase function is locked to iOS only (`isNativeIOS()`), so on Android the Plus page treats the phone like a website.
-- On Android, tapping **Continue** simply opens the Profile page. No Google Play purchase window can ever appear, nothing is acknowledged, nothing unlocks. This is why nobody can buy.
-- The purchase plugin already installed (`@capgo/native-purchases` 8.7.0) supports Google Play Billing, and the Android build already syncs it — so no new package is needed.
-- Google Play subscriptions need a **product ID plus a base plan ID** for each plan. These are not in the app anywhere and cannot be read from here. I will not guess them.
+- The purchase add-on the app already uses (`@capgo/native-purchases` 8.7.0) brings in **Google Play Billing Library 8.3.0**, a current version. That library adds the required `com.android.vending.BILLING` permission automatically.
+- The Android build process already bundles this add-on, so any Android build made from the current code includes billing.
+- Play Console shows "upload a new APK" because the build it has now (version code 2) was made **before** that add-on was added. A new upload fixes this.
 
-## What gets built
+## Changes (Android build workflow only)
 
-1. Separate Android purchase path (new file), used only when the app runs as the Android app:
-   - Loads the subscription(s) from Google Play and shows Google's price in the existing price spots.
-   - Monthly and Yearly buttons open the real Google Play purchase window with the correct product + base plan.
-   - Success: membership unlocks and is remembered; purchase is acknowledged (plugin does this on finish; confirmed in code).
-   - Cancel: stays on Plus, no change. Failure/pending: short message, nothing unlocked.
-   - Reopening the app and "Restore purchases" re-check Google Play, so returning subscribers regain access and expired ones lose it.
-2. Plus page: add an Android branch next to the existing iOS branch. Same design, prices, text, and benefits. The iOS branch and web behavior are untouched.
-3. Hide the web card-payment "Founding supporter" link inside the Android app only (Google Play forbids outside payment links for digital goods) — only if you approve; otherwise left as is.
+1. Raise the Android version from **code 2 / 1.0.1** to **code 3 / 1.0.2**, because Play rejects a repeat version code.
+2. Add a step that writes `<uses-permission android:name="com.android.vending.BILLING" />` directly into the Android manifest, so the permission is there even without the automatic merge.
+3. Add a check step that fails the build unless (a) the billing library is on the build's dependency list and (b) the BILLING permission is in the final manifest. If the build finishes, billing support is confirmed in writing in the build log.
+4. Don't change the Google Play publishing step. There isn't one now and none will be added. You upload the file yourself.
 
-No database change is needed. Publishing the website updates the Android app instantly (it loads the live site); a new Play build is only needed if Google reports the billing permission missing, which I will check in the plugin's Android setup before finishing.
+## What you do
 
-## Blocked on you (required before building)
-
-From **Play Console → your app → Monetize with Play → Products → Subscriptions**, send:
-- Each **Product ID** (e.g. one product with two base plans, or two products).
-- Each **Base plan ID** and confirm its status shows **Active**.
-- Any **Offer ID** (e.g. free trial) and whether it is Active.
-
-Also confirm in **Play Console → Setup → License testing** that your test Gmail is listed (needed for test purchases).
-
-## Testing
-
-I cannot install the Play version from here. After publishing, you run the 8 Android steps you listed with a license-testing account; I'll add Android-only on-screen diagnostics (same style as iOS) so any Google error shows exactly which setting is wrong.
+1. In Codemagic, start **Next Sober Hour - Android Release (.aab)** on `main`. I can't start Codemagic builds from here.
+2. Download `app-release.aab` from Artifacts.
+3. In Play Console, go to **Testing → Internal testing → Create new release** and upload it. Don't upload it to Production.
+4. After it processes, go to **Monetize with Play → Products → Subscriptions**. The Create subscription button should now be available.
+5. Send me the Product ID and Base plan ID so I can connect the buttons.
 
 ## Technical details
 
-- New `src/lib/iap-android.ts` guarded by `Capacitor.getPlatform() === "android"`; calls `getProducts({productIdentifiers, productType: SUBS})`, `purchaseProduct({productIdentifier, planIdentifier, productType: SUBS})`, `getPurchases()` / `restorePurchases()`; same timeout + safe loader pattern.
-- `src/lib/iap.ts` and all iOS branches unchanged.
+- `codemagic.yaml`, `android-release` workflow only: `ANDROID_VERSION_CODE: "3"`, `ANDROID_VERSION_NAME: "1.0.2"`. Add a manifest-injection step after `cap sync android` (idempotent `grep`/`sed` on `android/app/src/main/AndroidManifest.xml`). After `bundleRelease`, add a verify step: `./gradlew :app:dependencies --configuration releaseRuntimeClasspath | grep com.android.billingclient:billing`, plus a grep for BILLING in `app/build/intermediates/merged_manifests/release/**/AndroidManifest.xml`.
+- The ios-release workflow and all source files stay unchanged.
