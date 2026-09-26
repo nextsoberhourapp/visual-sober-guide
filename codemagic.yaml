@@ -40,6 +40,18 @@ workflows:
           fi
           npx cap sync android
 
+      - name: Verify target SDK
+        script: |
+          set -e
+          # Read-only check: never edits the value.
+          T=$(grep -E "targetSdkVersion\s*=" android/variables.gradle | grep -oE "[0-9]+" | head -n 1)
+          [ -n "$T" ] || { echo "targetSdkVersion not found in android/variables.gradle"; exit 1; }
+          echo "targetSdkVersion = $T"
+          if [ "$T" -lt 36 ]; then
+            echo "targetSdkVersion $T is below Google Play's required API 36. Stopping before any other changes."
+            exit 1
+          fi
+
       - name: Generate the Next Sober Hour app icons
         script: |
           set -e
