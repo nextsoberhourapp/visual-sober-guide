@@ -58,7 +58,7 @@ export const findNearby = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => Input.parse(input))
   .handler(async ({ data }) => {
     const lovableKey = process.env["LOVABLE_API_KEY"];
-    const mapsKey = process.env["GOOGLE_MAPS_API_KEY"];
+    const mapsKey = process.env["GOOGLE_MAPS_API_KEY_1"] ?? process.env["GOOGLE_MAPS_API_KEY"];
     if (!lovableKey || !mapsKey) {
       return { status: "needs_connection" as const, places: [] as NearbyPlace[] };
     }
