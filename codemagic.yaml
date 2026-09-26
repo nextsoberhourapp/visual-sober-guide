@@ -17,8 +17,8 @@ workflows:
         PACKAGE_NAME: "com.mmlegacyholdings.nextsoberhour"
         # Bump these before each new Google Play upload.
         # A Codemagic environment variable of the same name overrides them.
-        ANDROID_VERSION_CODE: "2"
-        ANDROID_VERSION_NAME: "1.0.1"
+        ANDROID_VERSION_CODE: "3"
+        ANDROID_VERSION_NAME: "1.0.2"
     scripts:
       - name: Install dependencies
         script: |
@@ -39,6 +39,20 @@ workflows:
             npx cap add android
           fi
           npx cap sync android
+
+      - name: Add Google Play Billing permission
+        script: |
+          set -e
+          MF=android/app/src/main/AndroidManifest.xml
+          if ! grep -q "com.android.vending.BILLING" "$MF"; then
+            python3 - "$MF" <<'PY'
+          import sys, pathlib
+          p = pathlib.Path(sys.argv[1]); s = p.read_text()
+          s = s.replace("<application", '<uses-permission android:name="com.android.vending.BILLING" />\n    <application', 1)
+          p.write_text(s)
+          PY
+          fi
+          grep -n "com.android.vending.BILLING" "$MF"
 
       - name: Generate the Next Sober Hour app icons
         script: |
@@ -122,6 +136,17 @@ workflows:
           cd android
           chmod +x gradlew
           ./gradlew clean bundleRelease --no-daemon
+
+      - name: Verify Google Play Billing is included
+        script: |
+          set -e
+          cd android
+          ./gradlew :app:dependencies --configuration releaseRuntimeClasspath --no-daemon \
+            | grep -m1 "com.android.billingclient:billing" \
+            || { echo "Google Play Billing Library NOT found"; exit 1; }
+          M=$(find app/build/intermediates -path "*release*" -name AndroidManifest.xml -exec grep -l "com.android.vending.BILLING" {} + | head -n 1)
+          [ -n "$M" ] || { echo "BILLING permission NOT found in merged manifest"; exit 1; }
+          echo "BILLING permission present in: $M"
 
       - name: Verify the bundle is signed
         script: |
