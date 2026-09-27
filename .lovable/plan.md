@@ -23,13 +23,28 @@ No offer tokens are written into the app. Each token is read from what Google Pl
 - **Restore purchases / reopening the app:** asks Google Play for the user's subscriptions, checks each one on the server, and turns Plus on only if one is active. When it lapses, Plus turns off.
 
 ## Server check (the option you chose)
-The server sends the purchase token to Google's official Play Developer API and confirms:
-- the app package is `com.mmlegacyholdings.nextsoberhour`
-- the product is `next_sober_hour_plus`
-- the subscription is active, or in a grace period or free trial
-- the expiry is in the future
+The server sends the purchase token to Google's official Play Developer API (`GET /androidpublisher/v3/applications/com.mmlegacyholdings.nextsoberhour/purchases/subscriptionsv2/tokens/{purchaseToken}`) and confirms:
+- a line item has productId `next_sober_hour_plus`
+- that line item's `offerDetails.basePlanId` is `monthly` or `yearly` (its `offerId` may be `yearly-free-trial`)
+- its `expiryTime` supports access under the rules below
 
-If the purchase hasn't been acknowledged yet, the server acknowledges it. Only after all of that does the app switch Plus on.
+**When Plus is on (by Google's subscription state):**
+
+| Google state | Plus |
+|---|---|
+| ACTIVE | On if expiryTime is in the future |
+| IN_GRACE_PERIOD | On while Google reports grace period and expiry/entitlement is still valid |
+| CANCELED | Stays on until the line item's expiryTime, then off |
+| PENDING | Off |
+| ON_HOLD | Off |
+| PAUSED | Off |
+| EXPIRED | Off |
+| PENDING_PURCHASE_CANCELED | Off, unless a linked valid token verifies separately |
+| Anything else / unknown | Off |
+
+The 7-day free trial has no separate rule. Google reports a trial as ACTIVE while it's valid.
+
+If a completed first purchase is still awaiting acknowledgement, the server acknowledges it through the Play Developer API. The app switches Plus on only after this check passes.
 
 **What you need to set up (I'll guide you step by step):**
 1. In Google Cloud, create a service account and download its JSON key.
@@ -48,9 +63,14 @@ iOS code, StoreKit, Apple product IDs, signing, codemagic.yaml, the Plus page de
 ## Technical details
 - `src/lib/native.ts`: add `isNativeAndroid()`.
 - New `src/lib/iap-android.ts` (so `iap.ts` stays byte-identical). It reuses the same safe cached `{ plugin }` loader pattern.
-  - `loadAndroidPlans()`: `getProducts({ productIdentifiers:[next_sober_hour_plus], productType: SUBS })` returns entries per base plan/offer. Match them by `planIdentifier` and offer ID, and record `priceString` plus whether the trial offer is present.
-  - `purchaseAndroid(plan)`: `purchaseProduct({ productIdentifier, planIdentifier: 'monthly'|'yearly', offerIdentifier: 'yearly-free-trial'` only when Google returned it, `productType: SUBS, isConsumable:false, autoAcknowledgePurchases:false })`. The plugin resolves the offer token from Google's details. Map the result to success/cancelled/pending/error. Pending means `purchaseState !== PURCHASED`.
-  - `restoreAndroid()` / `checkAndroidEntitlement()`: `getPurchases({ productType: SUBS })`, then verify on the server.
-  - Timeouts and diagnostics mirror the iOS ones. Cache Plus only after the server confirms it.
-- New `src/lib/play-billing.functions.ts` + `play-billing.server.ts`: `verifyPlaySubscription({ purchaseToken })`, validated with zod. The server signs a JWT (RS256 via WebCrypto, Worker-safe) with the service account, gets an OAuth token, and calls `GET androidpublisher/v3/applications/{pkg}/purchases/subscriptionsv2/tokens/{token}`. It checks `lineItems[].productId`, `subscriptionState` ∈ {ACTIVE, IN_GRACE_PERIOD}, and `expiryTime`. If `acknowledgementState` is pending, it calls `purchases.subscriptions/{productId}/tokens/{token}:acknowledge`. It returns `{ active, expiry }` only, never the raw Google response.
+  - Product shape, checked against the installed `@capgo/native-purchases` 8.7.0 definitions: for Android subscriptions, `Product.identifier` is the **base plan ID** (`monthly` / `yearly`), `Product.planIdentifier` is the **subscription product ID** (`next_sober_hour_plus`), and each entry has its own `offerToken` and `offerId` (null for the base offer).
+  - `loadAndroidPlans()`: `getProducts({ productIdentifiers:['next_sober_hour_plus'], productType: SUBS })`. Matching:
+    - Monthly: `identifier === 'monthly'`, preferring the base entry (`offerId` null).
+    - Yearly trial: `identifier === 'yearly' && offerId === 'yearly-free-trial'`.
+    - Yearly standard (fallback when Google doesn't return the trial because the user isn't eligible): `identifier === 'yearly'` with `offerId` null.
+    - It never compares `planIdentifier` to `monthly`/`yearly`. It records `priceString` for each plan (the base entry's recurring price) and whether the trial entry is present.
+  - `purchaseAndroid(plan)`: `purchaseProduct({ productIdentifier:'next_sober_hour_plus', planIdentifier:'monthly'|'yearly', offerToken: <the selected entry's offerToken from Google>, productType: SUBS, isConsumable:false, autoAcknowledgePurchases:false })`. Yearly uses the trial entry's token when it's present, and the standard yearly entry's token otherwise. Monthly uses its returned entry's token. No token is ever hard-coded, and if Google returns no entry or no token, the app shows an error instead of calling purchase. Results map to success/cancelled/pending/error, and `purchaseState !== PURCHASED` counts as pending.
+  - `restoreAndroid()` / `checkAndroidEntitlement()`: `getPurchases({ productType: SUBS })`, and each token is sent to the server check. Plus is on only if the server says so.
+  - Timeouts and diagnostics mirror the iOS ones. Plus is saved on the phone only after the server confirms it, and a server "off" clears it.
+- New `src/lib/play-billing.functions.ts` + `play-billing.server.ts`: `verifyPlaySubscription({ purchaseToken })`, validated with zod. The server reads the `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` secret inside the handler, signs a JWT (RS256 via WebCrypto, Worker-safe), exchanges it for an OAuth token (scope `androidpublisher`), and calls subscriptionsv2 `tokens/{token}`. It applies the state table above to the line item for `next_sober_hour_plus` with basePlanId `monthly`/`yearly`, using that line item's `expiryTime`. If `acknowledgementState` is `ACKNOWLEDGEMENT_STATE_PENDING` and the state is ACTIVE or IN_GRACE_PERIOD, it calls `POST .../purchases/subscriptions/next_sober_hour_plus/tokens/{token}:acknowledge`. It returns only `{ active, expiry, basePlan }`, never the raw Google response. The JSON key is saved through the secure secret form, never pasted into chat.
 - `src/routes/plus.tsx`: platform becomes ios/android/web. Android branches call the Android functions, and the iOS branches are untouched. The web branch keeps the `/profile` link. No design or text changes. The yearly terms use the same trial/no-trial logic as iOS.
