@@ -44,7 +44,14 @@ The server sends the purchase token to Google's official Play Developer API (`GE
 
 The 7-day free trial has no separate rule. Google reports a trial as ACTIVE while it's valid.
 
-If a completed first purchase is still awaiting acknowledgement, the server acknowledges it through the Play Developer API. The app switches Plus on only after this check passes.
+**Acknowledgement:** the server acknowledges a purchase through the Play Developer API only when all of these are true:
+- it is still awaiting acknowledgement
+- the verified line item is `next_sober_hour_plus`
+- the base plan is `monthly` or `yearly`
+- the state is ACTIVE, IN_GRACE_PERIOD or CANCELED
+- expiryTime is still in the future
+
+It never acknowledges PENDING, PENDING_PURCHASE_CANCELED, or an entitlement that has expired. The app switches Plus on only after this check passes.
 
 **What you need to set up (I'll guide you step by step):**
 1. In Google Cloud, create a service account and download its JSON key.
@@ -72,5 +79,5 @@ iOS code, StoreKit, Apple product IDs, signing, codemagic.yaml, the Plus page de
   - `purchaseAndroid(plan)`: `purchaseProduct({ productIdentifier:'next_sober_hour_plus', planIdentifier:'monthly'|'yearly', offerToken: <the selected entry's offerToken from Google>, productType: SUBS, isConsumable:false, autoAcknowledgePurchases:false })`. Yearly uses the trial entry's token when it's present, and the standard yearly entry's token otherwise. Monthly uses its returned entry's token. No token is ever hard-coded, and if Google returns no entry or no token, the app shows an error instead of calling purchase. Results map to success/cancelled/pending/error, and `purchaseState !== PURCHASED` counts as pending.
   - `restoreAndroid()` / `checkAndroidEntitlement()`: `getPurchases({ productType: SUBS })`, and each token is sent to the server check. Plus is on only if the server says so.
   - Timeouts and diagnostics mirror the iOS ones. Plus is saved on the phone only after the server confirms it, and a server "off" clears it.
-- New `src/lib/play-billing.functions.ts` + `play-billing.server.ts`: `verifyPlaySubscription({ purchaseToken })`, validated with zod. The server reads the `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` secret inside the handler, signs a JWT (RS256 via WebCrypto, Worker-safe), exchanges it for an OAuth token (scope `androidpublisher`), and calls subscriptionsv2 `tokens/{token}`. It applies the state table above to the line item for `next_sober_hour_plus` with basePlanId `monthly`/`yearly`, using that line item's `expiryTime`. If `acknowledgementState` is `ACKNOWLEDGEMENT_STATE_PENDING` and the state is ACTIVE or IN_GRACE_PERIOD, it calls `POST .../purchases/subscriptions/next_sober_hour_plus/tokens/{token}:acknowledge`. It returns only `{ active, expiry, basePlan }`, never the raw Google response. The JSON key is saved through the secure secret form, never pasted into chat.
+- New `src/lib/play-billing.functions.ts` + `play-billing.server.ts`: `verifyPlaySubscription({ purchaseToken })`, validated with zod. The server reads the `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` secret inside the handler, signs a JWT (RS256 via WebCrypto, Worker-safe), exchanges it for an OAuth token (scope `androidpublisher`), and calls subscriptionsv2 `tokens/{token}`. It applies the state table above to the line item for `next_sober_hour_plus` with basePlanId `monthly`/`yearly`, using that line item's `expiryTime`. If `acknowledgementState` is `ACKNOWLEDGEMENT_STATE_PENDING`, the state is ACTIVE, IN_GRACE_PERIOD or CANCELED, the line item is `next_sober_hour_plus` with basePlanId `monthly`/`yearly`, and `expiryTime` is in the future, it calls `POST .../purchases/subscriptions/next_sober_hour_plus/tokens/{token}:acknowledge`. It returns only `{ active, expiry, basePlan }`, never the raw Google response. The JSON key is saved through the secure secret form, never pasted into chat.
 - `src/routes/plus.tsx`: platform becomes ios/android/web. Android branches call the Android functions, and the iOS branches are untouched. The web branch keeps the `/profile` link. No design or text changes. The yearly terms use the same trial/no-trial logic as iOS.
