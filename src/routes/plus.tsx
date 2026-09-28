@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Check, Crown, Mic, Sparkles, Map, RotateCcw } from "lucide-react";
 
-import { isNativeIOS } from "@/lib/native";
+import { isNativeAndroid, isNativeIOS } from "@/lib/native";
 import {
   MONTHLY_ID,
   YEARLY_ID,
@@ -18,6 +18,15 @@ import {
   watchTransactions,
   type StorePlan,
 } from "@/lib/iap";
+import {
+  cachedAndroidPlus,
+  checkAndroidEntitlement,
+  getAndroidDiagnostics,
+  loadAndroidPlans,
+  purchaseAndroid,
+  restoreAndroid,
+  subscribeAndroidDiagnostics,
+} from "@/lib/iap-android";
 
 import hero from "@/assets/hero.jpg";
 import companion from "@/assets/companion.jpg";
