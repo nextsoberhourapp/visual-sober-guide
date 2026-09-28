@@ -193,9 +193,45 @@ function Plus() {
 
   const selectedPlan = plans.find((p) => p.name === selected) ?? plans[0]!;
   const selectedStore = store[selectedPlan.productId];
-  const isNative = native === true;
+  // True inside either store app (iOS or Android); the web keeps its /profile link.
+  const isNative = native === true || android;
+
+  async function onContinueAndroid() {
+    if (Object.keys(store).length === 0 && !storeError) {
+      setNotice("Google Play purchase options are still loading. Please try again.");
+      return;
+    }
+    if (!selectedStore) {
+      setNotice("This Google Play subscription option is not available right now. Please try again.");
+      return;
+    }
+    setBusy(true);
+    setNotice(null);
+    try {
+      const result = await purchaseAndroid(selectedPlan.productId === YEARLY_ID ? "yearly" : "monthly");
+      if (result.status === "cancelled") {
+        setNotice(null);
+        return;
+      }
+      if (result.status === "success") {
+        setPlus(true);
+        setNotice("You're on Sober Hour Plus. Thank you.");
+        return;
+      }
+      if (result.status === "pending") {
+        setNotice("Waiting for Google Play to finish the purchase.");
+        return;
+      }
+      setNotice(result.message);
+    } catch {
+      setNotice("Google Play couldn't complete that purchase.");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function onContinue() {
+    if (android) return onContinueAndroid();
     if (!isNative) return;
 
     // The Continue tap must never be silently swallowed. If Apple's product data
@@ -245,6 +281,27 @@ function Plus() {
   }
 
   async function onRestore() {
+    if (android) {
+      setBusy(true);
+      setNotice(null);
+      try {
+        const result = await restoreAndroid();
+        if (result.status === "active") {
+          setPlus(true);
+          setNotice("Your subscription is active. Plus is unlocked.");
+        } else if (result.status === "none") {
+          setPlus(false);
+          setNotice("No active subscription found.");
+        } else {
+          setNotice("We couldn't reach Google Play. Please try again.");
+        }
+      } catch {
+        setNotice("We couldn't reach Google Play. Please try again.");
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
     setBusy(true);
     setNotice(null);
     try {
@@ -264,7 +321,7 @@ function Plus() {
     }
   }
 
-  const diagnostics = isNative ? getDiagnostics() : [];
+  const diagnostics = android ? getAndroidDiagnostics() : isNative ? getDiagnostics() : [];
 
   return (
     <Screen>
@@ -357,7 +414,7 @@ function Plus() {
               Continue
             </ActionButton>
           </div>
-        ) : native ? (
+        ) : isNative ? (
           <>
             <ActionButton
               tone="warm"
