@@ -105,15 +105,53 @@ function Plus() {
   const [plus, setPlus] = useState(false);
   const [diagTick, setDiagTick] = useState(0);
 
+  // Android (Google Play) is tracked separately so the iOS path stays unchanged.
+  const [android, setAndroid] = useState(false);
+
   useEffect(() => {
     const isIOS = isNativeIOS();
+    const isAndroid = !isIOS && isNativeAndroid();
+    setAndroid(isAndroid);
     setNative(isIOS);
     if (isIOS) setPlus(cachedPlus());
+    if (isAndroid) setPlus(cachedAndroidPlus());
   }, []);
 
   // Diagnostics live in a plain array, so the screen subscribes to redraw as
   // entries arrive (testing only; removed before App Store review).
   useEffect(() => subscribeDiagnostics(() => setDiagTick((n) => n + 1)), []);
+  useEffect(() => subscribeAndroidDiagnostics(() => setDiagTick((n) => n + 1)), []);
+
+  // Android only: load Google Play plans and verify entitlement via the server.
+  useEffect(() => {
+    if (!android) return;
+    let alive = true;
+    void checkAndroidEntitlement().then((active) => alive && setPlus(active));
+    void (async () => {
+      try {
+        const loaded = await loadAndroidPlans();
+        if (!alive) return;
+        const mapped: Record<string, StorePlan> = {};
+        if (loaded.monthly) mapped[MONTHLY_ID] = loaded.monthly;
+        if (loaded.yearly) mapped[YEARLY_ID] = loaded.yearly;
+        setStore(mapped);
+        if (!loaded.monthly || !loaded.yearly)
+          setStoreError("We couldn't load the plans from Google Play. Please try again later.");
+      } catch {
+        if (alive)
+          setStoreError("We couldn't load the plans from Google Play. Please try again later.");
+      }
+    })();
+    const onResume = () => {
+      if (document.visibilityState === "visible")
+        void checkAndroidEntitlement().then((active) => alive && setPlus(active));
+    };
+    document.addEventListener("visibilitychange", onResume);
+    return () => {
+      alive = false;
+      document.removeEventListener("visibilitychange", onResume);
+    };
+  }, [android]);
 
   // Native iOS only: load Apple's products and read current entitlement silently.
   useEffect(() => {
