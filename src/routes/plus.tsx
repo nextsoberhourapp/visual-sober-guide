@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Check, Crown, Mic, Sparkles, Map, RotateCcw } from "lucide-react";
 
-import { isNativeIOS } from "@/lib/native";
+import { isNativeAndroid, isNativeIOS } from "@/lib/native";
 import {
   MONTHLY_ID,
   YEARLY_ID,
@@ -18,6 +18,15 @@ import {
   watchTransactions,
   type StorePlan,
 } from "@/lib/iap";
+import {
+  cachedAndroidPlus,
+  checkAndroidEntitlement,
+  getAndroidDiagnostics,
+  loadAndroidPlans,
+  purchaseAndroid,
+  restoreAndroid,
+  subscribeAndroidDiagnostics,
+} from "@/lib/iap-android";
 
 import hero from "@/assets/hero.jpg";
 import companion from "@/assets/companion.jpg";
@@ -96,15 +105,53 @@ function Plus() {
   const [plus, setPlus] = useState(false);
   const [diagTick, setDiagTick] = useState(0);
 
+  // Android (Google Play) is tracked separately so the iOS path stays unchanged.
+  const [android, setAndroid] = useState(false);
+
   useEffect(() => {
     const isIOS = isNativeIOS();
+    const isAndroid = !isIOS && isNativeAndroid();
+    setAndroid(isAndroid);
     setNative(isIOS);
     if (isIOS) setPlus(cachedPlus());
+    if (isAndroid) setPlus(cachedAndroidPlus());
   }, []);
 
   // Diagnostics live in a plain array, so the screen subscribes to redraw as
   // entries arrive (testing only; removed before App Store review).
   useEffect(() => subscribeDiagnostics(() => setDiagTick((n) => n + 1)), []);
+  useEffect(() => subscribeAndroidDiagnostics(() => setDiagTick((n) => n + 1)), []);
+
+  // Android only: load Google Play plans and verify entitlement via the server.
+  useEffect(() => {
+    if (!android) return;
+    let alive = true;
+    void checkAndroidEntitlement().then((active) => alive && setPlus(active));
+    void (async () => {
+      try {
+        const loaded = await loadAndroidPlans();
+        if (!alive) return;
+        const mapped: Record<string, StorePlan> = {};
+        if (loaded.monthly) mapped[MONTHLY_ID] = loaded.monthly;
+        if (loaded.yearly) mapped[YEARLY_ID] = loaded.yearly;
+        setStore(mapped);
+        if (!loaded.monthly || !loaded.yearly)
+          setStoreError("We couldn't load the plans from Google Play. Please try again later.");
+      } catch {
+        if (alive)
+          setStoreError("We couldn't load the plans from Google Play. Please try again later.");
+      }
+    })();
+    const onResume = () => {
+      if (document.visibilityState === "visible")
+        void checkAndroidEntitlement().then((active) => alive && setPlus(active));
+    };
+    document.addEventListener("visibilitychange", onResume);
+    return () => {
+      alive = false;
+      document.removeEventListener("visibilitychange", onResume);
+    };
+  }, [android]);
 
   // Native iOS only: load Apple's products and read current entitlement silently.
   useEffect(() => {
@@ -146,9 +193,45 @@ function Plus() {
 
   const selectedPlan = plans.find((p) => p.name === selected) ?? plans[0]!;
   const selectedStore = store[selectedPlan.productId];
-  const isNative = native === true;
+  // True inside either store app (iOS or Android); the web keeps its /profile link.
+  const isNative = native === true || android;
+
+  async function onContinueAndroid() {
+    if (Object.keys(store).length === 0 && !storeError) {
+      setNotice("Google Play purchase options are still loading. Please try again.");
+      return;
+    }
+    if (!selectedStore) {
+      setNotice("This Google Play subscription option is not available right now. Please try again.");
+      return;
+    }
+    setBusy(true);
+    setNotice(null);
+    try {
+      const result = await purchaseAndroid(selectedPlan.productId === YEARLY_ID ? "yearly" : "monthly");
+      if (result.status === "cancelled") {
+        setNotice(null);
+        return;
+      }
+      if (result.status === "success") {
+        setPlus(true);
+        setNotice("You're on Sober Hour Plus. Thank you.");
+        return;
+      }
+      if (result.status === "pending") {
+        setNotice("Waiting for Google Play to finish the purchase.");
+        return;
+      }
+      setNotice(result.message);
+    } catch {
+      setNotice("Google Play couldn't complete that purchase.");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function onContinue() {
+    if (android) return onContinueAndroid();
     if (!isNative) return;
 
     // The Continue tap must never be silently swallowed. If Apple's product data
@@ -198,6 +281,27 @@ function Plus() {
   }
 
   async function onRestore() {
+    if (android) {
+      setBusy(true);
+      setNotice(null);
+      try {
+        const result = await restoreAndroid();
+        if (result.status === "active") {
+          setPlus(true);
+          setNotice("Your subscription is active. Plus is unlocked.");
+        } else if (result.status === "none") {
+          setPlus(false);
+          setNotice("No active subscription found.");
+        } else {
+          setNotice("We couldn't reach Google Play. Please try again.");
+        }
+      } catch {
+        setNotice("We couldn't reach Google Play. Please try again.");
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
     setBusy(true);
     setNotice(null);
     try {
@@ -217,7 +321,7 @@ function Plus() {
     }
   }
 
-  const diagnostics = isNative ? getDiagnostics() : [];
+  const diagnostics = android ? getAndroidDiagnostics() : isNative ? getDiagnostics() : [];
 
   return (
     <Screen>
@@ -310,7 +414,7 @@ function Plus() {
               Continue
             </ActionButton>
           </div>
-        ) : native ? (
+        ) : isNative ? (
           <>
             <ActionButton
               tone="warm"
