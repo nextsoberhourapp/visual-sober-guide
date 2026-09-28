@@ -7,6 +7,10 @@ export function isNativeIOS() {
   return Capacitor.isNativePlatform() && Capacitor.getPlatform() === "ios";
 }
 
+export function isNativeAndroid() {
+  return Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android";
+}
+
 // Same signature/behavior as navigator.geolocation.getCurrentPosition so the
 // Nearby screen keeps its exact flow; on native iOS it uses Core Location.
 export async function getPosition(options?: {
