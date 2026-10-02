@@ -144,16 +144,22 @@ async function serverVerify(purchaseToken: string): Promise<boolean | null> {
 function waitForVerifiedEntitlement() {
   let done = false;
   let checking = false;
-  let resolve!: (r: "verified" | "unconfirmed") => void;
-  const promise = new Promise<"verified" | "unconfirmed">((r) => (resolve = r));
+  let resolve!: (r: "verified" | "pending" | "unconfirmed") => void;
+  const promise = new Promise<"verified" | "pending" | "unconfirmed">((r) => (resolve = r));
   const check = async () => {
     if (done || checking) return;
     checking = true;
     try {
-      if ((await probeAndroidEntitlement()) === "active" && !done) {
+      const r = await probeAndroidEntitlement();
+      if (done) return;
+      if (r === "active") {
         done = true;
         resolve("verified");
+      } else if (r === "pending") {
+        done = true;
+        resolve("pending");
       }
+      // "none" and "unknown": keep checking.
     } finally {
       checking = false;
     }
@@ -187,7 +193,7 @@ async function probeAndroidEntitlement(): Promise<"active" | "pending" | "none" 
       15000,
       "getPurchases",
     );
-    const list = (purchases ?? []).filter((t) => t.productIdentifier === undefined || t.productIdentifier === ANDROID_PRODUCT_ID || true);
+    const list = purchases ?? [];
     const purchased = list.filter((t) => t.purchaseState === "1" && t.purchaseToken);
     let unknown = false;
     let pending = list.some((t) => t.purchaseState !== "1");
@@ -240,13 +246,15 @@ export async function purchaseAndroid(planKey: AndroidPlanKey): Promise<Purchase
       diag("PLAY_RESULT_SUCCESS", { planKey, via: "entitlement_recheck" });
       return { status: "success", productId: ANDROID_PRODUCT_ID };
     }
-    if (winner.kind === "timeout") {
+    if (winner.kind === "pending") {
       purchaseCall.catch(() => {});
-      diag("PLAY_RESULT_ERROR", { reason: "purchase call did not settle" });
-      return {
-        status: "error",
-        message: "We couldn't verify that purchase yet. Tap Restore purchases in a moment.",
-      };
+      diag("PLAY_RESULT_PENDING", { via: "entitlement_recheck" });
+      return { status: "pending" };
+    }
+    if (winner.kind === "unconfirmed") {
+      purchaseCall.catch(() => {});
+      diag("PLAY_RESULT_UNCONFIRMED", { reason: "purchase call did not settle" });
+      return { status: "error", message: UNCONFIRMED_MESSAGE };
     }
     if (winner.kind !== "tx") return { status: "error", message: "Google Play couldn't complete that purchase." };
     const tx = winner.tx;
@@ -275,11 +283,7 @@ export async function purchaseAndroid(planKey: AndroidPlanKey): Promise<Purchase
       diag("PLAY_RESULT_CANCELLED", { message: m });
       return { status: "cancelled" };
     }
-    if (/pending/i.test(m)) {
-      diag("PLAY_RESULT_PENDING", { message: m });
-      return { status: "pending" };
-    }
-    diag("PLAY_RESULT_ERROR", { message: m });
+X, { message: m });
     return { status: "error", message: "Google Play couldn't complete that purchase." };
   }
 }
