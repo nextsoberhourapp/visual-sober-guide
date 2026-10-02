@@ -1,4 +1,5 @@
-import { isNativeIOS } from "@/lib/native";
+import { isNativeAndroid, isNativeIOS } from "@/lib/native";
+import { cachedAndroidPlus, checkAndroidEntitlement } from "@/lib/iap-android";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import {
@@ -91,6 +92,18 @@ function Profile() {
 
   useEffect(() => {
     setP(loadProfile());
+  }, []);
+
+  // Android only: cached Plus first, then the server-verified entitlement.
+  const [androidPlus, setAndroidPlus] = useState(false);
+  useEffect(() => {
+    if (isNativeIOS() || !isNativeAndroid()) return;
+    let alive = true;
+    setAndroidPlus(cachedAndroidPlus());
+    void checkAndroidEntitlement().then((active) => alive && setAndroidPlus(active));
+    return () => {
+      alive = false;
+    };
   }, []);
 
   const update = (patch: Partial<ProfileData>) => {
@@ -332,7 +345,7 @@ function Profile() {
         {[
           { icon: Bell, label: "Remind me later", value: "8:00 PM" },
           { icon: Mic, label: "Voice support", value: "On" },
-          { icon: Crown, label: "Plan", value: "Free" },
+          { icon: Crown, label: "Plan", value: androidPlus ? "Plus" : "Free" },
         ].map(({ icon: Icon, label, value }) => (
           <div
             key={label}
@@ -345,11 +358,14 @@ function Profile() {
         ))}
       </div>
 
-      <div className="px-5 pt-6">
-        <LinkButton to="/plus" tone="warm" icon={Crown}>
-          Go Plus
-        </LinkButton>
-      </div>
+      {androidPlus ? null : (
+        <div className="px-5 pt-6">
+          <LinkButton to="/plus" tone="warm" icon={Crown}>
+            Go Plus
+          </LinkButton>
+        </div>
+      )}
+
 
       {/* Apple 3.1.1: no outside payment path for digital access inside the iOS app. */}
       {isNativeIOS() ? null : (
