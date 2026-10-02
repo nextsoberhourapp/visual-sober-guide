@@ -1,52 +1,50 @@
-# Android: stop a cancelled Google Play purchase from locking the Plus screen for 3 minutes
+# Android purchase: stop the endless "Working…" without ever faking a cancel
 
-Explanation only. Nothing is changed until you approve.
+Audit only. Nothing has been changed, built or published.
 
-## Why it happens today
-In `src/lib/iap-android.ts`, `purchaseAndroid()` races the native purchase call against `waitForVerifiedEntitlement()`. That helper only ever finishes one of two ways: "verified", when the server confirms an active subscription, or "timeout" after 3 minutes. If the user cancels and the native call never reports back, nothing can say "the user came back with no purchase". So the screen waits the full 3 minutes.
+## 1. Plugin in use
+`@capgo/native-purchases`, pinned at **8.7.0** in package.json. The installed copy is also 8.7.0.
 
-## Answers
+## 2. Does "Purchase is not purchased" mean the user cancelled?
+**No, not by itself.** The plugin's Android source sends that exact message in two places:
+- In `onPurchasesUpdated`: for **any** Google result other than OK. That covers the user closing the sheet, but also "already owned", Play service errors, network errors, "unavailable", and so on. The plugin throws away Google's result code, so the web side can't tell these apart.
+- In `handlePurchase`: when the purchase state is neither PURCHASED nor PENDING.
 
-**1. What code changes:** only `waitForVerifiedEntitlement()` and the result handling right after it in `purchaseAndroid()`, both in `src/lib/iap-android.ts`. The helper gets a third result, "returned_no_purchase". It's used only after the user has left for the Google sheet and come back, and two checks a few seconds apart both find no purchase. `purchaseAndroid()` maps that result to `{ status: "cancelled" }`, which the Plus screen already handles: the spinner clears and no error shows. Nothing else changes.
+So the message means "Google did not hand back a completed purchase", not "the user cancelled". The plugin never uses the word "cancel", so today's cancel check (`/cancel/i`) never matches. The pending message ("Purchase is pending") is separate and reliable.
 
-**2. Detecting the return:** the original idea was to rely on `visibilitychange`. The verification below shows that signal can't be trusted for this sheet, so the fix changes to the approach in "Revised approach".
+## 3. One final design
 
-## Verification findings
-- **No proof that visibilitychange fires.** I have no phone run or logs showing it. The preview logs contain no PLAY_ lines.
-- **Probably doesn't fire.** Google's purchase sheet is a see-through overlay on top of our app, not a separate full-screen app. Our app stays drawn underneath, so the web page usually isn't told it went "hidden" or "visible". That likely explains the 3-minute wait you saw: the recheck tied to coming back never ran.
-- **No native app-resume event is available.** The project has Capacitor core, Android, iOS, Geolocation, Haptics and Share, but not the App add-on that provides `appStateChange`/`resume`. Using it would mean a new package and a new Android build, so it's off the table. A native resume event wouldn't reliably fire for a see-through overlay either.
-- **What the add-on actually does on cancel** (checked in its Android source): when the user closes the sheet, Google reports a cancel and the add-on rejects the purchase with the message "Purchase is not purchased". Our code only treats messages containing "cancel" as a cancellation. So when this message does come back, the user sees "Google Play couldn't complete that purchase" instead of a quiet cancel. The 3-minute hang happens only when that message never arrives.
+| Situation | What decides it | What the person sees |
+|---|---|---|
+| Successful purchase | Native call returns PURCHASED, then the **server confirms active**. Or a background check finds a purchase the server confirms is active. | Plus unlocks (same as today) |
+| Pending purchase | Native "Purchase is pending", or purchaseState not PURCHASED, or the server says not active yet | The existing pending message, unchanged |
+| "Purchase is not purchased" (closed sheet or Google error) | Run one check with Google and the server first. Active → success. Pending → pending. Otherwise → not completed. | Spinner clears and the person stays on the Plus screen. This counts as **not completed**, never "cancelled". |
+| Missed or hung native callback | Background checks every 8s with no "app returned" signal. Confirmed active → success. Nothing confirmed after **90 seconds** → stop waiting. | Spinner clears with a neutral message: "Google Play hasn't confirmed a purchase yet. If you completed it, tap Restore purchases." |
+| Server or network failure | Checks that can't reach the server count as "unknown" and never unlock or cancel anything | Same neutral message at 90s, or the existing "couldn't verify, tap Restore" message |
 
-## Revised approach (no new package, Android-only)
-1. Treat the add-on's "Purchase is not purchased" rejection as a cancel. Before doing that, run one check with Google and the server. If an active purchase is found, it's still a success, so a real buyer is never told they cancelled.
-2. Replace the "wait for the app to come back" signal with a short check that doesn't depend on any app event. About 20 seconds after the sheet opens, check every 5 seconds: ask Google Play for purchases, then confirm with the server.
-   - Active → success (still only after the server confirms).
-   - Pending → waiting.
-   - No purchase found on several checks in a row while the screen is in front → treat as cancelled, so the screen stops waiting.
-   - Server unreachable → keep waiting. The 3-minute last resort stays.
-   - Risk: someone still sitting on the Google sheet past that window would have the spinner clear behind it. If they then buy, the existing reopen/Restore check unlocks Plus after the server confirms it.
-3. `visibilitychange` stays as an extra trigger for an immediate check, not as a requirement.
+"No purchase found" never counts as proof of cancellation. It only matters as part of the 90-second "not confirmed yet" stop.
 
-**3. Rechecking before deciding:** yes. After the return, it waits about 3 seconds and runs the existing `checkAndroidEntitlement()`. That asks Google Play for the user's purchases and sends each token to the server check. If nothing is found, it waits about 5 more seconds and checks once more, because Google can be slow to list a brand-new purchase. Only then does it decide.
+## 4–8. Confirmations
+- **5. Hung callback:** after 90 seconds the spinner stops with the neutral line above. It never says "cancelled". If the native call settles later, its result is ignored safely, and Restore or reopening the Plus screen picks up any real purchase.
+- **6. Active:** Plus unlocks only when the server confirms an active subscription. Anything only cached or unverified never unlocks Plus during a purchase.
+- **7. Pending:** stays pending. The server is never asked to unlock it.
+- **8. Restore Purchases:** unchanged. It reads Google Play purchases and asks the server about each one, so it recovers a purchase completed later. The Plus and Profile screens also re-check when opened.
+- Monthly and yearly flows, the trial offer, offer tokens, product IDs, prices, server verification and acknowledgement, and iPhone billing are unchanged.
 
-**4. Unlock rule:** unchanged. Plus unlocks only when the server confirms an active subscription with Google.
+## 9. Visibility / app-return signals
+- **Removed** from the purchase wait (`waitForVerifiedEntitlement`): no more `visibilitychange` listener and no "only check when visible" condition. Background checks run on a timer no matter what.
+- **Kept:** the Plus screen's existing refresh when the app comes back from the background. That fires reliably on a real app switch (not the Google sheet overlay), only refreshes status, and is shared with the iPhone path. Say the word if you want it removed too.
+- No native resume event is added (no new package).
 
-**5. No purchase found:** the spinner clears and the attempt counts as cancelled, about 8 seconds after returning instead of 3 minutes. Two safety cases are kept separate:
-- If Google lists a **pending** purchase, the existing "waiting" message shows instead of "cancelled".
-- If the server **couldn't be reached** (an error, not a "no"), it is not treated as cancelled. It keeps waiting as it does today, so a real buyer is never told they cancelled.
+## 10. Exact changes: one file only, `src/lib/iap-android.ts`
+- **New `probeAndroidEntitlement()`** returns "active" | "pending" | "none" | "unknown". It returns "active" only when the server confirms. `checkAndroidEntitlement()` stays as it is for Restore, Plus and Profile.
+- **`waitForVerifiedEntitlement()`**: drop the visibility listener and the visibility condition. Use the probe every 8s. Resolve "verified" only on a server-confirmed active result. Change the timeout from 180s to 90s and rename the result to "unconfirmed".
+- **`purchaseAndroid()`**:
+  - "unconfirmed" returns `{ status: "error", message: <neutral line> }`.
+  - In the catch block, "Purchase is not purchased" runs one probe first: active → success, pending → pending, otherwise → not completed.
+  - New diagnostics PLAY_RESULT_NOT_COMPLETED and PLAY_RESULT_UNCONFIRMED. They contain no sensitive data.
+- **No change to `src/routes/plus.tsx`**. One open choice: "not completed" can either show no message (recommended) or the existing "Google Play couldn't complete that purchase." Showing no message would mean returning the existing "cancelled" status, which `plus.tsx` already handles silently. That status is used only internally and is never shown as the word "cancelled".
 
-**6. Effect on other flows:** none.
-- The monthly and yearly purchase calls, product ID, base plans, offer tokens, server check, acknowledgement, Restore Purchases, the Profile Plus display and all iPhone/Apple code stay the same.
-- If the native call reports back normally, it still wins the race exactly as now.
-- A successful purchase found on return still resolves "verified" first.
+**New wording, needs your approval:** "Google Play hasn't confirmed a purchase yet. If you completed it, tap Restore purchases."
 
-**7. Shortening the timeout, or detecting the return?** Detecting the return. The 3-minute limit stays as a last resort for cases like the server being unreachable. The new path ends the wait because the user has come back from Google and both checks show no purchase.
-
-**8. Android-only?** Yes. The change sits inside Android-only code that runs only when `isNativeAndroid()` is true. iPhone, the website and every other feature are untouched.
-
-## Technical details
-- In `waitForVerifiedEntitlement`: track `wentHidden`. On visible + `wentHidden`, schedule check A (3s) and check B (+5s).
-- The check needs a three-way answer: verified / none / unknown. Add a small internal variant, `probeAndroidEntitlement()`, next to `checkAndroidEntitlement`. It returns "active" | "none" | "pending" | "unknown" and reuses the same `getPurchases` + `serverVerify` logic. `checkAndroidEntitlement()` keeps its current behaviour and return type, so Restore and Profile are unaffected.
-- "none" twice → resolve "returned_no_purchase". "pending" → resolve "pending". "unknown" → keep waiting (8s poll and 3-min timeout unchanged).
-- Add a diagnostics line `PLAY_RETURNED_NO_PURCHASE`, with no tokens.
-- After editing: type check only. No publish, build or Play Console changes.
+Not included: no packages, no build, no publish, no Play Console changes. After you approve, the only check run is the type check.
