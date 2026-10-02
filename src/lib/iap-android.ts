@@ -137,21 +137,20 @@ async function serverVerify(purchaseToken: string): Promise<boolean | null> {
 }
 
 /**
- * Re-checks entitlement (server-verified) after the user returns from the
- * Google sheet, and periodically. Resolves "verified" only when the server
- * confirms an active subscription; "timeout" after 3 minutes.
- */
+  * Polls Google Play + server on a timer (no app-return signal). Resolves
+  * "verified" only on a server-confirmed active subscription; "unconfirmed"
+  * after 90s. The timeout is a UI escape hatch, never proof of cancellation.
+  */
 function waitForVerifiedEntitlement() {
   let done = false;
   let checking = false;
-  const timers: ReturnType<typeof setTimeout>[] = [];
-  let resolve!: (r: "verified" | "timeout") => void;
-  const promise = new Promise<"verified" | "timeout">((r) => (resolve = r));
+  let resolve!: (r: "verified" | "unconfirmed") => void;
+  const promise = new Promise<"verified" | "unconfirmed">((r) => (resolve = r));
   const check = async () => {
-    if (done || checking || document.visibilityState !== "visible") return;
+    if (done || checking) return;
     checking = true;
     try {
-      if ((await checkAndroidEntitlement()) && !done) {
+      if ((await probeAndroidEntitlement()) === "active" && !done) {
         done = true;
         resolve("verified");
       }
@@ -159,28 +158,53 @@ function waitForVerifiedEntitlement() {
       checking = false;
     }
   };
-  const onVisible = () => {
-    if (document.visibilityState === "visible") timers.push(setTimeout(() => void check(), 3000));
-  };
-  document.addEventListener("visibilitychange", onVisible);
   const poll = setInterval(() => void check(), 8000);
-  timers.push(
-    setTimeout(() => {
-      if (!done) {
-        done = true;
-        resolve("timeout");
-      }
-    }, 180000),
-  );
+  const timeout = setTimeout(() => {
+    if (!done) {
+      done = true;
+      resolve("unconfirmed");
+    }
+  }, 90000);
   return {
     promise,
     stop() {
       done = true;
-      document.removeEventListener("visibilitychange", onVisible);
       clearInterval(poll);
-      timers.forEach(clearTimeout);
+      clearTimeout(timeout);
     },
   };
+}
+
+const UNCONFIRMED_MESSAGE =
+  "Google Play hasn't confirmed a purchase yet. If you completed it, tap Restore purchases.";
+
+/** Four-way read: "active" only when the server confirms an active subscription. */
+async function probeAndroidEntitlement(): Promise<"active" | "pending" | "none" | "unknown"> {
+  try {
+    const { plugin, SUBS } = await load();
+    const { purchases } = await withTimeout(
+      plugin.getPurchases({ productType: SUBS }),
+      15000,
+      "getPurchases",
+    );
+    const list = (purchases ?? []).filter((t) => t.productIdentifier === undefined || t.productIdentifier === ANDROID_PRODUCT_ID || true);
+    const purchased = list.filter((t) => t.purchaseState === "1" && t.purchaseToken);
+    let unknown = false;
+    let pending = list.some((t) => t.purchaseState !== "1");
+    for (const t of purchased) {
+      const ok = await serverVerify(t.purchaseToken!);
+      if (ok === true) {
+        setCache(true);
+        return "active";
+      }
+      if (ok === null) unknown = true;
+      else pending = true;
+    }
+    if (unknown) return "unknown";
+    return pending ? "pending" : "none";
+  } catch {
+    return "unknown";
+  }
 }
 
 export async function purchaseAndroid(planKey: AndroidPlanKey): Promise<PurchaseOutcome> {
