@@ -41,7 +41,13 @@ So the message means "Google did not hand back a completed purchase", not "the u
 - **`waitForVerifiedEntitlement()`**: drop the visibility listener and the visibility condition. Use the probe every 8s. Resolve "verified" only on a server-confirmed active result. Change the timeout from 180s to 90s and rename the result to "unconfirmed".
 - **`purchaseAndroid()`**:
   - "unconfirmed" returns `{ status: "error", message: <neutral line> }`.
-  - In the catch block, "Purchase is not purchased" runs one probe first: active → success, pending → pending, otherwise → not completed.
+  - In the catch block, "Purchase is not purchased" runs one probe first:
+    - active → success, only after server verification confirms the subscription is active
+    - pending → pending
+    - none → not completed; clear the spinner quietly
+    - unknown → UNCONFIRMED, with the neutral message "Google Play hasn't confirmed a purchase yet. If you completed it, tap Restore purchases."
+    - UNKNOWN is NEVER treated as cancelled, not completed, or none.
+  - For a hung callback: active → verified success; pending → pending; none → keep checking; unknown → keep checking safely; after 90 seconds → the unconfirmed neutral message. The 90-second timeout only gives the screen a way out. It is NEVER proof of cancellation.
   - New diagnostics PLAY_RESULT_NOT_COMPLETED and PLAY_RESULT_UNCONFIRMED. They contain no sensitive data.
 - **No change to `src/routes/plus.tsx`**. One open choice: "not completed" can either show no message (recommended) or the existing "Google Play couldn't complete that purchase." Showing no message would mean returning the existing "cancelled" status, which `plus.tsx` already handles silently. That status is used only internally and is never shown as the word "cancelled".
 
