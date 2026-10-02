@@ -136,6 +136,53 @@ async function serverVerify(purchaseToken: string): Promise<boolean | null> {
   }
 }
 
+/**
+ * Re-checks entitlement (server-verified) after the user returns from the
+ * Google sheet, and periodically. Resolves "verified" only when the server
+ * confirms an active subscription; "timeout" after 3 minutes.
+ */
+function waitForVerifiedEntitlement() {
+  let done = false;
+  let checking = false;
+  const timers: ReturnType<typeof setTimeout>[] = [];
+  let resolve!: (r: "verified" | "timeout") => void;
+  const promise = new Promise<"verified" | "timeout">((r) => (resolve = r));
+  const check = async () => {
+    if (done || checking || document.visibilityState !== "visible") return;
+    checking = true;
+    try {
+      if ((await checkAndroidEntitlement()) && !done) {
+        done = true;
+        resolve("verified");
+      }
+    } finally {
+      checking = false;
+    }
+  };
+  const onVisible = () => {
+    if (document.visibilityState === "visible") timers.push(setTimeout(() => void check(), 3000));
+  };
+  document.addEventListener("visibilitychange", onVisible);
+  const poll = setInterval(() => void check(), 8000);
+  timers.push(
+    setTimeout(() => {
+      if (!done) {
+        done = true;
+        resolve("timeout");
+      }
+    }, 180000),
+  );
+  return {
+    promise,
+    stop() {
+      done = true;
+      document.removeEventListener("visibilitychange", onVisible);
+      clearInterval(poll);
+      timers.forEach(clearTimeout);
+    },
+  };
+}
+
 export async function purchaseAndroid(planKey: AndroidPlanKey): Promise<PurchaseOutcome> {
   if (!isNativeAndroid()) return { status: "error", message: "Purchases are only available in the app." };
   const entry = planKey === "monthly" ? catalog.monthly : (catalog.yearlyTrial ?? catalog.yearly);
@@ -149,7 +196,7 @@ export async function purchaseAndroid(planKey: AndroidPlanKey): Promise<Purchase
   });
   try {
     const { plugin, SUBS } = await load();
-    const tx = await plugin.purchaseProduct({
+    const purchaseCall = plugin.purchaseProduct({
       productIdentifier: ANDROID_PRODUCT_ID,
       planIdentifier: planKey,
       offerToken: entry.offerToken,
@@ -157,6 +204,27 @@ export async function purchaseAndroid(planKey: AndroidPlanKey): Promise<Purchase
       isConsumable: false,
       autoAcknowledgePurchases: false,
     });
+    // The native call can fail to settle after Google finishes. If so, a
+    // server-verified active subscription is treated as success.
+    const fallback = waitForVerifiedEntitlement();
+    const winner = await Promise.race([
+      purchaseCall.then((tx) => ({ kind: "tx" as const, tx })),
+      fallback.promise.then((r) => ({ kind: r })),
+    ]).finally(() => fallback.stop());
+    if (winner.kind === "verified") {
+      purchaseCall.catch(() => {});
+      diag("PLAY_RESULT_SUCCESS", { planKey, via: "entitlement_recheck" });
+      return { status: "success", productId: ANDROID_PRODUCT_ID };
+    }
+    if (winner.kind === "timeout") {
+      purchaseCall.catch(() => {});
+      diag("PLAY_RESULT_ERROR", { reason: "purchase call did not settle" });
+      return {
+        status: "error",
+        message: "We couldn't verify that purchase yet. Tap Restore purchases in a moment.",
+      };
+    }
+    const tx = winner.tx;
     if (tx?.purchaseState !== "1") {
       diag("PLAY_RESULT_PENDING", { purchaseState: tx?.purchaseState });
       return { status: "pending" };
