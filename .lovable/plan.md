@@ -18,9 +18,9 @@ So the message means "Google did not hand back a completed purchase", not "the u
 |---|---|---|
 | Successful purchase | Native call returns PURCHASED, then the **server confirms active**. Or a background check finds a purchase the server confirms is active. | Plus unlocks (same as today) |
 | Pending purchase | Native "Purchase is pending", or purchaseState not PURCHASED, or the server says not active yet | The existing pending message, unchanged |
-| "Purchase is not purchased" (closed sheet or Google error) | Run one check with Google and the server first. Active → success. Pending → pending. Otherwise → not completed. | Spinner clears and the person stays on the Plus screen. This counts as **not completed**, never "cancelled". |
-| Missed or hung native callback | Background checks every 8s with no "app returned" signal. Confirmed active → success. Nothing confirmed after **90 seconds** → stop waiting. | Spinner clears with a neutral message: "Google Play hasn't confirmed a purchase yet. If you completed it, tap Restore purchases." |
-| Server or network failure | Checks that can't reach the server count as "unknown" and never unlock or cancel anything | Same neutral message at 90s, or the existing "couldn't verify, tap Restore" message |
+| "Purchase is not purchased" (closed sheet or Google error) | Run one `probeAndroidEntitlement()` check first. **active** → success (server-confirmed). **pending** → pending. **none** → not completed. **unknown** → neutral unconfirmed handling (see below). | none: spinner clears quietly and the person stays on the Plus screen. unknown: the neutral message. Never "cancelled". |
+| Missed or hung native callback | Probe every 8s with no "app returned" signal. **active** → verified success. **pending** → pending. **none** → keep checking (no purchase found is not proof of cancellation). **unknown** → keep checking safely. After **90 seconds** with nothing decided → stop the spinner. | The neutral message: "Google Play hasn't confirmed a purchase yet. If you completed it, tap Restore purchases." The 90 seconds is only a way out for the screen, never proof of cancellation. |
+| Unknown (Google, server or network state can't be determined) | Never counts as cancelled or not completed, and is never cleared silently as if the person backed out. Never unlocks. | The neutral unconfirmed message above |
 
 "No purchase found" never counts as proof of cancellation. It only matters as part of the 90-second "not confirmed yet" stop.
 
