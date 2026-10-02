@@ -283,7 +283,29 @@ export async function purchaseAndroid(planKey: AndroidPlanKey): Promise<Purchase
       diag("PLAY_RESULT_CANCELLED", { message: m });
       return { status: "cancelled" };
     }
-X, { message: m });
+    if (/pending/i.test(m)) {
+      diag("PLAY_RESULT_PENDING", { message: m });
+      return { status: "pending" };
+    }
+    if (/not purchased/i.test(m)) {
+      const r = await probeAndroidEntitlement();
+      if (r === "active") {
+        diag("PLAY_RESULT_SUCCESS", { planKey, via: "not_purchased_recheck" });
+        return { status: "success", productId: ANDROID_PRODUCT_ID };
+      }
+      if (r === "pending") {
+        diag("PLAY_RESULT_PENDING", { via: "not_purchased_recheck" });
+        return { status: "pending" };
+      }
+      if (r === "none") {
+        // Not completed: clear the spinner quietly (the Plus screen handles this status silently).
+        diag("PLAY_RESULT_NOT_COMPLETED", {});
+        return { status: "cancelled" };
+      }
+      diag("PLAY_RESULT_UNCONFIRMED", { via: "not_purchased_recheck" });
+      return { status: "error", message: UNCONFIRMED_MESSAGE };
+    }
+    diag("PLAY_RESULT_ERROR", { message: m });
     return { status: "error", message: "Google Play couldn't complete that purchase." };
   }
 }
