@@ -224,6 +224,7 @@ export async function purchaseAndroid(planKey: AndroidPlanKey): Promise<Purchase
         message: "We couldn't verify that purchase yet. Tap Restore purchases in a moment.",
       };
     }
+    if (winner.kind !== "tx") return { status: "error", message: "Google Play couldn't complete that purchase." };
     const tx = winner.tx;
     if (tx?.purchaseState !== "1") {
       diag("PLAY_RESULT_PENDING", { purchaseState: tx?.purchaseState });
