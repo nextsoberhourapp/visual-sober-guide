@@ -19,9 +19,9 @@ The plan you approved earlier in this chat was implemented in the editor (not pu
 **B. The native call rejects with "Purchase is not purchased":** check Google Play purchases and verify them with the server, once.
 - active → success, only after server verification
 - pending → pending
-- none → not completed; clear the spinner quietly
-- unknown → UNCONFIRMED, using the neutral message: "Google Play hasn't confirmed a purchase yet. If you completed it, tap Restore purchases."
-- UNKNOWN must NEVER fall through to "not completed."
+- none → not completed
+- unknown → unconfirmed, using the neutral message: "Google Play hasn't confirmed a purchase yet. If you completed it, tap Restore purchases."
+- UNKNOWN must never fall through to "not completed."
 
 **C. The native call rejects with "pending" or "cancel":** same as today.
 
