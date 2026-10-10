@@ -2,15 +2,21 @@
 
 Plan only. Nothing has been edited, built, published, deployed or updated.
 
-## 1. Your production test results for version 1.0.2
-I can't see phone runs, so I'm recording these as **your confirmed test results**. The current code supports each one:
-- **Monthly and yearly purchases, and the 7-day trial:** the yearly plan uses the `yearly-free-trial` offer when Google offers it, and falls back to standard yearly if not.
-- **Server verification showed SUBSCRIPTION_STATE_ACTIVE:** Plus unlocks only when the server says active.
-- **Restore with nothing active and with an active purchase:** it shows "No active subscription found" or unlocks Plus.
-- **Monthly test renewal, return to Free after expiry, and Plus kept after restart:** status is re-checked by the server each time the Plus or Profile screen opens.
-- Codemagic is set to version 1.0.2, build number 3. That matches your tests.
+## 1. Confirmed production results (Google Play 1.0.2)
+These are confirmed on your phone and are no longer "unverified":
+- Production 1.0.2 is live and includes Google Play billing.
+- Monthly purchase completed.
+- Yearly purchase completed.
+- The 7-day free trial on yearly appeared and completed (Google Billing Lab).
+- Server verification returned SUBSCRIPTION_STATE_ACTIVE.
+- Restore Purchases worked with no subscription (count 0) and with an active one (count 1). Plus stayed unlocked.
+- The accelerated monthly test renewal worked.
+- After the test subscription expired, Plan went back to Free.
+- Active Plus survived closing and reopening the app.
 
 **None of this logic will change:** purchase, restore, pricing, trial, verification and entitlement.
+
+Separate product decision (not part of this plan): no feature is locked for Free users right now. Billing works; the app just doesn't restrict anything yet.
 
 ## 2. The cancel / back-out delay
 
