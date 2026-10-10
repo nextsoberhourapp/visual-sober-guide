@@ -1,52 +1,20 @@
-# Updated audit: Google Play 1.0.2, the cancel delay, and the diagnostics panel
+# Two edits only: shorter cancel wait, and diagnostics panel removed
 
-Plan only. Nothing has been edited, built, published, deployed or updated.
+Your production cancel test confirmed Path B: the add-on doesn't answer after the purchase sheet is dismissed.
 
-## 1. Confirmed production results (Google Play 1.0.2)
-These are confirmed on your phone and are no longer "unverified":
-- Production 1.0.2 is live and includes Google Play billing.
-- Monthly purchase completed.
-- Yearly purchase completed.
-- The 7-day free trial on yearly appeared and completed (Google Billing Lab).
-- Server verification returned SUBSCRIPTION_STATE_ACTIVE.
-- Restore Purchases worked with no subscription (count 0) and with an active one (count 1). Plus stayed unlocked.
-- The accelerated monthly test renewal worked.
-- After the test subscription expired, Plan went back to Free.
-- Active Plus survived closing and reopening the app.
+## Edit 1: `src/lib/iap-android.ts`
+- In `waitForVerifiedEntitlement()`, change the time limit from `90000` to `20000` (90 seconds to 20 seconds).
+- Update only its comment ("after 90s" becomes "after 20s").
+- Result: after a cancel, the spinner clears within about 20 seconds with the existing neutral message. Successful and pending purchases are handled exactly as today.
 
-**None of this logic will change:** purchase, restore, pricing, trial, verification and entitlement.
+## Edit 2: `src/routes/plus.tsx`
+- Remove the "Diagnostics (testing only)" panel for everyone (around lines 465–484), along with its comment.
+- No beta-tester logic is added. Nothing else on the screen changes.
 
-Separate product decision (not part of this plan): no feature is locked for Free users right now. Billing works; the app just doesn't restrict anything yet.
+## Not changed
+Purchase logic, Restore Purchases, pricing, trial handling, server verification, entitlement logic, packages, Capacitor add-ons and Play Console settings.
 
-## 2. The cancel / back-out delay
-
-**What the code does today when the Google Play sheet is dismissed:**
-- **Path A:** the add-on reports "Purchase is not purchased". The app checks Google once, which takes a few seconds at most, and finds nothing. The spinner then clears quietly. This path is fast.
-- **Path B:** the add-on never reports back after a dismiss. The app checks Google every 8 seconds. "None" is never treated as a cancel, so the spinner stays until the **90-second** way out shows "Google Play hasn't confirmed a purchase yet…".
-- A long wait therefore almost certainly means Path B. This project has no app-return signal from the phone. The only option, `@capacitor/app`, isn't installed, and adding it would mean a new package plus a new AAB.
-
-**Smallest proposed fix (one number in one file):**
-- In `waitForVerifiedEntitlement()` in `src/lib/iap-android.ts`, shorten the way out from **90 seconds to 20 seconds**.
-- If the person cancelled, the spinner clears after about 20 seconds with the same neutral message. It is still never treated as a cancel.
-- **Successful purchases:** unchanged. If the add-on answers, or the 8-second check finds a server-verified active subscription first, Plus unlocks exactly as today. A purchase that takes longer than 20 seconds shows the neutral message, and Plus still unlocks through Restore or when the Plus/Profile screen re-checks.
-- Pending, Restore, verification, pricing and the trial are unchanged.
-- This is honestly a shorter time limit, not true detection of the dismiss. True instant detection would need the new package and a new AAB, so it isn't proposed.
-
-**Optional first step (no code):** do one cancel on the phone and read the last diagnostics lines.
-- `PLAY_RESULT_NOT_COMPLETED` means Path A.
-- `PLAY_RESULT_UNCONFIRMED … did not settle` means Path B.
-- This confirms the cause before anything is edited.
-
-## 3. Hiding "DIAGNOSTICS (TESTING ONLY)" from production users
-- The panel is drawn in `src/routes/plus.tsx` (around lines 465–484) and shows to every Android and iPhone app user.
-- **Smallest change:** show the panel only to beta testers.
-  - Read the existing `isBetaTester()` once after the screen loads.
-  - Add it to the panel's condition.
-  - Everyone else stops seeing the panel. Nothing else on the screen changes.
-- Simpler alternative: remove the panel for everyone. This also removes your on-phone troubleshooting.
-
-## Files that would change (after your approval)
-- `src/lib/iap-android.ts`: one number, the 90-second limit becomes 20 seconds, plus its comment.
-- `src/routes/plus.tsx`: the diagnostics panel condition only, plus one small step on load that reads tester status.
-- Nothing else changes: no packages, no AAB, no Play Console, no iPhone billing.
-- After editing: a type check only, then stop for your approval before publishing.
+## After editing
+- Run a type check only.
+- Report the exact files and lines changed, then stop.
+- Nothing is published, built or deployed, and no new AAB is made.
