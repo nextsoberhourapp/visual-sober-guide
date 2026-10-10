@@ -139,7 +139,7 @@ async function serverVerify(purchaseToken: string): Promise<boolean | null> {
 /**
   * Polls Google Play + server on a timer (no app-return signal). Resolves
   * "verified" only on a server-confirmed active subscription; "unconfirmed"
-  * after 90s. The timeout is a UI escape hatch, never proof of cancellation.
+  * after 20s. The timeout is a UI escape hatch, never proof of cancellation.
   */
 function waitForVerifiedEntitlement() {
   let done = false;
@@ -170,7 +170,7 @@ function waitForVerifiedEntitlement() {
       done = true;
       resolve("unconfirmed");
     }
-  }, 90000);
+  }, 20000);
   return {
     promise,
     stop() {
