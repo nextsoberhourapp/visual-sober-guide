@@ -184,6 +184,23 @@ function waitForVerifiedEntitlement() {
 const UNCONFIRMED_MESSAGE =
   "Google Play hasn't confirmed a purchase yet. If you completed it, tap Restore purchases.";
 
+/** After the 20s message: a late, server-confirmed purchase still saves Plus. */
+async function handleLatePurchase(
+  purchaseCall: Promise<{ purchaseState?: string; purchaseToken?: string }>,
+  planKey: AndroidPlanKey,
+) {
+  try {
+    const tx = await purchaseCall;
+    if (tx?.purchaseState !== "1" || !tx.purchaseToken) return;
+    if ((await serverVerify(tx.purchaseToken)) === true) {
+      setCache(true);
+      diag("PLAY_RESULT_SUCCESS", { planKey, via: "late_purchase" });
+    }
+  } catch {
+    /* late rejection: nothing to do */
+  }
+}
+
 /** Four-way read: "active" only when the server confirms an active subscription. */
 async function probeAndroidEntitlement(): Promise<"active" | "pending" | "none" | "unknown"> {
   try {
@@ -252,7 +269,7 @@ export async function purchaseAndroid(planKey: AndroidPlanKey): Promise<Purchase
       return { status: "pending" };
     }
     if (winner.kind === "unconfirmed") {
-      purchaseCall.catch(() => {});
+      void handleLatePurchase(purchaseCall, planKey);
       diag("PLAY_RESULT_UNCONFIRMED", { reason: "purchase call did not settle" });
       return { status: "error", message: UNCONFIRMED_MESSAGE };
     }
