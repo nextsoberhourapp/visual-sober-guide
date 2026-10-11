@@ -1,9 +1,11 @@
-# Security review — current published state (Oct 11, 2026)
+# Security review — current published state (refreshed Oct 11, 2026, 15:21 UTC)
 
 Read-only audit. No code, packages, builds or publishes changed.
 
-## Verdict for the pilot
-Nothing found blocks sharing https://www.nextsoberhourapp.com with pilot participants. There are no user accounts, no stored personal data on the server, and no secrets in the browser code. The items below are hardening, not stop-ship.
+Refreshed today: basic security scan (backend + database) re-run — no issues found. Dependency scan re-run — same advisories as before, nothing new. The deep code scan can only be started from the Security tab; its last results (Oct 3) found nothing but are stale.
+
+## Verdict: nothing blocks starting the pilot today
+Sharing https://www.nextsoberhourapp.com with pilot participants is safe to start today. There are no user accounts, no personal data stored on the server, and no secrets in the browser code. The items below are hardening, not stop-ship.
 
 ## Blocker
 None confirmed.
