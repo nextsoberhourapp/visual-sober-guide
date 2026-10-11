@@ -209,6 +209,8 @@ async function handleLatePurchase(
   try {
     const tx = await purchaseCall;
     if (tx?.purchaseState !== "1" || !tx.purchaseToken) return;
+    // Same token already confirmed, or being verified right now: skip.
+    if (verifiedTokens.has(tx.purchaseToken) || inFlight.has(tx.purchaseToken)) return;
     if ((await serverVerify(tx.purchaseToken)) === true) {
       setCache(true);
       diag("PLAY_RESULT_SUCCESS", { planKey, via: "late_purchase" });
