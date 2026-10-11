@@ -122,8 +122,25 @@ export async function loadAndroidPlans(): Promise<Partial<Record<AndroidPlanKey,
   return out;
 }
 
+// Per-token dedupe (this session): tokens the server confirmed active, and
+// verifications currently running, so one token is never checked twice at once.
+const verifiedTokens = new Set<string>();
+const inFlight = new Map<string, Promise<boolean | null>>();
+
 /** true = entitled, false = Google says not entitled, null = couldn't verify. */
-async function serverVerify(purchaseToken: string): Promise<boolean | null> {
+function serverVerify(purchaseToken: string): Promise<boolean | null> {
+  const running = inFlight.get(purchaseToken);
+  if (running) return running;
+  const p = serverVerifyOnce(purchaseToken).then((ok) => {
+    if (ok === true) verifiedTokens.add(purchaseToken);
+    return ok;
+  });
+  inFlight.set(purchaseToken, p);
+  void p.finally(() => inFlight.delete(purchaseToken));
+  return p;
+}
+
+async function serverVerifyOnce(purchaseToken: string): Promise<boolean | null> {
   try {
     const r = await verifyPlaySubscription({ data: { purchaseToken } });
     diag("PLAY_SERVER_VERIFY", { active: r.active, state: r.state, basePlan: r.basePlan, error: r.error });
