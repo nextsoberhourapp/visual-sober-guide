@@ -1,24 +1,49 @@
-# Revise: one-time guard on the late-purchase safety net
+# Privacy and security audit — Next Sober Hour (Oct 15, 2026)
 
-The safety net is already in `src/lib/iap-android.ts` (type check passed, not published). This revision adds a guard so a purchase can't be processed twice.
+Read-only. Nothing was changed. Billing, the 7-day trial, prices and existing data on phones are left as they are in every option below.
 
-## Where duplicates could happen
-- Normal polling and the late path don't overlap for the same attempt. The late path starts only after the 20s limit, when polling has stopped without confirming anything.
-- A duplicate is still possible if another check confirms the same purchase first: Restore purchases, or the Plus/Profile screen's check when opened. The late answer could then verify it a second time.
+## Bottom line
+- No accounts, no names, photos or contacts on the server. The server keeps only anonymous timer events.
+- **Main problem: the Privacy Policy understates what goes to the AI.** It says only "time, energy, alone or with people" is sent. The code also sends triggers, mood, faith tradition, interests, "what drinking or using helped them do", intimacy focus, and anything typed into the Guide chat. That is recovery and health-related information. **Fix soon, before you recruit more pilot participants.**
+- Android backup settings can't be checked. The native Android project isn't in this project (Codemagic builds it), so the Capacitor default probably applies (`allowBackup=true`). That means on-device recovery data may be copied into the user's Google backup.
 
-## The guard (one file: `src/lib/iap-android.ts`)
-1. Add a small in-memory list of purchases already confirmed in this session: `const verifiedTokens = new Set<string>()`.
-2. In `serverVerify()`, when the server returns active, add that purchase to the list. This covers every path: purchase, polling, the "not purchased" re-check, Restore, and the Plus/Profile check.
-3. In `handleLatePurchase()`, add a one-time `handled` flag for each attempt, and skip the server check entirely if:
-   - this attempt was already handled, or
-   - that purchase is already on the confirmed list, or
-   - Plus is already saved on the device (`cachedAndroidPlus()` is true).
-4. Otherwise, the flow is unchanged: one server check, then save Plus only if the server confirms active.
+## Findings
 
-## Result
-- Each purchase is verified, and acknowledged, at most once per session by this app. The server also acknowledges only while Google still reports "pending acknowledgement".
-- Plus is never saved from a failed, pending, rejected or stale result.
-- Everything else stays as it is: the 20s escape, the 8s checks, the message wording, Restore, monthly/yearly/trial, the server check, screens, packages.
+| # | Area | File / function | What data | Where it goes | Identifies a person? | Encrypted | Deletable | Policy accurate? | Risk | Smallest fix |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | On-device storage | `src/lib/profile.ts` loadProfile/saveProfile, logWin; `stories.ts`, `spots.ts`, `drinks.ts`, `animals.ts`, `beta.ts`, `iap*.ts` | Name, photo, triggers, mood, faith, cause, contacts with phone numbers, stories with photos, wins, saved spots, tester code, Plus cache | Browser/WebView localStorage under `nsh.*` keys | Yes (name, photo, contacts) | Only by the phone's own disk encryption; the app adds none | Yes: "Delete everything" (`src/lib/wipe.ts` wipeEverything removes every `nsh.*` key), or uninstall | Yes | Low | None needed. Optional: note in the policy that the app adds no extra encryption |
+| 2 | Cached AI results | `src/lib/query-persist.ts` | Generated suggestions (adventures, faith, confidence, nearby places) for 1 hour | localStorage `nsh.query-cache` | Indirectly (nearby results show the area) | No | Yes, wiped by #1 | Not mentioned | Low | Add one line to the policy |
+| 3 | AI suggestions | `adventures.functions.ts`, `animals.functions.ts`, `confidence.functions.ts` (handlers) | Minutes, energy, mood, body/mobility, budget, social, interests, **triggers**, liked/rejected items, faith tradition and reading style, **"what drinking helped them do", intimacy focus** | Lovable AI Gateway, then Google Gemini (`google/gemini-3.6-flash`); not stored by the app | No name, photo, contacts or location. The content itself is health-related | TLS in transit | Nothing kept by the app; the providers' retention terms apply | **No.** The policy lists only time, energy and alone/with people | **Fix soon** | Correct the policy text to list these fields and name the AI provider (website publish) |
+| 4 | Guide chat | `src/lib/guide.functions.ts` askGuide | The last 10 typed messages, up to 2,000 characters each | Same AI path; not stored | Only if the user types identifying details | TLS | Not kept by the app | **No**, free text isn't disclosed | Fix soon | Policy line, plus a short "don't type names or personal details" hint under the box (website publish) |
+| 5 | Nearby places | `src/lib/nearby.functions.ts` | Exact latitude/longitude plus the search text | Google Places (through the connector gateway); never logged (comment at line 106), not saved | Precise location is sensitive | TLS | Not kept by the app | Partly. The policy says "approximate"; the app sends the exact GPS position | Fix soon | Either reword to "your location" or round to about 2 decimal places (~1 km) before sending. Both are website publish |
+| 6 | Voice | `src/lib/voice.ts` fetchClip → `src/routes/api/voice.ts` POST | On-screen card text, up to 2,500 characters | ElevenLabs; text never logged; audio cached by the browser/CDN for 24h (`Cache-Control: public`) | Only if a story or note contains names (stories can be read aloud) | TLS | Not kept by the app; ElevenLabs terms apply | Partly: ElevenLabs isn't named | Can wait | Name ElevenLabs in the policy; change cache to `private` (website publish) |
+| 7 | Timer analytics | `src/lib/analytics.functions.ts` logMessageShown/logMessageOutcome; `src/routes/hour.tsx` | A random per-timer ID (new each time), message shown, activity title, minutes, how the timer ended | `message_events` table in the backend | No. No device ID, IP or user ID stored | Encrypted at rest by the backend | Only by the owner; **no retention limit**; "Delete everything" does not touch it | Mostly ("anonymous counts"). It doesn't mention activity titles or that the data stays after a phone wipe | Can wait | Policy line saying it stays after a wipe; optional 12-month auto-delete (backend change, no Android build) |
+| 8 | Backend access | Tables `message_events`, `beta_testers`, `beta_settings` | As above, plus tester codes and labels | Backend | Tester labels could name a person if you typed names | At rest | Owner via /admin | Not mentioned (tester labels) | Low | Use initials or codes, not full names, as tester labels |
+| 9 | Owner/tester access | `analytics.functions.ts` requireOwner; `beta.functions.ts` redeemTesterCode | Owner password; tester codes | Server; httpOnly secure cookie | No | Yes | — | n/a | Fix soon (carried over) | Attempt limit on owner sign-in and code checks |
+| 10 | Public endpoints | AI functions, `/api/voice`, nearby | — | — | — | — | — | n/a | Fix soon (cost, not privacy) | Basic rate limit |
+| 11 | Google Play check | `src/lib/play-billing.server.ts` verifyPlayToken; `play-billing.functions.ts` | Purchase token in; active/expiry/plan out. Not stored on the server | Google Play Developer API | The token is tied to a Google account on Google's side; the app stores no account info | TLS; service account key is a server secret | Plus cache `nsh.plus.android` wiped by #1; subscriptions are managed in Google Play | Payments section names **Stripe only**. Google Play isn't mentioned | **Fix soon** | Add a Google Play billing paragraph (website publish) |
+| 12 | Diagnostic logs | `src/lib/iap-android.ts` diag() → console.log `[NSH-PLAY]`; server console.error in billing/AI/voice | Plan names, states, error messages; no tokens, keys or text | Phone's WebView console (readable over USB debugging); server logs | No | — | Not kept long | Not mentioned | Low | Optional: turn off the console output in production (website publish) |
+| 13 | Error reporting | `src/lib/lovable-error-reporting.ts` (via `__root.tsx`), `error-capture.ts` | Error messages and stack traces | Lovable hosting error reporting | Unlikely | TLS | Hosting retention | Not mentioned | Low | One line in the policy |
+| 14 | Android backup | Native project (not in this repo), Capacitor default | All #1 data | Possibly Google account backup or device-to-device transfer | Yes | Google encrypts backups | The user can delete backups in Google settings | Not mentioned; contradicts "we do not hold a copy" only in spirit | **Fix soon** | Set `allowBackup="false"` plus data-extraction rules excluding WebView storage → **new AAB** |
+| 15 | WebView security | `capacitor.config.ts` | — | Loads https://www.nextsoberhourapp.com only; cleartext off; mixed content off; navigation allowlist | — | TLS | — | n/a | Low | Capacitor Android 8.5.0 → 8.5.1 advisory (**new AAB**). Remove `visual-sober-guide.lovable.app` from the allowlist if it isn't needed (**new AAB**) |
+| 16 | Delete local vs server data | `wipe.ts` vs #7, #8 | — | — | — | — | "Delete everything" clears the phone only. Server timer events have no link to the person, so there's nothing to look up per user | The policy says "Erase everything" without this distinction | Fix soon | Add a sentence: anonymous counts can't be tied to you, so they aren't removed |
+| 17 | Consent | Onboarding / AI actions | — | — | — | — | — | — | Fix soon | One-time short notice before the first AI or Guide use: "Your choices (not your name) are sent to our AI provider to write ideas." Website publish |
+| 18 | Health-data rules | Overall | Recovery and substance-use information | — | — | — | — | — | Fix soon | Not covered by HIPAA (not a provider), but the FTC Health Breach Notification Rule and Washington's My Health My Data Act can apply to sobriety apps. Accurate disclosure (#3–#5, #11) plus consent (#17) is the key fix. Get a lawyer's review before wide release |
 
-## After editing
-Type check only. I'll report the exact lines changed. Nothing is published, built or deployed.
+## Google Play declarations (Play Console, no build)
+Update the **Data safety** form to match the code: Health info (recovery and trigger details) and precise location are *shared with a processor* (the AI and maps providers), not stored by the developer, sent encrypted, user-initiated and ephemeral; App activity is collected as anonymous analytics; Purchase history is handled by Google Play. Make sure the Play listing's privacy policy link points to `https://www.nextsoberhourapp.com/privacy-policy`. The policy page's own canonical link still uses the lovable.app address, which should be updated too.
+
+## What each fix needs
+- **Website publish only:** #2–#7, #11–#13, #16, #17 (policy text, consent notice, location rounding, voice cache, quieter logs, canonical link), #9–#10.
+- **Backend change, no build:** #7 retention auto-delete.
+- **New Android AAB:** #14 backup rules, #15 Capacitor 8.5.1 and allowlist.
+- **Play Console only:** the Data safety form.
+
+## Proposed remediation order (for your approval later)
+1. Privacy Policy rewrite: AI fields, Guide free text, exact location, ElevenLabs, Google Play billing, analytics retention, local-only wipe, error reports, canonical URL. One file: `src/routes/privacy-policy.tsx`.
+2. Short consent notice before the first AI/Guide use, plus a "don't type personal details" hint in the Guide.
+3. Play Console Data safety update to match step 1.
+4. Next AAB: `allowBackup=false` plus data-extraction rules, and Capacitor 8.5.1.
+5. Later: location rounding, 12-month analytics retention, rate limits, sign-in attempt limits.
+
+No billing, trial, price, entitlement or on-device data changes in any step.
