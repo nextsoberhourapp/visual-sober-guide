@@ -1,133 +1,72 @@
-# Approved privacy work: Phase 1.1, 1.2, 1.3, 1.5 only (revised)
+# Approved: Privacy Phase 1.1, 1.2, 1.3, 1.5 only
 
-**Not touched:**
-- Billing: `iap-android.ts`, `play-billing.*`, `iap.ts`, `plus.tsx`
-- Prices, trial, Restore Purchases
-- Privacy Policy, Data Safety, Health apps declaration
-- Android backup, Codemagic, APK/AAB
+This follows your Oct 16, 22:42 approval message word for word, including the 12 extra requirements. Approving this card is what unlocks editing. No publish, no deploy, no Android build. Billing, the Privacy Policy, Play Console and native files are not touched.
 
-Nothing is published or deployed. All saved data on the phone stays as it is.
+## Already confirmed (read-only)
+- **AI caller inventory, 9 calls:**
+  - `pick.tsx`, `blueprint.tsx`, `game-plan.tsx`, `MomentResult.tsx`, `SpiritualFlow.tsx`
+    → `generateAdventures`
+  - `animals.tsx` → `generateAnimalIdeas`
+  - `confidence.tsx` → `generateConfidenceChallenge` and `confidenceQuickHelp`
+  - `guide.tsx` → `askGuide`
+  
+  No other cloud-AI caller exists. `nearby.functions.ts` uses Maps only. `companion.tsx` uses local replies.
+- **Deploy check:** server-function edits run in the editor preview right away. They reach the live site only when you publish.
+- **Voice header right now:** `Cache-Control: public, max-age=86400, immutable`.
 
-## 1.1 Send less to the AI
+## 1.1 Minimize (`src/lib/ai-payload.ts`, used by every call site)
+- **Triggers:** only exact matches to the built-in trigger list are sent, as tags. Typed triggers are never sent. Saved triggers are not changed.
+- **Confidence:** the `intimacy` input is removed. Only the tapped goal option is sent.
+- **No longer sent:** `cause`, liked/rejected lists, `seen`, and mood (adventures and animals). Repeats are filtered on the phone after the reply.
+- **Faith:** `faithTradition`, `readingStyle` and `faithMoment` are sent only from the Faith & Quiet faith-reading request. Other screens send `spiritual` (on/off) only.
+- **Guide:** sends at most 3 messages:
+  - first question: `user`
+  - later: `user / assistant / user`
+  
+  The conversation always ends with the current `user` message and never starts with `assistant`. Failed or empty assistant replies are dropped along with their question.
+- **Redaction** for Guide and other typed text:
+  - What gets replaced with `[removed]`: email addresses, phone numbers, and saved contact names (whole word, case-insensitive, at least 3 letters).
+  - A code comment will state this is risk reduction only, not a guarantee.
+- **Server compatibility:** the server functions accept and ignore the old fields (`intimacy`, `cause`, `liked`, `rejected`, `seen`, `mood`, and tradition outside faith). Guide trims to the last 3 messages instead of rejecting longer requests.
 
-A new shared file, `src/lib/ai-payload.ts`, builds every AI request so the same rules apply everywhere.
+## 1.2 AI choice
+- **`src/lib/ai-consent.ts`:**
+  - Saves the choice as `nsh.ai-consent` (`yes` / `no`). Nobody starts as `yes`.
+  - A shared guard wraps every one of the 9 calls, including ones that run when a screen loads.
+  - Closing the sheet without choosing sends no AI request and stores nothing, and the sheet can appear again later.
+- **`src/components/AiChoiceSheet.tsx`:**
+  - Same drawer style as the medical disclaimer, with two equal-weight buttons: "Use AI ideas" and "Use built-in ideas".
+  - The working copy names each category actually sent, in plain words, checked against the final field list: time, energy, body and movement, budget, alone or with people, interests, built-in trigger tags, the goal tapped in Dating & Confidence, the tradition and reading style in Faith & Quiet, and Guide typed text with the redaction limits.
+  - It says the choice doesn't cover Listen or Find Nearby.
+- **You screen:** one row, "AI ideas & Guide". Turning it on opens the same sheet, and `yes` is saved only when the person taps "Use AI ideas".
+- **Wipe:** `src/lib/wipe.ts` already removes every `nsh.*` key, so `nsh.ai-consent` is covered with no code change. A test will confirm it.
 
-**Triggers**
-- Only triggers that exactly match the app's built-in trigger choices are sent, as fixed tags.
-- Triggers the person typed themselves stay on the phone.
-- Saved triggers are not changed.
-
-**Intimacy**
-- The intimacy text is never sent; the server input `intimacy` is removed.
-- Only the fixed goal option the person tapped is sent.
-
-**Other personal fields**
-- `cause` (typed text) is not sent.
-- Liked and rejected lists are not sent; repeats are filtered on the phone after the reply arrives.
-- Mood is dropped from the adventures and animals requests.
-
-**Faith**
-- Every screen except one sends only `spiritual` (on/off).
-- On the Faith & Quiet screen (`SpiritualFlow.tsx`), when the person asks for a faith-specific reading, the chosen tradition and reading style (one of 4 fixed choices) are also sent.
-- Why the tradition is needed there: the server uses it to choose which sacred text to quote.
-
-**Guide (exact message shape)**
-- The request holds at most 3 message objects, in this order: `assistant / user / assistant / user` trimmed to the last 3, which gives either `user / assistant / user` or `assistant / user`.
-- In plain terms: the previous question, the reply to it, and the current question.
-- The opening welcome message (always the same text) counts as a turn.
-- The server limit drops from 20 to 3.
-
-**Never added by the app**
-- NSH doesn't intentionally put the saved name, photo, contacts, stories, wins, saved spots or GPS location into any AI request.
-- Tests will check this.
-
-**Typed text**
-- Guide messages (and any other typed text that is sent) are what the person wrote.
-- Before sending, emails, phone-number patterns and saved contact names are replaced with "[removed]".
-- This lowers the risk but does **not** guarantee every identifying detail is removed. A code comment will say so.
-
-## 1.2 One-time AI choice
-
-**New `src/components/AiChoiceSheet.tsx`** (same style as the medical disclaimer). The working text is a technical description only, not final consent wording:
-
-- "AI ideas: Your setup choices (time, energy, body, budget, alone or with people, interests, built-in trigger tags) are sent to our AI provider to write ideas."
-- "On Faith & Quiet, your chosen tradition and reading style are also sent when you ask for a faith reading."
-- "In the App Guide, what you type is sent. We remove phone numbers, emails and your contacts' names first, but can't guarantee that every personal detail is caught."
-- "The app doesn't add your saved name, contacts, stories or location to AI requests."
-- Buttons: **Use AI ideas** and **Use built-in ideas**.
-
-**How the choice works**
-- New `src/lib/ai-consent.ts` saves it on the phone as `nsh.ai-consent` (`yes` / `no`).
-- The sheet appears before the first AI request, and that request waits for the answer.
-- The You screen (`profile.tsx`) gets one row, "AI ideas: On/Off", to change it later. Plus display logic isn't touched.
-- If declined, no AI request is sent.
-
-## Built-in ideas for each AI screen
+## Fallbacks (AI off, AI failed, or nothing left after filtering)
 
 | Screen | Existing fallback | Plan |
 |---|---|---|
-| Picked for you (`pick.tsx`) | `rankedFor(profile)` list from `deck.ts` | Show it when AI is off |
-| Moment result (`MomentResult.tsx`) | `rankedFor(profile)` | Show it when AI is off |
-| Blueprint (`blueprint.tsx`) | `rankedFor(profile)` (top 2) | Show it when AI is off |
-| Game plan (`game-plan.tsx`) | `fallbackPlays` list | Show it when AI is off |
-| Faith & Quiet (`SpiritualFlow.tsx`) | `faithFallbackCards` / `secularFallbackCards` | Show it when AI is off |
-| Animals (`animals.tsx`) | `fallbackCards(prefs)` | Show it when AI is off. Adequacy to be confirmed by viewing it; if it's thin, it's marked BLOCKED, not expanded |
-| Dating & confidence (`confidence.tsx`), both challenge and quick help | **None.** Only an error line is shown | **BLOCKED.** No new cards will be written. With AI off, this screen would show only that error line. It needs your approval before any built-in cards are created |
-| App Guide (`guide.tsx`) | Existing offline reply: "I can't reach the guide right now. The Profile screen has your setup, and Support has your people." | Use that same reply when AI is off, plus "Turn on AI ideas in You." There's no new content beyond that note |
+| Picked for you | `pick.tsx` `rankedFor` | Wire it in |
+| Moment result | `MomentResult.tsx` `rankedFor` | Wire it in |
+| Blueprint | `blueprint.tsx` `rankedFor` | Wire it in |
+| Game plan | `game-plan.tsx` `fallbackPlays` | Wire it in |
+| Faith & Quiet | `SpiritualFlow.tsx` `faithFallbackCards` / `secularFallbackCards` | Wire it in |
+| Animals | `animals.tsx` `fallbackCards` | Wire it in after checking it's adequate; mark BLOCKED if not |
+| Dating & Confidence (both calls) | none | **BLOCKED.** Neutral AI-off state only: an "AI ideas are off" line, a link to turn them on in You, and a back link. No new cards |
+| App Guide | existing offline reply | Reuse it, plus the line "Turn on AI ideas in You." |
 
-The work stops at the BLOCKED screen(s) and reports back. No substantial new content is written.
-
-## 1.3 Voice audio not stored
-- `routes/api/voice.ts`: the reply header becomes `Cache-Control: no-store` with `Pragma: no-cache`.
-- The in-memory clip list in `lib/voice.ts` stays. It's not saved and disappears when the app closes.
+## 1.3 Voice
+- `routes/api/voice.ts` sends `Cache-Control: no-store` and `Pragma: no-cache`.
+- The memory-only clip list in `lib/voice.ts` stays.
+- I'll check for any other place NSH might keep audio: service worker, Cache API, localStorage, IndexedDB, CDN config. Anything found gets reported, not redesigned.
 
 ## 1.5 Tests and checks
+- **New tests:**
+  - `ai-payload.test.ts`: every requested assertion, including email and phone redaction, accepted false positives, Guide roles and limits, and every call site using the shared builder.
+  - `ai-consent.test.ts`: no AI call before a choice, after dismissal, or with `no`; a non-empty fallback at every site; old payloads still accepted.
+  - `wipe.test.ts`.
+- **Extended:** `voice.test.ts` checks for `no-store`. All provider calls are mocked.
+- **Commands:** `bunx vitest run`, `bunx tsgo --noEmit`, and `bunx eslint` on the changed files.
+- **Files:** only the authorized list, plus the new tests. If anything else turns out to be needed, I stop and report it.
 
-**New tests in `src/__tests__/`**
-- **`ai-payload.test.ts`:**
-  - No name, photo, contacts, phone numbers, stories, wins, coordinates, intimacy text, `cause` or typed triggers in any request.
-  - Built-in trigger tags pass through.
-  - Tradition and reading style appear only in the Faith reading request.
-  - The Guide request has at most 3 messages in the role order above.
-  - Emails and phone numbers are replaced.
-- **`ai-consent.test.ts`:**
-  - With the choice set to `no`, the AI function is never called and the built-in result is returned.
-  - With `yes`, it is called.
-- **`voice.test.ts`** (extended): the voice reply is `no-store`.
-- **`wipe.test.ts`:** Delete Everything removes `nsh.ai-consent`.
-
-**Checks after implementation**
-- All unit tests (`bunx vitest run`)
-- The TypeScript check (`bunx tsgo --noEmit`)
-- ESLint on the changed files
-
-**Not run:** deployment, Android build, billing tests, purchases, provider writes, production database changes.
-
-## Files to change
-- **New:**
-  - `src/lib/ai-payload.ts`
-  - `src/lib/ai-consent.ts`
-  - `src/components/AiChoiceSheet.tsx`
-  - the three new tests
-- **Edited:**
-  - `lib/adventures.functions.ts`, `lib/animals.functions.ts`, `lib/confidence.functions.ts`, `lib/guide.functions.ts`
-  - `routes/pick.tsx`, `blueprint.tsx`, `game-plan.tsx`, `animals.tsx`, `confidence.tsx` (consent check only), `guide.tsx`, `profile.tsx` (one row)
-  - `components/MomentResult.tsx`, `SpiritualFlow.tsx`
-  - `routes/api/voice.ts`
-  - `src/__tests__/voice.test.ts`
-
-No Android build is needed.
-
-## Risks
-- Ideas become slightly less personal.
-- With AI declined, Dating & confidence has no built-in ideas until you approve content for it.
-- People already using the app see the choice sheet once.
-
-## Report after implementation
-1. Files changed
-2. Behavior changed
-3. Test, type check and lint results
-4. Blocked screens
-5. Open privacy and provider questions
-
-Then stop.
+## Final report
+The 17 points you listed, then stop.
