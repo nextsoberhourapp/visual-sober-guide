@@ -1,114 +1,188 @@
-# Privacy and security remediation plan (revised Oct 16, 2026)
+# Next Sober Hour: technical fact-finding audit (Oct 16, 2026)
 
-This is a plan only. Nothing changes until you approve. Every phase keeps on-phone data (`nsh.*` storage), Plus subscriptions, the 7-day trial, prices and paid access exactly as they are. Billing files (`iap-android.ts`, `play-billing.*`, `iap.ts`, `plus.tsx`) are not touched.
+Read-only. No code, settings, database, billing or Play Console changes were made. This report is not an implementation plan, so there is nothing to build if you approve it.
 
----
-
-## Phase 1: privacy and sensitive-data protections (website publish, no Android build)
-
-### 1.1 Data minimization: what each AI feature really needs
-
-| Feature (file / function) | Sent today | Minimum needed | Keep on the phone instead |
-|---|---|---|---|
-| Activity ideas (`src/lib/adventures.functions.ts`; callers in `pick.tsx`, `hour.tsx`, `moment.tsx`, `faith.tsx`) | minutes, energy, mood, body, social, mobility, budget, interests, **trigger text**, liked/rejected IDs, faith tradition and reading style | minutes, energy, body, social, mobility, budget, interest categories, faith on/off plus tradition | Replace trigger text with fixed **setting tags** chosen from a short list (for example "avoid crowds", "avoid bars", "avoid evenings"). Free-typed triggers never leave the phone. Filter liked/rejected on the phone after the reply instead of sending them. Drop mood (energy covers it) |
-| Confidence (`src/lib/confidence.functions.ts` challenge/help) | goal ("what drinking helped you do"), **intimacy focus**, profile fields, seen list | goal as a **fixed category** (talk to people, relax, have fun…), minutes, energy | Never send intimacy text. Map it on the phone to a generic "dating / closeness" category, or turn it off for AI and use built-in fallbacks |
-| Animals (`src/lib/animals.functions.ts`) | pet, place, vibe, profile, triggers, liked/rejected | pet type, home/out, vibe, minutes, budget | Same trigger and liked-list handling as above |
-| Guide chat (`src/lib/guide.functions.ts` askGuide; `src/routes/guide.tsx`) | last 10 free-text messages | the current question plus one prior turn | Cut history to 2 turns. Before sending, strip on the phone anything that looks like a phone number, email or a saved contact's name, and the user's own name |
-| Companion (`src/routes/companion.tsx`): check which AI call it uses during build | to verify | to verify | Apply the same rules |
-
-The user's name, photo, contacts, stories, notes, wins and location are already never sent to the AI. I re-checked the AI input schemas, and none has fields for them. Tests will lock this in.
-
-**Risks:** suggestions get slightly less personal, and older saved free-text triggers need mapping (unmatched ones simply stay on the phone). No saved data is deleted.
-
-### 1.2 User choice before cloud AI
-- **New:** a one-time sheet before the first AI request, in the same style as `src/components/DisclaimerSheet.tsx`. Picture plus 3 short lines: what's sent, to whom, and that names and contacts are never sent. Buttons: **"Use AI ideas"** and **"No thanks, use built-in ideas"**.
-- The choice is saved on the phone (`nsh.ai-consent`: `yes` / `no`) and can be changed on the You tab (`src/routes/profile.tsx`, one toggle row).
-- If declined, AI calls are skipped and the existing built-in content is used: `src/lib/secular-fallbacks.ts`, `faith-fallbacks.ts`, `deck.ts`, `scriptures.ts`, `secular-quotes.ts`. The Guide shows "Turn on AI in You to chat."
-- A small helper `src/lib/ai-consent.ts` is checked in each caller before any AI request.
-- **Risk:** some screens have no fallback yet. Each will be listed during build, and missing ones get built-in cards, not blank screens.
-
-### 1.3 Voice cache
-- `src/routes/api/voice.ts`: change `Cache-Control: public, max-age=86400, immutable` to **`Cache-Control: no-store`** plus `Pragma: no-cache`.
-- `src/lib/voice.ts` fetchClip keeps its existing in-memory clip map for that session only (it's cleared when the app closes), so replays stay instant without disk or CDN copies.
-- **Risk:** the same text gets re-requested on a new visit, at a small ElevenLabs cost.
-
-### 1.4 Privacy Policy rewrite (`src/routes/privacy-policy.tsx`)
-- Use the full draft from Oct 15 (AI, Guide, precise location / Google Maps Platform, ElevenLabs, Google Play, Stripe, anonymous timer events, error reports, phone backups, deletion limits, health information). Revise it to match 1.1–1.3: AI is opt-in, triggers are sent only as setting tags, Guide sends 2 turns, voice is not cached.
-- Fix the `URL` constant and canonical link to `https://www.nextsoberhourapp.com/privacy-policy`.
-- Add a privacy contact email. **Blocker: you need to provide the address.**
-- Deletion wording must not claim that it removes server, provider, backup or Google Play data.
-- Also check `src/routes/privacy.tsx` and `src/routes/terms.tsx` for the same outdated claims.
-
-### 1.5 Tests (Vitest, next to `src/__tests__/voice.test.ts`)
-- `ai-payload.test.ts`: each request builder never contains name, photo, contacts, stories, raw trigger text, intimacy text or coordinates.
-- `ai-consent.test.ts`: with consent `no`, no AI server function is called and a fallback is returned.
-- `voice-cache.test.ts`: the voice route returns `no-store`.
-- `wipe.test.ts`: "Delete everything" removes `nsh.ai-consent` along with the rest.
-
-**Android build:** not needed for any of Phase 1.
+**Labels:** V = VERIFIED, NV = NOT VERIFIED / CANNOT DETERMINE, NA = NOT APPLICABLE
 
 ---
 
-## Phase 2: verification, provider terms, Google Play declarations (no code or build)
+## 1. Android backup
+- **Is auto-backup on?** NV. There is no `android/` folder in the project. Codemagic creates it fresh in every build with `npx cap add android` (codemagic.yaml, step "Generate and sync the Android project"). The Capacitor template normally sets `android:allowBackup="true"`, but that is not proof of what's in the release.
+- **What could be backed up:** NV. If backup is on, the WebView's storage could be included. That storage holds every `nsh.*` item listed in section 13.
+- **Controlling file:** V. It would be `android/app/src/main/AndroidManifest.xml` (generated) plus any `res/xml` backup rules. The codemagic.yaml script only edits the manifest to add BILLING. No backup edits exist in the project.
+- **Production setting:** NV. This needs the AAB inspection described in Phase 3.1 of the previous plan.
 
-### 2.1 Questions to settle with providers before sending recovery information
-Consent alone does not satisfy these providers' terms. Each needs a written answer:
-- **Lovable AI Gateway:** Does it log prompts or responses, and for how long? Is any of it used for training? Which sub-processors are used? Is there a DPA, or a BAA if it ever comes to that? Which region processes the data? Do its acceptable-use terms allow health-related content?
-- **Google Gemini (through the gateway):** Which Google terms apply when requests go through Lovable (API or Vertex terms vs. consumer terms)? Retention and abuse-monitoring logging? Training opt-out? Are sensitive or health use cases restricted?
-- **ElevenLabs:** Retention of input text and output audio? Training use and opt-out ("zero retention" mode, which tier)? DPA? Any limits on health content?
-- **Google Maps Platform:** Do its terms on caching and logging location data match the policy wording?
+## 2. Web version
+- **Same data as Android?** V. Yes. The Android app loads https://www.nextsoberhourapp.com (capacitor.config.ts `server.url`), so both run the same code and the same storage keys.
+- **Storage used:** V.
+  - localStorage holds every `nsh.*` key.
+  - Cookies: `nsh-owner` (HttpOnly, 8 hours, set only after the owner password is entered). `sidebar_state` exists in `components/ui/sidebar.tsx`, but no screen uses that sidebar.
+  - The app's code uses no sessionStorage or IndexedDB.
+  - The browser's normal HTTP cache can hold voice audio for 24 hours (see section 5).
+  - The two hosting scripts (section 12) may use their own storage: NV.
+- **Delete Everything (`lib/wipe.ts`):** V. It removes every localStorage key starting with `nsh.`. That's all it does.
+- **What survives:**
+  - Refresh: all `nsh.*` data survives. V.
+  - Clearing browser data: all of it is removed. V (standard browser behavior).
+  - Reinstalling the Android app: wipes the app's WebView data unless Android backup restores it. NV (section 1).
 
-Until these are answered, 1.1 limits what's sent to the minimum, and the policy names each provider.
+## 3. Guide chat (`routes/guide.tsx`, `lib/guide.functions.ts`)
+- **Stored locally?** V. No. Messages live only in screen memory and are lost when the person leaves or reloads. Guide is also excluded from the saved cache (`lib/query-persist.ts`).
+- **Fields sent:** V. Only `messages[]` with `role` and `content` (up to 2000 characters each). The client sends the last 10 messages. The server adds a fixed instruction text and an app map.
+- **Other context sent?** V. No name, profile, location, contacts or recovery selections. Anything the person types into a message is sent as typed.
 
-### 2.2 Legal review (qualified counsel)
-- **HIPAA:** Is NSH, or any pilot partner such as Sync Recovery Community, a covered entity or business associate? If a provider or treatment program hands out the app or receives its data, BAAs may be needed. The app is not assumed exempt.
-- **42 CFR Part 2** (substance-use treatment records): does it apply if partners are federally assisted programs?
-- **Consumer health laws:** FTC Health Breach Notification Rule and FTC Act Section 5; Washington My Health My Data Act; Nevada SB 370; Connecticut and other state consumer-health or sensitive-data rules (CO, VA, CA CPRA "sensitive personal information"); UK GDPR special-category data, since the app is offered in the UK.
-- Whether opt-in consent (1.2) needs separate health-data consent wording.
+## 4. AI Gateway / Gemini
+- **Our code:** V. No server function writes AI requests or replies to the database. There are no edge functions.
+- **Our logs:** V. Failures log only the error name (`guide`, `adventures`, `animals`). `confidence.functions.ts` lines 134 and 196 log errors. Exact content: NV.
+- **Gateway layer:** V. The Lovable AI Gateway keeps a record of each request (time, model, status, token count, cost). The 16 most recent requests show their content stored as a **"redacted" preview**, not empty, so a reduced copy of each request exists at the gateway layer. How long it's kept beyond the visible 7 days: NV.
+- **Gemini/Google retention or training:** NV. Nothing in the project's configuration documents this.
 
-### 2.3 Google Play Data Safety: proposed mapping (do not submit yet)
+## 5. ElevenLabs (`routes/api/voice.ts`, `lib/voice.ts`)
+- **Do we store the text?** V. No. It's not saved or logged ("Do not log ... the spoken text").
+- **Do we store the audio?** V. Not on our server. The reply carries `Cache-Control: public, max-age=86400, immutable`, so browsers and the WebView may keep it for 24 hours. A shared CDN cache is NV: the request is a POST, which is usually not cached by CDNs.
+- **Cache location:** V. The browser/WebView HTTP cache, plus an in-memory clip map in `lib/voice.ts` while the app is open.
+- **Retention our code enforces:** V. Up to 24 hours via that header. Delete Everything does not clear it.
+- **ElevenLabs' own retention:** NV. It's not in our configuration.
 
-| Data type | Collected (stored by us) | Shared (sent to third party) | Ephemeral? | Status |
-|---|---|---|---|---|
-| Health info (setting tags, recovery goal category) | No | Yes, to the AI processor; optional | Yes | **Needs verification:** Play may treat service-provider transfer as not "sharing", and this depends on the 2.1 answers |
-| Precise location | No | Sent to Google Maps Platform for one search; optional | Yes | Needs verification (service provider) |
-| Other user-generated content (Guide text, text read aloud) | No | To the AI provider / ElevenLabs; optional | Yes, once 1.3 is in place | Needs verification |
-| App activity: in-app interactions (anonymous timer events) | Yes | No | No | Needs verification: Play may consider the data anonymous and outside the form |
-| Purchase history | Google Play handles it; the server receives status only | No | Yes | Needs verification |
-| Crash logs / diagnostics (error reports) | Yes, by the hosting provider | No | No | Needs verification |
-| Name, photo, contacts | On the phone only, not collected | No | — | Confirmed |
+## 6. Google Maps / precise location
+- **Path:** V. Location passes through our server first. The phone gets location from the browser/WebView (`navigator.geolocation` in `animals.tsx`, `blueprint.tsx`, `nearby.tsx`) and sends exact latitude/longitude to `findNearby` (`lib/nearby.functions.ts`). The server forwards it to Google Places through the Lovable connector gateway (`connector-gateway.lovable.dev/google_maps`).
+- **Logs / database:** V. Not stored in our database. Errors log only the status code ("Never log ... location"). The gateway's own request logging: NV.
+- **Stored on the phone:** V. Saved results stay up to 1 hour in `nsh.query-cache`, and the lookup key includes coordinates rounded to 2 decimals (about 1 km). The nearby screen does this; for animals.tsx the key is similar (NV).
+- **Search terms:** V. Built in the app, not typed by the user. For example, blueprint sends "fun things to do tonight, coffee, park, activities". The animals and nearby searches are built from selections (exact strings: NV). They're stored only in that same on-phone cache.
 
-- **Encrypted in transit:** yes, for all of the above.
-- **Deletion request mechanism:** on-phone wipe; server events can't be linked to a person. Needs your answer on the request channel (the contact email).
+## 7. Timer / usage records
+- **Table:** V. `public.message_events`.
+- **Fields:** V.
+  - `id`
+  - `session_id`: a random ID generated per timer, not linked to a person
+  - `message`: up to 200 characters
+  - `activity`: activity title, up to 120 characters
+  - `minutes`
+  - `shown_at`
+  - `completed`
+  - `completed_at`
+  - `next_action`
+- **IP, browser or device info in the table:** V. None. The hosting provider's request logs may record IP and browser info: NV.
+- **Retention / automatic expiry:** V. **None.** No scheduled clean-up exists (scheduled-jobs feature not installed; no delete code). There are 86 rows, the oldest from 2026-08-23.
+- **Who can access:** V. The server only (row security on, no policies). The owner dashboard sees 30-day totals per message (message, completed, next step).
 
-### 2.4 Health apps declaration (Play Console → App content)
-Proposed: declare the app as a **health and wellness / addiction-recovery support** app, not a medical device, not clinical, and not handling health records. List the features (activity ideas, timers, support contacts). Make the disclaimer match `MedicalDisclaimer`. Have counsel confirm before submitting.
+## 8. Error reporting
+- **Provider:** V. Lovable hosting (Cloudflare Workers) worker logs on the server. In the browser, `window.__lovableEvents.captureException` and a hosting-added script `/__l5e/events…js`.
+- **What's sent:** V.
+  - Browser: error message, stack, page path (`lib/lovable-error-reporting.ts`).
+  - Server: anything passed to `console.error`. `lib/error-capture.ts` expands these to include message and stack.
+- **Can sensitive content appear?** Partly V.
+  - AI, Guide, voice and Maps code logs only names or status codes.
+  - `__root.tsx:47` and `play-billing.functions.ts:11` log whole error objects.
+  - `play-billing.server.ts` lines 58, 103 and 128 log Google's full error replies.
+  - Whether these can contain purchase tokens or user text: NV.
+  - Stories, notes and contacts are never sent to the server, so they can't appear in server logs. V.
+- **Retention:** NV. It's not in our configuration.
 
-### 2.5 Verification tests (manual, after the Phase 1 publish)
-On Android Internal Testing and on an iPhone browser: decline AI and confirm built-in ideas work; accept AI and confirm requests contain no name, contact or trigger text (browser network panel); confirm voice responses show `no-store`; confirm "Delete everything" works; confirm Plus, Restore, monthly/yearly and the trial screens are unchanged.
+## 9. Google Play billing (`lib/play-billing.*`, `lib/iap-android.ts`)
+- **Stored on our server:** V. None of these:
+  - purchase token
+  - order ID
+  - subscription ID
+  - plan
+  - expiry
+  - Google account info
+  - entitlement
+  
+  The token is checked live with Google and not saved. The only database tables are beta_settings, beta_testers and message_events.
+- **Server reply:** V. Active (yes/no), expiry, base plan and subscription state.
+- **On the phone:** V. `nsh.plus.android` = "1" (Plus on/off only). Tokens stay in screen memory during the purchase.
+- **Logs:** see section 8. Error replies are logged.
+
+## 10. Stripe / Founding Supporter
+- **What Stripe sends back:** V. Nothing. The button is a plain link to `buy.stripe.com/...` (`founding-supporter.tsx:100`). There's no webhook, return handling or Stripe package.
+- **What NSH stores:** V. No name, email, amount, receipt, customer ID or payment ID.
+
+## 11. Tester codes (`lib/beta.functions.ts`, `lib/beta.ts`)
+- **Sent:** V. The code only (trimmed, uppercase, up to 40 characters).
+- **Logged or stored?** V. Our code doesn't log or record it. Hosting request logs: NV.
+- **Returned:** V. Either `{ok:true,label,code}` or `{ok:false,reason}`, where reason is one of unknown, paused, removed or expired. Saved on the phone in `nsh.beta`, with `nsh.beta.checkedAt`.
+- **Retention:** V. Tester rows stay until the owner removes them (1 row now). Nothing is recorded per attempt.
+
+## 12. Advertising / analytics / tracking
+- **Packages and app code:** V. No advertising, analytics, Meta, GA, Google Ads, TikTok, session-replay, fingerprinting or marketing packages, and no such tags in our code.
+- **Live site:** V. The hosting adds two scripts on its own:
+  - `/~flock.js` sends page-visit analytics to `api.tinybird.co`. These are Lovable's hosting traffic stats, so "no third-party analytics" is **not** true as worded.
+  - `/__l5e/events…js` is an error/event reporter.
+  - What these two collect (IP, browser fingerprinting, cookies): NV.
+- **Behavioral ad trackers:** V that none are present in the app's code or the live page's tags.
+
+## 13. Delete Everything: what it removes
+
+| Item | Where | Removed? |
+|---|---|---|
+| Name, photo, contacts, phone numbers, mood, energy, triggers, faith settings (spiritual, tradition, reading style), interests, cause, liked/rejected, body, budget, social, mobility, voice | `nsh.profile` | YES |
+| Stories (with photos) | `nsh.stories` | YES |
+| Saved spots | `nsh.savedSpots` | YES |
+| Wins / hours protected / activity history | `nsh.wins` (last 500) | YES |
+| Drink favorites, drink-trigger toggle | `nsh.drinkFavorites`, `nsh.drinkTrigger` | YES |
+| Pet / place / vibe | `nsh.animals` | YES |
+| Saved AI ideas and nearby results | `nsh.query-cache` | YES |
+| Tester code | `nsh.beta`, `nsh.beta.checkedAt` | YES |
+| Plus status | `nsh.plus.cache`, `nsh.plus.android` | YES (local copy only; the Google subscription is unaffected) |
+| Notes | no notes field exists | NA |
+| Guide chat history | not stored | NA |
+| Voice audio in the browser cache | HTTP cache | NO |
+| Owner sign-in cookie | `nsh-owner` | NO |
+| Hosting scripts' storage | unknown | NV |
+| Server timer records / Android backup copies | server / Google | NO / NV |
+
+## 14. Saved on the phone vs. temporary
+- **Saved (V):**
+  - in `nsh.profile`: body, mobility, budget, interests, triggers, faith tradition, reading style, trusted-contact phone numbers
+  - pet/place/vibe in `nsh.animals`
+  - drink favorites in `nsh.drinkFavorites`
+  - hours protected in `nsh.wins`
+- **Temporary, not saved directly (V):**
+  - "what drinking used to help with" (the confidence goal)
+  - intimacy focus
+  
+  Their AI results are kept for 1 hour in `nsh.query-cache`. Whether the goal or intimacy text is part of that saved lookup key: NV.
+- **Also sent to the AI (V):** `cause` (up to 60 characters), triggers (up to 8 × 40 characters), and the faith/secular settings, via `adventures.functions.ts`. Animals and confidence send triggers too.
+
+## 15. Admin access
+- **Sign-in:** V. A single owner password (`ADMIN_PASSWORD`) on `/admin` creates an 8-hour HttpOnly cookie. There's no limit on login attempts.
+- **What the owner can see:** V.
+  - Tester list: code, label, active, expiry, created date.
+  - Timer message statistics: 30-day totals only.
+- **What the owner cannot see:** V. Purchase information, AI prompts, user content, contacts or location. Error logs are visible only in the Lovable workspace, not in the app.
+
+## 16. Android permissions
+- **Current build's list:** NV. The merged manifest isn't in the project.
+- **Expected, not confirmed:**
+  - INTERNET (Capacitor)
+  - BILLING: the build step guarantees it. V
+  - Location: `@capacitor/geolocation` is installed, and location is used through the WebView for nearby places. Fine vs. approximate: NV
+  - VIBRATE (haptics, for the success buzz)
+- **Not used anywhere in the code:** contacts (they're typed in by hand), camera and microphone plugins, notifications. V
+- **Photos:** a normal file-picker in `lib/photo.ts` needs no permission. V
+
+## 17. Notifications
+V. None. There's no notification plugin, push service or scheduled alert code, so no lock-screen content. The only `Notification` mention is a haptics vibration type.
+
+## 18. Age
+- **In the app:** V. "18+" appears on the Dating & intimacy card (`index.tsx:266`). The Terms say "for adults 18+" (`terms.tsx:35`). The live Privacy Policy says "not intended for anyone under 13" (`privacy-policy.tsx:88`). These conflict.
+- **Age check:** V. There is no age gate in the code.
+- **Play target-audience setting:** NV. That's in Play Console, which I can't see.
+
+## 19. Contact and URLs
+- `hello@nextsoberhourapp.com` appears in Terms (`terms.tsx:81`). V. The Privacy Policy has no email; it points to the Support page. V. Whether the inbox actually receives mail: NV.
+- https://www.nextsoberhourapp.com/privacy-policy returns 200. V.
+- Its canonical tag still points to `https://visual-sober-guide.lovable.app/privacy-policy`. V
+- The old Lovable URL redirects (302) to the www page. V.
+- `nextsoberhourapp.com` without www did not connect, since its DNS is still pending. V.
+
+## 20. Absolute claims
+- **"We do not sell personal information":** NV as a legal claim. No code sells or transfers data for money. V
+- **"We do not rent personal information":** NV, same basis.
+- **"We do not use personal information for targeted advertising":** V that there's no ad code or ad tags. Hosting analytics (section 12) is not advertising, but what it collects is NV.
+- **"We do not use third-party advertising trackers":** V for the app's code and the live page's tags. The hosting analytics script is a third-party analytics script, not an ad tracker, but its full behavior is NV.
 
 ---
 
-## Phase 3: native Android security (needs a new AAB)
-
-### 3.1 Inspect the released AAB first (don't assume)
-The native project isn't in this project. Codemagic generates it. To check the actual release:
-1. Download the released AAB (Play Console → App bundle explorer → Download, or the Codemagic artifact for 1.0.2, build 3).
-2. `bundletool dump manifest --bundle=app.aab` and read `android:allowBackup`, `android:fullBackupContent`, `android:dataExtractionRules`, `android:usesCleartextTraffic`, `android:debuggable`.
-3. If rules files are referenced: `bundletool dump resources --bundle=app.aab --resource=xml/<name>` (or unzip and decode with `aapt2`) to see the cloud-backup and device-transfer sections.
-4. Behavior test on a test phone: `adb shell bmgr backupnow com.mmlegacyholdings.nextsoberhour`, then check whether `app_webview/` (which holds localStorage) is included. For device-to-device transfer: `adb shell bmgr` with the transport set for D2D, or do a real phone-to-phone transfer and check whether the profile appears.
-5. Record the results before deciding.
-
-### 3.2 Changes (only if 3.1 shows backups include WebView data)
-- `android/app/src/main/AndroidManifest.xml` (generated in Codemagic, so the change goes in `codemagic.yaml` or a committed `android/` folder): `allowBackup="false"`, plus `res/xml/data_extraction_rules.xml` (Android 12+) and `backup_rules.xml` excluding `app_webview` and shared prefs from cloud backup and device transfer.
-- **Trade-off to decide:** existing users would no longer get their profile restored to a new phone. Data already on phones is untouched.
-- In the same build: `@capacitor/android` 8.5.0 → 8.5.1 (security advisory). Review the `allowNavigation` list in `capacitor.config.ts` (remove `visual-sober-guide.lovable.app` only if it's not needed). Bump versionCode in `codemagic.yaml`.
-- **Tests:** repeat 3.1 step 4; install over 1.0.2 and confirm the profile, wins, contacts and Plus survive the update; re-run monthly, yearly, trial and Restore on Internal Testing.
-- **Requires a new AAB and a Play release.** No billing code changes.
-
----
-
-## Open items needing you
-- A privacy contact email (blocks 1.4 and 2.3).
-- Provider answers (2.1) and legal review (2.2) before relying on the "Health info" classifications.
-- Approval of the Android backup trade-off (3.2).
+**Side note:** `package.json` now lists `@lovable.dev/vite-tanstack-config` 2.26.5 (previously 2.25.3). It was observed only, not changed.
