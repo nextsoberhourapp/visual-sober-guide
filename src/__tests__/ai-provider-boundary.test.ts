@@ -18,7 +18,12 @@ function call(fn: unknown, data: unknown): Promise<unknown> {
       executedRequestMiddlewares: new Set(),
       handlerType: "serverFn",
     },
-    () => (fn as (o: { data: unknown }) => Promise<unknown>)({ data }),
+    () =>
+      (fn as { __executeServer: (o: unknown) => Promise<unknown> }).__executeServer({
+        data,
+        method: "POST",
+        context: {},
+      }),
   );
 }
 
