@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
+import { execSync } from "node:child_process";
 import {
   buildAdventuresRequest,
   buildAnimalsRequest,
@@ -289,7 +290,6 @@ describe("every AI call site uses the shared builder and the consent guard", () 
   }
 
   it("no other file calls the AI server functions", () => {
-    const { execSync } = require("node:child_process") as typeof import("node:child_process");
     const out = execSync(
       'rg -l "generateAdventures|generateAnimalIdeas|generateConfidenceChallenge|confidenceQuickHelp|askGuide" src --glob "!src/__tests__/**" --glob "!src/lib/*.functions.ts"',
     )
