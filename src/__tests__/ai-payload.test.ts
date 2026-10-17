@@ -74,7 +74,19 @@ function forbidden(body: unknown) {
   ]) {
     expect(json, `leaked ${v}`).not.toContain(v);
   }
-  for (const key of ["mood", "liked", "rejected", "cause", "intimacy", "seen", "contacts", "photo", "name", "lat", "lng"]) {
+  for (const key of [
+    "mood",
+    "liked",
+    "rejected",
+    "cause",
+    "intimacy",
+    "seen",
+    "contacts",
+    "photo",
+    "name",
+    "lat",
+    "lng",
+  ]) {
     expect(json, `field ${key}`).not.toMatch(new RegExp(`"${key}":`));
   }
 }
@@ -89,7 +101,11 @@ describe("AI payloads never include data the app shouldn't add", () => {
   });
 
   it("animals", () => {
-    const body = buildAnimalsRequest(profile as Profile, { pet: "dog", place: "home", vibe: "calm" });
+    const body = buildAnimalsRequest(profile as Profile, {
+      pet: "dog",
+      place: "home",
+      vibe: "calm",
+    });
     forbidden(body);
     expect(body.triggers).toEqual(["Crowd", "End of day"]);
   });
@@ -100,15 +116,22 @@ describe("AI payloads never include data the app shouldn't add", () => {
   });
 
   it("free-text goal is replaced by a fixed option", () => {
-    expect(buildConfidenceChallengeRequest(S.intimacy, profile as Profile).goal).toBe("Talk to people");
-    expect(buildConfidenceChallengeRequest("Slow down and stay present sober", profile as Profile).goal).toBe(
-      "Slow down and stay present sober",
+    expect(buildConfidenceChallengeRequest(S.intimacy, profile as Profile).goal).toBe(
+      "Talk to people",
     );
+    expect(
+      buildConfidenceChallengeRequest("Slow down and stay present sober", profile as Profile).goal,
+    ).toBe("Slow down and stay present sober");
   });
 
   it("faith tradition and reading style only on the Faith & Quiet faith reading", () => {
     const faith = buildAdventuresRequest(profile as Profile, {
-      faith: { tradition: S.tradition, intent: "encouragement", readingStyle: "poetic", moment: "craving" },
+      faith: {
+        tradition: S.tradition,
+        intent: "encouragement",
+        readingStyle: "poetic",
+        moment: "craving",
+      },
     });
     expect(faith.kind).toBe("faith-reading");
     expect(faith.faithTradition).toBe("Jewish");
@@ -128,7 +151,12 @@ describe("AI payloads never include data the app shouldn't add", () => {
 
   it("typed tradition is dropped even on faith readings", () => {
     const faith = buildAdventuresRequest(profile as Profile, {
-      faith: { tradition: "my own typed thing", intent: "encouragement", readingStyle: "verse", moment: null },
+      faith: {
+        tradition: "my own typed thing",
+        intent: "encouragement",
+        readingStyle: "verse",
+        moment: null,
+      },
     });
     expect(faith.faithTradition).toBeNull();
   });
@@ -164,9 +192,17 @@ describe("server accepts old payloads and strips removed fields", () => {
     // No faith intent -> not a faith reading -> tradition dropped.
     expect(clean.faithTradition).toBeNull();
   });
-  it("animals", () => forbidden(sanitizeAnimalsInput({ ...old, pet: "cat", place: "out", vibe: "fun" })));
+  it("animals", () =>
+    forbidden(sanitizeAnimalsInput({ ...old, pet: "cat", place: "out", vibe: "fun" })));
   it("confidence", () => {
-    forbidden(sanitizeChallengeInput({ goal: "Flirt", intimacy: S.intimacy, seen: [S.liked], profile: old }));
+    forbidden(
+      sanitizeChallengeInput({
+        goal: "Flirt",
+        intimacy: S.intimacy,
+        seen: [S.liked],
+        profile: old,
+      }),
+    );
     forbidden(sanitizeHelpInput({ kind: "calm", profile: old }));
   });
   it("guide: longer histories are trimmed, not rejected", () => {
@@ -183,7 +219,9 @@ describe("server accepts old payloads and strips removed fields", () => {
 describe("Guide conversation shape", () => {
   const welcome: GuideMsg = { role: "assistant", content: "welcome" };
   it("first question is just [user]", () => {
-    expect(guideConversation([welcome, { role: "user", content: "q1" }]).map((m) => m.role)).toEqual(["user"]);
+    expect(
+      guideConversation([welcome, { role: "user", content: "q1" }]).map((m) => m.role),
+    ).toEqual(["user"]);
   });
   it("later questions are user / assistant / user", () => {
     const msgs: GuideMsg[] = [
@@ -215,7 +253,10 @@ describe("Guide conversation shape", () => {
     ).toHaveLength(1);
   });
   it("always ends with user, never starts with assistant", () => {
-    const out = guideConversation([{ role: "user", content: "q" }, { role: "assistant", content: "a" }]);
+    const out = guideConversation([
+      { role: "user", content: "q" },
+      { role: "assistant", content: "a" },
+    ]);
     expect(out.at(-1)?.role).toBe("user");
     expect(out[0]?.role).toBe("user");
     expect(guideConversation([welcome])).toEqual([]);
@@ -243,7 +284,9 @@ describe("redaction (risk reduction only)", () => {
     expect(redactText("I have 3 kids and 12 dogs")).toBe("I have 3 kids and 12 dogs");
   });
   it("saved contact names, whole word, case-insensitive, unicode, min 3 letters", () => {
-    expect(redactText("talked to JESS and jessica", ["Jess"])).toBe("talked to [removed] and jessica");
+    expect(redactText("talked to JESS and jessica", ["Jess"])).toBe(
+      "talked to [removed] and jessica",
+    );
     expect(redactText("Zoë said hi", ["Zoë"])).toBe("[removed] said hi");
     expect(redactText("Al is here", ["Al"])).toBe("Al is here");
     expect(redactText("see Coach Mike", ["Coach Mike"])).toBe("see [removed]");

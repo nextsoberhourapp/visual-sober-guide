@@ -63,7 +63,11 @@ export const FAITH_INTENTS = [
   "spiritual guidance",
   "a faith-based activity",
 ] as const;
-export const SECULAR_INTENTS = ["encourage me", "help me reset", "give me something to do"] as const;
+export const SECULAR_INTENTS = [
+  "encourage me",
+  "help me reset",
+  "give me something to do",
+] as const;
 export const SECULAR_STYLES = ["quote", "plain", "science", "philosophy"] as const;
 export const HELP_KINDS = ["say", "join", "flirt", "awkward", "calm"] as const;
 
@@ -72,7 +76,16 @@ const BODY = ["seated", "light", "athletic"] as const;
 const BUDGET = ["free", "cheap"] as const;
 const SOCIAL = ["alone", "people", "with people"] as const;
 const MOBILITY = ["easy", "active"] as const;
-const CATS = ["drink", "outside", "quiet", "creative", "social", "move", "gameday", "faith"] as const;
+const CATS = [
+  "drink",
+  "outside",
+  "quiet",
+  "creative",
+  "social",
+  "move",
+  "gameday",
+  "faith",
+] as const;
 const PETS = ["dog", "cat", "other", "none"] as const;
 const PLACES = ["home", "out", "any"] as const;
 const VIBES = ["calm", "fun", "social", "active"] as const;
@@ -97,7 +110,10 @@ export function triggerTags(list: unknown): string[] {
   if (!Array.isArray(list)) return [];
   const out: string[] = [];
   for (const t of list) {
-    if ((BUILTIN_TRIGGERS as readonly string[]).includes(t as string) && !out.includes(t as string)) {
+    if (
+      (BUILTIN_TRIGGERS as readonly string[]).includes(t as string) &&
+      !out.includes(t as string)
+    ) {
       out.push(t as string);
     }
   }
@@ -106,7 +122,9 @@ export function triggerTags(list: unknown): string[] {
 
 function interestTags(list: unknown): string[] {
   if (!Array.isArray(list)) return [];
-  return list.filter((x): x is string => (CATS as readonly string[]).includes(x as string)).slice(0, 8);
+  return list
+    .filter((x): x is string => (CATS as readonly string[]).includes(x as string))
+    .slice(0, 8);
 }
 
 /* ---------------- Redaction ---------------- */
@@ -256,7 +274,12 @@ type AdventureOpts = {
   supportTone?: string | null;
   /** Extra tapped trigger (Moment flow). Still filtered to the built-in list. */
   extraTrigger?: string | null;
-  faith?: { tradition: string | null; intent: string | null; readingStyle: string | null; moment: string | null };
+  faith?: {
+    tradition: string | null;
+    intent: string | null;
+    readingStyle: string | null;
+    moment: string | null;
+  };
   secular?: { intent: string | null; style: string | null; moment: string | null };
 };
 
@@ -431,7 +454,10 @@ export function sanitizeHelpInput(raw: unknown): HelpRequest {
 /* ---------------- Local repeat filter ---------------- */
 
 /** Replaces sending liked/rejected lists: drop ideas the person already passed on. */
-export function filterRepeats<T extends { title: string }>(items: readonly T[], rejected: readonly string[]): T[] {
+export function filterRepeats<T extends { title: string }>(
+  items: readonly T[],
+  rejected: readonly string[],
+): T[] {
   const seen = new Set(rejected.map((r) => r.trim().toLowerCase()));
   return items.filter((a) => !seen.has(a.title.trim().toLowerCase()));
 }

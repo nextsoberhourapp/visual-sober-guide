@@ -184,7 +184,7 @@ function Blueprint() {
       caption: s.caption,
       image: s.image,
     }));
-  }, [ai.data, fallback]);
+  }, [ai.data, fallback, profile.rejected]);
 
   const drink = useMemo(() => {
     const list = safeDrinks ? simpleDrinks : drinks;

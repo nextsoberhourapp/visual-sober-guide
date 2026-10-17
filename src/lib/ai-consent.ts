@@ -130,7 +130,11 @@ function subscribe(l: () => void) {
  * Only the first mounted host renders the sheet, so callers share one sheet.
  */
 export function useAiConsent() {
-  const v = useSyncExternalStore(subscribe, () => version, () => 0);
+  const v = useSyncExternalStore(
+    subscribe,
+    () => version,
+    () => 0,
+  );
   const [consent, setConsent] = useState<AiConsent>(null);
   const [id] = useState(() => nextHost++);
 

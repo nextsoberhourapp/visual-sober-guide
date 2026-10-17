@@ -69,7 +69,10 @@ describe("AI consent guard", () => {
   it("consent = yes: AI function runs", async () => {
     window.localStorage.setItem(AI_CONSENT_KEY, "yes");
     const ai = vi.fn(async () => ({ text: "ok", error: null }));
-    expect(await withAiConsent(undefined, ai, { text: "", error: AI_OFF })).toEqual({ text: "ok", error: null });
+    expect(await withAiConsent(undefined, ai, { text: "", error: AI_OFF })).toEqual({
+      text: "ok",
+      error: null,
+    });
     expect(ai).toHaveBeenCalledTimes(1);
   });
 
@@ -123,11 +126,20 @@ describe("non-empty built-in content at every AI site (declined / error / empty)
     expect(rankedFor(defaultProfile).length).toBeGreaterThan(0);
   });
   it("Faith & Quiet uses faith and secular standby decks", () => {
-    for (const intent of ["encouragement", "prayer or reflection", "spiritual guidance", "a faith-based activity"]) {
-      expect(faithFallbackCards({ intent, tradition: "Christian", energy: "med", minutes: 15 }).length).toBeGreaterThan(0);
+    for (const intent of [
+      "encouragement",
+      "prayer or reflection",
+      "spiritual guidance",
+      "a faith-based activity",
+    ]) {
+      expect(
+        faithFallbackCards({ intent, tradition: "Christian", energy: "med", minutes: 15 }).length,
+      ).toBeGreaterThan(0);
     }
     for (const intent of ["encourage me", "help me reset", "give me something to do"]) {
-      expect(secularFallbackCards({ intent, energy: "low", minutes: 15 }).length).toBeGreaterThan(0);
+      expect(secularFallbackCards({ intent, energy: "low", minutes: 15 }).length).toBeGreaterThan(
+        0,
+      );
     }
   });
   it("Game plan and Animals keep their local lists", () => {
