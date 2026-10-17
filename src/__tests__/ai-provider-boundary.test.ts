@@ -34,8 +34,7 @@ beforeEach(() => {
       if (url.includes("ai.gateway.lovable.dev")) bodies.push(String(init?.body ?? ""));
       return new Response(JSON.stringify({ error: { message: "mocked" } }), {
         status: 500,
-        headers: { "content-type": "application/json" },
-      });
+        headers: { "content-type": "application/json" });
     }),
   );
   vi.spyOn(console, "error").mockImplementation(() => {});
@@ -96,8 +95,7 @@ function expectNoFaith(body: string) {
 describe("Adventures — final provider body", () => {
   it("ideas request: no legacy fields, no mood, no faith-only fields", async () => {
     const { generateAdventures } = await import("@/lib/adventures.functions");
-    await call(generateAdventures, { kind: "ideas", ...base, ...legacy, ...unauthorizedFaith },
-    });
+    await call(generateAdventures, { kind: "ideas", ...base, ...legacy, ...unauthorizedFaith });
     const body = only();
     expectNoLegacy(body);
     expectNoFaith(body);
@@ -112,8 +110,7 @@ describe("Adventures — final provider body", () => {
         ...unauthorizedFaith,
         secularIntent: "help me reset",
         secularStyle: "plain",
-      },
-    });
+      });
     const body = only();
     expectNoLegacy(body);
     expectNoFaith(body);
@@ -121,8 +118,7 @@ describe("Adventures — final provider body", () => {
 
   it("missing request type: no faith-only fields", async () => {
     const { generateAdventures } = await import("@/lib/adventures.functions");
-    await call(generateAdventures, { ...base, ...legacy, ...unauthorizedFaith },
-    });
+    await call(generateAdventures, { ...base, ...legacy, ...unauthorizedFaith });
     const body = only();
     expectNoLegacy(body);
     expectNoFaith(body);
@@ -130,8 +126,7 @@ describe("Adventures — final provider body", () => {
 
   it("unknown request type: no faith-only fields", async () => {
     const { generateAdventures } = await import("@/lib/adventures.functions");
-    await call(generateAdventures, { kind: "something-else", ...base, ...legacy, ...unauthorizedFaith },
-    });
+    await call(generateAdventures, { kind: "something-else", ...base, ...legacy, ...unauthorizedFaith });
     const body = only();
     expectNoLegacy(body);
     expectNoFaith(body);
@@ -152,8 +147,7 @@ describe("Adventures — final provider body", () => {
         tradition: "SENTINEL_TRADITION_extra",
         secularIntent: "help me reset",
         secularStyle: "science",
-      },
-    });
+      });
     const body = only();
     expectNoLegacy(body);
     expect(body).toContain("Jewish");
@@ -165,8 +159,7 @@ describe("Adventures — final provider body", () => {
 describe("Animals — final provider body", () => {
   it("no legacy fields and no mood", async () => {
     const { generateAnimalIdeas } = await import("@/lib/animals.functions");
-    await call(generateAnimalIdeas, { pet: "dog", place: "home", vibe: "calm", ...base, ...legacy, ...unauthorizedFaith },
-    });
+    await call(generateAnimalIdeas, { pet: "dog", place: "home", vibe: "calm", ...base, ...legacy, ...unauthorizedFaith });
     const body = only();
     expectNoLegacy(body);
     expectNoFaith(body);
@@ -176,8 +169,7 @@ describe("Animals — final provider body", () => {
 describe("Dating & Confidence — final provider body", () => {
   it("challenge: no intimacy text, seen list or other legacy fields", async () => {
     const { generateConfidenceChallenge } = await import("@/lib/confidence.functions");
-    await call(generateConfidenceChallenge, { goal: "Flirt", profile: { ...base, ...legacy }, ...legacy, ...unauthorizedFaith },
-    });
+    await call(generateConfidenceChallenge, { goal: "Flirt", profile: { ...base, ...legacy }, ...legacy, ...unauthorizedFaith });
     const body = only();
     expectNoLegacy(body);
     expectNoFaith(body);
@@ -185,8 +177,7 @@ describe("Dating & Confidence — final provider body", () => {
 
   it("quick help: no legacy fields", async () => {
     const { confidenceQuickHelp } = await import("@/lib/confidence.functions");
-    await call(confidenceQuickHelp, { kind: "say", profile: { ...base, ...legacy }, ...legacy, ...unauthorizedFaith },
-    });
+    await call(confidenceQuickHelp, { kind: "say", profile: { ...base, ...legacy }, ...legacy, ...unauthorizedFaith });
     const body = only();
     expectNoLegacy(body);
     expectNoFaith(body);
@@ -205,8 +196,7 @@ describe("Guide — final provider body", () => {
           { role: "assistant", content: "On Profile." },
           { role: "user", content: "and support?", cause: L.cause },
         ],
-      },
-    });
+      });
     const body = only();
     expectNoLegacy(body);
     const parsed = JSON.parse(body) as { messages: { role: string; content: string }[] };
