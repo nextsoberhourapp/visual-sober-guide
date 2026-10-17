@@ -1,23 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { NoObjectGeneratedError, Output, streamText } from "ai";
 import { z } from "zod";
+import { sanitizeAnimalsInput, type AnimalsRequest } from "./ai-payload";
 
-const Input = z.object({
-  pet: z.string(),
-  place: z.string(),
-  vibe: z.string(),
-  minutes: z.number(),
-  budget: z.string(),
-  mood: z.string(),
-  energy: z.string(),
-  body: z.string(),
-  social: z.string(),
-  mobility: z.string(),
-  interests: z.array(z.string()).default([]),
-  triggers: z.array(z.string()).default([]),
-  liked: z.array(z.string()).default([]),
-  rejected: z.array(z.string()).default([]),
-});
 
 const Schema = z.object({
   adventures: z.array(
@@ -38,7 +23,8 @@ const bodyRule: Record<string, string> = {
 };
 
 export const generateAnimalIdeas = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Input.parse(input))
+  // Removed legacy fields (mood, liked, rejected) are accepted and dropped by the sanitizer.
+  .inputValidator((input: AnimalsRequest) => sanitizeAnimalsInput(input))
   .handler(async ({ data }) => {
     const key = process.env["LOVABLE_API_KEY"];
     if (!key) return { adventures: [], error: "unavailable" as const };
@@ -77,14 +63,10 @@ export const generateAnimalIdeas = createServerFn({ method: "POST" })
           : "Home or out, either is fine.",
       `Vibe they want: ${data.vibe}.`,
       `Time available: ${data.minutes} minutes. Budget: ${data.budget}.`,
-      `Energy: ${data.energy}. Mood: ${data.mood}. Body and movement: ${data.body}. ${bodyRule[data.body] ?? ""}`,
+      `Energy: ${data.energy}. Body and movement: ${data.body}. ${bodyRule[data.body] ?? ""}`,
       `Alone or with people: ${data.social}. Mobility: ${data.mobility}.`,
       data.interests.length ? `Things they are into: ${data.interests.join(", ")}.` : "",
       data.triggers.length ? `Avoid these settings: ${data.triggers.join(", ")}.` : "",
-      data.liked.length ? `They liked before: ${data.liked.join(", ")}.` : "",
-      data.rejected.length
-        ? `They rejected these, never repeat: ${data.rejected.join(", ")}.`
-        : "",
       "Give 5 fresh animal ideas.",
     ]
       .filter(Boolean)

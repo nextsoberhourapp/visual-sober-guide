@@ -42,6 +42,9 @@ import {
 import { rankedFor } from "@/lib/activity-images";
 import { photoFor } from "@/lib/activity-photo";
 import { plainTitle, plainLine } from "@/lib/plain-title";
+import { AiChoiceHost } from "@/components/AiChoiceSheet";
+import { aiStaleTime, AI_OFF, useAiConsent, withAiConsent } from "@/lib/ai-consent";
+import { buildAdventuresRequest, filterRepeats } from "@/lib/ai-payload";
 
 const cats: Category[] = [
   "drink",
@@ -115,14 +118,15 @@ function Pick() {
   }, [k]);
 
   const askAi = useServerFn(generateAdventures);
+  const { aiKey } = useAiConsent();
 
   const ai = useQuery({
     enabled: ready,
     queryKey: [
       "adventures",
+      aiKey,
       k ?? "any",
       batch,
-      profile.mood,
       profile.energy,
       profile.body,
       profile.minutes,
@@ -131,37 +135,23 @@ function Pick() {
       profile.mobility,
       profile.spiritual,
       profile.interests.join(","),
-      profile.rejected.length,
-      profile.liked.length,
+      profile.triggers.join(","),
     ],
-    staleTime: 30 * 60 * 1000,
+    staleTime: aiStaleTime(30 * 60 * 1000),
     gcTime: 60 * 60 * 1000,
     retry: false,
     queryFn: ({ signal }) =>
-      askAi({
-        data: {
-          mood: profile.mood,
-          energy: profile.energy,
-          body: profile.body,
-          minutes: profile.minutes,
-          budget: profile.budget,
-          social: profile.social,
-          mobility: profile.mobility,
-          spiritual: profile.spiritual,
-          triggers: profile.triggers,
-          interests: profile.interests,
-          liked: profile.liked.slice(-8),
-          rejected: profile.rejected.slice(-12),
-          cat: k ?? null,
-        },
-      signal,
-      }),
+      withAiConsent(
+        signal,
+        () => askAi({ data: buildAdventuresRequest(profile, { cat: k ?? null }), signal }),
+        { adventures: [], error: AI_OFF },
+      ),
   });
 
   const fallback = useMemo(() => rankedFor(profile, k), [profile, k]);
 
   const cards: Card[] = useMemo(() => {
-    const fromAi = (ai.data?.adventures ?? []).map((a) => ({
+    const fromAi = filterRepeats(ai.data?.adventures ?? [], profile.rejected).map((a) => ({
       id: a.title,
       title: plainTitle(a.title),
       caption: `${a.planAhead ? "Plan this soon · " : ""}${plainLine(a.why)}`,
@@ -178,7 +168,7 @@ function Pick() {
       cat: s.cat,
     }));
     return fromAi.length ? [...fromAi, ...fromList] : fromList;
-  }, [ai.data, fallback]);
+  }, [ai.data, fallback, profile.rejected]);
 
   const current = cards.length ? cards[i % cards.length]! : undefined;
   const others = cats.filter((c) => c !== k).slice(0, 3);
@@ -232,6 +222,7 @@ function Pick() {
 
   return (
     <Screen>
+      <AiChoiceHost />
       <TopBar title={k ? categoryLabels[k] : "Picked for you"} />
 
       <div className="px-5 pb-1">

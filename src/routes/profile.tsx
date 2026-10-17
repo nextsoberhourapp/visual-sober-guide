@@ -10,8 +10,10 @@ import {
   newContactId,
   type Profile as ProfileData,
 } from "@/lib/profile";
-import { Bell, Church, Trophy, CupSoda, Mic, Crown, Map, Heart, PhoneCall, Trash2, UserPlus, Users, Eye, EyeOff, Lock, ShieldCheck } from "lucide-react";
+import { Sparkles, Bell, Church, Trophy, CupSoda, Mic, Crown, Map, Heart, PhoneCall, Trash2, UserPlus, Users, Eye, EyeOff, Lock, ShieldCheck } from "lucide-react";
 import { wipeEverything } from "@/lib/wipe";
+import { AiChoiceHost } from "@/components/AiChoiceSheet";
+import { openAiChoice, resetAiConsentMemory, turnAiOff, useAiConsent } from "@/lib/ai-consent";
 
 import story from "@/assets/story.jpg";
 import faith from "@/assets/faith.jpg";
@@ -89,6 +91,7 @@ function Profile() {
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [hidden, setHidden] = useState(false);
   const [confirmWipe, setConfirmWipe] = useState(false);
+  const { consent: aiConsent } = useAiConsent();
 
   useEffect(() => {
     setP(loadProfile());
@@ -356,7 +359,18 @@ function Profile() {
             <span className="text-xs text-muted-foreground">{value}</span>
           </div>
         ))}
+        <button
+          type="button"
+          onClick={() => (aiConsent === "yes" ? turnAiOff() : openAiChoice())}
+          aria-pressed={aiConsent === "yes"}
+          className="flex items-center gap-3 rounded-2xl bg-surface p-4 text-left"
+        >
+          <Sparkles className="size-5 text-primary" />
+          <span className="flex-1 text-sm font-medium">AI ideas &amp; Guide</span>
+          <span className="text-xs text-muted-foreground">{aiConsent === "yes" ? "On" : "Off"}</span>
+        </button>
       </div>
+      <AiChoiceHost />
 
       {androidPlus ? null : (
         <div className="px-5 pt-6">
@@ -402,6 +416,7 @@ function Profile() {
           onClick={() => {
             if (confirmWipe) {
               wipeEverything();
+              resetAiConsentMemory();
               setConfirmWipe(false);
               setHidden(false);
               setP(defaultProfile);

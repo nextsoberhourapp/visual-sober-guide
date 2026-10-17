@@ -11,6 +11,9 @@ import {
 } from "@/components/visual";
 import { alternates, nextDifferentIndex, surpriseIndex } from "@/lib/deck";
 import { generateAdventures } from "@/lib/adventures.functions";
+import { AiChoiceHost } from "@/components/AiChoiceSheet";
+import { aiStaleTime, AI_OFF, useAiConsent, withAiConsent } from "@/lib/ai-consent";
+import { buildAdventuresRequest, filterRepeats } from "@/lib/ai-payload";
 import {
   loadProfile,
   markLiked,
@@ -49,11 +52,13 @@ export default function MomentResult({
   const [surprised, setSurprised] = useState(false);
 
   const askAi = useServerFn(generateAdventures);
+  const { aiKey } = useAiConsent();
 
   const ai = useQuery({
     enabled: answers.tone !== "spiritual",
     queryKey: [
       "moment",
+      aiKey,
       batch,
       answers.minutes,
       answers.place,
@@ -62,40 +67,33 @@ export default function MomentResult({
       answers.trigger,
       answers.tone,
     ],
-    staleTime: 30 * 60 * 1000,
+    staleTime: aiStaleTime(30 * 60 * 1000),
     gcTime: 60 * 60 * 1000,
     retry: false,
     queryFn: ({ signal }) =>
-      askAi({
-        data: {
-          mood: profile.mood,
-          energy: profile.energy,
-          body: profile.body,
-          minutes: answers.minutes ?? profile.minutes,
-          budget: profile.budget,
-          social: answers.place === "home alone" ? "alone" : profile.social,
-          mobility: profile.mobility,
-          spiritual: answers.tone === "spiritual" ? true : profile.spiritual,
-          triggers: answers.trigger
-            ? [answers.trigger, ...profile.triggers]
-            : profile.triggers,
-          interests: profile.interests,
-          liked: profile.liked.slice(-8),
-          rejected: profile.rejected.slice(-12),
-          cat: null,
-          place: answers.place,
-          urge: answers.urge,
-          alcoholNear: answers.near,
-          supportTone: answers.tone,
-        },
-      signal,
-      }),
+      withAiConsent(
+        signal,
+        () =>
+          askAi({
+            data: buildAdventuresRequest(profile, {
+              minutes: answers.minutes ?? profile.minutes,
+              social: answers.place === "home alone" ? "alone" : profile.social,
+              extraTrigger: answers.trigger,
+              place: answers.place,
+              urge: answers.urge,
+              alcoholNear: answers.near,
+              supportTone: answers.tone,
+            }),
+            signal,
+          }),
+        { adventures: [], error: AI_OFF },
+      ),
   });
 
   const fallback = useMemo(() => rankedFor(profile), [profile]);
 
   const cards = useMemo(() => {
-    const fromAi = (ai.data?.adventures ?? []).map((a) => ({
+    const fromAi = filterRepeats(ai.data?.adventures ?? [], profile.rejected).map((a) => ({
       id: a.title,
       title: plainTitle(a.title),
       why: `${a.planAhead ? "Plan this soon · " : ""}${plainLine(a.why)}`,
@@ -114,7 +112,7 @@ export default function MomentResult({
       planAhead: false,
     }));
     return fromAi.length ? [...fromAi, ...fromList] : fromList;
-  }, [ai.data, fallback]);
+  }, [ai.data, fallback, profile.rejected]);
 
   const current = cards.length ? cards[i % cards.length]! : undefined;
   const alts = useMemo(() => alternates(cards, i), [cards, i]);
@@ -164,6 +162,7 @@ export default function MomentResult({
 
   return (
     <div className="mt-4">
+      <AiChoiceHost />
       {current ? (
         <>
           <section className="relative mx-5 overflow-hidden rounded-3xl">

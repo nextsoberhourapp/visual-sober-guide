@@ -58,6 +58,9 @@ import {
   generateConfidenceChallenge,
 } from "@/lib/confidence.functions";
 import { findNearby } from "@/lib/nearby.functions";
+import { AiChoiceHost, AiNeutralState } from "@/components/AiChoiceSheet";
+import { aiStaleTime, AI_OFF, useAiConsent, withAiConsent } from "@/lib/ai-consent";
+import { buildConfidenceChallengeRequest, buildConfidenceHelpRequest } from "@/lib/ai-payload";
 
 export const Route = createFileRoute("/confidence")({
   head: () => ({
@@ -127,11 +130,6 @@ function socialQueryFor(p: Profile, n: number) {
   return list[n % list.length]!;
 }
 
-const errorLine: Record<string, string> = {
-  busy: "A lot of people are asking right now. Try again in a moment.",
-  credits: "That's on pause right now — the ideas below still work.",
-  unavailable: "Couldn't reach that right now. The ideas below still work.",
-};
 
 function Confidence() {
   const [profile, setProfile] = useState<Profile>(defaultProfile);
@@ -147,15 +145,9 @@ function Confidence() {
     setProfile(loadProfile());
   }, []);
 
-  const profileInput = useMemo(
-    () => ({
-      energy: profile.energy,
-      body: profile.body,
-      social: profile.social,
-      minutes: profile.minutes,
-      triggers: profile.triggers.slice(0, 8),
-      interests: profile.interests.slice(0, 12),
-    }),
+  const { aiKey } = useAiConsent();
+  const profileKey = useMemo(
+    () => buildConfidenceHelpRequest("say", profile).profile,
     [profile],
   );
 
@@ -165,28 +157,29 @@ function Confidence() {
 
   const challenge = useQuery({
     enabled: !!goal,
-    queryKey: ["confidence-challenge", goal, intimacyFocus, round, profileInput],
-    staleTime: 30 * 60 * 1000,
+    queryKey: ["confidence-challenge", aiKey, goal, round, profileKey],
+    staleTime: aiStaleTime(30 * 60 * 1000),
     retry: false,
+    // Only the tapped goal option is sent; intimacy text is never sent.
     queryFn: ({ signal }) =>
-      askChallenge({
-        data: {
-          goal: goal!,
-          intimacy: intimacyFocus,
-          seen: [],
-          profile: profileInput,
-        },
+      withAiConsent(
         signal,
-      }),
+        () => askChallenge({ data: buildConfidenceChallengeRequest(goal!, profile), signal }),
+        { challenge: null, error: AI_OFF },
+      ),
   });
 
   const quick = useQuery({
     enabled: !!help,
-    queryKey: ["confidence-help", help, profileInput],
-    staleTime: 30 * 60 * 1000,
+    queryKey: ["confidence-help", aiKey, help, profileKey],
+    staleTime: aiStaleTime(30 * 60 * 1000),
     retry: false,
     queryFn: ({ signal }) =>
-      askHelp({ data: { kind: help!, profile: profileInput }, signal }),
+      withAiConsent(
+        signal,
+        () => askHelp({ data: buildConfidenceHelpRequest(help!, profile), signal }),
+        { lines: [], error: AI_OFF },
+      ),
   });
 
   const query = useMemo(() => socialQueryFor(profile, seed), [profile, seed]);
@@ -232,6 +225,7 @@ function Confidence() {
 
   return (
     <Screen>
+      <AiChoiceHost />
       <TopBar title="Dating & confidence" />
 
       <section className="relative mx-5 overflow-hidden rounded-3xl">
@@ -304,9 +298,10 @@ function Confidence() {
               </div>
             </>
           ) : (
-            <p className="text-sm text-muted-foreground">
-              {errorLine[quick.data?.error ?? "unavailable"]}
-            </p>
+            <AiNeutralState
+              mode={quick.data?.error === AI_OFF ? "off" : "unavailable"}
+              onRetry={() => void quick.refetch()}
+            />
           )}
         </div>
       ) : null}
@@ -370,9 +365,10 @@ function Confidence() {
               </div>
             </>
           ) : (
-            <p className="text-sm text-muted-foreground">
-              {errorLine[challenge.data?.error ?? "unavailable"]}
-            </p>
+            <AiNeutralState
+              mode={challenge.data?.error === AI_OFF ? "off" : "unavailable"}
+              onRetry={() => void challenge.refetch()}
+            />
           )}
         </div>
       ) : null}

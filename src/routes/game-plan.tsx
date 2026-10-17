@@ -26,6 +26,9 @@ import {
 import { plainTitle, plainLine } from "@/lib/plain-title";
 import { ActionButton, AppLogo, LoadingMessage, Screen, SpeakButton } from "@/components/visual";
 import { generateAdventures } from "@/lib/adventures.functions";
+import { AiChoiceHost } from "@/components/AiChoiceSheet";
+import { aiStaleTime, AI_OFF, useAiConsent, withAiConsent } from "@/lib/ai-consent";
+import { buildAdventuresRequest, filterRepeats } from "@/lib/ai-payload";
 import gamedayImg from "@/assets/gameday.jpg";
 import mocktailsImg from "@/assets/mocktails.jpg";
 import activitiesImg from "@/assets/activities.jpg";
@@ -191,41 +194,37 @@ function GamePlan() {
 
   const done = step >= 4;
   const askAi = useServerFn(generateAdventures);
+  const { aiKey } = useAiConsent();
   const minutes = answers.minutes ?? profile.minutes;
 
   const ai = useQuery({
     enabled: ready && done,
-    queryKey: ["game-plan", batch, answers.place, answers.crew, answers.near, minutes],
-    staleTime: 30 * 60 * 1000,
+    queryKey: ["game-plan", aiKey, batch, answers.place, answers.crew, answers.near, minutes],
+    staleTime: aiStaleTime(30 * 60 * 1000),
     gcTime: 60 * 60 * 1000,
     retry: false,
     queryFn: ({ signal }) =>
-      askAi({
-        data: {
-          mood: profile.mood,
-          energy: profile.energy,
-          body: profile.body,
-          minutes,
-          budget: profile.budget,
-          social: answers.crew === "by myself" ? "alone" : "with people",
-          mobility: profile.mobility,
-          spiritual: false,
-          triggers: profile.triggers,
-          interests: profile.interests,
-          liked: profile.liked.slice(-8),
-          rejected: profile.rejected.slice(-12),
-          cat: "gameday",
-          place: answers.place,
-          urge: null,
-          alcoholNear: answers.near,
-          supportTone: "keep me distracted",
-        },
-      signal,
-      }),
+      withAiConsent(
+        signal,
+        () =>
+          askAi({
+            data: buildAdventuresRequest(profile, {
+              minutes,
+              social: answers.crew === "by myself" ? "alone" : "with people",
+              spiritual: false,
+              cat: "gameday",
+              place: answers.place,
+              alcoholNear: answers.near,
+              supportTone: "keep me distracted",
+            }),
+            signal,
+          }),
+        { adventures: [], error: AI_OFF },
+      ),
   });
 
   const plays = useMemo(() => {
-    const fromAi = (ai.data?.adventures ?? []).map((a) => ({
+    const fromAi = filterRepeats(ai.data?.adventures ?? [], profile.rejected).map((a) => ({
       id: a.id,
       title: plainTitle(a.title),
       why: plainLine(a.why),
@@ -239,7 +238,7 @@ function GamePlan() {
     const list = fromAi.length ? fromAi : fallbackPlays;
     const start = (batch * 3) % list.length;
     return [0, 1, 2].map((n) => list[(start + n) % list.length]!);
-  }, [ai.data, batch, minutes]);
+  }, [ai.data, batch, minutes, profile.rejected]);
 
   const goBack = () => {
     if (safety) return setSafety(false);
@@ -265,6 +264,7 @@ function GamePlan() {
 
   return (
     <Screen>
+      <AiChoiceHost />
       <div className="flex items-center gap-2.5 px-5 pt-4">
         <button
           type="button"

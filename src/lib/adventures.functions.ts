@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { NoObjectGeneratedError, Output, streamText } from "ai";
 import { z } from "zod";
+import { sanitizeAdventuresInput, type AdventuresRequest } from "./ai-payload";
 
 const cats = [
   "drink",
@@ -13,35 +14,8 @@ const cats = [
   "faith",
 ] as const;
 
-const Input = z.object({
-  mood: z.string(),
-  energy: z.string(),
-  body: z.string(),
-  minutes: z.number(),
-  budget: z.string(),
-  social: z.string(),
-  mobility: z.string(),
-  spiritual: z.boolean(),
-  triggers: z.array(z.string().max(40)).max(8),
-  interests: z.array(z.string()).default([]),
-  liked: z.array(z.string()),
-  rejected: z.array(z.string()),
-  cat: z.string().nullable(),
-  place: z.string().nullable().default(null),
-  urge: z.string().nullable().default(null),
-  alcoholNear: z.string().nullable().default(null),
-  supportTone: z.string().nullable().default(null),
-  faithTradition: z.string().nullable().default(null),
-  faithIntent: z.string().nullable().default(null),
-  readingStyle: z.string().nullable().default(null),
-  faithMoment: z.string().nullable().default(null),
-  /** NOT SPIRITUAL path: one of "encourage me" | "help me reset" | "give me something to do". */
-  secularIntent: z.string().nullable().default(null),
-  /** NOT SPIRITUAL path: "quote" | "plain" | "science" | "philosophy". */
-  secularStyle: z.string().nullable().default(null),
-  // Kept short on purpose: only a few words are ever needed for service ideas.
-  cause: z.string().max(60).nullable().default(null),
-});
+// Every field is rebuilt from allowed values; removed legacy fields (mood, liked,
+// rejected, cause, tradition outside faith readings) are accepted and dropped.
 
 
 const Schema = z.object({
@@ -100,7 +74,7 @@ const bodyRule: Record<string, string> = {
 };
 
 export const generateAdventures = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Input.parse(input))
+  .inputValidator((input: AdventuresRequest) => sanitizeAdventuresInput(input))
   .handler(async ({ data }) => {
     const key = process.env["LOVABLE_API_KEY"];
     if (!key) return { adventures: [], error: "unavailable" as const };
@@ -165,7 +139,7 @@ export const generateAdventures = createServerFn({ method: "POST" })
       "- why: one short plain sentence, under 12 easy words. No therapy or clinical language, no big words.",
       "- firstStep: one concrete action in plain words.",
       "- steps: exactly 3 very short imperative steps (max 9 words each) that walk through the idea in order.",
-      "- Build ideas around their stated interests and what they liked before. If they gave no interests,",
+      "- Build ideas around their stated interests. If they gave no interests,",
       "  deliberately spread the 5 ideas across different lanes (one low-key, one creative, one social, one active, one adventurous).",
       "- At least one of the 5 must be a standout outing from the social or adventure lanes (live music, comedy, museum, class, skating, bowling, arcade, escape room, climbing, kayaking, go-karts, horseback riding) that fits their body level and budget.",
       "- Frame ideas as discoveries worth telling someone about, never as coping exercises.",
@@ -174,7 +148,7 @@ export const generateAdventures = createServerFn({ method: "POST" })
 
     const prompt = [
       `Time available: ${data.minutes} minutes.`,
-      `Energy right now: ${data.energy}. Mood: ${data.mood}.`,
+      `Energy right now: ${data.energy}.`,
       `Body and movement: ${data.body}. ${bodyRule[data.body] ?? ""}`,
       `Alone or with people: ${data.social}. Mobility: ${data.mobility}. Budget: ${data.budget}.`,
       data.spiritual
@@ -211,9 +185,7 @@ export const generateAdventures = createServerFn({ method: "POST" })
             `Reading style: ${readingRule[data.readingStyle ?? ""] ?? readingRule["verse"]}`,
             `Energy tier: ${energyRule[data.energy] ?? ""}`,
             "Across the 5 ideas mix: one still/seated, one creative or arts-and-crafts, one outdoors or movement, one act of service, one free choice.",
-            data.cause
-              ? `A cause they care about: ${data.cause}. Point service and giving ideas at that cause specifically.`
-              : "If they have no stated cause, keep service ideas small and local (a neighbor, a shelter, a park).",
+            "Keep service ideas small and local (a neighbor, a shelter, a park).",
             "Make them unique and interesting, never generic 'pray for 5 minutes' or 'read your Bible'. Concrete, vivid, doable right now.",
             "Absolutely no drinks, mocktails, recipes, food rituals or kitchen ideas.",
           ].join("\n")
@@ -240,10 +212,6 @@ export const generateAdventures = createServerFn({ method: "POST" })
               "Absolutely no drinks, mocktails, recipes, food rituals or kitchen ideas.",
             ].join("\n")
           : "For non-spiritual ideas, set quote and quoteSource to null.",
-      data.liked.length ? `They liked before: ${data.liked.join(", ")}.` : "",
-      data.rejected.length
-        ? `They rejected these, never repeat or echo them: ${data.rejected.join(", ")}.`
-        : "",
       data.faithIntent
         ? "Give 5 fresh ideas."
         : [

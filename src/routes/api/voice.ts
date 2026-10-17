@@ -55,10 +55,14 @@ export const Route = createFileRoute("/api/voice")({
           return new Response("Voice unavailable", { status: 502 });
         }
 
+        // Read-aloud audio may contain sensitive text: never let browsers, the WebView
+        // or a CDN store it. (Session-only replay stays in memory in src/lib/voice.ts.)
+        // This does not control ElevenLabs' own retention.
         return new Response(upstream.body, {
           headers: {
             "Content-Type": "audio/mpeg",
-            "Cache-Control": "public, max-age=86400, immutable",
+            "Cache-Control": "no-store",
+            Pragma: "no-cache",
           },
         });
       },
