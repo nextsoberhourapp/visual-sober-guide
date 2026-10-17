@@ -21,11 +21,23 @@ For each request type (Adventures/Pick/Blueprint/Game Plan/Moment/Faith & Quiet,
 No labels based on field names alone.
 
 ## 3. Provider-boundary test
-Add tests (next to the existing ones) that:
+Add tests next to the existing privacy tests that:
 - call the real server-function handler path for each request type
-- mock the actual gateway `fetch`/provider call and capture the final outbound body
-- send legacy fields (`mood`, `cause`, `intimacy`, `liked`, `rejected`, `seen`) and unauthorized faith fields, then assert none appear in the captured body
-- assert that a missing or unknown request type forwards no faith-only fields
+- mock the actual gateway fetch/provider call and capture the final outbound body
+- verify removed legacy fields are absent according to the approved rules for that request type
+
+Specifically:
+- `cause`, `intimacy`, `liked`, `rejected`, and `seen` must not reach the provider from any request where they were removed by this Privacy Phase
+- `mood` must not reach the provider from Adventures or Animals
+- if any other request type currently forwards `mood`, REPORT which one and why and STOP on that issue rather than changing it
+- faith-only fields must not reach the provider from any non-faith, missing-type, unknown-type, or secular request
+- the valid explicit Faith reading request may forward only the approved Faith fields
+
+Also test:
+- missing request type → no faith-only fields forwarded
+- unknown request type → no faith-only fields forwarded
+
+Inspect the final mocked provider request body, not only an intermediate sanitized object or source-code text.
 
 ## 4. Delete Everything and consent state
 - Add a test for this sequence in one session: set yes → authorized → wipe → `nsh.ai-consent` is gone → the in-memory guard says not-authorized right away → the next AI call sends nothing until the person chooses yes again.
