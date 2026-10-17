@@ -184,7 +184,7 @@ describe("non-empty built-in content at every AI site (declined / error / empty)
     const c = readFileSync("src/routes/confidence.tsx", "utf8");
     expect(c.match(/<AiNeutralState/g)?.length).toBe(2);
     const g = readFileSync("src/routes/guide.tsx", "utf8");
-    expect(g).toContain("Turn on AI ideas in You.");
+    expect(g).toContain("guideFailureReply(res.error)");
   });
 });
 
