@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
@@ -181,5 +181,55 @@ describe("voice guardrails", () => {
       }
     }
     report(problems);
+  });
+});
+
+describe("read-aloud audio is never stored", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+
+  async function post(body: unknown) {
+    const { Route } = await import("@/routes/api/voice");
+    const handlers = (Route.options as unknown as {
+      server: { handlers: { POST: (ctx: { request: Request }) => Promise<Response> } };
+    }).server.handlers;
+    return handlers.POST({
+      request: new Request("http://localhost/api/voice", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      }),
+    });
+  }
+
+  it("is a POST route, so the spoken text is never in the URL", async () => {
+    const { Route } = await import("@/routes/api/voice");
+    const handlers = (Route.options as unknown as { server: { handlers: Record<string, unknown> } }).server
+      .handlers;
+    expect(Object.keys(handlers)).toEqual(["POST"]);
+  });
+
+  it("audio response sends Cache-Control: no-store and Pragma: no-cache (ElevenLabs mocked)", async () => {
+    vi.stubEnv("ELEVENLABS_API_KEY", "test-key");
+    const fetchMock = vi.fn(async () => new Response(new Uint8Array([1, 2, 3]), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const res = await post({ text: "hello", voice: "Calm" });
+    expect(res.status).toBe(200);
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+    expect(res.headers.get("Pragma")).toBe("no-cache");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("error responses are not cacheable either", async () => {
+    vi.stubEnv("ELEVENLABS_API_KEY", "test-key");
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("no", { status: 500 })));
+    const res = await post({ text: "hello" });
+    expect(res.status).toBe(502);
+    expect(res.headers.get("Cache-Control") ?? "").not.toMatch(/public|max-age|immutable/);
+    const bad = await post({ text: "" });
+    expect(bad.status).toBe(400);
+    expect(bad.headers.get("Cache-Control") ?? "").not.toMatch(/public|max-age|immutable/);
   });
 });
