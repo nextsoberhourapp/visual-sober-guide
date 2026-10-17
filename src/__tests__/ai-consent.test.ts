@@ -119,6 +119,37 @@ describe("AI consent guard", () => {
     resetAiConsentMemory();
     expect(await p).toBe(false);
   });
+
+  it("same session: yes → Delete Everything → not authorized until yes is chosen again", async () => {
+    const { wipeEverything } = await import("@/lib/wipe");
+    const ai = vi.fn(async () => ({ adventures: [{ title: "x" }], error: null }));
+
+    answerAiChoice("yes");
+    expect(readAiConsent()).toBe("yes");
+    await withAiConsent(undefined, ai, { adventures: [], error: AI_OFF });
+    expect(ai).toHaveBeenCalledTimes(1);
+
+    // Same calls the Profile screen makes for Delete Everything.
+    wipeEverything();
+    resetAiConsentMemory();
+
+    expect(window.localStorage.getItem(AI_CONSENT_KEY)).toBeNull();
+    expect(readAiConsent()).toBeNull();
+
+    const next = withAiConsent(undefined, ai, { adventures: [], error: AI_OFF });
+    await tick();
+    expect(ai).toHaveBeenCalledTimes(1); // nothing sent: waiting for a fresh choice
+
+    answerAiChoice("dismiss");
+    expect(await next).toEqual({ adventures: [], error: AI_OFF });
+    expect(ai).toHaveBeenCalledTimes(1);
+
+    const again = withAiConsent(undefined, ai, { adventures: [], error: AI_OFF });
+    await tick();
+    answerAiChoice("yes");
+    await again;
+    expect(ai).toHaveBeenCalledTimes(2);
+  });
 });
 
 describe("non-empty built-in content at every AI site (declined / error / empty)", () => {
