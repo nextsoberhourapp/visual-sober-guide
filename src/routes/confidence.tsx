@@ -157,7 +157,7 @@ function Confidence() {
 
   const challenge = useQuery({
     enabled: !!goal,
-    queryKey: ["confidence-challenge", aiKey, goal, intimacyFocus, round, profileKey],
+    queryKey: ["confidence-challenge", aiKey, goal, round, profileKey],
     staleTime: aiStaleTime(30 * 60 * 1000),
     retry: false,
     // Only the tapped goal option is sent; intimacy text is never sent.

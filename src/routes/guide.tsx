@@ -4,6 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { Send, LifeBuoy, Mic } from "lucide-react";
 import { Screen, SectionTitle, TopBar, SpeakButton } from "@/components/visual";
 import { askGuide } from "@/lib/guide.functions";
+import { AiChoiceHost } from "@/components/AiChoiceSheet";
+import { AI_OFF, withAiConsent } from "@/lib/ai-consent";
+import { buildGuideRequest, type GuideMsg } from "@/lib/ai-payload";
+import { loadProfile } from "@/lib/profile";
 
 export const Route = createFileRoute("/guide")({
   head: () => ({
@@ -24,7 +28,7 @@ export const Route = createFileRoute("/guide")({
   component: Guide,
 });
 
-type Msg = { role: "user" | "assistant"; content: string };
+type Msg = GuideMsg;
 
 function Guide() {
   const ask = useServerFn(askGuide);
@@ -51,24 +55,32 @@ function Guide() {
     setText("");
     setBusy(true);
     try {
-      const res = await ask({
-        data: { messages: next.slice(-10).map((m) => ({ role: m.role, content: m.content })) },
-      });
+      // Only a redacted copy is sent; what's shown on screen is unchanged.
+      const contactNames = loadProfile().contacts.map((c) => c.name);
+      const res = await withAiConsent(
+        undefined,
+        () => ask({ data: buildGuideRequest(next, contactNames) }),
+        { text: "", error: AI_OFF },
+      );
       setMsgs((m) => [
         ...m,
-        {
-          role: "assistant",
-          content:
-            res.text ||
-            (res.error === "busy"
-              ? "A lot of people are asking right now — try again in a moment."
-              : "I can't reach the guide right now. The Profile screen has your setup, and Support has your people."),
-        },
+        res.text
+          ? { role: "assistant", content: res.text }
+          : {
+              role: "assistant",
+              failed: true,
+              content:
+                res.error === AI_OFF
+                  ? "I can't reach the guide right now. The Profile screen has your setup, and Support has your people. Turn on AI ideas in You."
+                  : res.error === "busy"
+                    ? "A lot of people are asking right now — try again in a moment."
+                    : "I can't reach the guide right now. The Profile screen has your setup, and Support has your people.",
+            },
       ]);
     } catch {
       setMsgs((m) => [
         ...m,
-        { role: "assistant", content: "Something went wrong. Try that again." },
+        { role: "assistant", failed: true, content: "Something went wrong. Try that again." },
       ]);
     } finally {
       setBusy(false);
@@ -83,6 +95,7 @@ function Guide() {
 
   return (
     <Screen>
+      <AiChoiceHost />
       <TopBar title="App guide" />
 
       <p className="px-5 text-sm text-muted-foreground">
