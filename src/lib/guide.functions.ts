@@ -2,7 +2,6 @@ import { createServerFn } from "@tanstack/react-start";
 import { streamText } from "ai";
 import { sanitizeGuideInput, type GuideWire } from "./ai-payload";
 
-
 const appMap = [
   "Home (/): pick 15/30/60 minutes to start an hour; cards for Help me stay sober, I need to leave, I can handle this, Game day, Triggers, Faith & quiet, Drink ideas, Dating & confidence, Sober flex, and quick tiles for Voice, Safe ride, Do this, Plan ahead.",
   "The hour (/hour): a guided countdown with breathing, voice support and things to do instead.",
