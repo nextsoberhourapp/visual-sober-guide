@@ -286,7 +286,10 @@ export function SpiritualFlow({
     [intent, secular, tradition, moment, profile.energy, readingStyle, secularStyle, mins],
   );
 
-  const aiItems = filterRepeats(ai.data?.adventures ?? [], profile.rejected);
+  const aiItems = useMemo(
+    () => filterRepeats(ai.data?.adventures ?? [], profile.rejected),
+    [ai.data, profile.rejected],
+  );
   const usingFallback = !ai.isFetching && aiItems.length === 0 && !!intent;
 
   const items = useMemo(() => {
