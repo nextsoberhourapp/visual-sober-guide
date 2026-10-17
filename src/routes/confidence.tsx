@@ -130,7 +130,6 @@ function socialQueryFor(p: Profile, n: number) {
   return list[n % list.length]!;
 }
 
-
 function Confidence() {
   const [profile, setProfile] = useState<Profile>(defaultProfile);
   const [goal, setGoal] = useState<string | null>(null);

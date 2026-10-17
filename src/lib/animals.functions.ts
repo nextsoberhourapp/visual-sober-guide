@@ -3,7 +3,6 @@ import { NoObjectGeneratedError, Output, streamText } from "ai";
 import { z } from "zod";
 import { sanitizeAnimalsInput, type AnimalsRequest } from "./ai-payload";
 
-
 const Schema = z.object({
   adventures: z.array(
     z.object({
