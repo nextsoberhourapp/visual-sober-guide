@@ -5,26 +5,6 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-// Run createServerFn chains in-process: the real inputValidator, then the real handler.
-vi.mock("@tanstack/react-start", () => ({
-  createServerFn: () => {
-    let validate: (i: unknown) => unknown = (i) => i;
-    const b = {
-      inputValidator(fn: (i: unknown) => unknown) {
-        validate = fn;
-        return b;
-      },
-      middleware() {
-        return b;
-      },
-      handler(fn: (ctx: { data: unknown }) => unknown) {
-        return (opts: { data: unknown }) => fn({ data: validate(opts.data) });
-      },
-    };
-    return b;
-  },
-}));
-
 const bodies: string[] = [];
 
 beforeEach(() => {
