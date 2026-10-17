@@ -1,3 +1,4 @@
+/* eslint-disable-next-line @typescript-eslint/ban-ts-comment -- the server split module has no types */
 // @ts-nocheck -- imports the server-side split module (`?tss-serverfn-split`), which has no types.
 /**
  * Provider-boundary tests: run the real server-function validator + handler with the
