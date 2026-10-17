@@ -174,11 +174,11 @@ function Blueprint() {
     const fromAi = filterRepeats(ai.data?.adventures ?? [], profile.rejected)
       .slice(0, 2)
       .map((a) => ({
-      id: a.title,
-      title: plainTitle(a.title),
-      caption: `${a.planAhead ? "Plan this soon · " : ""}${plainLine(a.why)}`,
-      image: photoFor(a.title, a.firstStep, a.cat),
-    }));
+        id: a.title,
+        title: plainTitle(a.title),
+        caption: `${a.planAhead ? "Plan this soon · " : ""}${plainLine(a.why)}`,
+        image: photoFor(a.title, a.firstStep, a.cat),
+      }));
     if (fromAi.length) return fromAi;
     return fallback.slice(0, 2).map((s) => ({
       id: s.id,
