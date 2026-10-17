@@ -85,6 +85,7 @@ function Blueprint() {
   }, []);
 
   const askAi = useServerFn(generateAdventures);
+  const { aiKey } = useAiConsent();
   const askNearby = useServerFn(findNearby);
 
   const minutes = win === "custom" ? Math.min(60, customHours * 60) : 60;
@@ -93,9 +94,9 @@ function Blueprint() {
     enabled: ready && win !== null,
     queryKey: [
       "blueprint-plan",
+      aiKey,
       win ?? "none",
       minutes,
-      profile.mood,
       profile.energy,
       profile.body,
       profile.social,
@@ -103,28 +104,15 @@ function Blueprint() {
       profile.interests.join(","),
       profile.triggers.join(","),
     ],
-    staleTime: 30 * 60 * 1000,
+    staleTime: aiStaleTime(30 * 60 * 1000),
     gcTime: 60 * 60 * 1000,
     retry: false,
     queryFn: ({ signal }) =>
-      askAi({
-        data: {
-          mood: profile.mood,
-          energy: profile.energy,
-          body: profile.body,
-          minutes,
-          budget: profile.budget,
-          social: profile.social,
-          mobility: profile.mobility,
-          spiritual: profile.spiritual,
-          triggers: profile.triggers,
-          interests: profile.interests,
-          liked: profile.liked.slice(-8),
-          rejected: profile.rejected.slice(-12),
-          cat: null,
-        },
-      signal,
-      }),
+      withAiConsent(
+        signal,
+        () => askAi({ data: buildAdventuresRequest(profile, { minutes }), signal }),
+        { adventures: [], error: AI_OFF },
+      ),
   });
 
   // Only ever asks for location when the browser already granted permission.
@@ -180,7 +168,7 @@ function Blueprint() {
   const fallback = useMemo(() => rankedFor(profile), [profile]);
 
   const doIdeas = useMemo(() => {
-    const fromAi = (ai.data?.adventures ?? []).slice(0, 2).map((a) => ({
+    const fromAi = filterRepeats(ai.data?.adventures ?? [], profile.rejected).slice(0, 2).map((a) => ({
       id: a.title,
       title: plainTitle(a.title),
       caption: `${a.planAhead ? "Plan this soon · " : ""}${plainLine(a.why)}`,
@@ -214,6 +202,7 @@ function Blueprint() {
 
   return (
     <Screen>
+      <AiChoiceHost />
       <TopBar title="Blueprint" />
 
       <div className="px-5 pb-3">
