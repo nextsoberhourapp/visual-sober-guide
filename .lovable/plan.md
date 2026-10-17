@@ -22,6 +22,8 @@ Only `src/lib/ai-payload.ts` and `src/__tests__/ai-provider-boundary.test.ts` ch
 - supportTone: "keep me distracted" (the one value the screen sends)
 - urge: Game Plan has none, so it is always dropped on gameday requests
 
+Shared-sanitizer safety check: Before editing, confirm that no non-Moment, non-Game-Plan caller currently sends place, urge, alcoholNear, or supportTone. If another caller does, STOP and report it rather than applying the Moment allowlists to that caller unintentionally. The shared SOCIAL list is left unchanged in this phase.
+
 ## 3. Invalid or tampered values
 Replace `shortChoice()` with exact-match `pickOrNull()` against the matching list. A missing, unknown, altered, or wrong-screen value becomes `null`, and the prompt already leaves out null lines. Nothing gets trimmed, case-folded, or mapped to the nearest option. No new fallback content.
 
