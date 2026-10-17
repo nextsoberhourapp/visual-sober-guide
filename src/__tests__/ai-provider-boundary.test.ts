@@ -35,7 +35,7 @@ beforeEach(() => {
       const url = String(input instanceof Request ? input.url : input);
       if (url.includes("ai.gateway.lovable.dev")) bodies.push(String(init?.body ?? ""));
       return new Response(JSON.stringify({ error: { message: "mocked" } }), {
-        status: 500,
+        status: 400,
         headers: { "content-type": "application/json" },
       });
     }),
