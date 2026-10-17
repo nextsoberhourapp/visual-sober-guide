@@ -96,9 +96,68 @@ function pick<T extends string>(list: readonly T[], v: unknown, fallback: T): T 
 function pickOrNull<T extends string>(list: readonly T[], v: unknown): T | null {
   return typeof v === "string" && (list as readonly string[]).includes(v) ? (v as T) : null;
 }
-/** Short tapped-option strings (moment place/urge/near/tone). Capped, never free text from a text box. */
-function shortChoice(v: unknown): string | null {
-  return typeof v === "string" && v.trim() ? v.trim().slice(0, 40) : null;
+/* Exact button values per screen (copied from moment.tsx, game-plan.tsx, SpiritualFlow.tsx). */
+const MOMENT_PLACES = [
+  "home alone",
+  "with friends who are drinking",
+  "a restaurant or bar",
+  "at work",
+  "a hotel or traveling",
+  "in my car",
+  "somewhere else",
+] as const;
+const MOMENT_URGES = ["mild", "strong", "very strong", "out of control"] as const;
+const MOMENT_NEAR = [
+  "yes, it is right here",
+  "no",
+  "someone is offering it to me",
+  "I already started drinking",
+] as const;
+const MOMENT_TONES = ["gentle", "straight talk", "spiritual", "keep me distracted"] as const;
+const GAMEDAY_PLACES = [
+  "at the stadium or arena",
+  "at a sports bar",
+  "at a watch party",
+  "watching at home",
+  "at a restaurant",
+  "tailgating outside",
+] as const;
+const GAMEDAY_NEAR = [
+  "everyone around me is drinking",
+  "a few people are drinking",
+  "nobody is really drinking",
+  "I already started drinking",
+] as const;
+const GAMEDAY_TONES = ["keep me distracted"] as const;
+const FAITH_TONES = ["spiritual"] as const;
+const QUIET_TONES = ["straight"] as const;
+
+type MomentChoices = {
+  place: string | null;
+  urge: string | null;
+  alcoholNear: string | null;
+  supportTone: string | null;
+};
+/** Exact-match per request type; anything else (missing/unknown kind, tampered) becomes null. */
+function momentChoices(r: Record<string, unknown>): MomentChoices {
+  const none = { place: null, urge: null, alcoholNear: null, supportTone: null };
+  if (r["kind"] === "faith-reading") return { ...none, supportTone: pickOrNull(FAITH_TONES, r["supportTone"]) };
+  if (r["kind"] === "secular-reading") return { ...none, supportTone: pickOrNull(QUIET_TONES, r["supportTone"]) };
+  if (r["kind"] !== "ideas") return none;
+  if (r["cat"] === "gameday") {
+    return {
+      place: pickOrNull(GAMEDAY_PLACES, r["place"]),
+      urge: null,
+      alcoholNear: pickOrNull(GAMEDAY_NEAR, r["alcoholNear"]),
+      supportTone: pickOrNull(GAMEDAY_TONES, r["supportTone"]),
+    };
+  }
+  return {
+    place: pickOrNull(MOMENT_PLACES, r["place"]),
+    urge: pickOrNull(MOMENT_URGES, r["urge"]),
+    alcoholNear: pickOrNull(MOMENT_NEAR, r["alcoholNear"]),
+    supportTone: pickOrNull(MOMENT_TONES, r["supportTone"]),
+  };
 }
 function minutesOf(v: unknown, fallback = 15): number {
   const n = Number(v);
@@ -348,10 +407,7 @@ export function sanitizeAdventuresInput(raw: unknown): AdventuresRequest {
     triggers: triggerTags(r["triggers"]),
     interests: interestTags(r["interests"]),
     cat: pickOrNull(CATS, r["cat"]),
-    place: shortChoice(r["place"]),
-    urge: shortChoice(r["urge"]),
-    alcoholNear: shortChoice(r["alcoholNear"]),
-    supportTone: shortChoice(r["supportTone"]),
+    ...momentChoices(r),
     faithTradition: faith ? pickOrNull(FAITH_TRADITIONS, r["faithTradition"]) : null,
     faithIntent: faith ? pickOrNull(FAITH_INTENTS, r["faithIntent"]) : null,
     readingStyle: faith ? pickOrNull(READING_STYLES, r["readingStyle"]) : null,
