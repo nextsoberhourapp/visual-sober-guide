@@ -141,8 +141,10 @@ type MomentChoices = {
 /** Exact-match per request type; anything else (missing/unknown kind, tampered) becomes null. */
 function momentChoices(r: Record<string, unknown>): MomentChoices {
   const none = { place: null, urge: null, alcoholNear: null, supportTone: null };
-  if (r["kind"] === "faith-reading") return { ...none, supportTone: pickOrNull(FAITH_TONES, r["supportTone"]) };
-  if (r["kind"] === "secular-reading") return { ...none, supportTone: pickOrNull(QUIET_TONES, r["supportTone"]) };
+  if (r["kind"] === "faith-reading")
+    return { ...none, supportTone: pickOrNull(FAITH_TONES, r["supportTone"]) };
+  if (r["kind"] === "secular-reading")
+    return { ...none, supportTone: pickOrNull(QUIET_TONES, r["supportTone"]) };
   if (r["kind"] !== "ideas") return none;
   if (r["cat"] === "gameday") {
     return {

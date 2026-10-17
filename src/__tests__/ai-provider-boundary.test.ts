@@ -311,7 +311,13 @@ describe("Fixed-choice fields per request type — final provider body", () => {
     expectNoMomentFields(bad);
     expect(bad).not.toContain("Tone they asked for:");
 
-    const tampered = await send({ kind: "ideas", cat: "gameday", place: T, alcoholNear: T, supportTone: T });
+    const tampered = await send({
+      kind: "ideas",
+      cat: "gameday",
+      place: T,
+      alcoholNear: T,
+      supportTone: T,
+    });
     expect(tampered).not.toContain(T);
   });
 
