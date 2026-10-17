@@ -91,6 +91,7 @@ function Profile() {
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [hidden, setHidden] = useState(false);
   const [confirmWipe, setConfirmWipe] = useState(false);
+  const { consent: aiConsent } = useAiConsent();
 
   useEffect(() => {
     setP(loadProfile());
