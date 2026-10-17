@@ -187,3 +187,19 @@ describe("non-empty built-in content at every AI site (declined / error / empty)
     expect(g).toContain("Turn on AI ideas in You.");
   });
 });
+
+describe("Guide failure wording", () => {
+  it("consent not yes: reply may tell the person to turn AI on", async () => {
+    const { guideFailureReply } = await import("@/lib/ai-payload");
+    expect(guideFailureReply(AI_OFF)).toContain("Turn on AI ideas in You");
+  });
+
+  it("consent yes but AI fails: reply never says to turn AI on", async () => {
+    const { guideFailureReply } = await import("@/lib/ai-payload");
+    for (const e of ["unavailable", "busy", "credits", null, undefined]) {
+      const t = guideFailureReply(e);
+      expect(t.length).toBeGreaterThan(0);
+      expect(t).not.toContain("Turn on AI");
+    }
+  });
+});
