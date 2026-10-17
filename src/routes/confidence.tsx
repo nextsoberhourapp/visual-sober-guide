@@ -130,7 +130,6 @@ function socialQueryFor(p: Profile, n: number) {
   return list[n % list.length]!;
 }
 
-
 function Confidence() {
   const [profile, setProfile] = useState<Profile>(defaultProfile);
   const [goal, setGoal] = useState<string | null>(null);
@@ -146,10 +145,7 @@ function Confidence() {
   }, []);
 
   const { aiKey } = useAiConsent();
-  const profileKey = useMemo(
-    () => buildConfidenceHelpRequest("say", profile).profile,
-    [profile],
-  );
+  const profileKey = useMemo(() => buildConfidenceHelpRequest("say", profile).profile, [profile]);
 
   const askChallenge = useServerFn(generateConfidenceChallenge);
   const askHelp = useServerFn(confidenceQuickHelp);

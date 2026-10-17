@@ -6,7 +6,7 @@ import { Screen, SectionTitle, TopBar, SpeakButton } from "@/components/visual";
 import { askGuide } from "@/lib/guide.functions";
 import { AiChoiceHost } from "@/components/AiChoiceSheet";
 import { AI_OFF, withAiConsent } from "@/lib/ai-consent";
-import { buildGuideRequest, type GuideMsg } from "@/lib/ai-payload";
+import { buildGuideRequest, guideFailureReply, type GuideMsg } from "@/lib/ai-payload";
 import { loadProfile } from "@/lib/profile";
 
 export const Route = createFileRoute("/guide")({
@@ -42,6 +42,14 @@ function Guide() {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
+  // Leaving the screen aborts the browser request and ignores any late reply.
+  // (This cannot stop the provider if the request already reached the server.)
+  const leftRef = useRef<AbortController | null>(null);
+  useEffect(() => {
+    const ctl = new AbortController();
+    leftRef.current = ctl;
+    return () => ctl.abort();
+  }, []);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -57,11 +65,13 @@ function Guide() {
     try {
       // Only a redacted copy is sent; what's shown on screen is unchanged.
       const contactNames = loadProfile().contacts.map((c) => c.name);
+      const signal = (leftRef.current ??= new AbortController()).signal;
       const res = await withAiConsent(
-        undefined,
-        () => ask({ data: buildGuideRequest(next, contactNames) }),
+        signal,
+        () => ask({ data: buildGuideRequest(next, contactNames), signal }),
         { text: "", error: AI_OFF },
       );
+      if (signal.aborted) return;
       setMsgs((m) => [
         ...m,
         res.text
@@ -69,15 +79,11 @@ function Guide() {
           : {
               role: "assistant",
               failed: true,
-              content:
-                res.error === AI_OFF
-                  ? "I can't reach the guide right now. The Profile screen has your setup, and Support has your people. Turn on AI ideas in You."
-                  : res.error === "busy"
-                    ? "A lot of people are asking right now — try again in a moment."
-                    : "I can't reach the guide right now. The Profile screen has your setup, and Support has your people.",
+              content: guideFailureReply(res.error),
             },
       ]);
     } catch {
+      if (leftRef.current?.signal.aborted) return;
       setMsgs((m) => [
         ...m,
         { role: "assistant", failed: true, content: "Something went wrong. Try that again." },

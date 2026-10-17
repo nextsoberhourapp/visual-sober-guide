@@ -221,6 +221,18 @@ export function buildGuideRequest(msgs: readonly GuideMsg[], contactNames: reado
   };
 }
 
+/**
+ * Guide reply when no AI text came back. Only `"off"` (consent is not "yes") may tell
+ * the person to turn AI on; real failures (busy, unavailable, credits, offline) never do.
+ */
+export function guideFailureReply(error: unknown): string {
+  if (error === "off") {
+    return "I can't reach the guide right now. The Profile screen has your setup, and Support has your people. Turn on AI ideas in You.";
+  }
+  if (error === "busy") return "A lot of people are asking right now — try again in a moment.";
+  return "I can't reach the guide right now. The Profile screen has your setup, and Support has your people.";
+}
+
 /** Server side: same normalization; emails/phones redacted again on a copy. */
 export function sanitizeGuideInput(raw: unknown): { messages: GuideWire[] } {
   const r = (raw ?? {}) as { messages?: unknown };

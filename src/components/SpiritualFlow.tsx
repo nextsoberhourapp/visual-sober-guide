@@ -229,7 +229,18 @@ export function SpiritualFlow({
 
   const ai = useQuery({
     enabled: ready && !!intent,
-    queryKey: ["faith", aiKey, tradition, intent?.value, mins, profile.energy, profile.body, secular ? secularStyle : readingStyle, moment, batch],
+    queryKey: [
+      "faith",
+      aiKey,
+      tradition,
+      intent?.value,
+      mins,
+      profile.energy,
+      profile.body,
+      secular ? secularStyle : readingStyle,
+      moment,
+      batch,
+    ],
     staleTime: aiStaleTime(5 * 60 * 1000),
     retry: false,
     queryFn: ({ signal }) =>
@@ -245,7 +256,13 @@ export function SpiritualFlow({
               // Tradition and reading style are sent ONLY for this faith-reading request:
               // the tradition decides which sacred text may be quoted.
               ...(secular
-                ? { secular: { intent: intent?.value ?? null, style: secularStyle, moment: moment || null } }
+                ? {
+                    secular: {
+                      intent: intent?.value ?? null,
+                      style: secularStyle,
+                      moment: moment || null,
+                    },
+                  }
                 : {
                     faith: {
                       tradition: tradition || null,
