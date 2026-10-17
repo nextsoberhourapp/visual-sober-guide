@@ -32,6 +32,9 @@ import {
   TopBar,
 } from "@/components/visual";
 import { generateAdventures } from "@/lib/adventures.functions";
+import { AiChoiceHost } from "@/components/AiChoiceSheet";
+import { aiStaleTime, AI_OFF, useAiConsent, withAiConsent } from "@/lib/ai-consent";
+import { buildAdventuresRequest, filterRepeats } from "@/lib/ai-payload";
 import { findNearby } from "@/lib/nearby.functions";
 import {
   defaultProfile,

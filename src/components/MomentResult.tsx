@@ -11,6 +11,9 @@ import {
 } from "@/components/visual";
 import { alternates, nextDifferentIndex, surpriseIndex } from "@/lib/deck";
 import { generateAdventures } from "@/lib/adventures.functions";
+import { AiChoiceHost } from "@/components/AiChoiceSheet";
+import { aiStaleTime, AI_OFF, useAiConsent, withAiConsent } from "@/lib/ai-consent";
+import { buildAdventuresRequest, filterRepeats } from "@/lib/ai-payload";
 import {
   loadProfile,
   markLiked,

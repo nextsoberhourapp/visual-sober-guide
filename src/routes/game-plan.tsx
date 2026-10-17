@@ -26,6 +26,9 @@ import {
 import { plainTitle, plainLine } from "@/lib/plain-title";
 import { ActionButton, AppLogo, LoadingMessage, Screen, SpeakButton } from "@/components/visual";
 import { generateAdventures } from "@/lib/adventures.functions";
+import { AiChoiceHost } from "@/components/AiChoiceSheet";
+import { aiStaleTime, AI_OFF, useAiConsent, withAiConsent } from "@/lib/ai-consent";
+import { buildAdventuresRequest, filterRepeats } from "@/lib/ai-payload";
 import gamedayImg from "@/assets/gameday.jpg";
 import mocktailsImg from "@/assets/mocktails.jpg";
 import activitiesImg from "@/assets/activities.jpg";
