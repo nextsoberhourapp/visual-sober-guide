@@ -5,6 +5,23 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { runWithStartContext } from "@tanstack/start-storage-context";
+
+/** Invoke a server function inside a minimal server-runtime context (real validator + handler). */
+function call(fn: unknown, data: unknown): Promise<unknown> {
+  return runWithStartContext(
+    {
+      getRouter: () => ({}) as never,
+      request: new Request("http://localhost/_serverFn"),
+      startOptions: {},
+      contextAfterGlobalMiddlewares: {},
+      executedRequestMiddlewares: new Set(),
+      handlerType: "serverFn",
+    },
+    () => (fn as (o: { data: unknown }) => Promise<unknown>)({ data }),
+  );
+}
+
 const bodies: string[] = [];
 
 beforeEach(() => {
@@ -79,8 +96,7 @@ function expectNoFaith(body: string) {
 describe("Adventures — final provider body", () => {
   it("ideas request: no legacy fields, no mood, no faith-only fields", async () => {
     const { generateAdventures } = await import("@/lib/adventures.functions");
-    await (generateAdventures as unknown as (o: unknown) => Promise<unknown>)({
-      data: { kind: "ideas", ...base, ...legacy, ...unauthorizedFaith },
+    await call(generateAdventures, { kind: "ideas", ...base, ...legacy, ...unauthorizedFaith },
     });
     const body = only();
     expectNoLegacy(body);
@@ -89,8 +105,7 @@ describe("Adventures — final provider body", () => {
 
   it("secular reading: no faith-only fields", async () => {
     const { generateAdventures } = await import("@/lib/adventures.functions");
-    await (generateAdventures as unknown as (o: unknown) => Promise<unknown>)({
-      data: {
+    await call(generateAdventures, {
         kind: "secular-reading",
         ...base,
         ...legacy,
@@ -106,8 +121,7 @@ describe("Adventures — final provider body", () => {
 
   it("missing request type: no faith-only fields", async () => {
     const { generateAdventures } = await import("@/lib/adventures.functions");
-    await (generateAdventures as unknown as (o: unknown) => Promise<unknown>)({
-      data: { ...base, ...legacy, ...unauthorizedFaith },
+    await call(generateAdventures, { ...base, ...legacy, ...unauthorizedFaith },
     });
     const body = only();
     expectNoLegacy(body);
@@ -116,8 +130,7 @@ describe("Adventures — final provider body", () => {
 
   it("unknown request type: no faith-only fields", async () => {
     const { generateAdventures } = await import("@/lib/adventures.functions");
-    await (generateAdventures as unknown as (o: unknown) => Promise<unknown>)({
-      data: { kind: "something-else", ...base, ...legacy, ...unauthorizedFaith },
+    await call(generateAdventures, { kind: "something-else", ...base, ...legacy, ...unauthorizedFaith },
     });
     const body = only();
     expectNoLegacy(body);
@@ -126,8 +139,7 @@ describe("Adventures — final provider body", () => {
 
   it("valid Faith reading forwards only the approved Faith fields", async () => {
     const { generateAdventures } = await import("@/lib/adventures.functions");
-    await (generateAdventures as unknown as (o: unknown) => Promise<unknown>)({
-      data: {
+    await call(generateAdventures, {
         kind: "faith-reading",
         ...base,
         ...legacy,
@@ -153,8 +165,7 @@ describe("Adventures — final provider body", () => {
 describe("Animals — final provider body", () => {
   it("no legacy fields and no mood", async () => {
     const { generateAnimalIdeas } = await import("@/lib/animals.functions");
-    await (generateAnimalIdeas as unknown as (o: unknown) => Promise<unknown>)({
-      data: { pet: "dog", place: "home", vibe: "calm", ...base, ...legacy, ...unauthorizedFaith },
+    await call(generateAnimalIdeas, { pet: "dog", place: "home", vibe: "calm", ...base, ...legacy, ...unauthorizedFaith },
     });
     const body = only();
     expectNoLegacy(body);
@@ -165,8 +176,7 @@ describe("Animals — final provider body", () => {
 describe("Dating & Confidence — final provider body", () => {
   it("challenge: no intimacy text, seen list or other legacy fields", async () => {
     const { generateConfidenceChallenge } = await import("@/lib/confidence.functions");
-    await (generateConfidenceChallenge as unknown as (o: unknown) => Promise<unknown>)({
-      data: { goal: "Flirt", profile: { ...base, ...legacy }, ...legacy, ...unauthorizedFaith },
+    await call(generateConfidenceChallenge, { goal: "Flirt", profile: { ...base, ...legacy }, ...legacy, ...unauthorizedFaith },
     });
     const body = only();
     expectNoLegacy(body);
@@ -175,8 +185,7 @@ describe("Dating & Confidence — final provider body", () => {
 
   it("quick help: no legacy fields", async () => {
     const { confidenceQuickHelp } = await import("@/lib/confidence.functions");
-    await (confidenceQuickHelp as unknown as (o: unknown) => Promise<unknown>)({
-      data: { kind: "say", profile: { ...base, ...legacy }, ...legacy, ...unauthorizedFaith },
+    await call(confidenceQuickHelp, { kind: "say", profile: { ...base, ...legacy }, ...legacy, ...unauthorizedFaith },
     });
     const body = only();
     expectNoLegacy(body);
@@ -187,8 +196,7 @@ describe("Dating & Confidence — final provider body", () => {
 describe("Guide — final provider body", () => {
   it("forwards only role/content, max 3 messages ending with user, no extra fields", async () => {
     const { askGuide } = await import("@/lib/guide.functions");
-    await (askGuide as unknown as (o: unknown) => Promise<unknown>)({
-      data: {
+    await call(askGuide, {
         ...legacy,
         messages: [
           { role: "user", content: "old question one" },
