@@ -27,6 +27,9 @@ import {
 } from "lucide-react";
 import { ActionButton, SpeakButton } from "@/components/visual";
 import { generateAdventures } from "@/lib/adventures.functions";
+import { AiChoiceHost } from "@/components/AiChoiceSheet";
+import { aiStaleTime, AI_OFF, useAiConsent, withAiConsent } from "@/lib/ai-consent";
+import { buildAdventuresRequest, filterRepeats } from "@/lib/ai-payload";
 import {
   defaultProfile,
   loadProfile,
@@ -222,42 +225,40 @@ export function SpiritualFlow({
 
   const mins = minutes ?? profile.minutes;
   const askAi = useServerFn(generateAdventures);
+  const { aiKey } = useAiConsent();
 
   const ai = useQuery({
     enabled: ready && !!intent,
-    queryKey: ["faith", tradition, intent?.value, mins, profile.energy, profile.body, profile.cause, secular ? secularStyle : readingStyle, moment, batch],
-    staleTime: 5 * 60 * 1000,
+    queryKey: ["faith", aiKey, tradition, intent?.value, mins, profile.energy, profile.body, secular ? secularStyle : readingStyle, moment, batch],
+    staleTime: aiStaleTime(5 * 60 * 1000),
     retry: false,
     queryFn: ({ signal }) =>
-      askAi({
-        data: {
-          mood: profile.mood,
-          energy: profile.energy,
-          body: profile.body,
-          minutes: mins,
-          budget: profile.budget,
-          social: profile.social,
-          mobility: profile.mobility,
-          spiritual: !secular,
-          triggers: profile.triggers,
-          interests: profile.interests,
-          liked: profile.liked.slice(-8),
-          rejected: profile.rejected.slice(-12),
-          cat: secular ? "quiet" : "faith",
-          place: null,
-          urge: null,
-          alcoholNear: null,
-          supportTone: secular ? "straight" : "spiritual",
-          faithTradition: secular ? null : tradition || "spiritual but not religious",
-          faithIntent: secular ? null : (intent?.value ?? null),
-          secularIntent: secular ? (intent?.value ?? null) : null,
-          secularStyle: secular ? secularStyle : null,
-          readingStyle: secular ? null : readingStyle,
-          faithMoment: moment || null,
-          cause: profile.cause || null,
-        },
-      signal,
-      }),
+      withAiConsent(
+        signal,
+        () =>
+          askAi({
+            data: buildAdventuresRequest(profile, {
+              minutes: mins,
+              spiritual: !secular,
+              cat: secular ? "quiet" : "faith",
+              supportTone: secular ? "straight" : "spiritual",
+              // Tradition and reading style are sent ONLY for this faith-reading request:
+              // the tradition decides which sacred text may be quoted.
+              ...(secular
+                ? { secular: { intent: intent?.value ?? null, style: secularStyle, moment: moment || null } }
+                : {
+                    faith: {
+                      tradition: tradition || null,
+                      intent: intent?.value ?? null,
+                      readingStyle,
+                      moment: moment || null,
+                    },
+                  }),
+            }),
+            signal,
+          }),
+        { adventures: [], error: AI_OFF },
+      ),
   });
 
   const aiError = ai.data?.error ?? (ai.isError ? "unavailable" : null);
@@ -285,7 +286,7 @@ export function SpiritualFlow({
     [intent, secular, tradition, moment, profile.energy, readingStyle, secularStyle, mins],
   );
 
-  const aiItems = ai.data?.adventures ?? [];
+  const aiItems = filterRepeats(ai.data?.adventures ?? [], profile.rejected);
   const usingFallback = !ai.isFetching && aiItems.length === 0 && !!intent;
 
   const items = useMemo(() => {
@@ -430,6 +431,7 @@ export function SpiritualFlow({
 
   return (
     <div className="animate-fade-in px-4">
+      <AiChoiceHost />
       <div className="flex items-center justify-between">
         <p className="text-[11px] font-semibold tracking-[0.18em] text-primary uppercase">
           {tradition}
