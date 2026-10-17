@@ -28,6 +28,9 @@ import {
   AltPicks,
 } from "@/components/visual";
 import { generateAnimalIdeas } from "@/lib/animals.functions";
+import { AiChoiceHost } from "@/components/AiChoiceSheet";
+import { aiStaleTime, AI_OFF, useAiConsent, withAiConsent } from "@/lib/ai-consent";
+import { buildAnimalsRequest, filterRepeats } from "@/lib/ai-payload";
 import { findNearby, type NearbyPlace } from "@/lib/nearby.functions";
 import {
   defaultAnimalPrefs,
@@ -165,54 +168,40 @@ function Animals() {
   };
 
   const askAi = useServerFn(generateAnimalIdeas);
+  const { aiKey } = useAiConsent();
   const askNearby = useServerFn(findNearby);
 
   const ai = useQuery({
     enabled: ready,
     queryKey: [
       "animals",
+      aiKey,
       prefs.pet,
       prefs.place,
       prefs.vibe,
       batch,
       profile.minutes,
       profile.budget,
-      profile.mood,
       profile.energy,
       profile.body,
       profile.social,
       profile.mobility,
       profile.interests.join(","),
-      profile.liked.length,
-      profile.rejected.length,
+      profile.triggers.join(","),
     ],
-    staleTime: 30 * 60 * 1000,
+    staleTime: aiStaleTime(30 * 60 * 1000),
     gcTime: 60 * 60 * 1000,
     retry: false,
     queryFn: ({ signal }) =>
-      askAi({
-        data: {
-          pet: prefs.pet,
-          place: prefs.place,
-          vibe: prefs.vibe,
-          minutes: profile.minutes,
-          budget: profile.budget,
-          mood: profile.mood,
-          energy: profile.energy,
-          body: profile.body,
-          social: profile.social,
-          mobility: profile.mobility,
-          interests: profile.interests,
-          triggers: profile.triggers,
-          liked: profile.liked.slice(-8),
-          rejected: profile.rejected.slice(-12),
-        },
-      signal,
-      }),
+      withAiConsent(
+        signal,
+        () => askAi({ data: buildAnimalsRequest(profile, prefs), signal }),
+        { adventures: [], error: AI_OFF },
+      ),
   });
 
   const cards: Card[] = useMemo(() => {
-    const fromAi = (ai.data?.adventures ?? []).map((a, n) => ({
+    const fromAi = filterRepeats(ai.data?.adventures ?? [], profile.rejected).map((a, n) => ({
       id: a.title,
       title: a.title,
       caption: a.why,
@@ -221,7 +210,7 @@ function Animals() {
     }));
     const rest = fallbackCards(prefs);
     return fromAi.length ? [...fromAi, ...rest] : rest;
-  }, [ai.data, prefs]);
+  }, [ai.data, prefs, profile.rejected]);
 
   const options = cards.slice(page * 3, page * 3 + 3);
   const [selected, setSelected] = useState(0);
@@ -320,6 +309,7 @@ function Animals() {
 
   return (
     <Screen>
+      <AiChoiceHost />
       <TopBar title="Animal lovers" />
 
       <section className="relative mx-5 overflow-hidden rounded-3xl">
