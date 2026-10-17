@@ -1,17 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { streamText } from "ai";
-import { z } from "zod";
+import { sanitizeGuideInput, type GuideWire } from "./ai-payload";
 
-const Input = z.object({
-  messages: z
-    .array(
-      z.object({
-        role: z.enum(["user", "assistant"]),
-        content: z.string().max(2000),
-      }),
-    )
-    .max(20),
-});
 
 const appMap = [
   "Home (/): pick 15/30/60 minutes to start an hour; cards for Help me stay sober, I need to leave, I can handle this, Game day, Triggers, Faith & quiet, Drink ideas, Dating & confidence, Sober flex, and quick tiles for Voice, Safe ride, Do this, Plan ahead.",
@@ -31,10 +21,13 @@ const appMap = [
 ].join("\n");
 
 export const askGuide = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Input.parse(input))
+  // At most 3 messages (previous user, previous reply, current user). Longer or older
+  // payloads are trimmed, not rejected; emails and phone numbers are redacted on a copy.
+  .inputValidator((input: { messages: GuideWire[] }) => sanitizeGuideInput(input))
   .handler(async ({ data }) => {
     const key = process.env["LOVABLE_API_KEY"];
     if (!key) return { text: "", error: "unavailable" as const };
+    if (!data.messages.length) return { text: "", error: "unavailable" as const };
 
     const { createLovableAiGatewayProvider } = await import("./ai-gateway.server");
     const gateway = createLovableAiGatewayProvider(key);

@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { NoObjectGeneratedError, Output, streamText } from "ai";
 import { z } from "zod";
-import { sanitizeAdventuresInput } from "./ai-payload";
+import { sanitizeAdventuresInput, type AdventuresRequest } from "./ai-payload";
 
 const cats = [
   "drink",
@@ -16,7 +16,6 @@ const cats = [
 
 // Every field is rebuilt from allowed values; removed legacy fields (mood, liked,
 // rejected, cause, tradition outside faith readings) are accepted and dropped.
-const Input = z.unknown().transform((raw) => sanitizeAdventuresInput(raw));
 
 
 const Schema = z.object({
@@ -75,7 +74,7 @@ const bodyRule: Record<string, string> = {
 };
 
 export const generateAdventures = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Input.parse(input))
+  .inputValidator((input: AdventuresRequest) => sanitizeAdventuresInput(input))
   .handler(async ({ data }) => {
     const key = process.env["LOVABLE_API_KEY"];
     if (!key) return { adventures: [], error: "unavailable" as const };

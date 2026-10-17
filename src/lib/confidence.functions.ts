@@ -1,27 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 import { NoObjectGeneratedError, Output, streamText } from "ai";
 import { z } from "zod";
-
-const Profile = z.object({
-  energy: z.string().default("med"),
-  body: z.string().default("light"),
-  social: z.string().default("alone"),
-  minutes: z.number().default(15),
-  triggers: z.array(z.string().max(40)).max(8).default([]),
-  interests: z.array(z.string().max(24)).max(12).default([]),
-});
-
-const ChallengeInput = z.object({
-  goal: z.string().min(2).max(60),
-  intimacy: z.string().max(60).nullable().default(null),
-  seen: z.array(z.string().max(80)).max(10).default([]),
-  profile: Profile,
-});
-
-const HelpInput = z.object({
-  kind: z.enum(["say", "join", "flirt", "awkward", "calm"]),
-  profile: Profile,
-});
+import {
+  sanitizeChallengeInput,
+  sanitizeHelpInput,
+  type ChallengeRequest,
+  type HelpRequest,
+} from "./ai-payload";
 
 const ChallengeSchema = z.object({
   title: z.string(),
@@ -69,7 +54,8 @@ const baseRules = [
 ].join("\n");
 
 export const generateConfidenceChallenge = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => ChallengeInput.parse(input))
+  // `intimacy`, `seen` and other legacy fields are accepted and dropped by the sanitizer.
+  .inputValidator((input: ChallengeRequest) => sanitizeChallengeInput(input))
   .handler(async ({ data }) => {
     const key = process.env["LOVABLE_API_KEY"];
     if (!key) return { challenge: null, error: "unavailable" as const };
@@ -96,13 +82,11 @@ export const generateConfidenceChallenge = createServerFn({ method: "POST" })
 
     const prompt = [
       `What drinking or using helped them do: ${data.goal}.`,
-      data.intimacy ? `Intimacy focus: ${data.intimacy}. Keep it tasteful and consent-focused.` : "",
       `Time available: ${p.minutes} minutes. Energy: ${p.energy}.`,
       `Social comfort: ${p.social}. ${socialRule[p.social] ?? ""}`,
       `Body and movement: ${p.body}. ${bodyRule[p.body] ?? ""}`,
       p.triggers.length ? `Avoid settings tied to these triggers: ${p.triggers.join(", ")}.` : "",
       p.interests.length ? `Things they are into: ${p.interests.join(", ")}.` : "",
-      data.seen.length ? `Already suggested, do something clearly different: ${data.seen.join("; ")}.` : "",
     ]
       .filter(Boolean)
       .join("\n");
@@ -138,7 +122,7 @@ export const generateConfidenceChallenge = createServerFn({ method: "POST" })
     }
   });
 
-const helpTask: Record<z.infer<typeof HelpInput>["kind"], string> = {
+const helpTask: Record<HelpRequest["kind"], string> = {
   say: "They don't know what to say. Give one opener they can say word for word, plus what to say next.",
   join: "They want to join a conversation already happening. Give the move and the line.",
   flirt:
@@ -149,7 +133,7 @@ const helpTask: Record<z.infer<typeof HelpInput>["kind"], string> = {
 };
 
 export const confidenceQuickHelp = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => HelpInput.parse(input))
+  .inputValidator((input: HelpRequest) => sanitizeHelpInput(input))
   .handler(async ({ data }) => {
     const key = process.env["LOVABLE_API_KEY"];
     if (!key) return { lines: [], error: "unavailable" as const };
