@@ -65,13 +65,13 @@ function Guide() {
     try {
       // Only a redacted copy is sent; what's shown on screen is unchanged.
       const contactNames = loadProfile().contacts.map((c) => c.name);
-      const signal = leftRef.current?.signal;
+      const signal = (leftRef.current ??= new AbortController()).signal;
       const res = await withAiConsent(
         signal,
         () => ask({ data: buildGuideRequest(next, contactNames), signal }),
         { text: "", error: AI_OFF },
       );
-      if (signal?.aborted) return;
+      if (signal.aborted) return;
       setMsgs((m) => [
         ...m,
         res.text
