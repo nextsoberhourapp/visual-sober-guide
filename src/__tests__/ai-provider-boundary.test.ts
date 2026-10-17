@@ -101,7 +101,7 @@ function expectNoFaith(body: string) {
 describe("Adventures — final provider body", () => {
   it("ideas request: no legacy fields, no mood, no faith-only fields", async () => {
     const { generateAdventures } = await import("@/lib/adventures.functions");
-    await call(generateAdventures, { kind: "ideas", ...base, ...legacy, ...unauthorizedFaith });
+    console.log("RES", JSON.stringify(await call(generateAdventures, { kind: "ideas", ...base, ...legacy, ...unauthorizedFaith })));
     const body = only();
     expectNoLegacy(body);
     expectNoFaith(body);
