@@ -34,7 +34,8 @@ beforeEach(() => {
       if (url.includes("ai.gateway.lovable.dev")) bodies.push(String(init?.body ?? ""));
       return new Response(JSON.stringify({ error: { message: "mocked" } }), {
         status: 500,
-        headers: { "content-type": "application/json" });
+        headers: { "content-type": "application/json" },
+      });
     }),
   );
   vi.spyOn(console, "error").mockImplementation(() => {});
