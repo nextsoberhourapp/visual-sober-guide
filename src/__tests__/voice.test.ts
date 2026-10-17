@@ -192,9 +192,11 @@ describe("read-aloud audio is never stored", () => {
 
   async function post(body: unknown) {
     const { Route } = await import("@/routes/api/voice");
-    const handlers = (Route.options as unknown as {
-      server: { handlers: { POST: (ctx: { request: Request }) => Promise<Response> } };
-    }).server.handlers;
+    const handlers = (
+      Route.options as unknown as {
+        server: { handlers: { POST: (ctx: { request: Request }) => Promise<Response> } };
+      }
+    ).server.handlers;
     return handlers.POST({
       request: new Request("http://localhost/api/voice", {
         method: "POST",
@@ -206,8 +208,8 @@ describe("read-aloud audio is never stored", () => {
 
   it("is a POST route, so the spoken text is never in the URL", async () => {
     const { Route } = await import("@/routes/api/voice");
-    const handlers = (Route.options as unknown as { server: { handlers: Record<string, unknown> } }).server
-      .handlers;
+    const handlers = (Route.options as unknown as { server: { handlers: Record<string, unknown> } })
+      .server.handlers;
     expect(Object.keys(handlers)).toEqual(["POST"]);
   });
 
@@ -224,7 +226,10 @@ describe("read-aloud audio is never stored", () => {
 
   it("error responses are not cacheable either", async () => {
     vi.stubEnv("ELEVENLABS_API_KEY", "test-key");
-    vi.stubGlobal("fetch", vi.fn(async () => new Response("no", { status: 500 })));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("no", { status: 500 })),
+    );
     const res = await post({ text: "hello" });
     expect(res.status).toBe(502);
     expect(res.headers.get("Cache-Control") ?? "").not.toMatch(/public|max-age|immutable/);

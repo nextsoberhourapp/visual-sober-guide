@@ -146,10 +146,7 @@ function Confidence() {
   }, []);
 
   const { aiKey } = useAiConsent();
-  const profileKey = useMemo(
-    () => buildConfidenceHelpRequest("say", profile).profile,
-    [profile],
-  );
+  const profileKey = useMemo(() => buildConfidenceHelpRequest("say", profile).profile, [profile]);
 
   const askChallenge = useServerFn(generateConfidenceChallenge);
   const askHelp = useServerFn(confidenceQuickHelp);

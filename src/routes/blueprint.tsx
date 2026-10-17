@@ -171,7 +171,9 @@ function Blueprint() {
   const fallback = useMemo(() => rankedFor(profile), [profile]);
 
   const doIdeas = useMemo(() => {
-    const fromAi = filterRepeats(ai.data?.adventures ?? [], profile.rejected).slice(0, 2).map((a) => ({
+    const fromAi = filterRepeats(ai.data?.adventures ?? [], profile.rejected)
+      .slice(0, 2)
+      .map((a) => ({
       id: a.title,
       title: plainTitle(a.title),
       caption: `${a.planAhead ? "Plan this soon · " : ""}${plainLine(a.why)}`,

@@ -19,8 +19,7 @@ function call(fn: unknown, data: unknown): Promise<unknown> {
       executedRequestMiddlewares: new Set(),
       handlerType: "serverFn",
     },
-    () =>
-      (fn as (o: unknown) => Promise<unknown>)({ data, method: "POST", context: {} }),
+    () => (fn as (o: unknown) => Promise<unknown>)({ data, method: "POST", context: {} }),
   );
 }
 
@@ -97,9 +96,8 @@ function expectNoFaith(body: string) {
 
 describe("Adventures — final provider body", () => {
   it("ideas request: no legacy fields, no mood, no faith-only fields", async () => {
-    const { generateAdventures_createServerFn_handler: generateAdventures } = await import(
-      "../lib/adventures.functions.ts?tss-serverfn-split"
-    );
+    const { generateAdventures_createServerFn_handler: generateAdventures } =
+      await import("../lib/adventures.functions.ts?tss-serverfn-split");
     await call(generateAdventures, { kind: "ideas", ...base, ...legacy, ...unauthorizedFaith });
     const body = only();
     expectNoLegacy(body);
@@ -107,26 +105,24 @@ describe("Adventures — final provider body", () => {
   });
 
   it("secular reading: no faith-only fields", async () => {
-    const { generateAdventures_createServerFn_handler: generateAdventures } = await import(
-      "../lib/adventures.functions.ts?tss-serverfn-split"
-    );
+    const { generateAdventures_createServerFn_handler: generateAdventures } =
+      await import("../lib/adventures.functions.ts?tss-serverfn-split");
     await call(generateAdventures, {
-        kind: "secular-reading",
-        ...base,
-        ...legacy,
-        ...unauthorizedFaith,
-        secularIntent: "help me reset",
-        secularStyle: "plain",
-      });
+      kind: "secular-reading",
+      ...base,
+      ...legacy,
+      ...unauthorizedFaith,
+      secularIntent: "help me reset",
+      secularStyle: "plain",
+    });
     const body = only();
     expectNoLegacy(body);
     expectNoFaith(body);
   });
 
   it("missing request type: no faith-only fields", async () => {
-    const { generateAdventures_createServerFn_handler: generateAdventures } = await import(
-      "../lib/adventures.functions.ts?tss-serverfn-split"
-    );
+    const { generateAdventures_createServerFn_handler: generateAdventures } =
+      await import("../lib/adventures.functions.ts?tss-serverfn-split");
     await call(generateAdventures, { ...base, ...legacy, ...unauthorizedFaith });
     const body = only();
     expectNoLegacy(body);
@@ -134,33 +130,36 @@ describe("Adventures — final provider body", () => {
   });
 
   it("unknown request type: no faith-only fields", async () => {
-    const { generateAdventures_createServerFn_handler: generateAdventures } = await import(
-      "../lib/adventures.functions.ts?tss-serverfn-split"
-    );
-    await call(generateAdventures, { kind: "something-else", ...base, ...legacy, ...unauthorizedFaith });
+    const { generateAdventures_createServerFn_handler: generateAdventures } =
+      await import("../lib/adventures.functions.ts?tss-serverfn-split");
+    await call(generateAdventures, {
+      kind: "something-else",
+      ...base,
+      ...legacy,
+      ...unauthorizedFaith,
+    });
     const body = only();
     expectNoLegacy(body);
     expectNoFaith(body);
   });
 
   it("valid Faith reading forwards only the approved Faith fields", async () => {
-    const { generateAdventures_createServerFn_handler: generateAdventures } = await import(
-      "../lib/adventures.functions.ts?tss-serverfn-split"
-    );
+    const { generateAdventures_createServerFn_handler: generateAdventures } =
+      await import("../lib/adventures.functions.ts?tss-serverfn-split");
     await call(generateAdventures, {
-        kind: "faith-reading",
-        ...base,
-        ...legacy,
-        spiritual: true,
-        faithTradition: "Jewish",
-        faithIntent: "encouragement",
-        readingStyle: "poetic",
-        faithMoment: "craving",
-        // not approved: must be dropped even on a faith request
-        tradition: "SENTINEL_TRADITION_extra",
-        secularIntent: "help me reset",
-        secularStyle: "science",
-      });
+      kind: "faith-reading",
+      ...base,
+      ...legacy,
+      spiritual: true,
+      faithTradition: "Jewish",
+      faithIntent: "encouragement",
+      readingStyle: "poetic",
+      faithMoment: "craving",
+      // not approved: must be dropped even on a faith request
+      tradition: "SENTINEL_TRADITION_extra",
+      secularIntent: "help me reset",
+      secularStyle: "science",
+    });
     const body = only();
     expectNoLegacy(body);
     expect(body).toContain("Jewish");
@@ -171,10 +170,16 @@ describe("Adventures — final provider body", () => {
 
 describe("Animals — final provider body", () => {
   it("no legacy fields and no mood", async () => {
-    const { generateAnimalIdeas_createServerFn_handler: generateAnimalIdeas } = await import(
-      "../lib/animals.functions.ts?tss-serverfn-split"
-    );
-    await call(generateAnimalIdeas, { pet: "dog", place: "home", vibe: "calm", ...base, ...legacy, ...unauthorizedFaith });
+    const { generateAnimalIdeas_createServerFn_handler: generateAnimalIdeas } =
+      await import("../lib/animals.functions.ts?tss-serverfn-split");
+    await call(generateAnimalIdeas, {
+      pet: "dog",
+      place: "home",
+      vibe: "calm",
+      ...base,
+      ...legacy,
+      ...unauthorizedFaith,
+    });
     const body = only();
     expectNoLegacy(body);
     expectNoFaith(body);
@@ -183,20 +188,28 @@ describe("Animals — final provider body", () => {
 
 describe("Dating & Confidence — final provider body", () => {
   it("challenge: no intimacy text, seen list or other legacy fields", async () => {
-    const { generateConfidenceChallenge_createServerFn_handler: generateConfidenceChallenge } = await import(
-      "../lib/confidence.functions.ts?tss-serverfn-split"
-    );
-    await call(generateConfidenceChallenge, { goal: "Flirt", profile: { ...base, ...legacy }, ...legacy, ...unauthorizedFaith });
+    const { generateConfidenceChallenge_createServerFn_handler: generateConfidenceChallenge } =
+      await import("../lib/confidence.functions.ts?tss-serverfn-split");
+    await call(generateConfidenceChallenge, {
+      goal: "Flirt",
+      profile: { ...base, ...legacy },
+      ...legacy,
+      ...unauthorizedFaith,
+    });
     const body = only();
     expectNoLegacy(body);
     expectNoFaith(body);
   });
 
   it("quick help: no legacy fields", async () => {
-    const { confidenceQuickHelp_createServerFn_handler: confidenceQuickHelp } = await import(
-      "../lib/confidence.functions.ts?tss-serverfn-split"
-    );
-    await call(confidenceQuickHelp, { kind: "say", profile: { ...base, ...legacy }, ...legacy, ...unauthorizedFaith });
+    const { confidenceQuickHelp_createServerFn_handler: confidenceQuickHelp } =
+      await import("../lib/confidence.functions.ts?tss-serverfn-split");
+    await call(confidenceQuickHelp, {
+      kind: "say",
+      profile: { ...base, ...legacy },
+      ...legacy,
+      ...unauthorizedFaith,
+    });
     const body = only();
     expectNoLegacy(body);
     expectNoFaith(body);
@@ -205,19 +218,18 @@ describe("Dating & Confidence — final provider body", () => {
 
 describe("Guide — final provider body", () => {
   it("forwards only role/content, max 3 messages ending with user, no extra fields", async () => {
-    const { askGuide_createServerFn_handler: askGuide } = await import(
-      "../lib/guide.functions.ts?tss-serverfn-split"
-    );
+    const { askGuide_createServerFn_handler: askGuide } =
+      await import("../lib/guide.functions.ts?tss-serverfn-split");
     await call(askGuide, {
-        ...legacy,
-        messages: [
-          { role: "user", content: "old question one" },
-          { role: "assistant", content: "old answer one" },
-          { role: "user", content: "where is voice?", mood: L.mood },
-          { role: "assistant", content: "On Profile." },
-          { role: "user", content: "and support?", cause: L.cause },
-        ],
-      });
+      ...legacy,
+      messages: [
+        { role: "user", content: "old question one" },
+        { role: "assistant", content: "old answer one" },
+        { role: "user", content: "where is voice?", mood: L.mood },
+        { role: "assistant", content: "On Profile." },
+        { role: "user", content: "and support?", cause: L.cause },
+      ],
+    });
     const body = only();
     expectNoLegacy(body);
     const parsed = JSON.parse(body) as { messages: { role: string; content: string }[] };

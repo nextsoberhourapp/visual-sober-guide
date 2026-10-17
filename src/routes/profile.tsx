@@ -10,7 +10,25 @@ import {
   newContactId,
   type Profile as ProfileData,
 } from "@/lib/profile";
-import { Sparkles, Bell, Church, Trophy, CupSoda, Mic, Crown, Map, Heart, PhoneCall, Trash2, UserPlus, Users, Eye, EyeOff, Lock, ShieldCheck } from "lucide-react";
+import {
+  Sparkles,
+  Bell,
+  Church,
+  Trophy,
+  CupSoda,
+  Mic,
+  Crown,
+  Map,
+  Heart,
+  PhoneCall,
+  Trash2,
+  UserPlus,
+  Users,
+  Eye,
+  EyeOff,
+  Lock,
+  ShieldCheck,
+} from "lucide-react";
 import { wipeEverything } from "@/lib/wipe";
 import { AiChoiceHost } from "@/components/AiChoiceSheet";
 import { openAiChoice, resetAiConsentMemory, turnAiOff, useAiConsent } from "@/lib/ai-consent";
@@ -367,7 +385,9 @@ function Profile() {
         >
           <Sparkles className="size-5 text-primary" />
           <span className="flex-1 text-sm font-medium">AI ideas &amp; Guide</span>
-          <span className="text-xs text-muted-foreground">{aiConsent === "yes" ? "On" : "Off"}</span>
+          <span className="text-xs text-muted-foreground">
+            {aiConsent === "yes" ? "On" : "Off"}
+          </span>
         </button>
       </div>
       <AiChoiceHost />

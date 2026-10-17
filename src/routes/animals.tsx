@@ -193,11 +193,10 @@ function Animals() {
     gcTime: 60 * 60 * 1000,
     retry: false,
     queryFn: ({ signal }) =>
-      withAiConsent(
-        signal,
-        () => askAi({ data: buildAnimalsRequest(profile, prefs), signal }),
-        { adventures: [], error: AI_OFF },
-      ),
+      withAiConsent(signal, () => askAi({ data: buildAnimalsRequest(profile, prefs), signal }), {
+        adventures: [],
+        error: AI_OFF,
+      }),
   });
 
   const cards: Card[] = useMemo(() => {
