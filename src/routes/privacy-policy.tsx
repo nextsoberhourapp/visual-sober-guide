@@ -58,7 +58,7 @@ const sections = [
     icon: Sparkles,
     title: "AI ideas and Guide",
     lines: [
-      "AI is off until you choose \"Use AI ideas\". You can turn it off anytime in You.",
+      'AI is off until you choose "Use AI ideas". You can turn it off anytime in You.',
       "When AI is on, the app sends the button choices for that screen (for example time, energy, budget, place, urge level, whether alcohol is nearby, support tone, triggers and interests), faith details only for Faith readings, the Confidence goal, and for Guide your last few typed messages.",
       "We do not attach your saved name, photo or trusted-contact list to an AI request.",
       "Before Guide text is sent, the app tries to replace standard email addresses, phone numbers and names saved as trusted contacts. This lowers risk but is not a guarantee: other names, nicknames, misspellings or identifying details you type may remain. Avoid typing anything you don't want processed by the AI service.",
@@ -155,8 +155,8 @@ function PrivacyPolicy() {
       <TopBar title="Privacy Policy" />
 
       <p className="px-5 text-sm leading-relaxed text-muted-foreground">
-        Sobriety is private. Most of your details stay on your phone. This page explains what
-        leaves it, where it goes, and how long it is kept.
+        Sobriety is private. Most of your details stay on your phone. This page explains what leaves
+        it, where it goes, and how long it is kept.
       </p>
 
       <SectionTitle>What we do with your info</SectionTitle>
