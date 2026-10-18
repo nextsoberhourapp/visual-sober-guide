@@ -40,10 +40,15 @@ Plan only. Nothing is edited until you approve.
 
 ## C. Migration strategy
 - **Saved spots:** the first `loadSavedSpots()` after the update reads the old objects. Each entry with a string `id` is kept as `{ id }`, other fields are dropped, and the list is written straight back. Entries that don't match are skipped and nothing crashes. This runs on every load and does nothing once the data is already ID-only. No user action is needed and the list is kept.
-- **Old place names in liked/rejected:** these can't be reliably told apart. Place names and other screens' idea titles are both plain text, and the app never recorded which screen added an entry. Guessing could delete real preferences, so **old entries are left alone, with no automatic cleanup.**
-  - From now on, Find Nearby adds only `place:<id>` entries, so no new Places names are kept.
-  - Existing names stay only on the phone. They are never sent to AI (verified earlier) and are removed by Delete Everything.
-  - Safer optional add-on, if you want it: a one-time removal of only entries that **exactly match** a name in the user's own old saved spots, read during the saved-spot migration. This removes only names known to come from Places. I'll leave it out unless you approve it.
+- **Old place names in liked/rejected:** converted, never deleted. This runs in the same one-time step, before the saved spots are cut down to IDs only:
+  1. From the old saved-spot objects, build a temporary map of each exact `name` to the set of Place IDs that carry that name. It is kept in memory and discarded after the step.
+  2. A `profile.liked` or `profile.rejected` entry that **exactly** matches one name (same characters, case-sensitive, no trimming) whose set holds **exactly one** Place ID is replaced in place with `place:<placeId>`. It stays in the same list (liked stays liked, rejected stays rejected) and keeps its position. Duplicates are removed only after conversion.
+  3. If a name maps to more than one different Place ID, it is ambiguous and the entry is left unchanged.
+  4. Entries with no match are left unchanged. There is no fuzzy matching.
+  5. Only `liked` and `rejected` are touched. Every other profile field is saved back exactly as it was.
+  6. Once storage is already ID-only, the name map is empty and the step does nothing, so it is safe to run again.
+  - From now on, Find Nearby stores only `place:<placeId>`, never the Google place name.
+  - Unmatched old names stay only on the phone. They are never sent to AI (verified earlier) and are removed by Delete Everything.
 
 ## D. Tests
 1. `spots.test.ts`
@@ -52,6 +57,12 @@ Plan only. Nothing is edited until you approve.
    - Running it again is harmless.
    - Toggle and remove keep the ID-only shape.
    - Refreshed details are never written to `nsh.savedSpots`: a test reads storage after details are loaded.
+1b. Liked/rejected migration (in `spots.test.ts`)
+   - An exact name with one Place ID becomes `place:<id>`, in the same list (liked or rejected) and the same position.
+   - An entry with no match is left unchanged.
+   - A name shared by two different Place IDs is left unchanged.
+   - Other profile fields are deep-equal before and after.
+   - A future Find Nearby TRY THIS / NOT THIS stores `place:<id>`, never the name.
 2. `getPlaceDetails`, with a mocked gateway (in `spots.test.ts` or a new `place-details.test.ts`)
    - Correct URL, the small field mask, and only a valid Place ID format is accepted.
    - Not found or other errors return `{ status: "unavailable" }`.
