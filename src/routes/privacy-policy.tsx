@@ -1,9 +1,22 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CreditCard, Eraser, Lock, RefreshCw, Send, ShieldCheck, Users } from "lucide-react";
+import {
+  CreditCard,
+  Eraser,
+  Globe,
+  Lock,
+  Mail,
+  MapPin,
+  RefreshCw,
+  ShieldCheck,
+  Sparkles,
+  Timer,
+  Users,
+  Volume2,
+} from "lucide-react";
 
 import { MedicalDisclaimer, Screen, SectionTitle, TopBar } from "@/components/visual";
 
-const URL = "https://visual-sober-guide.lovable.app/privacy-policy";
+const URL = "https://www.nextsoberhourapp.com/privacy-policy";
 
 export const Route = createFileRoute("/privacy-policy")({
   head: () => ({
@@ -12,12 +25,13 @@ export const Route = createFileRoute("/privacy-policy")({
       {
         name: "description",
         content:
-          "How Next Sober Hour handles your information: what stays on your phone, what leaves it, and how to erase it all.",
+          "What Next Sober Hour keeps on your phone, what it sends and to whom, how long timer records are kept, and how to erase your data.",
       },
       { property: "og:title", content: "Privacy Policy — Next Sober Hour" },
       {
         property: "og:description",
-        content: "Your details stay on your device. No account, no tracking, nothing sold.",
+        content:
+          "Most details stay on your phone. AI is off until you choose it. No account required, no ads, nothing sold.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: URL },
@@ -28,65 +42,102 @@ export const Route = createFileRoute("/privacy-policy")({
   component: PrivacyPolicy,
 });
 
-const LAST_UPDATED = "August 26, 2026";
+const LAST_UPDATED = "October 18, 2026";
 
 const sections = [
   {
     icon: Lock,
-    title: "Stays on this phone",
+    title: "Saved on this phone",
     lines: [
-      "Your name and photo",
-      "Your triggers, mood, faith and setup choices",
-      "Trusted contacts and their numbers",
-      "Saved spots, drink favorites, notes and stories",
-      "Hours you protected and activities you finished",
-      "This information is stored in your device's own app storage. We do not hold a copy.",
+      "Saved copies of your name, photo, setup choices, triggers, interests, faith choices, trusted contacts, saved spots, favorites, wins and your AI choice are kept in the app's storage on your device. We do not hold a copy.",
+      "If you turn AI on and use an AI feature, copies of certain selected choices are sent for that one request (see AI ideas and Guide).",
+      "Trusted contacts stay on the phone. They are used there only to hide their names from Guide text before it is sent.",
     ],
   },
   {
-    icon: Send,
-    title: "Leaves the phone only when you tap",
+    icon: Sparkles,
+    title: "AI ideas and Guide",
     lines: [
-      "Activity ideas: your short choices (time, energy, alone or with people) are sent to our AI provider to write suggestions. Never your name, photo or contacts.",
-      "Find nearby: your approximate location is used for that one search and is not saved.",
-      "Listen: the words on the card are sent so they can be read aloud.",
-      "Call, Text or Share: handled by your own phone, using your phone's apps.",
+      "AI is off until you choose \"Use AI ideas\". You can turn it off anytime in You.",
+      "When AI is on, the app sends the button choices for that screen (for example time, energy, budget, place, urge level, whether alcohol is nearby, support tone, triggers and interests), faith details only for Faith readings, the Confidence goal, and for Guide your last few typed messages.",
+      "We do not attach your saved name, photo or trusted-contact list to an AI request.",
+      "Before Guide text is sent, the app tries to replace standard email addresses, phone numbers and names saved as trusted contacts. This lowers risk but is not a guarantee: other names, nicknames, misspellings or identifying details you type may remain. Avoid typing anything you don't want processed by the AI service.",
+      "These requests are processed by Lovable (Lovable AI Gateway) and the AI model provider it uses, under their applicable terms and privacy practices.",
     ],
   },
   {
-    icon: ShieldCheck,
-    title: "Never collected",
+    icon: Volume2,
+    title: "Listen (read aloud)",
     lines: [
-      "No account and no password",
-      "No advertising and no ad tracking",
-      "No selling or renting of your information to anyone",
-      "We keep only anonymous counts of which screens are used, so we can fix what is broken. These counts are not tied to you.",
+      "When you tap Listen, the text being read is sent through our server to ElevenLabs to make speech.",
+      "We tell your device not to store the audio. The app may keep a replay copy in memory while it stays open.",
+      "ElevenLabs may keep or log requests under its service settings and terms.",
+    ],
+  },
+  {
+    icon: MapPin,
+    title: "Find nearby",
+    lines: [
+      "Only when you tap Find nearby, your exact latitude and longitude and the search term are sent through our server to Google Maps Platform.",
+      "We do not store those coordinates in our database.",
+      "Google may process or log requests under its terms.",
+    ],
+  },
+  {
+    icon: Timer,
+    title: "Timer records",
+    lines: [
+      "When a timer runs, our server records the message shown, the activity name, the timer length, whether it finished and the next step chosen.",
+      "These records do not contain a name, email address, account ID or device ID. Each timer gets a new random session ID that is not reused.",
+      "Because of what this app is for, these records may be recovery-related by context.",
+      "Timer records are deleted automatically after 30 days.",
+      "Separate hosting and request logs may exist and are handled separately.",
     ],
   },
   {
     icon: CreditCard,
     title: "Payments",
     lines: [
-      "The $10 Founding Supporter contribution is handled on Stripe's own secure page.",
-      "Card numbers and billing details never reach this app and are never stored by us.",
-      "Stripe handles that payment under its own privacy policy.",
+      "Android Plus subscriptions are handled by Google Play and checked through our server using the purchase token.",
+      "The Founding Supporter contribution is handled by Stripe. The app never receives your full card number.",
+      "If in-app purchases are offered through Apple's App Store, Apple processes those purchases.",
+    ],
+  },
+  {
+    icon: ShieldCheck,
+    title: "Accounts, ads and selling",
+    lines: [
+      "Next Sober Hour does not require ordinary users to create an account.",
+      "There are no ads in the app and no ad tracking.",
+      "We do not sell your information.",
+    ],
+  },
+  {
+    icon: Globe,
+    title: "Fonts and hosting",
+    lines: [
+      "The app currently loads the Sora and Manrope fonts from Google Fonts each time it opens, so Google receives normal network information such as your IP address.",
+      "Our hosting and database provider (Lovable Cloud) also receives normal web requests.",
     ],
   },
   {
     icon: Eraser,
-    title: "Erase everything, anytime",
+    title: "Erase your data",
     lines: [
-      "Go to the You tab and tap Delete everything on this device.",
-      "One confirm tap and the app starts clean again.",
-      "Because your details live on your phone, deleting the app also removes them.",
+      "In the You tab, tap Delete everything on this device. It clears all app data on this phone, including your AI choice.",
+      "It does not remove server timer records right away. Those are deleted automatically after 30 days.",
+      "Deleting the app also removes the data saved on your phone.",
     ],
   },
   {
     icon: Users,
-    title: "Children",
-    lines: [
-      "Next Sober Hour is not intended for anyone under 13, and we do not knowingly collect information from children.",
-    ],
+    title: "Age",
+    lines: ["Next Sober Hour is for adults 18 and over."],
+  },
+  {
+    icon: Mail,
+    title: "Contact",
+    lines: ["Privacy questions: hello@nextsoberhourapp.com"],
   },
   {
     icon: RefreshCw,
@@ -104,7 +155,8 @@ function PrivacyPolicy() {
       <TopBar title="Privacy Policy" />
 
       <p className="px-5 text-sm leading-relaxed text-muted-foreground">
-        Sobriety is private. Next Sober Hour is built so your details stay with you, on your phone.
+        Sobriety is private. Most of your details stay on your phone. This page explains what
+        leaves it, where it goes, and how long it is kept.
       </p>
 
       <SectionTitle>What we do with your info</SectionTitle>
@@ -125,10 +177,6 @@ function PrivacyPolicy() {
           </section>
         ))}
       </div>
-
-      <p className="px-5 pt-4 text-xs leading-relaxed text-muted-foreground">
-        Questions about privacy? Send them through the Support page in the app and we will answer.
-      </p>
 
       <MedicalDisclaimer className="px-5 pt-6" />
     </Screen>
