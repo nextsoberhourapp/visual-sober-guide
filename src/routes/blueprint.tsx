@@ -118,32 +118,22 @@ function Blueprint() {
       ),
   });
 
-  // Only ever asks for location when the browser already granted permission.
-  useEffect(() => {
-    if (!win || typeof navigator === "undefined" || !navigator.geolocation) return;
-    let cancelled = false;
-    const run = async () => {
-      try {
-        const perm = await navigator.permissions?.query({
-          name: "geolocation" as PermissionName,
-        });
-        if (!perm || perm.state !== "granted") return;
-        navigator.geolocation.getCurrentPosition((pos) => {
-          if (cancelled) return;
-          setCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
-        });
-      } catch {
-        /* location stays off */
-      }
-    };
-    void run();
-    return () => {
-      cancelled = true;
-    };
-  }, [win]);
+  // Location is requested only after an explicit tap, below the Maps notice.
+  const [locDenied, setLocDenied] = useState(false);
+  const requestLocation = () => {
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      setLocDenied(true);
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => setCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+      () => setLocDenied(true),
+      { timeout: 10000 },
+    );
+  };
 
-  // Shared cache with the other place screens: same area, same answer.
   const nearbyQuery = useQuery({
+    ...mapsQueryOptions,
     enabled: !!coords && !!win,
     queryKey: [
       "nearby",
@@ -151,9 +141,6 @@ function Blueprint() {
       coords ? coords.lng.toFixed(2) : "",
       NEARBY_QUERY,
     ],
-    staleTime: 10 * 60 * 1000,
-    gcTime: 60 * 60 * 1000,
-    retry: false,
     queryFn: ({ signal }) =>
       askNearby({
         data: {
