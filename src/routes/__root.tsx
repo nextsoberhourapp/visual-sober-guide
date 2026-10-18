@@ -6,7 +6,7 @@ import {
   persistMaxAge,
   shouldPersistQuery,
 } from "@/lib/query-persist";
-import { MAPS_QUERY_KEYS } from "@/lib/maps-query";
+import { dropRestoredMapsQueries } from "@/lib/maps-query";
 import {
   Outlet,
   Link,
