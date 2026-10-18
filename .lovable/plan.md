@@ -2,7 +2,38 @@
 
 Plan only. Nothing is edited until you approve.
 
-Status: this plan is already in the preview (not published). The current code already keeps known built-in NSH app IDs and keeps Google's photo reference on the server only, so this corrected plan needs no code change.
+Status: this plan is already in the preview (not published). One mismatch remains. The current one-time cleanup recognizes only the built-in IDs in the activity-images list, so built-in Animals and Game Plan IDs would be wrongly removed. Section C2 fixes this. Everything else already matches the current code.
+
+## C2. Built-in ID fix (the only code change in this revision)
+
+### Audit of every like/dislike save (current code)
+| Where | Call | ID saved | Source |
+| --- | --- | --- | --- |
+| `src/components/MomentResult.tsx:122` | markRejected(current.id) | AI title, or built-in suggestion ID | AI ideas plus `rankedFor()` from `activity-images` `suggestions` |
+| `src/components/MomentResult.tsx:236` | markLiked(current.id) | same | same |
+| `src/routes/pick.tsx:180` | markRejected(current.id) | AI title, or built-in suggestion ID | AI ideas plus `rankedFor()` from `activity-images` `suggestions` |
+| `src/routes/pick.tsx:351` | markLiked(current.id) | same | same |
+| `src/routes/animals.tsx:239` | markRejected(current.id) | AI title, or built-in Animals ID | AI ideas plus `homeIdeas` / `outIdeas` defined in the route: brush-pet, teach-trick, pet-photos, draw-pet, animal-videos, dog-park, cat-cafe, shelter-visit, pet-store, trail-walk |
+| `src/routes/animals.tsx:413` | markLiked(current.id) | same | same |
+| `src/routes/game-plan.tsx:398` | markLiked(p.id) | AI `id`, or built-in play ID | AI plays plus `fallbackPlays` defined in the route: gp-order, gp-props, gp-lap, gp-text, gp-hot-takes |
+| `src/routes/game-plan.tsx:424` | markRejected(p.id) for each shown play | same | same |
+| `src/routes/nearby.tsx:370` | markLiked(placeRef(p.id)) | `place:<placeId>` | Google Places result |
+| `src/routes/nearby.tsx:381` | markRejected(placeRef(p.id)) | `place:<placeId>` | Google Places result |
+
+There are no other calls; the only other matches are the two definitions in `src/lib/profile.ts`. AI-generated IDs (titles, `ai-…`, `animal-…`, `cc-…`) are not built-in and stay in the "ambiguous free text" group.
+
+### Changes
+1. New `src/lib/builtin-ids.ts` exporting `ANIMAL_BUILTIN_IDS`, `GAME_PLAN_BUILTIN_IDS` and `builtinNshIds()`. The function returns one Set: every `activity-images` `suggestions` ID, plus the 10 Animals IDs, plus the 5 Game Plan IDs. It imports only `src/lib/activity-images.ts`, never route files.
+2. `src/routes/__root.tsx`: the one-time cleanup uses `builtinNshIds()` instead of only the `suggestions` IDs.
+3. The `animals.tsx` and `game-plan.tsx` card lists stay where they are and are not otherwise changed. A test keeps the shared list in step with them (see below).
+4. Migration rules are unchanged otherwise: keep `place:<id>`, convert exact unambiguous old Google place names to `place:<id>`, keep every built-in NSH ID, remove only the remaining ambiguous free text, all guarded by `nsh.migrations.places-v1` so it runs only once.
+
+### Tests (added to `src/__tests__/spots.test.ts`)
+- Representative built-in IDs survive the migration: one Pick/Moment suggestion ID from `activity-images`, `brush-pet` and `trail-walk` (Animals), and `gp-order` and `gp-hot-takes` (Game Plan).
+- `builtinNshIds()` contains all 10 Animals IDs and all 5 Game Plan IDs listed above, plus every `suggestions` ID.
+- A source check reads `animals.tsx` and `game-plan.tsx` and confirms every built-in `id: "…"` in their card lists is in the shared set, so a new card can't be missed silently.
+- All existing migration tests stay: an old place name becomes `place:<id>`, `place:<id>` is kept, ambiguous text is removed once, other profile fields are unchanged, new likes and dislikes work after the cleanup, and the cleanup never runs again.
+- Run the full test suite and the type check.
 
 ## A. Files to edit
 1. `src/lib/spots.ts`: ID-only saved spots, plus a one-time migration.
