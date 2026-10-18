@@ -262,7 +262,16 @@ export const getPlaceDetails = createServerFn({ method: "POST" })
         console.error(`getPlaceDetails failed [${res.status}]`);
         return { status: "unavailable" as const, place: null };
       }
-      const p = (await res.json()) as any;
+      const p = (await res.json()) as {
+        photos?: unknown;
+        attributions?: unknown;
+        displayName?: { text?: string };
+        primaryTypeDisplayName?: { text?: string };
+        formattedAddress?: string;
+        nationalPhoneNumber?: string;
+        googleMapsUri?: string;
+        websiteUri?: string;
+      };
       const { photo, photoMeta } = await resolvePhoto(p.photos, k);
       const place: PlaceDetails = {
         id: data.id,
