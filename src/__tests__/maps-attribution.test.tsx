@@ -23,7 +23,10 @@ function call(fn, data) {
       handlerType: "serverFn",
     },
     () => fn({ data, method: "POST", context: {} }),
-  );
+  ).then((out) => {
+    if (out?.error) throw out.error;
+    return out?.result ?? out;
+  });
 }
 
 const PHOTO_NAME = "places/ChIJ_A/photos/SENTINEL_PHOTO_RESOURCE";
