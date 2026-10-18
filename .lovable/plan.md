@@ -47,7 +47,9 @@ Plan only. Nothing is edited until you approve.
    - It sits **inside the same card or list container** as the Places content, labelled so the content clearly comes from Google Maps. Surfaces: Find Nearby, Meetings, Animals places, Confidence places, Blueprint places and the refreshed saved spots.
    - **Place-level third-party attributions:** both field masks add `places.attributions` / `attributions`. Each place returns `attributions: {providerName, providerUri?}[]`. When the list isn't empty, the card shows "Data: <providerName>", linked to `providerUri` when given, inside that place's card.
    - **Photos:** the masks request `photos.authorAttributions` and `photos.googleMapsUri`.
-     - The server resolves the photo link and returns `{ photoUri, authorAttributions: {displayName, uri?, photoUri?}[], googleMapsUri }`. It **never returns the photo resource name**.
+     - On the server, inside the request, the first photo's resource name is read from Google's response. It is used only to build the Place Photo media request, then discarded.
+       - It is never returned to the app on the phone, never logged (error logs keep only the status code), never cached and never stored.
+       - The app receives only `{ photoUri, authorAttributions: {displayName, uri?, photoUri?}[], googleMapsUri }`.
      - `authorAttributions` may be empty. Then no author credit shows and nothing breaks.
      - When given, a credit shows the author name, linked to `uri`, with the author image (`photoUri`) where appropriate.
      - Each displayed photo has a "View on Google Maps" link to its `googleMapsUri`.
@@ -56,15 +58,15 @@ Plan only. Nothing is edited until you approve.
 
 ## C. Migration strategy
 - **Saved spots:** the first `loadSavedSpots()` after the update reads the old objects. Each entry with a string `id` is kept as `{ id }`, other fields are dropped, and the list is written straight back. Entries that don't match are skipped and nothing crashes. This runs on every load and does nothing once the data is already ID-only. No user action is needed and the list is kept.
-- **Old place names in liked/rejected:** converted, never deleted. This runs in the same one-time step, before the saved spots are cut down to IDs only:
+- **Old place names in liked/rejected:** a one-time step, guarded by a version flag `nsh.migrations.places-v1`. It runs before the saved spots are cut down to IDs only:
   1. From the old saved-spot objects, build a temporary map of each exact `name` to the set of Place IDs that carry that name. It is kept in memory and discarded after the step.
-  2. A `profile.liked` or `profile.rejected` entry that **exactly** matches one name (same characters, case-sensitive, no trimming) whose set holds **exactly one** Place ID is replaced in place with `place:<placeId>`. It stays in the same list (liked stays liked, rejected stays rejected) and keeps its position. Duplicates are removed only after conversion.
-  3. If a name maps to more than one different Place ID, it is ambiguous and the entry is left unchanged.
-  4. Entries with no match are left unchanged. There is no fuzzy matching.
+  2. **Convert:** a `liked` or `rejected` entry that exactly matches one name (case-sensitive, no trimming, no fuzzy matching) whose set holds exactly one Place ID becomes `place:<placeId>`. It stays in the same list, and duplicates are removed afterwards.
+  3. **Keep:** entries already in `place:<id>` form, and entries that exactly match a built-in app ID from the app's own lists (Pick/deck, activity images, Moment, Animals, Game Plan IDs).
+  4. **Remove once:** every other old free-text entry, whether unmatched or ambiguous.
   5. Only `liked` and `rejected` are touched. Every other profile field is saved back exactly as it was.
-  6. Once storage is already ID-only, the name map is empty and the step does nothing, so it is safe to run again.
-  - From now on, Find Nearby stores only `place:<placeId>`, never the Google place name.
-  - Unmatched old names stay only on the phone. They are never sent to AI (verified earlier) and are removed by Delete Everything.
+  6. Set `nsh.migrations.places-v1 = "done"`. The step never runs again, so new non-Maps likes and rejections (including free-text ones) are never erased later. Delete Everything clears the flag along with all data, so a fresh start has nothing to migrate.
+  - From now on, Find Nearby stores only `place:<placeId>`. Other screens behave exactly as today.
+  - Trade-off: old free-text likes and rejections from other screens that aren't built-in IDs (for example AI idea titles) are also removed once. The only effect is that a previously passed-on AI idea might be suggested again.
 
 ## D. Tests
 1. `spots.test.ts`
@@ -74,10 +76,12 @@ Plan only. Nothing is edited until you approve.
    - Toggle and remove keep the ID-only shape.
    - Refreshed details are never written to `nsh.savedSpots`: a test reads storage after details are loaded.
 1b. Liked/rejected migration (in `spots.test.ts`)
-   - An exact name with one Place ID becomes `place:<id>`, in the same list (liked or rejected) and the same position.
-   - An entry with no match is left unchanged.
-   - A name shared by two different Place IDs is left unchanged.
-   - Other profile fields are deep-equal before and after.
+   - An exact known place name with one Place ID becomes `place:<id>`, in the same list (liked or rejected).
+   - Unmatched and ambiguous old free-text entries are removed once.
+   - Entries that are already `place:<id>`, and built-in app IDs, are kept.
+   - Every other profile field is deep-equal before and after.
+   - After the migration, new non-Maps likes and rejections (Pick, Moment, Animals, Game Plan) are saved and kept normally.
+   - Running it a second time with `nsh.migrations.places-v1` set changes nothing. New free-text likes survive.
    - A future Find Nearby TRY THIS / NOT THIS stores `place:<id>`, never the name.
 2. `getPlaceDetails`, with a mocked gateway (in `spots.test.ts` or a new `place-details.test.ts`)
    - Correct URL with the ID safely encoded, and the small field mask.
@@ -108,7 +112,10 @@ Plan only. Nothing is edited until you approve.
      - Empty `authorAttributions`: the photo renders safely with no author credit.
      - Supplied: displayName, plus a link to `uri`, and `photoUri` when given, are rendered.
      - The photo's `googleMapsUri` comes through and renders as the "View on Google Maps" link.
-   - **No photo resource name** (`places/.../photos/...`) appears in any server function result.
+   - **Photo resource name stays on the server:**
+     - With a mocked gateway, the media request URL contains the first photo's resource name, so it is used on the server.
+     - The value appears nowhere in the client-facing result of `findNearby` or `getPlaceDetails` (a deep search of the result).
+     - It is not in `console` output (log calls are spied on), not in any `nsh.*` key, and not in any query-cache entry.
    - `GoogleAttribution` renders the Google Maps attribution. A source check confirms it sits inside the same container as the Places content on each of the 6 surfaces.
    - **Nothing persisted:** after loading results and details, `nsh.savedSpots`, `nsh.query-cache` and every `nsh.*` key contain no attribution, photo or details values. Only `{id}` entries remain.
 6. Existing tests (54+/72) are run again, plus a type check and lint on the changed files.
