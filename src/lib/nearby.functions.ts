@@ -8,6 +8,12 @@ const Input = z.object({
   radiusMeters: z.number().min(500).max(50000).default(16000),
 });
 
+/** Third-party data provider Google requires us to credit. */
+export type PlaceAttribution = { provider: string; providerUri: string | null };
+export type PhotoAuthor = { displayName: string; uri: string | null; photoUri: string | null };
+/** Photo credit + source link. The photo resource name is never included. */
+export type PhotoMeta = { authorAttributions: PhotoAuthor[]; googleMapsUri: string | null };
+
 export type NearbyPlace = {
   id: string;
   name: string;
@@ -19,9 +25,47 @@ export type NearbyPlace = {
   cost: string | null;
   rating: number | null;
   photo: string | null;
+  photoMeta: PhotoMeta | null;
+  attributions: PlaceAttribution[];
   mapsUri: string | null;
   website: string | null;
 };
+
+export const SEARCH_FIELD_MASK = [
+  "places.id",
+  "places.displayName",
+  "places.formattedAddress",
+  "places.location",
+  "places.nationalPhoneNumber",
+  "places.currentOpeningHours.openNow",
+  "places.currentOpeningHours.weekdayDescriptions",
+  "places.priceLevel",
+  "places.rating",
+  "places.primaryTypeDisplayName",
+  "places.types",
+  "places.googleMapsUri",
+  "places.websiteUri",
+  "places.attributions",
+  "places.photos.name",
+  "places.photos.authorAttributions",
+  "places.photos.googleMapsUri",
+].join(",");
+
+export const DETAILS_FIELD_MASK = [
+  "id",
+  "displayName",
+  "formattedAddress",
+  "nationalPhoneNumber",
+  "googleMapsUri",
+  "websiteUri",
+  "primaryTypeDisplayName",
+  "attributions",
+  "photos.name",
+  "photos.authorAttributions",
+  "photos.googleMapsUri",
+].join(",");
+
+const GATEWAY = "https://connector-gateway.lovable.dev/google_maps";
 
 const BLOCKED = [
   "bar",
@@ -54,41 +98,77 @@ function miles(aLat: number, aLng: number, bLat: number, bLng: number) {
   return Math.round(2 * R * Math.asin(Math.sqrt(s)) * 10) / 10;
 }
 
+const str = (v: unknown) => (typeof v === "string" && v ? v : null);
+
+export function readAttributions(raw: unknown): PlaceAttribution[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.flatMap((a) => {
+    const provider = str((a as { provider?: unknown })?.provider);
+    return provider
+      ? [{ provider, providerUri: str((a as { providerUri?: unknown }).providerUri) }]
+      : [];
+  });
+}
+
+export function readAuthors(raw: unknown): PhotoAuthor[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.flatMap((a) => {
+    const o = (a ?? {}) as { displayName?: unknown; uri?: unknown; photoUri?: unknown };
+    const displayName = str(o.displayName);
+    return displayName ? [{ displayName, uri: str(o.uri), photoUri: str(o.photoUri) }] : [];
+  });
+}
+
+function keys() {
+  const lovableKey = process.env["LOVABLE_API_KEY"];
+  const mapsKey = process.env["GOOGLE_MAPS_API_KEY_1"] ?? process.env["GOOGLE_MAPS_API_KEY"];
+  return lovableKey && mapsKey ? { lovableKey, mapsKey } : null;
+}
+
+/**
+ * Resolves the first photo to a viewable link. The photo resource name is read
+ * here, used only for the media request, and never returned, logged or stored.
+ */
+async function resolvePhoto(
+  rawPhotos: unknown,
+  k: { lovableKey: string; mapsKey: string },
+): Promise<{ photo: string | null; photoMeta: PhotoMeta | null }> {
+  const first = Array.isArray(rawPhotos) ? (rawPhotos[0] as Record<string, unknown>) : null;
+  const resourceName = first ? str(first["name"]) : null;
+  if (!first || !resourceName) return { photo: null, photoMeta: null };
+  try {
+    const pr = await fetch(`${GATEWAY}/${resourceName}/media?maxWidthPx=800&skipHttpRedirect=true`, {
+      headers: { Authorization: `Bearer ${k.lovableKey}`, "X-Connection-Api-Key": k.mapsKey },
+    });
+    if (!pr.ok) return { photo: null, photoMeta: null };
+    const photo = str(((await pr.json()) as { photoUri?: unknown }).photoUri);
+    if (!photo) return { photo: null, photoMeta: null };
+    return {
+      photo,
+      photoMeta: {
+        authorAttributions: readAuthors(first["authorAttributions"]),
+        googleMapsUri: str(first["googleMapsUri"]),
+      },
+    };
+  } catch {
+    return { photo: null, photoMeta: null };
+  }
+}
+
 export const findNearby = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => Input.parse(input))
   .handler(async ({ data }) => {
-    const lovableKey = process.env["LOVABLE_API_KEY"];
-    const mapsKey = process.env["GOOGLE_MAPS_API_KEY_1"] ?? process.env["GOOGLE_MAPS_API_KEY"];
-    if (!lovableKey || !mapsKey) {
-      return { status: "needs_connection" as const, places: [] as NearbyPlace[] };
-    }
+    const k = keys();
+    if (!k) return { status: "needs_connection" as const, places: [] as NearbyPlace[] };
 
-    const gateway = "https://connector-gateway.lovable.dev/google_maps";
-    const headers = {
-      Authorization: `Bearer ${lovableKey}`,
-      "X-Connection-Api-Key": mapsKey,
-      "Content-Type": "application/json",
-      "X-Goog-FieldMask": [
-        "places.id",
-        "places.displayName",
-        "places.formattedAddress",
-        "places.location",
-        "places.nationalPhoneNumber",
-        "places.currentOpeningHours.openNow",
-        "places.currentOpeningHours.weekdayDescriptions",
-        "places.priceLevel",
-        "places.rating",
-        "places.primaryTypeDisplayName",
-        "places.types",
-        "places.googleMapsUri",
-        "places.websiteUri",
-        "places.photos",
-      ].join(","),
-    };
-
-    const res = await fetch(`${gateway}/places/v1/places:searchText`, {
+    const res = await fetch(`${GATEWAY}/places/v1/places:searchText`, {
       method: "POST",
-      headers,
+      headers: {
+        Authorization: `Bearer ${k.lovableKey}`,
+        "X-Connection-Api-Key": k.mapsKey,
+        "Content-Type": "application/json",
+        "X-Goog-FieldMask": SEARCH_FIELD_MASK,
+      },
       body: JSON.stringify({
         textQuery: data.query,
         openNow: true,
@@ -121,24 +201,7 @@ export const findNearby = createServerFn({ method: "POST" })
 
     const places: NearbyPlace[] = await Promise.all(
       raw.slice(0, 9).map(async (p) => {
-        let photo: string | null = null;
-        const photoName: string | undefined = p.photos?.[0]?.name;
-        if (photoName) {
-          try {
-            const pr = await fetch(
-              `${gateway}/${photoName}/media?maxWidthPx=800&skipHttpRedirect=true`,
-              {
-                headers: {
-                  Authorization: `Bearer ${lovableKey}`,
-                  "X-Connection-Api-Key": mapsKey,
-                },
-              },
-            );
-            if (pr.ok) photo = ((await pr.json()) as { photoUri?: string }).photoUri ?? null;
-          } catch {
-            photo = null;
-          }
-        }
+        const { photo, photoMeta } = await resolvePhoto(p.photos, k);
         const hoursList: string[] = p.currentOpeningHours?.weekdayDescriptions ?? [];
         const today = hoursList[(new Date().getDay() + 6) % 7] ?? null;
         return {
@@ -155,6 +218,8 @@ export const findNearby = createServerFn({ method: "POST" })
           cost: p.priceLevel ? (COST[p.priceLevel] ?? null) : null,
           rating: typeof p.rating === "number" ? p.rating : null,
           photo,
+          photoMeta,
+          attributions: readAttributions(p.attributions),
           mapsUri: p.googleMapsUri ?? null,
           website: p.websiteUri ?? null,
         };
@@ -162,4 +227,57 @@ export const findNearby = createServerFn({ method: "POST" })
     );
 
     return { status: "ok" as const, places };
+  });
+
+/** Normal Place ID strings only: no format pattern; Google decides validity. */
+const DetailsInput = z.object({ id: z.string().min(1).max(512) });
+
+export type PlaceDetails = {
+  id: string;
+  name: string;
+  description: string;
+  address: string;
+  phone: string | null;
+  photo: string | null;
+  photoMeta: PhotoMeta | null;
+  attributions: PlaceAttribution[];
+  mapsUri: string | null;
+  website: string | null;
+};
+
+export const getPlaceDetails = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => DetailsInput.parse(input))
+  .handler(async ({ data }) => {
+    const k = keys();
+    if (!k) return { status: "needs_connection" as const, place: null };
+    try {
+      const res = await fetch(`${GATEWAY}/places/v1/places/${encodeURIComponent(data.id)}`, {
+        headers: {
+          Authorization: `Bearer ${k.lovableKey}`,
+          "X-Connection-Api-Key": k.mapsKey,
+          "X-Goog-FieldMask": DETAILS_FIELD_MASK,
+        },
+      });
+      if (!res.ok) {
+        console.error(`getPlaceDetails failed [${res.status}]`);
+        return { status: "unavailable" as const, place: null };
+      }
+      const p = (await res.json()) as any;
+      const { photo, photoMeta } = await resolvePhoto(p.photos, k);
+      const place: PlaceDetails = {
+        id: data.id,
+        name: p.displayName?.text ?? "Place",
+        description: p.primaryTypeDisplayName?.text ?? "",
+        address: p.formattedAddress ?? "",
+        phone: p.nationalPhoneNumber ?? null,
+        photo,
+        photoMeta,
+        attributions: readAttributions(p.attributions),
+        mapsUri: p.googleMapsUri ?? null,
+        website: p.websiteUri ?? null,
+      };
+      return { status: "ok" as const, place };
+    } catch {
+      return { status: "unavailable" as const, place: null };
+    }
   });
