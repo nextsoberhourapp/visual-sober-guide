@@ -16,7 +16,7 @@ Plan only. Nothing is edited until you approve.
 ## B. Behavior changes
 1. **Saved spots**
    - Storage `nsh.savedSpots` becomes `[{ id }]`. The list is still capped at 40 and stays in its existing order.
-   - The saved list fetches fresh details for each place on display, through `getPlaceDetails`. It uses the existing Maps connection and returns only the fields the card shows: displayName, formattedAddress, nationalPhoneNumber, googleMapsUri, websiteUri, primaryTypeDisplayName, photos (first photo turned into a link at view time).
+   - The saved list fetches fresh details for each place on display, through `getPlaceDetails`. It uses the existing Maps connection and requests only the fields the card shows: displayName, formattedAddress, nationalPhoneNumber, googleMapsUri, websiteUri, primaryTypeDisplayName, attributions, and photos.name / photos.authorAttributions / photos.googleMapsUri. The first photo is turned into a link on the server.
    - Details are held only while the saved list is on screen (see item 3) and are never written back to phone storage.
    - Lookups run in small batches, at most 3 at a time.
    - If Google can't find a place (not found or error), the card shows "This place isn't available right now". The Remove button still works.
@@ -45,9 +45,11 @@ Plan only. Nothing is edited until you approve.
 8. **Google attribution** (no embedded map is added)
    - New `src/components/GoogleAttribution.tsx` shows Google's required attribution, following Google's Places attribution guidelines: the official Google Maps attribution, not custom styling.
    - It sits **inside the same card or list container** as the Places content, labelled so the content clearly comes from Google Maps. Surfaces: Find Nearby, Meetings, Animals places, Confidence places, Blueprint places and the refreshed saved spots.
-   - **Place-level third-party attributions:** both field masks add `places.attributions` / `attributions`. Each place returns `attributions: {providerName, providerUri?}[]`. When the list isn't empty, the card shows "Data: <providerName>", linked to `providerUri` when given, inside that place's card.
-   - **Photos:** the masks request `photos.authorAttributions` and `photos.googleMapsUri`.
-     - On the server, inside the request, the first photo's resource name is read from Google's response. It is used only to build the Place Photo media request, then discarded.
+   - **Place-level third-party attributions:** both field masks add `places.attributions` / `attributions`. Google's object is read as `{ provider, providerUri? }`, and each place returns `attributions: {provider, providerUri?}[]`. When the list isn't empty, the card shows "Data: <provider>", linked to `providerUri` when given, inside that place's card.
+   - **Photos:** the field masks request:
+     - Text Search (`findNearby`): `places.photos.name`, `places.photos.authorAttributions`, `places.photos.googleMapsUri`
+     - Place Details (`getPlaceDetails`): `photos.name`, `photos.authorAttributions`, `photos.googleMapsUri`
+     - On the server, inside the request, the first photo's `name` (its resource name) is read from Google's response. It is used only to build the Place Photo media request, then discarded.
        - It is never returned to the app on the phone, never logged (error logs keep only the status code), never cached and never stored.
        - The app receives only `{ photoUri, authorAttributions: {displayName, uri?, photoUri?}[], googleMapsUri }`.
      - `authorAttributions` may be empty. Then no author credit shows and nothing breaks.
@@ -104,9 +106,11 @@ Plan only. Nothing is edited until you approve.
    - The helper's input type has no place fields, so adding one breaks the type check.
    - The current wording is kept for a sample input.
 5b. `maps-attribution.test.ts`
-   - Both field masks include `attributions` and `photos` (with `authorAttributions` and `googleMapsUri`).
+   - The exact masks are checked:
+     - The Text Search mask contains `places.attributions`, `places.photos.name`, `places.photos.authorAttributions` and `places.photos.googleMapsUri`.
+     - The Place Details mask contains `attributions`, `photos.name`, `photos.authorAttributions` and `photos.googleMapsUri`.
    - **Place attributions**, with a mocked gateway:
-     - With them: `providerName` and `providerUri` come through unchanged and render, linked when a link is given.
+     - With them: `provider` and `providerUri` come through unchanged and render as "Data: <provider>", linked when `providerUri` is given. There is no `providerName` field anywhere.
      - Without them: an empty list, nothing extra rendered, no crash.
    - **Photo attributions:**
      - Empty `authorAttributions`: the photo renders safely with no author credit.
