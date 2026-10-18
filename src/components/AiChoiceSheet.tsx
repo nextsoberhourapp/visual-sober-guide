@@ -11,7 +11,7 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from "@/components/ui/drawer";
-import { AI_OFF, answerAiChoice, useAiConsent } from "@/lib/ai-consent";
+import { AI_OFF, answerAiChoice, useAiConsent, useAiSheetHost } from "@/lib/ai-consent";
 
 /** Technical working copy, matched to the fields in src/lib/ai-payload.ts. Not final legal text. */
 export const AI_CHOICE_COPY = [
@@ -71,7 +71,8 @@ export function AiChoiceSheet({ open }: { open: boolean }) {
  * and refreshes "off" results after the person turns AI on.
  */
 export function AiChoiceHost() {
-  const { consent, sheetOpen } = useAiConsent();
+  const { consent } = useAiConsent();
+  const sheetOpen = useAiSheetHost();
   const qc = useQueryClient();
   const prev = useRef(consent);
   useEffect(() => {

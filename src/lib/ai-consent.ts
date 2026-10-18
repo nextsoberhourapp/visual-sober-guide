@@ -125,10 +125,39 @@ function subscribe(l: () => void) {
   return () => listeners.delete(l);
 }
 
-/**
- * Screen hook. `consent` is re-read from storage on every change.
- * Only the first mounted host renders the sheet, so callers share one sheet.
- */
+export const __subscribeAiConsentForTests = subscribe;
+
+/* ---------- visual sheet hosts (React-free, testable) ---------- */
+
+/** Only components that render the sheet register here. */
+export function registerSheetHost(): number {
+  const id = nextHost++;
+  hosts.push(id);
+  emit();
+  return id;
+}
+
+export function unregisterSheetHost(id: number) {
+  const at = hosts.indexOf(id);
+  if (at >= 0) hosts.splice(at, 1);
+  // Nobody left to show the sheet: the person left the screen.
+  if (hosts.length === 0 && waiters.size) settle(false);
+  else emit();
+}
+
+export function isSheetVisibleFor(id: number | null): boolean {
+  return id !== null && sheetOpen && hosts[0] === id;
+}
+
+export function __sheetHostCountForTests() {
+  return hosts.length;
+}
+
+export function __waiterCountForTests() {
+  return waiters.size;
+}
+
+/** State reader for screens: consent + aiKey. Never registers as a sheet host. */
 export function useAiConsent() {
   const v = useSyncExternalStore(
     subscribe,
@@ -136,30 +165,34 @@ export function useAiConsent() {
     () => 0,
   );
   const [consent, setConsent] = useState<AiConsent>(null);
-  const [id] = useState(() => nextHost++);
 
   useEffect(() => {
     setConsent(readAiConsent());
   }, [v]);
 
-  useEffect(() => {
-    hosts.push(id);
-    emit();
-    return () => {
-      const at = hosts.indexOf(id);
-      if (at >= 0) hosts.splice(at, 1);
-      // Nobody left to show the sheet: the person left the screen.
-      if (hosts.length === 0 && waiters.size) settle(false);
-      else emit();
-    };
-  }, [id]);
-
   return {
     consent,
     /** "on" unless the stored choice is "no"; use in query keys. */
     aiKey: consent === "no" ? "ai-off" : "ai-on",
-    sheetOpen: sheetOpen && hosts[0] === id,
   };
+}
+
+/** Visual sheet host only (AiChoiceHost). Re-renders on every shared state change. */
+export function useAiSheetHost(): boolean {
+  useSyncExternalStore(
+    subscribe,
+    () => version,
+    () => 0,
+  );
+  const [id, setId] = useState<number | null>(null);
+
+  useEffect(() => {
+    const h = registerSheetHost();
+    setId(h);
+    return () => unregisterSheetHost(h);
+  }, []);
+
+  return isSheetVisibleFor(id);
 }
 
 /** Results that came back "off" are always stale, so the sheet may appear next time. */
