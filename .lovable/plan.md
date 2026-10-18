@@ -1,65 +1,84 @@
-# Google Maps saved spots / cache / Listen review (read-only report)
+# Google Maps privacy / caching cleanup: implementation plan
 
-Nothing was changed. No files besides this report, and no publish, Play Console, privacy page, billing, AI, database or package changes.
+Plan only. Nothing is edited until you approve.
 
-## A. VERIFIED CURRENT BEHAVIOR
+## A. Files to edit
+1. `src/lib/spots.ts`: ID-only saved spots, plus a one-time migration.
+2. `src/lib/nearby.functions.ts`: new `getPlaceDetails` server function that looks up a place by its Place ID.
+3. `src/routes/nearby.tsx`: save the ID only; refetch saved spots for display; store place IDs for TRY THIS / NOT THIS; add the notice line.
+4. `src/lib/query-persist.ts`: stop saving Maps results to phone storage.
+5. `src/components/MapsLocationNotice.tsx` (new): the one shared notice line.
+6. `src/routes/animals.tsx`, `src/routes/confidence.tsx`: show the notice before the location button.
+7. `src/routes/blueprint.tsx`: no silent location; an explicit "Show places near me" button with the notice; spoken text built by a pure helper.
+8. `src/lib/plan-text.ts` (new): `buildPlanText()`, a pure function with no place inputs.
+9. Tests (new): `src/__tests__/spots.test.ts`, `src/__tests__/maps-cache.test.ts`, `src/__tests__/maps-notice.test.ts`, `src/__tests__/plan-text.test.ts`.
 
-**1. Saved sober spots** (`src/lib/spots.ts`, written only from `src/routes/nearby.tsx`)
-- Kept in phone storage under `nsh.savedSpots`, up to 40 spots. It is never sent to the server or to AI. The AI payload tests use a fake saved-spots value to prove this.
-- Each spot stores these fields from Google Places: `id` (place ID), `name`, `photo` (a Google photo URL), `address`, `phone`, `mapsUri`, `website`, `description` (place type).
-- How long they last: **forever**, until the user removes the spot or uses Delete Everything (which clears every `nsh.` key).
-- Also: the TRY THIS / NOT THIS buttons in `nearby.tsx` store the **place name** in `profile.liked` / `profile.rejected`, forever. Animals stores its own idea IDs, not Places data.
+## B. Behavior changes
+1. **Saved spots**
+   - Storage `nsh.savedSpots` becomes `[{ id }]`. The list is still capped at 40 and stays in its existing order.
+   - The saved list fetches fresh details for each place on display, through `getPlaceDetails`. It uses the existing Maps connection and returns only the fields the card shows: displayName, formattedAddress, nationalPhoneNumber, googleMapsUri, websiteUri, primaryTypeDisplayName, photos (first photo turned into a link at view time).
+   - Details live only in the in-memory cache, for 10 minutes. They are never written back to phone storage.
+   - Lookups run in small batches, at most 3 at a time.
+   - If Google can't find a place (not found or error), the card shows "This place isn't available right now". The Remove button still works.
+   - The save heart on result cards works as before, but saves only `{ id }`.
+2. **TRY THIS / NOT THIS on Find Nearby**
+   - Save `place:<placeId>` instead of the place name. Hiding a place in the current session keeps using the in-memory hidden list.
+   - All other screens (Pick, Moment, Animals, Game Plan) are unchanged.
+3. **Query cache:** remove `"nearby"` and `"confidence-nearby"` from `PERSISTED_KEYS`. The new details key `"place-details"` is never added.
+   - In-memory timing is unchanged: 10 min fresh, and 60 min (5 min for confidence-nearby) before it is dropped.
+   - All other saved results (adventures, moment, faith, animals AI, game-plan, blueprint-plan, confidence-challenge/help) still survive a reload.
+4. **Location notice:** a shared line reading exactly "Your exact location and the search go through our server to Google Maps." It appears right above the location button, before any location request, on:
+   - Find Nearby (including Meetings mode)
+   - Animals
+   - Confidence
+   - Blueprint
+5. **Blueprint**
+   - Remove the code that silently uses an already-granted location.
+   - After a time window is picked, show the notice and a "Show places near me" button. Location is requested and Maps is searched only after that tap.
+   - If the user declines, the rest of the plan works as today: no places shown, no error.
+6. **Listen guard:** Blueprint's spoken text comes from `buildPlanText({ windowLabel, ideas, drink, person })`. That helper's type has no place fields. The words spoken stay exactly as today.
 
-**2. Nearby results cache**
-- Find Nearby, Animals and Blueprint share the cache key `"nearby"`: fresh for 10 min, kept in memory for 60 min. Confidence uses `"confidence-nearby"`: fresh for 10 min, kept in memory for 5 min (the default).
-- **Both keys are also written to phone storage** (`nsh.query-cache`, `src/lib/query-persist.ts`) and survive a reload for up to **1 hour**.
-- Contents: up to 9 places with name, type, address, distance, phone, today's hours, price, rating, photo URL, Maps link, website and place ID. The key holds coordinates rounded to 2 decimals (about 1 km) and the search term.
+## C. Migration strategy
+- **Saved spots:** the first `loadSavedSpots()` after the update reads the old objects. Each entry with a string `id` is kept as `{ id }`, other fields are dropped, and the list is written straight back. Entries that don't match are skipped and nothing crashes. This runs on every load and does nothing once the data is already ID-only. No user action is needed and the list is kept.
+- **Old place names in liked/rejected:** these can't be reliably told apart. Place names and other screens' idea titles are both plain text, and the app never recorded which screen added an entry. Guessing could delete real preferences, so **old entries are left alone, with no automatic cleanup.**
+  - From now on, Find Nearby adds only `place:<id>` entries, so no new Places names are kept.
+  - Existing names stay only on the phone. They are never sent to AI (verified earlier) and are removed by Delete Everything.
+  - Safer optional add-on, if you want it: a one-time removal of only entries that **exactly match** a name in the user's own old saved spots, read during the saved-spot migration. This removes only names known to come from Places. I'll leave it out unless you approve it.
 
-**3. Maps content and Listen: VERIFIED NO**
-- `nearby.tsx` and `animals.tsx` have no Listen buttons near place cards.
-- Blueprint's "Read my plan aloud" text (`blueprint.tsx` lines 199–207) is made from ideas, a drink, a contact and "Ride home". The 2 nearby places are shown but are not in that text.
-- Confidence speaks only the AI challenge and help lines (lines 285, 340), not places.
-- **Future risk:** Blueprint builds the spoken text in the same component that shows places. Adding places to `planText` would send Maps content to ElevenLabs.
+## D. Tests
+1. `spots.test.ts`
+   - Old full objects become `[{id}]` in storage, with order and count kept.
+   - Bad or missing entries are skipped.
+   - Running it again is harmless.
+   - Toggle and remove keep the ID-only shape.
+   - Refreshed details are never written to `nsh.savedSpots`: a test reads storage after details are loaded.
+2. `getPlaceDetails`, with a mocked gateway (in `spots.test.ts` or a new `place-details.test.ts`)
+   - Correct URL, the small field mask, and only a valid Place ID format is accepted.
+   - Not found or other errors return `{ status: "unavailable" }`.
+3. `maps-cache.test.ts`
+   - `shouldPersistQuery` returns false for `"nearby"`, `"confidence-nearby"` and `"place-details"`.
+   - It still returns true for each of the other existing keys.
+   - It still returns false for queries that haven't succeeded.
+4. `maps-notice.test.ts`
+   - Renders `MapsLocationNotice` and checks the exact sentence.
+   - The project has no browser-style test setup and packages can't be added, so placement on each screen is checked by reading the source. The test checks that each of the 5 screens uses the notice, that it appears before the location call, and that Blueprint has no `permissions.query` geolocation shortcut.
+5. `plan-text.test.ts`
+   - The output contains no fake place name, address, phone, website, Maps link, type, hours or photo value, even when such values sit in the Blueprint page code nearby.
+   - The helper's input type has no place fields, so adding one breaks the type check.
+   - The current wording is kept for a sample input.
+6. Existing tests (54+/72) are run again, plus a type check and lint on the changed files.
 
-**4. What the user sees before location is requested**
-- Find Nearby: "Show me real places close by. We only use your location to find verified spots near you." [USE MY LOCATION]
-- Animals: "Location is only used to find verified places near you." [USE MY LOCATION]
-- Confidence: a single button, "Find real ones near me", with no notice.
-- Blueprint: no prompt. It uses location silently **only if permission was already granted**, then searches.
-- None of these says that the exact location and search term go through our server to Google Maps Platform.
+## E. Risks and edge cases
+- Each displayed saved spot now costs a Places details lookup. This is bounded by the 40-spot cap, 3-at-a-time batching and the 10-minute in-memory cache. Paid Maps usage rises slightly.
+- Without a connection, or when offline, saved spots show the unavailable state with Remove.
+- Photo links are fetched fresh and may expire. If a photo fails to load, the card falls back to the existing gradient.
+- Blueprint users who used to see places automatically now need one tap.
+- Source-reading notice tests are weaker than real screen tests. That limit is noted.
+- The Maps Terms reading (place ID may be kept indefinitely) is still owner/legal to confirm.
 
-**5. Search terms sent to Google**
-- Find Nearby ideas: comedy club, museum, art gallery, live music venue, open mic, bowling alley, roller skating rink, arcade, escape room, pottery or art class, dessert shop, coffee shop, park, climbing gym, bookstore, night market.
-- **Meetings mode (`/nearby?k=meetings`): AA meeting, NA meeting, SMART Recovery meeting, recovery support group, church recovery meeting, community center support group.** These reveal recovery or addiction interest, and the church one also suggests faith.
-- Blueprint: "fun things to do tonight, coffee, park, activities".
-- Confidence: museum, art class, trivia night, bookstore event, cooking class, comedy club, live jazz club, dance class, open mic night, bowling alley, skating rink, hiking group meetup, climbing gym, recreational sports league.
-- Animals: animal shelter, aquarium, zoo, cat cafe, wildlife center, farm animal sanctuary, horse stable, bird sanctuary, dog park, pet store, dog friendly park, pet friendly cafe, nature trail, pet bakery, pet grooming, hiking trail.
+## F. Untouched
+Billing, AI payloads and AI behavior, timer records and the 30-day cleanup, the database, Play Console, packages, the Android build, the privacy pages, the Terms, the Maps search terms, and normal Listen behavior all stay untouched. Nothing is published.
 
-## B. POSSIBLE MAPS TERMS / PRIVACY ISSUES (owner/legal to confirm)
-1. Google's Maps terms generally allow keeping a **place ID** indefinitely but limit caching of other Places content. Keeping name, address, phone, website, photo URL and type forever in saved spots looks **inconsistent**. Place names kept forever in liked/rejected look the same.
-2. Photo URLs from Places are short-lived and are not meant to be stored.
-3. The 1-hour cache on the phone (in memory and in storage) is short. Whether it is allowed is **NOT VERIFIED** against the current Maps service terms.
-4. Meetings searches send recovery-related terms with exact location to Google, which acts as an independent controller. The current location notices do not say this.
-5. Blueprint can send location without a fresh tap, relying on earlier permission.
-
-## C. SMALLEST SAFE CODE CHANGES TO CONSIDER (not done)
-1. **Saved spots:** keep only `id` (place ID) plus the user's own label if wanted. When the saved list opens, fetch current details through the server using that place ID, with a small field mask and a short cache. **Existing spots:** on first load, rewrite each one to `{id}`. The list stays, and details refresh on view. No user action is needed.
-2. **Liked/rejected:** stop storing place names from Find Nearby. Store the place ID, or nothing, and remove existing Places names when the app loads.
-3. **Cache:** take `"nearby"` and `"confidence-nearby"` out of the stored-cache list so results live in memory only, keeping the current 10/60-minute timing. Shorten it if the terms require.
-4. **Location notice:** one line before USE MY LOCATION on Find Nearby, Meetings, Animals and Confidence: "Your exact location and the search go through our server to Google Maps." For Blueprint, show the same line, or require a tap.
-5. **Listen guard:** a code comment or test so that Blueprint's spoken text never includes place fields.
-
-## D. DATA SAFETY / PRIVACY POLICY CONSEQUENCES
-- Data Safety: Precise location remains CANDIDATE YES. Search terms (including recovery meetings) likely add to Health info or App activity: CANDIDATE. On-phone saved spots are not "collected", since they never leave the device.
-- Privacy Policy: should add that meeting searches can reveal recovery interest to Google, that Google acts as an independent controller (with a link to Google's Privacy Policy), and that place details are refreshed rather than stored, if C1 is done.
-
-## E. FILES THAT WOULD CHANGE IF A FIX IS LATER APPROVED
-- `src/lib/spots.ts`: the saved-spot shape and migration.
-- `src/routes/nearby.tsx`: saving, liked/rejected, notice line, saved-list refresh.
-- `src/lib/nearby.functions.ts`: a new place-details-by-ID server function.
-- `src/lib/query-persist.ts`: remove the two Maps keys from storage.
-- `src/routes/animals.tsx`, `src/routes/confidence.tsx`, `src/routes/blueprint.tsx`: notice line or tap.
-- `src/lib/profile.ts`: only if liked/rejected cleanup needs a helper.
-- Tests: a new test next to `src/__tests__/` for the spot migration and for no Maps keys being stored.
-
-STOP. No changes were made.
+## Follow-up after the code change (not part of this pass)
+- Privacy Policy: say that saved spots keep only Google place IDs on the phone, and add the Google-as-independent-controller wording and link.
+- Data Safety: no change from saved spots, since they stay on the phone. Precise location stays a CANDIDATE.
