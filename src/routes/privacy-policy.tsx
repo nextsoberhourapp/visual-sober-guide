@@ -59,7 +59,7 @@ const sections = [
     title: "AI ideas and Guide",
     lines: [
       'AI is off until you choose "Use AI ideas". You can turn it off anytime in You.',
-      "When AI is on, the app sends the button choices for that screen (for example time, energy, budget, place, urge level, whether alcohol is nearby, support tone, triggers and interests), faith details only for Faith readings, the Confidence goal, and for Guide your last few typed messages.",
+      "When AI is on, the app sends the button choices for that screen (for example time, energy, budget, place, urge level, whether alcohol is nearby, support tone, triggers and interests), faith details only for Faith readings, the Confidence goal, and for Guide up to the last 3 messages needed for context: your current message and, when applicable, your previous message and the previous Guide reply.",
       "We do not attach your saved name, photo or trusted-contact list to an AI request.",
       "Before Guide text is sent, the app tries to replace standard email addresses, phone numbers and names saved as trusted contacts. This lowers risk but is not a guarantee: other names, nicknames, misspellings or identifying details you type may remain. Avoid typing anything you don't want processed by the AI service.",
       "These requests are processed by Lovable (Lovable AI Gateway) and the AI model provider it uses, under their applicable terms and privacy practices.",
@@ -70,7 +70,7 @@ const sections = [
     title: "Listen (read aloud)",
     lines: [
       "When you tap Listen, the text being read is sent through our server to ElevenLabs to make speech.",
-      "We tell your device not to store the audio. The app may keep a replay copy in memory while it stays open.",
+      "We send the audio with no-store and no-cache instructions to prevent persistent caching. The app may keep a temporary replay copy in memory while it remains open.",
       "ElevenLabs may keep or log requests under its service settings and terms.",
     ],
   },
@@ -116,7 +116,7 @@ const sections = [
     icon: Globe,
     title: "Fonts and hosting",
     lines: [
-      "The app currently loads the Sora and Manrope fonts from Google Fonts each time it opens, so Google receives normal network information such as your IP address.",
+      "The app currently loads Sora and Manrope from Google Fonts at runtime. When those font files are requested, Google receives normal network information such as your IP address.",
       "Our hosting and database provider (Lovable Cloud) also receives normal web requests.",
     ],
   },
@@ -126,7 +126,6 @@ const sections = [
     lines: [
       "In the You tab, tap Delete everything on this device. It clears all app data on this phone, including your AI choice.",
       "It does not remove server timer records right away. Those are deleted automatically after 30 days.",
-      "Deleting the app also removes the data saved on your phone.",
     ],
   },
   {

@@ -38,7 +38,7 @@ const blocks = [
     title: "Sent only when you use a feature",
     lines: [
       "AI ideas and Guide: off until you choose \"Use AI ideas\". Sends that screen's choices and, for Guide, your typed messages. The app tries to hide emails, phone numbers and saved contact names, but this isn't guaranteed.",
-      "Find nearby: your exact location and search term go to Google Maps Platform. We don't store them.",
+      "Find nearby: your exact location and search term go to Google Maps Platform. We don't store those coordinates in the app database.",
       "Listen: the words being read go to ElevenLabs to make speech.",
       "Timer: the message, activity, length and how it ended. No name, email or device ID. Deleted after 30 days.",
     ],
@@ -46,7 +46,7 @@ const blocks = [
   {
     icon: ShieldCheck,
     title: "Never",
-    lines: ["No account required", "No ads or ad tracking", "We don't sell your information"],
+    lines: ["Ordinary users do not need an account.", "No ads or ad tracking", "We don't sell your information"],
   },
   {
     icon: Eraser,
