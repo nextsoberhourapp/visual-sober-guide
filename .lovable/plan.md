@@ -11,9 +11,9 @@ Only database objects change. No project files, AGENTS.md or other docs, app cod
 
 ## Steps
 1. Switch on `pg_cron` (migration: `CREATE EXTENSION IF NOT EXISTS pg_cron;`).
-2. Check `cron.job` for an existing `message-events-30d-retention`. If it exists, replace it instead of adding a second one.
-3. Create (or replace) the daily job `message-events-30d-retention`, schedule `0 2 * * *`: `DELETE FROM public.message_events WHERE shown_at < now() - interval '30 days';`
-4. Confirm exactly one active job with that name exists.
+2. Before scheduling, check `cron.job` for an existing `message-events-30d-retention` and report whether one was found.
+3. Schedule with the named-job form, `cron.schedule('message-events-30d-retention', '0 2 * * *', $$DELETE FROM public.message_events WHERE shown_at < now() - interval '30 days';$$)`. Running it again updates the same job instead of creating a duplicate.
+4. After scheduling, confirm exactly one active job with that name exists (`select count(*) from cron.job where jobname = 'message-events-30d-retention' and active` = 1).
 5. Run the same statement once now. This permanently deletes records past the cutoff. Report the actual number deleted at execution time, not the earlier estimate of 65.
 6. Confirm no record older than 30 days remains. Report only the number deleted and the oldest remaining `shown_at` date, never record contents.
 
