@@ -2,7 +2,7 @@
 
 Plan only. Nothing is edited until you approve.
 
-Status: this plan is already in the preview (not published). Correction 1 changes one rule in the current code: built-in app IDs saved before the update are no longer kept. Correction 2 already matches the current code and tests, so it needs no code change.
+Status: this plan is already in the preview (not published). The current code already keeps known built-in NSH app IDs and keeps Google's photo reference on the server only, so this corrected plan needs no code change.
 
 ## A. Files to edit
 1. `src/lib/spots.ts`: ID-only saved spots, plus a one-time migration.
@@ -64,12 +64,15 @@ Status: this plan is already in the preview (not published). Correction 1 change
 - **Old place names in liked/rejected:** a one-time step, guarded by a version flag `nsh.migrations.places-v1`. It runs before the saved spots are cut down to IDs only:
   1. From the old saved-spot objects, build a temporary map of each exact `name` to the set of Place IDs that carry that name. It is kept in memory and discarded after the step.
   2. **Convert:** a `liked` or `rejected` entry that exactly matches one name (case-sensitive, no trimming, no fuzzy matching) whose set holds exactly one Place ID becomes `place:<placeId>`. It stays in the same list, and duplicates are removed afterwards.
-  3. **Keep:** the converted `place:<placeId>` entries, and any entry already in `place:<id>` form.
-  4. **Remove once:** every other entry from before the update, whether unmatched, ambiguous or a built-in app ID. Old Google place names can't be reliably told apart from other old free-text entries, so none of them are kept.
+  3. **Keep:**
+     - successfully converted `place:<placeId>` entries
+     - entries already in `place:<id>` form
+     - entries that can be positively identified as built-in NSH app IDs from the existing NSH-owned suggestion and activity lists. These are app-owned data, not Google Places content, and are not erased.
+  4. **Remove once:** only the remaining entries from before the update that can't be positively identified as a converted Google Place ID, an existing `place:<id>`, or a known built-in NSH app ID. Those free-text entries are ambiguous and may include old Google place names.
   5. Only `liked` and `rejected` are touched. Every other profile field is saved back exactly as it was.
   6. Set `nsh.migrations.places-v1 = "done"`. The step never runs again, so new non-Maps likes and rejections (including free-text ones) are never erased later. Delete Everything clears the flag along with all data, so a fresh start has nothing to migrate.
   - From now on, Find Nearby stores only `place:<placeId>`. Other screens behave exactly as today.
-  - Trade-off: this one-time cleanup may reset some old like/dislike history from screens other than Maps, so an idea someone passed on before might be suggested again. It does not affect contacts, triggers, interests, faith settings, profile settings or any other profile data. From then on, likes and dislikes on other screens work exactly as before.
+  - Trade-off: this one-time cleanup may reset some old free-text like/dislike history (for example AI idea titles), so an idea someone passed on before might be suggested again. Built-in NSH suggestions are kept. It does not affect contacts, triggers, interests, faith settings, profile settings or any other profile data. From then on, likes and dislikes on other screens work exactly as before.
 
 ## D. Tests
 1. `spots.test.ts`
@@ -80,8 +83,9 @@ Status: this plan is already in the preview (not published). Correction 1 change
    - Refreshed details are never written to `nsh.savedSpots`: a test reads storage after details are loaded.
 1b. Liked/rejected migration (in `spots.test.ts`)
    - An exact known place name with one Place ID becomes `place:<id>`, in the same list (liked or rejected).
-   - Unmatched and ambiguous old free-text entries, and old built-in app IDs, are removed once.
-   - Converted entries, and entries already in `place:<id>` form, are kept.
+   - Unmatched and ambiguous old free-text entries are removed once.
+   - Entries already in `place:<id>` form are kept.
+   - Known built-in NSH app IDs are kept.
    - Every other profile field is deep-equal before and after.
    - After the migration, new non-Maps likes and rejections (Pick, Moment, Animals, Game Plan) are saved and kept normally.
    - Running it a second time with `nsh.migrations.places-v1` set changes nothing. New free-text likes survive.
