@@ -23,14 +23,23 @@ import {
   TopBar,
   WhyChip,
 } from "@/components/visual";
-import { findNearby, type NearbyPlace } from "@/lib/nearby.functions";
+import { findNearby, getPlaceDetails } from "@/lib/nearby.functions";
 import { getPosition } from "@/lib/native";
 import {
   isSavedSpot,
   loadSavedSpots,
+  placeRef,
   toggleSavedSpot,
   type SavedSpot,
 } from "@/lib/spots";
+import { mapsQueryOptions } from "@/lib/maps-query";
+import { limitConcurrency } from "@/lib/limit";
+import { MapsLocationNotice } from "@/components/MapsLocationNotice";
+import {
+  GoogleAttribution,
+  PhotoAttribution,
+  PlaceAttributions,
+} from "@/components/GoogleAttribution";
 import {
   defaultProfile,
   loadProfile,
