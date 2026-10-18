@@ -1,6 +1,6 @@
 # 30-day timer record retention (approved with two corrections)
 
-Only database objects change. No project files, AGENTS.md or other docs, app code, Privacy Policy, billing, packages, Android or Play Console. Nothing is published.
+Only database objects change, plus the files the database tool saves automatically when it turns on the scheduler: the change script and its tracking files (owner-approved). No AGENTS.md or other docs, app code, Privacy Policy, billing, packages, Android or Play Console. Nothing is published.
 
 ## Safeguards, checked before anything is deleted
 - The scheduler (`pg_cron`) is available. It is currently switched off and will be switched on first. If that fails, stop.
