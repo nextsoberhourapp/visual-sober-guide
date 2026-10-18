@@ -467,3 +467,68 @@ function Nearby() {
     </Screen>
   );
 }
+
+// Saved-spot details are looked up at most 3 at a time.
+const detailsLimit = limitConcurrency(3);
+
+/** Saved spots store only the Place ID; details are fetched fresh and never stored. */
+function SavedSpotCard({ id, onRemove }: { id: string; onRemove: () => void }) {
+  const fetchDetails = useServerFn(getPlaceDetails);
+  const details = useQuery({
+    ...mapsQueryOptions,
+    queryKey: ["place-details", id],
+    queryFn: ({ signal }) => detailsLimit(() => fetchDetails({ data: { id }, signal })),
+  });
+  const s = details.data?.status === "ok" ? details.data.place : null;
+  const unavailable = !details.isPending && !s;
+
+  return (
+    <div className="w-40 shrink-0 overflow-hidden rounded-3xl bg-surface">
+      {s?.photo ? (
+        <img src={s.photo} alt="" loading="lazy" decoding="async" className="h-20 w-full object-cover" />
+      ) : (
+        <div className="h-20 w-full grad-calm" />
+      )}
+      {s?.photo ? <PhotoAttribution meta={s.photoMeta} /> : null}
+      <div className="p-3">
+        <p className="truncate text-xs font-semibold">
+          {s ? s.name : unavailable ? "This place isn't available right now" : "Loading…"}
+        </p>
+        {s ? <PlaceAttributions items={s.attributions} /> : null}
+        <div className="mt-2 flex items-center gap-2">
+          {s ? (
+            <a
+              href={
+                s.mapsUri ??
+                `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(s.address || s.name)}`
+              }
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`Directions to ${s.name}`}
+              className="rounded-xl bg-surface-2 p-2"
+            >
+              <Navigation className="size-4 text-primary" />
+            </a>
+          ) : null}
+          {s?.phone ? (
+            <a
+              href={`tel:${s.phone.replace(/[^\d+]/g, "")}`}
+              aria-label={`Call ${s.name}`}
+              className="rounded-xl bg-surface-2 p-2"
+            >
+              <Phone className="size-4 text-accent" />
+            </a>
+          ) : null}
+          <button
+            type="button"
+            aria-label={s ? `Remove ${s.name}` : "Remove saved spot"}
+            onClick={onRemove}
+            className="ml-auto rounded-xl bg-surface-2 p-2"
+          >
+            <Heart className="size-4 fill-accent text-accent" />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
