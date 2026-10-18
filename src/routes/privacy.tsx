@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Eraser, Lock, Send, ShieldCheck } from "lucide-react";
+import { Eraser, FileText, Lock, Send, ShieldCheck } from "lucide-react";
 
-import { MedicalDisclaimer, Screen, SectionTitle, TopBar } from "@/components/visual";
+import { LinkButton, MedicalDisclaimer, Screen, SectionTitle, TopBar } from "@/components/visual";
 
 export const Route = createFileRoute("/privacy")({
   head: () => ({
@@ -10,12 +10,12 @@ export const Route = createFileRoute("/privacy")({
       {
         name: "description",
         content:
-          "What stays on your phone, what leaves it, and how to erase everything in one tap.",
+          "The short version: what stays on your phone, what is sent when you tap, and how to erase it.",
       },
-      { property: "og:title", content: "Your Privacy" },
+      { property: "og:title", content: "Your Privacy — Next Sober Hour" },
       {
         property: "og:description",
-        content: "Your sobriety details stay on your device. No account, no tracking.",
+        content: "Most details stay on your device. AI is off until you choose it.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -27,39 +27,33 @@ export const Route = createFileRoute("/privacy")({
 const blocks = [
   {
     icon: Lock,
-    title: "Stays on this phone",
+    title: "Saved on this phone",
     lines: [
-      "Your name and photo",
-      "Your triggers, mood, faith and setup choices",
-      "Trusted contacts and their numbers",
-      "Saved spots, drink favorites and stories",
+      "Your name, photo, setup choices, triggers, faith choices, trusted contacts, saved spots and favorites",
+      "If you turn AI on, copies of certain choices are sent for that one request",
     ],
   },
   {
     icon: Send,
-    title: "Leaves the phone only when you tap",
+    title: "Sent only when you use a feature",
     lines: [
-      "Activity ideas: your short choices (time, energy, alone or with people). Never your name, photo or contacts.",
-      "Find nearby: your location for that one search. It is not saved.",
-      "Listen: the words on the card, so they can be read aloud.",
-      "Call, Text or Share: handled by your own phone.",
+      "AI ideas and Guide: off until you choose \"Use AI ideas\". Sends that screen's choices and, for Guide, your typed messages. The app tries to hide emails, phone numbers and saved contact names, but this isn't guaranteed.",
+      "Find nearby: your exact location and search term go to Google Maps Platform. We don't store them.",
+      "Listen: the words being read go to ElevenLabs to make speech.",
+      "Timer: the message, activity, length and how it ended. No name, email or device ID. Deleted after 30 days.",
     ],
   },
   {
     icon: ShieldCheck,
-    title: "Never collected",
-    lines: [
-      "No account and no password",
-      "No tracking or advertising",
-      "Nothing sold or shared with anyone",
-    ],
+    title: "Never",
+    lines: ["No account required", "No ads or ad tracking", "We don't sell your information"],
   },
   {
     icon: Eraser,
     title: "Erase it anytime",
     lines: [
-      "Go to the You tab and tap Delete everything on this device.",
-      "One confirm tap and the app starts clean again.",
+      "In the You tab, tap Delete everything on this device. It clears this phone.",
+      "Timer records on our server are deleted automatically after 30 days.",
     ],
   },
 ];
@@ -70,7 +64,7 @@ function Privacy() {
       <TopBar title="Your privacy" />
 
       <p className="px-5 text-sm text-muted-foreground">
-        Sobriety is private. This app is built so your details stay with you.
+        Sobriety is private. Most of your details stay with you, on your phone.
       </p>
 
       <SectionTitle>The short version</SectionTitle>
@@ -90,6 +84,12 @@ function Privacy() {
             </ul>
           </section>
         ))}
+      </div>
+
+      <div className="px-5 pt-5">
+        <LinkButton to="/privacy-policy" tone="quiet" icon={FileText}>
+          Read the full Privacy Policy
+        </LinkButton>
       </div>
 
       <MedicalDisclaimer className="px-5 pt-6" />
