@@ -116,3 +116,44 @@ describe("liked/rejected one-time migration", () => {
     expect(placeRef("ChIJ_Q")).toBe("place:ChIJ_Q");
   });
 });
+
+describe("built-in NSH IDs survive the one-time cleanup", () => {
+  it("keeps Pick/Moment, Animals and Game Plan built-in IDs; removes free text", async () => {
+    const { builtinNshIds } = await import("@/lib/builtin-ids");
+    const { suggestions } = await import("@/lib/activity-images");
+    const pickId = suggestions[0]!.id;
+    const m = fakeStorage({
+      "nsh.profile": JSON.stringify({
+        name: "Sam",
+        liked: [pickId, "brush-pet", "gp-order", "Some old text"],
+        rejected: ["trail-walk", "gp-hot-takes", "Old Cafe Name"],
+      }),
+    });
+    migratePlacesV1(builtinNshIds());
+    const p = JSON.parse(m.get("nsh.profile")!);
+    expect(p.liked).toEqual([pickId, "brush-pet", "gp-order"]);
+    expect(p.rejected).toEqual(["trail-walk", "gp-hot-takes"]);
+  });
+
+  it("shared set has all Animals, Game Plan and suggestion IDs", async () => {
+    const { builtinNshIds, ANIMAL_BUILTIN_IDS, GAME_PLAN_BUILTIN_IDS } = await import("@/lib/builtin-ids");
+    const { suggestions } = await import("@/lib/activity-images");
+    const set = builtinNshIds();
+    expect(ANIMAL_BUILTIN_IDS).toHaveLength(10);
+    expect(GAME_PLAN_BUILTIN_IDS).toHaveLength(5);
+    for (const id of [...ANIMAL_BUILTIN_IDS, ...GAME_PLAN_BUILTIN_IDS, ...suggestions.map((s) => s.id)]) {
+      expect(set.has(id)).toBe(true);
+    }
+  });
+
+  it("every built-in card ID in Animals and Game Plan is in the shared set", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { builtinNshIds } = await import("@/lib/builtin-ids");
+    const set = builtinNshIds();
+    for (const f of ["src/routes/animals.tsx", "src/routes/game-plan.tsx"]) {
+      const ids = [...readFileSync(f, "utf8").matchAll(/\bid: "([^"]+)"/g)].map((x) => x[1]!);
+      expect(ids.length).toBeGreaterThan(0);
+      for (const id of ids) expect(set.has(id), `${f}: ${id}`).toBe(true);
+    }
+  });
+});
