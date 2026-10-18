@@ -147,8 +147,8 @@ function RootComponent() {
   useEffect(() => {
     void revalidateBeta();
     // One-time: Find Nearby place names in liked/rejected → place IDs; saved spots → IDs only.
-    void Promise.all([import("@/lib/spots"), import("@/lib/activity-images")]).then(
-      ([spots, act]) => spots.migratePlacesV1(new Set(act.suggestions.map((s) => s.id))),
+    void Promise.all([import("@/lib/spots"), import("@/lib/builtin-ids")]).then(
+      ([spots, ids]) => spots.migratePlacesV1(ids.builtinNshIds()),
     );
   }, []);
 
