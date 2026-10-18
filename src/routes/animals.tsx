@@ -610,13 +610,11 @@ function Animals() {
                   </a>
 
                 </div>
+                <PlaceAttributions items={p.attributions} />
               </div>
             </article>
           ))}
           <GoogleAttribution />
-          {null && places.map(() => (
-            <span />
-          ))}
         </div>
       )}
     </Screen>
