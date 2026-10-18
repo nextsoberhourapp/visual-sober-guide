@@ -36,6 +36,10 @@ import { AiChoiceHost } from "@/components/AiChoiceSheet";
 import { aiStaleTime, AI_OFF, useAiConsent, withAiConsent } from "@/lib/ai-consent";
 import { buildAdventuresRequest, filterRepeats } from "@/lib/ai-payload";
 import { findNearby } from "@/lib/nearby.functions";
+import { mapsQueryOptions } from "@/lib/maps-query";
+import { buildPlanText } from "@/lib/plan-text";
+import { MapsLocationNotice } from "@/components/MapsLocationNotice";
+import { GoogleAttribution, PlaceAttributions } from "@/components/GoogleAttribution";
 import {
   defaultProfile,
   loadProfile,
@@ -118,32 +122,22 @@ function Blueprint() {
       ),
   });
 
-  // Only ever asks for location when the browser already granted permission.
-  useEffect(() => {
-    if (!win || typeof navigator === "undefined" || !navigator.geolocation) return;
-    let cancelled = false;
-    const run = async () => {
-      try {
-        const perm = await navigator.permissions?.query({
-          name: "geolocation" as PermissionName,
-        });
-        if (!perm || perm.state !== "granted") return;
-        navigator.geolocation.getCurrentPosition((pos) => {
-          if (cancelled) return;
-          setCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
-        });
-      } catch {
-        /* location stays off */
-      }
-    };
-    void run();
-    return () => {
-      cancelled = true;
-    };
-  }, [win]);
+  // Location is requested only after an explicit tap, below the Maps notice.
+  const [locDenied, setLocDenied] = useState(false);
+  const requestLocation = () => {
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      setLocDenied(true);
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => setCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+      () => setLocDenied(true),
+      { timeout: 10000 },
+    );
+  };
 
-  // Shared cache with the other place screens: same area, same answer.
   const nearbyQuery = useQuery({
+    ...mapsQueryOptions,
     enabled: !!coords && !!win,
     queryKey: [
       "nearby",
@@ -151,9 +145,6 @@ function Blueprint() {
       coords ? coords.lng.toFixed(2) : "",
       NEARBY_QUERY,
     ],
-    staleTime: 10 * 60 * 1000,
-    gcTime: 60 * 60 * 1000,
-    retry: false,
     queryFn: ({ signal }) =>
       askNearby({
         data: {
@@ -195,15 +186,13 @@ function Blueprint() {
 
   const person = profile.contacts.find((c) => c.phone.trim().length > 0);
 
-  const planText = [
-    `Your plan for ${win ? windowLabels[win].toLowerCase() : ""}.`,
-    ...doIdeas.map((d) => `${d.title}. ${d.caption}`),
-    drink ? `Something to drink: ${drink.name}. ${drink.build}.` : "",
-    person ? `If it gets loud, text ${person.name}.` : "Pick a safe person to text.",
-    "Ride home: Uber or Lyft.",
-  ]
-    .filter(Boolean)
-    .join(" ");
+  // Built only from non-Maps inputs; places are never spoken.
+  const planText = buildPlanText({
+    windowLabel: win ? windowLabels[win] : "",
+    ideas: doIdeas,
+    drink: drink ?? null,
+    person: person ?? null,
+  });
 
   return (
     <Screen>
@@ -304,27 +293,42 @@ function Blueprint() {
               />
             </div>
 
-            {places.length ? (
-              <div className="grid gap-2.5 px-5 pt-3">
+            {!coords ? (
+              <div className="mx-5 mt-3 grid gap-2 rounded-2xl bg-surface p-4">
+                <MapsLocationNotice />
+                <button
+                  type="button"
+                  onClick={requestLocation}
+                  className="flex min-h-11 items-center justify-center gap-2 rounded-2xl bg-surface-2 text-sm font-semibold"
+                >
+                  <MapPin className="size-4 text-primary" />
+                  {locDenied ? "Location off — tap to try again" : "Show places near me"}
+                </button>
+              </div>
+            ) : places.length ? (
+              <div className="mx-5 mt-3 grid gap-2.5 rounded-2xl bg-surface p-3">
                 {places.map((p) => (
-                  <a
-                    key={p.id}
-                    href={p.mapsUri ?? "#"}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex min-h-[3.5rem] items-center gap-2.5 rounded-2xl bg-surface px-4 py-3"
-                  >
-                    <MapPin className="size-4 shrink-0 text-primary" />
-                    <span className="min-w-0">
-                      <span className="block truncate text-sm font-semibold">
-                        {p.name}
+                  <div key={p.id} className="rounded-2xl bg-surface-2 px-4 py-3">
+                    <a
+                      href={p.mapsUri ?? "#"}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="flex min-h-[2.5rem] items-center gap-2.5"
+                    >
+                      <MapPin className="size-4 shrink-0 text-primary" />
+                      <span className="min-w-0">
+                        <span className="block truncate text-sm font-semibold">
+                          {p.name}
+                        </span>
+                        <span className="block truncate text-xs text-muted-foreground">
+                          {p.distanceMiles != null ? `${p.distanceMiles} mi away` : p.address}
+                        </span>
                       </span>
-                      <span className="block truncate text-xs text-muted-foreground">
-                        {p.distanceMiles != null ? `${p.distanceMiles} mi away` : p.address}
-                      </span>
-                    </span>
-                  </a>
+                    </a>
+                    <PlaceAttributions items={p.attributions} />
+                  </div>
                 ))}
+                <GoogleAttribution />
               </div>
             ) : null}
 

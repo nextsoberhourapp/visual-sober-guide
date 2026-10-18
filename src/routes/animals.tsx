@@ -32,6 +32,13 @@ import { AiChoiceHost } from "@/components/AiChoiceSheet";
 import { aiStaleTime, AI_OFF, useAiConsent, withAiConsent } from "@/lib/ai-consent";
 import { buildAnimalsRequest, filterRepeats } from "@/lib/ai-payload";
 import { findNearby, type NearbyPlace } from "@/lib/nearby.functions";
+import { mapsQueryOptions } from "@/lib/maps-query";
+import { MapsLocationNotice } from "@/components/MapsLocationNotice";
+import {
+  GoogleAttribution,
+  PhotoAttribution,
+  PlaceAttributions,
+} from "@/components/GoogleAttribution";
 import {
   defaultAnimalPrefs,
   loadAnimalPrefs,
@@ -282,9 +289,7 @@ function Animals() {
       coords ? coords.lng.toFixed(2) : "",
       query,
     ],
-    staleTime: 10 * 60 * 1000,
-    gcTime: 60 * 60 * 1000,
-    retry: false,
+    ...mapsQueryOptions,
     queryFn: ({ signal }) =>
       askNearby({
         data: { lat: coords!.lat, lng: coords!.lng, query, radiusMeters: 16000 },
@@ -501,9 +506,9 @@ function Animals() {
       {!coords && !denied && (
         <div className="mx-5 rounded-3xl bg-surface p-5">
           <p className="text-base font-semibold">Real animal spots close by</p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Location is only used to find verified places near you.
-          </p>
+          <div className="mt-1">
+            <MapsLocationNotice />
+          </div>
           <div className="mt-4">
             <ActionButton icon={MapPin} onClick={requestLocation}>
               USE MY LOCATION
@@ -549,7 +554,7 @@ function Animals() {
 
 
       {places.length > 0 && (
-        <div className="mt-1 grid gap-4 px-5">
+        <div className="mx-5 mt-1 grid gap-4">
           {places.slice(0, 3).map((p) => (
             <article key={p.id} className="overflow-hidden rounded-3xl bg-surface">
               {p.photo && (
@@ -558,6 +563,7 @@ function Animals() {
                   <div className="absolute inset-0 scrim" />
                 </div>
               )}
+              {p.photo && <PhotoAttribution meta={p.photoMeta} />}
               <div className="p-4">
                 <p className="text-base font-semibold">{p.name}</p>
                 <p className="mt-0.5 text-xs text-muted-foreground">
@@ -610,9 +616,11 @@ function Animals() {
                   </a>
 
                 </div>
+                <PlaceAttributions items={p.attributions} />
               </div>
             </article>
           ))}
+          <GoogleAttribution />
         </div>
       )}
     </Screen>

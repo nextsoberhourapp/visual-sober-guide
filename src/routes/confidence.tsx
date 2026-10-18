@@ -58,6 +58,13 @@ import {
   generateConfidenceChallenge,
 } from "@/lib/confidence.functions";
 import { findNearby } from "@/lib/nearby.functions";
+import { mapsQueryOptions } from "@/lib/maps-query";
+import { MapsLocationNotice } from "@/components/MapsLocationNotice";
+import {
+  GoogleAttribution,
+  PhotoAttribution,
+  PlaceAttributions,
+} from "@/components/GoogleAttribution";
 import { AiChoiceHost, AiNeutralState } from "@/components/AiChoiceSheet";
 import { aiStaleTime, AI_OFF, useAiConsent, withAiConsent } from "@/lib/ai-consent";
 import { buildConfidenceChallengeRequest, buildConfidenceHelpRequest } from "@/lib/ai-payload";
@@ -188,8 +195,7 @@ function Confidence() {
       coords ? coords.lng.toFixed(2) : "",
       query,
     ],
-    staleTime: 10 * 60 * 1000,
-    retry: false,
+    ...mapsQueryOptions,
     queryFn: ({ signal }) =>
       askNearby({
         data: { lat: coords!.lat, lng: coords!.lng, query, radiusMeters: 16000 },
@@ -418,9 +424,12 @@ function Confidence() {
 
       <div className="px-5 pt-3">
         {!coords ? (
-          <ActionButton tone="quiet" icon={MapPin} onClick={requestLocation}>
-            {denied ? "Location off — tap to try again" : "Find real ones near me"}
-          </ActionButton>
+          <div className="grid gap-2">
+            <MapsLocationNotice />
+            <ActionButton tone="quiet" icon={MapPin} onClick={requestLocation}>
+              {denied ? "Location off — tap to try again" : "Find real ones near me"}
+            </ActionButton>
+          </div>
         ) : nearby.isFetching ? (
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Loader2 className="size-4 animate-spin" />
@@ -428,37 +437,49 @@ function Confidence() {
           </div>
         ) : places.length ? (
           <div className="space-y-2">
-            {places.map((p) => (
-              <a
-                key={p.id}
-                href={p.mapsUri ?? p.website ?? "#"}
-                target="_blank"
-                rel="noreferrer"
-                className="flex items-center gap-3 rounded-2xl bg-surface p-3"
-              >
-                {p.photo ? (
-                  <img
-                    src={p.photo}
-                    alt={p.name}
-                    loading="lazy"
-                    decoding="async"
-                    className="size-14 shrink-0 rounded-xl object-cover"
-                  />
-                ) : (
-                  <span className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-surface-2">
-                    <MapPin className="size-5" />
-                  </span>
-                )}
-                <span className="min-w-0">
-                  <span className="block truncate text-sm font-semibold">{p.name}</span>
-                  <span className="block truncate text-xs text-muted-foreground">
-                    {[p.description, p.distanceMiles ? `${p.distanceMiles} mi` : null, p.cost]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </span>
-                </span>
-              </a>
-            ))}
+            <div className="space-y-2 rounded-2xl bg-surface/60 p-2">
+              {places.map((p) => (
+                <div key={p.id} className="rounded-2xl bg-surface p-3">
+                  <a
+                    href={p.mapsUri ?? p.website ?? "#"}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex items-center gap-3"
+                  >
+                    {p.photo ? (
+                      <img
+                        src={p.photo}
+                        alt={p.name}
+                        loading="lazy"
+                        decoding="async"
+                        className="size-14 shrink-0 rounded-xl object-cover"
+                      />
+                    ) : (
+                      <span className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-surface-2">
+                        <MapPin className="size-5" />
+                      </span>
+                    )}
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-semibold">{p.name}</span>
+                      <span className="block truncate text-xs text-muted-foreground">
+                        {[p.description, p.distanceMiles ? `${p.distanceMiles} mi` : null, p.cost]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </span>
+                    </span>
+                  </a>
+                  {p.photo ? (
+                    <div className="-mx-4">
+                      <PhotoAttribution meta={p.photoMeta} />
+                    </div>
+                  ) : null}
+                  <PlaceAttributions items={p.attributions} />
+                </div>
+              ))}
+              <div className="px-1">
+                <GoogleAttribution />
+              </div>
+            </div>
             <ActionButton tone="quiet" icon={RefreshCw} onClick={() => setSeed((s) => s + 1)}>
               Show another kind
             </ActionButton>

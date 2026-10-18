@@ -35,7 +35,6 @@ export const VOICE_RULES = {
     "you're doing it",
     "please wait",
     "proud of",
-
   ],
   /** Screens whose title or description must carry an immediate cue. */
   immediateScreens: [
@@ -88,8 +87,7 @@ function ctaLabels(source: string): string[] {
   while (m) {
     const inner = m[2] ?? "";
     // Skip labels built from expressions — only plain text is checked.
-    const looksLikeCode =
-      /[{}<>()=]/.test(inner) || inner.includes("=>");
+    const looksLikeCode = /[{}<>()=]/.test(inner) || inner.includes("=>");
     if (!looksLikeCode) {
       const text = inner.replace(/\s+/g, " ").trim();
       if (text) labels.push(text);

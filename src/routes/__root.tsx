@@ -1,10 +1,12 @@
 import { QueryClient } from "@tanstack/react-query";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
+import { type ErrorComponentProps } from "@tanstack/react-router";
 import {
   queryPersister,
   persistMaxAge,
   shouldPersistQuery,
 } from "@/lib/query-persist";
+import { MAPS_QUERY_KEYS } from "@/lib/maps-query";
 import {
   Outlet,
   Link,
@@ -43,7 +45,7 @@ function NotFoundComponent() {
   );
 }
 
-function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
+function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
   useEffect(() => {
@@ -144,7 +146,16 @@ function RootComponent() {
   // (Throttled inside revalidateBeta so a refresh doesn't re-ask every time.)
   useEffect(() => {
     void revalidateBeta();
+    // One-time: Find Nearby place names in liked/rejected → place IDs; saved spots → IDs only.
+    void Promise.all([import("@/lib/spots"), import("@/lib/activity-images")]).then(
+      ([spots, act]) => spots.migratePlacesV1(new Set(act.suggestions.map((s) => s.id))),
+    );
   }, []);
+
+  // Drop any Google Places results restored from an older stored cache.
+  const dropMapsCache = () => {
+    for (const k of MAPS_QUERY_KEYS) queryClient.removeQueries({ queryKey: [k] });
+  };
 
   return (
     <PersistQueryClientProvider

@@ -23,14 +23,23 @@ import {
   TopBar,
   WhyChip,
 } from "@/components/visual";
-import { findNearby, type NearbyPlace } from "@/lib/nearby.functions";
+import { findNearby, getPlaceDetails } from "@/lib/nearby.functions";
 import { getPosition } from "@/lib/native";
 import {
   isSavedSpot,
   loadSavedSpots,
+  placeRef,
   toggleSavedSpot,
   type SavedSpot,
 } from "@/lib/spots";
+import { mapsQueryOptions } from "@/lib/maps-query";
+import { limitConcurrency } from "@/lib/limit";
+import { MapsLocationNotice } from "@/components/MapsLocationNotice";
+import {
+  GoogleAttribution,
+  PhotoAttribution,
+  PlaceAttributions,
+} from "@/components/GoogleAttribution";
 import {
   defaultProfile,
   loadProfile,
@@ -124,20 +133,6 @@ function Nearby() {
     setSaved(loadSavedSpots());
   }, []);
 
-  const toggleSave = (p: NearbyPlace) =>
-    setSaved(
-      toggleSavedSpot({
-        id: p.id,
-        name: p.name,
-        photo: p.photo,
-        address: p.address,
-        phone: p.phone,
-        mapsUri: p.mapsUri,
-        website: p.website,
-        description: p.description,
-      }),
-    );
-
   const ask = useServerFn(findNearby);
   const query = useMemo(
     () =>
@@ -155,9 +150,9 @@ function Nearby() {
     });
   };
 
-  // Cached per rough location + search, so reopening this screen reuses the
-  // last answer instead of calling Maps again.
+  // Google Places content is held only while this screen shows it; never reused.
   const nearby = useQuery({
+    ...mapsQueryOptions,
     enabled: !!coords,
     queryKey: [
       "nearby",
@@ -165,9 +160,6 @@ function Nearby() {
       coords ? coords.lng.toFixed(2) : "",
       query,
     ],
-    staleTime: 10 * 60 * 1000,
-    gcTime: 60 * 60 * 1000,
-    retry: false,
     queryFn: ({ signal }) =>
       ask({
         data: {
@@ -233,9 +225,9 @@ function Nearby() {
       {!coords && !denied && (
         <div className="mx-5 rounded-3xl bg-surface p-5">
           <p className="text-base font-semibold">Show me real places close by</p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            We only use your location to find verified spots near you.
-          </p>
+          <div className="mt-1">
+            <MapsLocationNotice />
+          </div>
           <div className="mt-4">
             <ActionButton icon={MapPin} onClick={requestLocation}>
               USE MY LOCATION
@@ -282,7 +274,7 @@ function Nearby() {
 
 
       {options.length > 0 && (
-        <div className="mt-1 grid gap-4 px-5">
+        <div className="mx-5 mt-1 grid gap-4">
           {options.map((p) => (
             <article key={p.id} className="overflow-hidden rounded-3xl bg-surface">
               {p.photo && (
@@ -296,6 +288,7 @@ function Nearby() {
                   <div className="absolute inset-0 scrim" />
                 </div>
               )}
+              {p.photo && <PhotoAttribution meta={p.photoMeta} />}
               <div className="p-4">
                 <div className="flex items-start justify-between gap-3">
                   <p className="text-base font-semibold">{p.name}</p>
@@ -305,7 +298,7 @@ function Nearby() {
                       isSavedSpot(p.id, saved) ? "Remove saved spot" : "Save this spot"
                     }
                     aria-pressed={isSavedSpot(p.id, saved)}
-                    onClick={() => toggleSave(p)}
+                    onClick={() => setSaved(toggleSavedSpot(p.id))}
                     className="rounded-full bg-surface-2 p-2"
                   >
                     <Heart
@@ -332,6 +325,7 @@ function Nearby() {
                   <p className="mt-1 text-xs text-muted-foreground">{p.address}</p>
                 )}
                 {p.hours && <p className="mt-1 text-xs text-muted-foreground">{p.hours}</p>}
+                <PlaceAttributions items={p.attributions} />
                 <div className="mt-3 grid grid-cols-3 gap-2">
                   <a
                     href={
@@ -373,7 +367,7 @@ function Nearby() {
                   <button
                     type="button"
                     onClick={() => {
-                      markLiked(p.name);
+                      markLiked(placeRef(p.id));
                       setProfile(loadProfile());
                     }}
                     className="flex min-h-11 items-center justify-center gap-1.5 rounded-2xl bg-surface-2 py-2.5 text-xs font-semibold"
@@ -384,7 +378,7 @@ function Nearby() {
                   <button
                     type="button"
                     onClick={() => {
-                      markRejected(p.name);
+                      markRejected(placeRef(p.id));
                       setProfile(loadProfile());
                       setHidden((list) => [...list, p.id]);
                     }}
@@ -393,64 +387,30 @@ function Nearby() {
                     <Shuffle className="size-5 text-accent" />
                     NOT THIS
                   </button>
-
                 </div>
               </div>
             </article>
           ))}
+          <GoogleAttribution />
         </div>
       )}
 
       {saved.length > 0 && (
         <>
           <SectionTitle>Saved sober spots</SectionTitle>
-          <div className="flex gap-3 overflow-x-auto px-5 pb-1">
-            {saved.map((s) => (
-              <div
-                key={s.id}
-                className="w-40 shrink-0 overflow-hidden rounded-3xl bg-surface"
-              >
-                {s.photo ? (
-                  <img src={s.photo} alt="" loading="lazy" decoding="async" className="h-20 w-full object-cover" />
-                ) : (
-                  <div className="h-20 w-full grad-calm" />
-                )}
-                <div className="p-3">
-                  <p className="truncate text-xs font-semibold">{s.name}</p>
-                  <div className="mt-2 flex items-center gap-2">
-                    <a
-                      href={
-                        s.mapsUri ??
-                        `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(s.address ?? s.name)}`
-                      }
-                      target="_blank"
-                      rel="noreferrer"
-                      aria-label={`Directions to ${s.name}`}
-                      className="rounded-xl bg-surface-2 p-2"
-                    >
-                      <Navigation className="size-4 text-primary" />
-                    </a>
-                    {s.phone && (
-                      <a
-                        href={`tel:${s.phone.replace(/[^\d+]/g, "")}`}
-                        aria-label={`Call ${s.name}`}
-                        className="rounded-xl bg-surface-2 p-2"
-                      >
-                        <Phone className="size-4 text-accent" />
-                      </a>
-                    )}
-                    <button
-                      type="button"
-                      aria-label={`Remove ${s.name}`}
-                      onClick={() => setSaved(toggleSavedSpot(s))}
-                      className="ml-auto rounded-xl bg-surface-2 p-2"
-                    >
-                      <Heart className="size-4 fill-accent text-accent" />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ))}
+          <div className="mx-5 rounded-3xl bg-surface/60 p-2">
+            <div className="flex gap-3 overflow-x-auto pb-1">
+              {saved.map((s) => (
+                <SavedSpotCard
+                  key={s.id}
+                  id={s.id}
+                  onRemove={() => setSaved(toggleSavedSpot(s.id))}
+                />
+              ))}
+            </div>
+            <div className="px-2 pt-1">
+              <GoogleAttribution />
+            </div>
           </div>
         </>
       )}
@@ -505,5 +465,70 @@ function Nearby() {
         </>
       )}
     </Screen>
+  );
+}
+
+// Saved-spot details are looked up at most 3 at a time.
+const detailsLimit = limitConcurrency(3);
+
+/** Saved spots store only the Place ID; details are fetched fresh and never stored. */
+function SavedSpotCard({ id, onRemove }: { id: string; onRemove: () => void }) {
+  const fetchDetails = useServerFn(getPlaceDetails);
+  const details = useQuery({
+    ...mapsQueryOptions,
+    queryKey: ["place-details", id],
+    queryFn: ({ signal }) => detailsLimit(() => fetchDetails({ data: { id }, signal })),
+  });
+  const s = details.data?.status === "ok" ? details.data.place : null;
+  const unavailable = !details.isPending && !s;
+
+  return (
+    <div className="w-40 shrink-0 overflow-hidden rounded-3xl bg-surface">
+      {s?.photo ? (
+        <img src={s.photo} alt="" loading="lazy" decoding="async" className="h-20 w-full object-cover" />
+      ) : (
+        <div className="h-20 w-full grad-calm" />
+      )}
+      {s?.photo ? <PhotoAttribution meta={s.photoMeta} /> : null}
+      <div className="p-3">
+        <p className="truncate text-xs font-semibold">
+          {s ? s.name : unavailable ? "This place isn't available right now" : "Loading…"}
+        </p>
+        {s ? <PlaceAttributions items={s.attributions} /> : null}
+        <div className="mt-2 flex items-center gap-2">
+          {s ? (
+            <a
+              href={
+                s.mapsUri ??
+                `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(s.address || s.name)}`
+              }
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`Directions to ${s.name}`}
+              className="rounded-xl bg-surface-2 p-2"
+            >
+              <Navigation className="size-4 text-primary" />
+            </a>
+          ) : null}
+          {s?.phone ? (
+            <a
+              href={`tel:${s.phone.replace(/[^\d+]/g, "")}`}
+              aria-label={`Call ${s.name}`}
+              className="rounded-xl bg-surface-2 p-2"
+            >
+              <Phone className="size-4 text-accent" />
+            </a>
+          ) : null}
+          <button
+            type="button"
+            aria-label={s ? `Remove ${s.name}` : "Remove saved spot"}
+            onClick={onRemove}
+            className="ml-auto rounded-xl bg-surface-2 p-2"
+          >
+            <Heart className="size-4 fill-accent text-accent" />
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }
