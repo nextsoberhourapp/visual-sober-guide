@@ -57,6 +57,12 @@ Plan only. Nothing is edited until you approve.
    - Running it again is harmless.
    - Toggle and remove keep the ID-only shape.
    - Refreshed details are never written to `nsh.savedSpots`: a test reads storage after details are loaded.
+1b. Liked/rejected migration (in `spots.test.ts`)
+   - An exact name with one Place ID becomes `place:<id>`, in the same list (liked or rejected) and the same position.
+   - An entry with no match is left unchanged.
+   - A name shared by two different Place IDs is left unchanged.
+   - Other profile fields are deep-equal before and after.
+   - A future Find Nearby TRY THIS / NOT THIS stores `place:<id>`, never the name.
 2. `getPlaceDetails`, with a mocked gateway (in `spots.test.ts` or a new `place-details.test.ts`)
    - Correct URL, the small field mask, and only a valid Place ID format is accepted.
    - Not found or other errors return `{ status: "unavailable" }`.
