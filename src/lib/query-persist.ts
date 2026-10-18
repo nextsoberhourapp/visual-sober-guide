@@ -1,10 +1,12 @@
 import { createSyncStoragePersister } from "@tanstack/query-sync-storage-persister";
 import type { Query } from "@tanstack/react-query";
+import { MAPS_QUERY_KEYS } from "./maps-query";
 
 /**
  * Cached results survive a reload for an hour. Only safe, non-real-time
  * content is written to storage — never beta/subscription checks, guide or
- * companion conversations, or anything that must be current.
+ * companion conversations, Google Maps / Places content, or anything that
+ * must be current.
  */
 const PERSISTED_KEYS = [
   "adventures",
@@ -13,12 +15,9 @@ const PERSISTED_KEYS = [
   "faith",
   "animals",
   "game-plan",
-  "nearby",
   "confidence-challenge",
   "confidence-help",
-  "confidence-nearby",
 ];
-
 
 /** No-op storage so the same provider can render during SSR. */
 const memoryStorage: Storage = {
@@ -38,8 +37,10 @@ export const queryPersister = createSyncStoragePersister({
 
 export const persistMaxAge = 60 * 60 * 1000;
 
-export function shouldPersistQuery(query: Query): boolean {
+export function shouldPersistQuery(query: Pick<Query, "queryKey" | "state">): boolean {
   if (query.state.status !== "success") return false;
   const head = query.queryKey[0];
-  return typeof head === "string" && PERSISTED_KEYS.includes(head);
+  if (typeof head !== "string") return false;
+  if ((MAPS_QUERY_KEYS as readonly string[]).includes(head)) return false;
+  return PERSISTED_KEYS.includes(head);
 }
