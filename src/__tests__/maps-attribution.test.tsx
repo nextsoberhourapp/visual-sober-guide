@@ -46,11 +46,16 @@ beforeEach(() => {
     id: "ChIJ_A",
     displayName: { text: "Blue Bottle" },
     formattedAddress: "1 Main",
-    attributions: [{ provider: "OpenData Co", providerUri: "https://open.example" }, { provider: "NoLink Inc" }],
+    attributions: [
+      { provider: "OpenData Co", providerUri: "https://open.example" },
+      { provider: "NoLink Inc" },
+    ],
     photos: [
       {
         name: PHOTO_NAME,
-        authorAttributions: [{ displayName: "Ana", uri: "https://maps/ana", photoUri: "https://img/ana" }],
+        authorAttributions: [
+          { displayName: "Ana", uri: "https://maps/ana", photoUri: "https://img/ana" },
+        ],
         googleMapsUri: "https://maps/photo/1",
       },
     ],
@@ -92,7 +97,12 @@ describe("field masks", () => {
     }
   });
   it("Place Details requests the same, unprefixed", () => {
-    for (const f of ["attributions", "photos.name", "photos.authorAttributions", "photos.googleMapsUri"]) {
+    for (const f of [
+      "attributions",
+      "photos.name",
+      "photos.authorAttributions",
+      "photos.googleMapsUri",
+    ]) {
       expect(DETAILS_FIELD_MASK.split(",")).toContain(f);
     }
   });
@@ -109,7 +119,9 @@ describe("place and photo attributions", () => {
     expect(JSON.stringify(r)).not.toContain("providerName");
     expect(p.photo).toBe("https://lh3/photo.jpg");
     expect(p.photoMeta).toEqual({
-      authorAttributions: [{ displayName: "Ana", uri: "https://maps/ana", photoUri: "https://img/ana" }],
+      authorAttributions: [
+        { displayName: "Ana", uri: "https://maps/ana", photoUri: "https://img/ana" },
+      ],
       googleMapsUri: "https://maps/photo/1",
     });
   });
@@ -136,7 +148,9 @@ describe("place and photo attributions", () => {
         />
         <PhotoAttribution
           meta={{
-            authorAttributions: [{ displayName: "Ana", uri: "https://maps/ana", photoUri: "https://img/ana" }],
+            authorAttributions: [
+              { displayName: "Ana", uri: "https://maps/ana", photoUri: "https://img/ana" },
+            ],
             googleMapsUri: "https://maps/photo/1",
           }}
         />

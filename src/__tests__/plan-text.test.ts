@@ -27,13 +27,19 @@ describe("Blueprint spoken plan never includes Google Places content", () => {
       hours: "SENTINEL_HOURS",
       photo: "SENTINEL_PHOTO",
     };
-    const text = buildPlanText({ ...input, ...({ places: [place], place } as object) } as PlanTextInput);
+    const text = buildPlanText({
+      ...input,
+      ...({ places: [place], place } as object),
+    } as PlanTextInput);
     for (const v of Object.values(place)) expect(text).not.toContain(v);
   });
 
   it("Blueprint builds spoken text only through buildPlanText, without places", () => {
     const src = readFileSync("src/routes/blueprint.tsx", "utf8");
-    const call = src.slice(src.indexOf("buildPlanText({"), src.indexOf("});", src.indexOf("buildPlanText({")));
+    const call = src.slice(
+      src.indexOf("buildPlanText({"),
+      src.indexOf("});", src.indexOf("buildPlanText({")),
+    );
     expect(call).not.toMatch(/places|nearby|\bp\./);
     expect(src).toMatch(/<SpeakButton text=\{planText\}/);
   });

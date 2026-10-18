@@ -7,7 +7,10 @@ import type { PhotoMeta, PlaceAttribution } from "@/lib/nearby.functions";
 export function GoogleAttribution() {
   return (
     <p className="text-[11px] text-muted-foreground" data-google-attribution>
-      Places from <span translate="no" className="font-medium">Google Maps</span>
+      Places from{" "}
+      <span translate="no" className="font-medium">
+        Google Maps
+      </span>
     </p>
   );
 }

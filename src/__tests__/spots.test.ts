@@ -12,7 +12,16 @@ import { markLiked, markRejected } from "@/lib/profile";
 import { fakeStorage } from "./helpers/storage";
 
 const old = [
-  { id: "ChIJ_A", name: "Blue Bottle", address: "1 Main", phone: "555", photo: "https://x/p", mapsUri: "m", website: "w", description: "Cafe" },
+  {
+    id: "ChIJ_A",
+    name: "Blue Bottle",
+    address: "1 Main",
+    phone: "555",
+    photo: "https://x/p",
+    mapsUri: "m",
+    website: "w",
+    description: "Cafe",
+  },
   { id: "ChIJ_B", name: "City Park", address: "2 Main" },
   { id: "ChIJ_C", name: "Starbucks" },
   { id: "ChIJ_D", name: "Starbucks" },

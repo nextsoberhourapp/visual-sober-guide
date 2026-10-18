@@ -59,9 +59,7 @@ describe("Maps results are never persisted or reused", () => {
       queryKey: ["moment"],
       queryFn: async () => 1,
     }).subscribe(() => {});
-    await vi.waitFor(() =>
-      expect(client.getQueryData(["moment"])).toBe(1),
-    );
+    await vi.waitFor(() => expect(client.getQueryData(["moment"])).toBe(1));
     unsub();
     await new Promise((r) => setTimeout(r, 5));
     expect(client.getQueryData(["moment"])).toBe(1);
