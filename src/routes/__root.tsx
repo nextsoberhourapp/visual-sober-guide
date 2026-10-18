@@ -152,11 +152,6 @@ function RootComponent() {
     );
   }, []);
 
-  // Drop any Google Places results restored from an older stored cache.
-  const dropMapsCache = () => {
-    for (const k of MAPS_QUERY_KEYS) queryClient.removeQueries({ queryKey: [k] });
-  };
-
   return (
     <PersistQueryClientProvider
       client={queryClient}
@@ -165,6 +160,8 @@ function RootComponent() {
         maxAge: persistMaxAge,
         dehydrateOptions: { shouldDehydrateQuery: shouldPersistQuery },
       }}
+      // Drop any Google Places results restored from an older stored cache.
+      onSuccess={() => dropRestoredMapsQueries(queryClient)}
     >
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
