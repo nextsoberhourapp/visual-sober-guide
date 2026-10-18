@@ -17,15 +17,18 @@ Plan only. Nothing is edited until you approve.
 1. **Saved spots**
    - Storage `nsh.savedSpots` becomes `[{ id }]`. The list is still capped at 40 and stays in its existing order.
    - The saved list fetches fresh details for each place on display, through `getPlaceDetails`. It uses the existing Maps connection and returns only the fields the card shows: displayName, formattedAddress, nationalPhoneNumber, googleMapsUri, websiteUri, primaryTypeDisplayName, photos (first photo turned into a link at view time).
-   - Details live only in the in-memory cache, for 10 minutes. They are never written back to phone storage.
+   - Details are held only while the saved list is on screen (see item 3) and are never written back to phone storage.
    - Lookups run in small batches, at most 3 at a time.
    - If Google can't find a place (not found or error), the card shows "This place isn't available right now". The Remove button still works.
    - The save heart on result cards works as before, but saves only `{ id }`.
 2. **TRY THIS / NOT THIS on Find Nearby**
    - Save `place:<placeId>` instead of the place name. Hiding a place in the current session keeps using the in-memory hidden list.
    - All other screens (Pick, Moment, Animals, Game Plan) are unchanged.
-3. **Query cache:** remove `"nearby"` and `"confidence-nearby"` from `PERSISTED_KEYS`. The new details key `"place-details"` is never added.
-   - In-memory timing is unchanged: 10 min fresh, and 60 min (5 min for confidence-nearby) before it is dropped.
+3. **No caching or reuse of Places content**
+   - Remove `"nearby"` and `"confidence-nearby"` from `PERSISTED_KEYS`. The new `"place-details"` key is never added, so nothing from Maps reaches `nsh.query-cache`.
+   - A new shared `mapsQueryOptions` in `src/lib/maps-query.ts` (`staleTime: 0`, `gcTime: 0`, `refetchOnMount: "always"`, `retry: false`) is used by every Maps query: Find Nearby/Meetings, Animals, Confidence, Blueprint and saved-spot details. Data is held only while the active screen is showing it, then dropped. Returning to a screen fetches fresh results. Nothing is reused.
+   - Places content is never copied into component state that outlives the screen, except the existing session-only hidden IDs.
+   - Non-Maps queries keep their current timing and storage.
    - All other saved results (adventures, moment, faith, animals AI, game-plan, blueprint-plan, confidence-challenge/help) still survive a reload.
 4. **Location notice:** a shared line reading exactly "Your exact location and the search go through our server to Google Maps." It appears right above the location button, before any location request, on:
    - Find Nearby (including Meetings mode)
@@ -41,9 +44,15 @@ Plan only. Nothing is edited until you approve.
 7. **Place ID check in `getPlaceDetails`:** the ID must be a non-empty string of at most 512 characters. There is no format pattern. It is placed in the request with `encodeURIComponent`. Google decides whether an ID is valid, expired or unknown, and any not-found or error answer becomes the unavailable state.
 8. **Google attribution** (no embedded map is added)
    - New `src/components/GoogleAttribution.tsx` shows Google's required attribution, following Google's Places attribution guidelines: the official Google Maps attribution, not custom styling.
-   - It is shown once on each list of Places content: Find Nearby (including Meetings), Animals places, Confidence places, Blueprint places and the refreshed saved spots.
-   - **Photos:** keep `photos` in both field masks, since each photo carries `authorAttributions` (displayName, uri). `findNearby` and `getPlaceDetails` return the first photo's attributions alongside the photo link. Each place photo shows a small author credit linking to the author's `uri`, as Google requires. Attribution data is held in memory only, like the other details.
-   - Files added to section A: `src/components/GoogleAttribution.tsx` (with a small `PhotoAttribution` helper) and `src/__tests__/maps-attribution.test.ts`. `NearbyPlace` in `nearby.functions.ts` gains `photoAttributions`.
+   - It sits **inside the same card or list container** as the Places content, labelled so the content clearly comes from Google Maps. Surfaces: Find Nearby, Meetings, Animals places, Confidence places, Blueprint places and the refreshed saved spots.
+   - **Place-level third-party attributions:** both field masks add `places.attributions` / `attributions`. Each place returns `attributions: {providerName, providerUri?}[]`. When the list isn't empty, the card shows "Data: <providerName>", linked to `providerUri` when given, inside that place's card.
+   - **Photos:** the masks request `photos.authorAttributions` and `photos.googleMapsUri`.
+     - The server resolves the photo link and returns `{ photoUri, authorAttributions: {displayName, uri?, photoUri?}[], googleMapsUri }`. It **never returns the photo resource name**.
+     - `authorAttributions` may be empty. Then no author credit shows and nothing breaks.
+     - When given, a credit shows the author name, linked to `uri`, with the author image (`photoUri`) where appropriate.
+     - Each displayed photo has a "View on Google Maps" link to its `googleMapsUri`.
+   - None of these fields are persisted. They live only while the active screen uses them (see item 3).
+   - Files added to section A: `src/components/GoogleAttribution.tsx` (with `PlaceAttributions` and `PhotoAttribution` helpers), `src/lib/maps-query.ts` (the shared no-reuse query settings) and `src/__tests__/maps-attribution.test.ts`. `NearbyPlace` gains `attributions` and `photoMeta`.
 
 ## C. Migration strategy
 - **Saved spots:** the first `loadSavedSpots()` after the update reads the old objects. Each entry with a string `id` is kept as `{ id }`, other fields are dropped, and the list is written straight back. Entries that don't match are skipped and nothing crashes. This runs on every load and does nothing once the data is already ID-only. No user action is needed and the list is kept.
@@ -78,6 +87,9 @@ Plan only. Nothing is edited until you approve.
    - Not found or other errors return `{ status: "unavailable" }`.
 3. `maps-cache.test.ts`
    - `shouldPersistQuery` returns false for `"nearby"`, `"confidence-nearby"` and `"place-details"`.
+   - The shared `mapsQueryOptions` sets `staleTime: 0` and `gcTime: 0`, with refetch on mount.
+   - With a real `QueryClient`, a Maps query's data is gone once its last screen stops using it. Opening it again calls the mocked server again instead of reusing old data.
+   - A non-Maps query (for example `"moment"`) keeps its existing staleTime and gcTime.
    - It still returns true for each of the other existing keys.
    - It still returns false for queries that haven't succeeded.
 4. `maps-notice.test.ts`
@@ -88,14 +100,21 @@ Plan only. Nothing is edited until you approve.
    - The helper's input type has no place fields, so adding one breaks the type check.
    - The current wording is kept for a sample input.
 5b. `maps-attribution.test.ts`
-   - `findNearby` and `getPlaceDetails`, with a mocked gateway, return each photo's `authorAttributions` (name and link) unchanged.
-   - Both field masks include `photos` (which carries `authorAttributions`).
-   - `GoogleAttribution` renders Google's attribution, and `PhotoAttribution` renders the author name and link.
-   - A source check confirms every screen that shows Places content (Find Nearby/Meetings, Animals, Confidence, Blueprint, saved spots) uses `GoogleAttribution`.
+   - Both field masks include `attributions` and `photos` (with `authorAttributions` and `googleMapsUri`).
+   - **Place attributions**, with a mocked gateway:
+     - With them: `providerName` and `providerUri` come through unchanged and render, linked when a link is given.
+     - Without them: an empty list, nothing extra rendered, no crash.
+   - **Photo attributions:**
+     - Empty `authorAttributions`: the photo renders safely with no author credit.
+     - Supplied: displayName, plus a link to `uri`, and `photoUri` when given, are rendered.
+     - The photo's `googleMapsUri` comes through and renders as the "View on Google Maps" link.
+   - **No photo resource name** (`places/.../photos/...`) appears in any server function result.
+   - `GoogleAttribution` renders the Google Maps attribution. A source check confirms it sits inside the same container as the Places content on each of the 6 surfaces.
+   - **Nothing persisted:** after loading results and details, `nsh.savedSpots`, `nsh.query-cache` and every `nsh.*` key contain no attribution, photo or details values. Only `{id}` entries remain.
 6. Existing tests (54+/72) are run again, plus a type check and lint on the changed files.
 
 ## E. Risks and edge cases
-- Each displayed saved spot now costs a Places details lookup. This is bounded by the 40-spot cap, 3-at-a-time batching and the 10-minute in-memory cache. Paid Maps usage rises slightly.
+- With nothing reused, every visit to a Maps screen and every saved-list view makes fresh Places calls. This is bounded by the 40-spot cap and 3-at-a-time batching. Paid Maps usage rises, and results load a little slower on return visits.
 - Without a connection, or when offline, saved spots show the unavailable state with Remove.
 - Photo links are fetched fresh and may expire. If a photo fails to load, the card falls back to the existing gradient.
 - Blueprint users who used to see places automatically now need one tap.
