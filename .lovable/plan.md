@@ -38,6 +38,13 @@ Plan only. Nothing is edited until you approve.
    - If the user declines, the rest of the plan works as today: no places shown, no error.
 6. **Listen guard:** Blueprint's spoken text comes from `buildPlanText({ windowLabel, ideas, drink, person })`. That helper's type has no place fields. The words spoken stay exactly as today.
 
+7. **Place ID check in `getPlaceDetails`:** the ID must be a non-empty string of at most 512 characters. There is no format pattern. It is placed in the request with `encodeURIComponent`. Google decides whether an ID is valid, expired or unknown, and any not-found or error answer becomes the unavailable state.
+8. **Google attribution** (no embedded map is added)
+   - New `src/components/GoogleAttribution.tsx` shows Google's required attribution, following Google's Places attribution guidelines: the official Google Maps attribution, not custom styling.
+   - It is shown once on each list of Places content: Find Nearby (including Meetings), Animals places, Confidence places, Blueprint places and the refreshed saved spots.
+   - **Photos:** keep `photos` in both field masks, since each photo carries `authorAttributions` (displayName, uri). `findNearby` and `getPlaceDetails` return the first photo's attributions alongside the photo link. Each place photo shows a small author credit linking to the author's `uri`, as Google requires. Attribution data is held in memory only, like the other details.
+   - Files added to section A: `src/components/GoogleAttribution.tsx` (with a small `PhotoAttribution` helper) and `src/__tests__/maps-attribution.test.ts`. `NearbyPlace` in `nearby.functions.ts` gains `photoAttributions`.
+
 ## C. Migration strategy
 - **Saved spots:** the first `loadSavedSpots()` after the update reads the old objects. Each entry with a string `id` is kept as `{ id }`, other fields are dropped, and the list is written straight back. Entries that don't match are skipped and nothing crashes. This runs on every load and does nothing once the data is already ID-only. No user action is needed and the list is kept.
 - **Old place names in liked/rejected:** converted, never deleted. This runs in the same one-time step, before the saved spots are cut down to IDs only:
@@ -64,7 +71,10 @@ Plan only. Nothing is edited until you approve.
    - Other profile fields are deep-equal before and after.
    - A future Find Nearby TRY THIS / NOT THIS stores `place:<id>`, never the name.
 2. `getPlaceDetails`, with a mocked gateway (in `spots.test.ts` or a new `place-details.test.ts`)
-   - Correct URL, the small field mask, and only a valid Place ID format is accepted.
+   - Correct URL with the ID safely encoded, and the small field mask.
+   - Normal Place ID strings are accepted. No format pattern is checked.
+   - Empty, non-string and oversized (over 512 characters) values are rejected before any request is made.
+   - Unknown or obsolete IDs (Google returns not found, invalid argument, or another error) return `{ status: "unavailable" }`.
    - Not found or other errors return `{ status: "unavailable" }`.
 3. `maps-cache.test.ts`
    - `shouldPersistQuery` returns false for `"nearby"`, `"confidence-nearby"` and `"place-details"`.
@@ -77,6 +87,11 @@ Plan only. Nothing is edited until you approve.
    - The output contains no fake place name, address, phone, website, Maps link, type, hours or photo value, even when such values sit in the Blueprint page code nearby.
    - The helper's input type has no place fields, so adding one breaks the type check.
    - The current wording is kept for a sample input.
+5b. `maps-attribution.test.ts`
+   - `findNearby` and `getPlaceDetails`, with a mocked gateway, return each photo's `authorAttributions` (name and link) unchanged.
+   - Both field masks include `photos` (which carries `authorAttributions`).
+   - `GoogleAttribution` renders Google's attribution, and `PhotoAttribution` renders the author name and link.
+   - A source check confirms every screen that shows Places content (Find Nearby/Meetings, Animals, Confidence, Blueprint, saved spots) uses `GoogleAttribution`.
 6. Existing tests (54+/72) are run again, plus a type check and lint on the changed files.
 
 ## E. Risks and edge cases
