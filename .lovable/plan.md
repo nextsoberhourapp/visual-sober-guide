@@ -7,9 +7,10 @@
 
 ## Fix (shared, not Faith-only)
 In `src/lib/ai-consent.ts`:
-- `useAiConsent()` becomes a pure state reader: returns `consent` and `aiKey` only. It no longer registers in `hosts[]` and no longer returns `sheetOpen`.
-- New `useAiSheetHost()`: the only hook that registers in `hosts[]`, returns `sheetOpen && hosts[0] === id`. Unmount logic kept: when the last host leaves while waiters exist, `settle(false)` (no stranded waiter).
-- Safety net: if `ensureAiConsent()` needs the sheet and no host is mounted yet, the request still waits; when a host later mounts it sees `sheetOpen` and shows the sheet immediately (already true once only hosts register).
+- `useAiConsent()` stays a non-host state reader: returns `consent` and `aiKey` only, subscribed to the shared store. It never registers in `hosts[]` and no longer returns `sheetOpen`.
+- Host registration and visibility move into plain, React-free functions in the same file: `registerSheetHost(): id`, `unregisterSheetHost(id)` (when the last host leaves while waiters exist, `settle(false)`, so no waiter is stranded), `isSheetVisibleFor(id)` = `sheetOpen && hosts[0] === id`, plus the existing `subscribe`/`version` store.
+- New `useAiSheetHost()`: a thin wrapper. It MUST subscribe to the same shared listener/version state via `useSyncExternalStore(subscribe, () => version)`, so when `ensureAiConsent()` sets `sheetOpen = true` and calls `emit()`, the mounted `AiChoiceHost` re-renders immediately and shows the sheet. It registers/unregisters in an effect and returns `isSheetVisibleFor(id)`.
+- Safety net: if `ensureAiConsent()` needs the sheet and no host is mounted yet, the request waits; when a host later registers it sees `sheetOpen` and shows the sheet immediately.
 
 In `src/components/AiChoiceSheet.tsx`:
 - `AiChoiceHost` uses `useAiSheetHost()` for visibility and `useAiConsent()` for the refresh-on-yes logic. Disclosure wording unchanged.
@@ -19,20 +20,21 @@ No screen files need edits: they keep calling `useAiConsent()` for `aiKey` and r
 ## Rules preserved
 AI runs only on literal "yes"; "Use AI ideas" stores yes; "Use built-in ideas" stores no, no request; dismiss stores nothing, no request this attempt; Delete Everything (`resetAiConsentMemory`) still clears pending waiters; device-local only; Listen and Find Nearby untouched.
 
-## Tests (`src/__tests__/ai-consent-host.test.tsx`, new)
-Rendered with React test renderer/testing utilities already available (fall back to calling hooks via a minimal render helper if no DOM lib is installed; no new packages):
-- first-time unanswered user: host shows sheet when a request starts
-- request waits while unanswered
-- Use AI ideas resolves waiter and AI call runs
-- Use built-in ideas resolves, no AI call, stores no
+## Tests (`src/__tests__/ai-consent-host.test.ts`, new)
+No UI test packages are installed (no testing-library, test renderer, jsdom, happy-dom, Playwright test runner), and none will be added. Tests use existing Vitest plus the shared fake-storage helper, calling the React-free store functions directly and checking `subscribe` listener calls for state changes. A source check confirms `useAiConsent` never calls `registerSheetHost` and `useAiSheetHost` uses `useSyncExternalStore`. Tests prove:
+- ordinary `useAiConsent` consumers never register as visual hosts
+- a host registered after `ensureAiConsent()` is already waiting sees the open sheet (Faith scenario)
+- `emit()`/state changes notify subscribers, so the host updates
+- the request waits while unanswered
+- yes resolves the waiter and allows AI
+- no resolves without AI and stores no
 - dismiss stores nothing
-- several plain `useAiConsent()` consumers mounted before the host cannot take hosting; host still shows sheet (Faith scenario: consumer first, host mounted later)
-- unmounting the last host resolves waiters false (no stranded waiter)
+- last-host unregister resolves pending waiters false; no waiter remains stranded
 Existing `ai-consent.test.ts` kept passing.
 
 ## Verification
 - Full `bunx vitest run` and `bunx tsgo --noEmit`.
-- Playwright in preview, fresh storage: Faith & Quiet choose tradition and option, sheet appears (no endless loading); also check Animals, Confidence, Moment, Pick, Blueprint, Game Plan, Guide each show the sheet on first AI use.
+- Browser check using the sandbox's existing Python Playwright tool (already available; nothing added to the project), fresh storage: Faith & Quiet choose tradition and option, sheet appears (no endless loading); also check Animals, Confidence, Moment, Pick, Blueprint, Game Plan, Guide each show the sheet on first AI use.
 
 ## Exact files that would change
 - `src/lib/ai-consent.ts`
