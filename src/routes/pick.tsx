@@ -97,7 +97,10 @@ export function fitsBuiltIn(s: { id: string; title: string; minutes: number }, m
 
 /** Pick card tags: never claim an over-time idea fits the chosen window. */
 export function cardTags(profile: Profile, card: { minutes?: number | undefined }, cat?: Category) {
-  const tags = whyTags(profile, { minutes: card.minutes, cat });
+  const tags = whyTags(profile, {
+    ...(typeof card.minutes === "number" ? { minutes: card.minutes } : {}),
+    ...(cat ? { cat } : {}),
+  });
   return typeof card.minutes === "number" && card.minutes > profile.minutes
     ? tags.filter((t) => t.kind !== "time")
     : tags;
