@@ -6,7 +6,7 @@ Goal: the "Help me right now" result card (`/moment`) stops showing too-long ide
 
 ### 1. Time fit (`src/components/MomentResult.tsx`)
 - AI cards keep their real `a.minutes` on the card. Built-in cards keep `s.minutes`.
-- AI cards: drop scenic ones unless `scenicFits(a.minutes, minutes)`. This uses the same filter as `/pick`, so a fake short duration can't get past the 30-minute minimum. Non-scenic AI and planAhead cards stay as they are today.
+- AI cards: every one must have `a.minutes <= minutes`, planAhead cards included, so over-time planAhead ideas are left out of /moment. Scenic AI cards must also pass `scenicFits(a.minutes, minutes)`, so a fake short duration can't get past the 30-minute minimum. planAhead stays in the AI schema and the "Plan this soon" caption for ideas that still fit. This applies only to /moment; /pick's planAhead behavior is unchanged.
 - Built-in fallback: `rankedFor(profile).filter((s) => fitsBuiltIn(s, minutes))`, where `minutes` is the time the user chose in the check-in.
 
 ### 2. Scenic handoff
@@ -20,7 +20,7 @@ Goal: the "Help me right now" result card (`/moment`) stops showing too-long ide
 - Every other card: START THIS works exactly as today (`markLiked`, then `/hour` with `m` and the title).
 
 ### 4. Truthful time display
-MomentResult has no "Fits N min" chip. Its only time claim is the "Your {minutes} min adventure" eyebrow. When a card's known minutes are more than the chosen time (an over-time planAhead AI card), the eyebrow says "Your adventure" with no number. Otherwise it's unchanged. "Plan this soon" stays in the caption.
+MomentResult has no "Fits N min" chip. Every /moment card now fits the chosen time, so "Your {minutes} min adventure" stays exactly as it is. No special over-time branch.
 
 ### 5. Shared helpers (no behavior change to `/pick`)
 - Move `fitsBuiltIn` and `CAR_GUARD_STEP` out of `src/routes/pick.tsx` into `src/lib/scenic.ts`, and add `SCENIC_GUARD_STEP` there. `pick.tsx` imports and re-exports them, so its current tests and behavior stay identical.
@@ -34,9 +34,11 @@ Spiritual flow, SOMETHING DIFFERENT, SURPRISE ME, the OR TRY cards, the check-in
 - A scenic card renders FIND A VIEW NEAR ME and no START THIS. Tapping it navigates to `{ to: "/nearby", search: { k: "scenic" } }` and doesn't call markLiked.
 - Scenic FIRST MOVE shows the guard text, not the AI driving text.
 - A non-scenic "Drive to the lake" AI card shows CAR_GUARD_STEP and FIND A PLACE NEAR ME, goes to `/nearby` with no search, and doesn't call markLiked.
-- Navigation calls never contain the card title, the firstStep or the why text.
+- The FIND A VIEW NEAR ME and FIND A PLACE NEAR ME navigation calls contain no card title, firstStep or why text. (START THIS is unchanged and still passes the title to /hour.)
 - An ordinary card still shows START THIS, calls markLiked, and goes to `/hour` with `m` and the title.
-- An over-time planAhead card shows no "{N} min adventure" claim.
+- At 10 min, /moment drops a 45-minute planAhead AI card.
+- An in-time planAhead AI card stays and keeps its "Plan this soon" caption.
+- /pick planAhead behavior is unchanged (an over-time planAhead AI card still shows there, with no time chip).
 - All existing `/pick` tests still pass unchanged. Then run the full suite and the type check.
 
 ## Files changed
