@@ -2,7 +2,7 @@ import { Suspense, lazy, useMemo, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
-import { Check, Shuffle, Sparkles } from "lucide-react";
+import { Check, MapPin, Shuffle, Sparkles } from "lucide-react";
 import {
   ActionButton,
   AltPicks,
@@ -23,6 +23,14 @@ import {
 import { rankedFor } from "@/lib/activity-images";
 import { photoFor } from "@/lib/activity-photo";
 import { plainTitle, plainLine } from "@/lib/plain-title";
+import {
+  CAR_GUARD_STEP,
+  SCENIC_GUARD_STEP,
+  fitsBuiltIn,
+  isCarDriveStep,
+  isScenicDrive,
+  momentAiFits,
+} from "@/lib/scenic";
 
 const SpiritualFlow = lazy(() => import("@/components/SpiritualFlow").then((m) => ({ default: m.SpiritualFlow })));
 
@@ -90,10 +98,15 @@ export default function MomentResult({
       ),
   });
 
-  const fallback = useMemo(() => rankedFor(profile), [profile]);
+  const fallback = useMemo(
+    () => rankedFor(profile).filter((s) => fitsBuiltIn(s, minutes)),
+    [profile, minutes],
+  );
 
   const cards = useMemo(() => {
-    const fromAi = filterRepeats(ai.data?.adventures ?? [], profile.rejected).map((a) => ({
+    const fromAi = filterRepeats(ai.data?.adventures ?? [], profile.rejected)
+      .filter((a) => momentAiFits(a, minutes))
+      .map((a) => ({
       id: a.title,
       title: plainTitle(a.title),
       why: `${a.planAhead ? "Plan this soon · " : ""}${plainLine(a.why)}`,
@@ -101,6 +114,8 @@ export default function MomentResult({
       image: photoFor(a.title, a.firstStep, a.cat),
       cat: a.cat as string | undefined,
       planAhead: a.planAhead ?? false,
+      minutes: a.minutes as number | undefined,
+      ai: true,
     }));
     const fromList = fallback.map((s) => ({
       id: s.id,
@@ -110,11 +125,22 @@ export default function MomentResult({
       image: s.image,
       cat: s.cat as string | undefined,
       planAhead: false,
+      minutes: s.minutes as number | undefined,
+      ai: false,
     }));
     return fromAi.length ? [...fromAi, ...fromList] : fromList;
-  }, [ai.data, fallback, profile.rejected]);
+  }, [ai.data, fallback, profile.rejected, minutes]);
 
   const current = cards.length ? cards[i % cards.length]! : undefined;
+  const scenic = !!current && isScenicDrive(current);
+  const carGuard = !!current && current.ai && !scenic && isCarDriveStep(current.firstStep);
+  const firstMove = !current
+    ? undefined
+    : scenic
+      ? SCENIC_GUARD_STEP
+      : carGuard
+        ? CAR_GUARD_STEP
+        : current.firstStep;
   const alts = useMemo(() => alternates(cards, i), [cards, i]);
 
   const somethingDifferent = () => {
@@ -211,34 +237,54 @@ export default function MomentResult({
             }}
           />
 
-          {current.firstStep && (
+          {firstMove && (
             <p className="mx-5 mt-3 rounded-2xl bg-surface p-4 text-sm">
               <span className="text-xs font-semibold tracking-wide text-primary">
                 FIRST MOVE
               </span>
               <br />
-              {current.firstStep}
+              {firstMove}
             </p>
           )}
 
           <div className="mt-3 flex justify-end px-5">
             <SpeakButton
-              text={[current.title, current.why, current.firstStep]
+              text={[current.title, current.why, firstMove]
                 .filter(Boolean)
                 .join(". ")}
             />
           </div>
 
           <div className="mt-4 grid gap-2.5 px-5">
-            <ActionButton
-              icon={Check}
-              onClick={() => {
-                markLiked(current.id);
-                navigate({ to: "/hour", search: { m: minutes, a: current.title } });
-              }}
-            >
-              START THIS
-            </ActionButton>
+            {scenic ? (
+              <ActionButton
+                icon={MapPin}
+                onClick={() => {
+                  navigate({ to: "/nearby", search: { k: "scenic" } });
+                }}
+              >
+                FIND A VIEW NEAR ME
+              </ActionButton>
+            ) : carGuard ? (
+              <ActionButton
+                icon={MapPin}
+                onClick={() => {
+                  navigate({ to: "/nearby" });
+                }}
+              >
+                FIND A PLACE NEAR ME
+              </ActionButton>
+            ) : (
+              <ActionButton
+                icon={Check}
+                onClick={() => {
+                  markLiked(current.id);
+                  navigate({ to: "/hour", search: { m: minutes, a: current.title } });
+                }}
+              >
+                START THIS
+              </ActionButton>
+            )}
             <ActionButton tone="warm" icon={Shuffle} onClick={somethingDifferent}>
               SOMETHING DIFFERENT
             </ActionButton>
