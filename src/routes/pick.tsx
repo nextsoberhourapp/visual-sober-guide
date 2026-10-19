@@ -342,6 +342,19 @@ function Pick() {
             </span>
           </div>
 
+          {isScenicDrive(current) && (
+            <div className="mt-3 px-5">
+              <ActionButton
+                icon={MapPin}
+                onClick={() => {
+                  navigate({ to: "/nearby", search: { k: "scenic" } });
+                }}
+              >
+                FIND A VIEW NEAR ME
+              </ActionButton>
+            </div>
+          )}
+
           <AltPicks
             items={alts.map((a) => ({
               id: a.card.id,
@@ -379,16 +392,7 @@ function Pick() {
           </div>
 
           <div className="mt-4 grid gap-2.5 px-5">
-            {isScenicDrive(current) ? (
-              <ActionButton
-                icon={MapPin}
-                onClick={() => {
-                  navigate({ to: "/nearby", search: { k: "scenic" } });
-                }}
-              >
-                FIND A VIEW NEAR ME
-              </ActionButton>
-            ) : carGuard ? (
+            {isScenicDrive(current) ? null : carGuard ? (
               <ActionButton
                 icon={MapPin}
                 onClick={() => {
