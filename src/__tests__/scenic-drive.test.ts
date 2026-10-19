@@ -202,7 +202,8 @@ describe("isCarDriveStep", () => {
     expect(CAR_GUARD_STEP).toBe(
       "Pick your destination or route first. Need a place? Tap FIND A PLACE NEAR ME below.",
     );
-    const guard = pickSrc.slice(pickSrc.indexOf(") : carGuard ? ("), pickSrc.indexOf("TRY THIS"));
+    const g0 = pickSrc.indexOf(") : carGuard ? (");
+    const guard = pickSrc.slice(g0, pickSrc.indexOf(") : (", g0));
     expect(guard).toContain("FIND A PLACE NEAR ME");
     expect(guard).toContain('navigate({ to: "/nearby" })');
     expect(guard).not.toContain("/hour");
