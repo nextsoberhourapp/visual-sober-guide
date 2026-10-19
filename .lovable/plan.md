@@ -4,7 +4,7 @@
 Plan only. No application code changes, package additions, or publishing until implementation is explicitly approved.
 
 ## Behavior
-- For every AI-generated Animals idea with `where === "out"`, replace the displayed AI `firstStep` with: **“Choose a real place first. Tap FIND ONE NEAR ME below.”** This appears in the existing START HERE area, even if the AI provides no step or suggests travelling.
+- For every AI-generated Animals idea with `where === "out"`, replace the displayed AI `firstStep` with: **“Pick your destination or route first. Need a place? Tap FIND ONE NEAR ME below.”** This appears in the existing START HERE area, even if the AI provides no step or suggests travelling.
 - For AI-generated ideas with `where === "home"`, preserve the AI `firstStep` exactly as today, including the existing behavior when it is absent.
 - Built-in cards retain their current behavior. Apply the replacement only when converting AI ideas into display cards, not to the combined deck.
 - FIND ONE NEAR ME stays directly below TRY THIS. Its current scroll/focus destination handoff is unchanged; location remains requested only by USE MY LOCATION after the existing notice.
