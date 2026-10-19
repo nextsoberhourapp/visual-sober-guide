@@ -1,69 +1,109 @@
-# Picked For You: Time-Fit + Scenic Locality Fix (with added safeguards)
+# Picked For You: Time-Fit + Scenic Locality Fix (revised)
 
-Fixes the three observed failures and adds the five requested safeguards. Nothing is published.
+Fixes the three failures we saw: a 10-minute pick offering a 30- or 60-minute drive, a place 98.1 miles away, and a false "Fits 10 min" on real places. Also adds the requested safeguards. Nothing is published.
 
-## What was confirmed in the code
-- Picked for you sorts built-in ideas by a score. A too-long idea only loses 2 points, so at 10 min "Drive somewhere with a view" (30 min) and "Drive out for the sunrise" (60 min) can still show first.
-- The Google search only *prefers* places within about 10 miles. It does not drop farther ones, and nothing on Nearby filters by distance. That explains the 98.1-mile result.
-- Every Google place card on Nearby shows the "Why" chip, which always includes "Fits N min". That number is just the chosen time, never a real duration.
-- The scenic button calls markLiked before anything has been tried.
-- AI ideas can have an ordinary title with a first step like "Drive to the lake". Today TRY THIS goes straight to the timer.
+## Confirmed current behavior
+- Picked for you only down-ranks built-in ideas that run over the chosen time, by 2 points. It never removes them.
+- `findNearby` asks Google for 12 places, drops blocked places, keeps the first `resultLimit`, then fetches photos. Distance is worked out but never filtered on. `locationBias` only prefers nearby places.
+- Every Nearby place card shows `whyTags(profile)`, and its first tag is always "Fits {chosen} min".
+- The scenic button on Picked for you calls `markLiked`.
+- The place-card TRY THIS button runs `markLiked(placeRef(p.id))` and refreshes the profile. It does not leave the screen.
+- Time options: 5, 10, 15, 20, 30, 60.
 
-## 1. Time fit (failure: 10 min surfaces 30/60 min drives)
-- On Picked for you, a scenic drive is shown only when its minutes are no more than the chosen time.
-  - Built-in: uses the existing `minutes` (30 for sunset, 60 for sunrise).
-  - AI: the card keeps the AI's `minutes`. A scenic AI card longer than the chosen time is hidden.
-- Non-scenic cards keep today's ranking unchanged.
+## 1. Server-side hard distance filter (`nearby.functions.ts`)
+- New optional input `maxDistanceMiles`, a number from 0.5 to 50. When it is missing, nothing changes.
+- When it is set, the order is:
+  1. Drop blocked places.
+  2. Work out straight-line distance with the existing `miles()`.
+  3. Drop places beyond the limit, and places with no usable location.
+  4. Keep Google's order for what's left.
+  5. Keep the first `resultLimit`.
+  6. Only then fetch photos.
+- Unchanged: `maxResultCount: 12`, field masks, `locationBias`, blocked lists, attribution, photo handling.
 
-## 2. Scenic distance (failure: 98.1-mile result)
-- In "Views near you" only, place cards farther than a time-based limit are hidden, along with places that have no known distance:
-  - 10 min: 3 mi. 15 min: 5 mi. 30 min: 10 mi. 60 min: 15 mi. (For your review.)
-- If nothing is left, the screen shows the existing empty message and SHOW ME ANOTHER tries the next scenic search.
-- Meetings and Fun near you: no change.
+## 2. Scenic distance limits (`scenic.ts`)
+`SCENIC_MAX_MILES = { 5: 1.5, 10: 3, 15: 5, 20: 7, 30: 10, 60: 15 }`.
+- These only keep results close by. The app never says they are driving times.
+- If the time isn't in the table, the closest smaller limit is used, never anything bigger.
+- In scenic mode only, Nearby sends `maxDistanceMiles: SCENIC_MAX_MILES[profile.minutes]`. Its query key becomes `["nearby", lat, lng, query, 9, true, maxMiles]`. The "nearby" prefix stays, so it is still never saved. All other modes keep today's six-part key and send no distance limit.
 
-## 3. No unverified "Fits N min" on real places (failure)
-- On every Google place card on Nearby, the time tag is removed from the Why chip. The other tags stay.
-- Picked for you idea cards keep "Fits N min", because those durations are ours.
+## 3. Scenic minimum (`scenic.ts` + `pick.tsx`)
+- `MIN_SCENIC_DRIVE_MINUTES = 30`.
+- When the chosen time is under 30, scenic cards are removed from the Picked for you deck, built-in and AI alike. An AI time claim makes no difference.
+- At 30 or more, a scenic card also needs its own minutes to be no more than the chosen time. Built-in cards use their listed minutes, AI cards use the AI's minutes. Example: at 30, sunset-drive (30) shows and sunrise-drive (60) does not.
 
-## 4. Scenic tap does not mark liked (safeguard 1)
-- FIND A VIEW NEAR ME only goes to `/nearby` with `{ k: "scenic" }`. The `markLiked` call is removed from that button only.
-- TRY THIS, SOMETHING DIFFERENT and SURPRISE ME keep today's like/reject behavior.
+## 4. Built-in time fit (`pick.tsx`)
+- The built-in backup list on Picked for you keeps only ideas whose minutes are no more than the chosen time. Nothing longer is added back. If a category has nothing that fits, the existing "Pick a different kind of thing" screen shows.
+- Non-scenic AI ideas, including planAhead ones, work exactly as they do today.
+- Each card now carries its real `minutes`. The Why chip uses `whyTags(profile, { minutes: card.minutes, cat })`. The existing rule then shows the card's own minutes when they are known and fit.
+- The "Try one of these instead" tiles use the same time-fit filter.
 
-## 5. Back to the hour after choosing a place (safeguard 2)
-- In "Views near you" only, each place card gets one more button: **START MY {N} MIN** (N = the chosen time).
-- Tapping it goes to `/hour` with `{ m: profile.minutes, a: "Scenic drive" }`. That fixed label is the only text sent. No place name, address, Maps link, id or other Google content goes to the timer or into storage.
-- Nothing starts on its own. Opening the screen, Directions or SHOW ME ANOTHER never starts the timer.
+## 5. Scenic tap does not like the idea
+- FIND A VIEW NEAR ME only goes to `/nearby` with `{ k: "scenic" }`. Its `markLiked` call is removed.
+- TRY THIS, SOMETHING DIFFERENT and SURPRISE ME keep today's like and reject behavior.
 
-## 6. Tighter scenic detection (safeguard 3)
-- Before matching, the phrases "drive-in" and "drive in" are removed from the title, so they don't count as the word "drive".
-  - "Drive-in sunset movie" is not scenic.
-  - "Drive in movie at sunset" is not scenic.
-  - "Drive somewhere with a sunset view" is scenic.
-- "ride" is never treated as driving.
+## 6. Tighter scenic title check
+Before matching, the phrases `drive-in`, `drive in`, `test-drive` and `test drive` are taken out of the title.
+- "Drive-in sunset movie" and "Drive in movie at sunset" are not scenic.
+- "Drive somewhere with a sunset view" is scenic.
+- The word "ride" by itself is never counted.
 
-## 7. Local guard for AI car-driving steps (safeguard 4)
-- New local check `isCarDriveStep(firstStep)`. It's true only when the step has a whole-word car-driving phrase: `drive`, `driving`, `get in your car`, `hop in the car`, `take the car`. "Drive-in" / "drive in" are excluded first. "ride", bike, horse and rideshare words don't count.
+## 7. Narrow `isCarDriveStep` (local only)
+- It's true only for these phrases: `drive to`, `drive over to`, `drive out to`, `drive toward(s)`, `drive somewhere`, `driving to`, `get in your car`, `hop in the car`, `take the car`.
+- It checks after accents are stripped and after `drive-in`, `drive in`, `test-drive`, `test drive`, `driving range` and `drive the ball` are removed.
+- "drive" or "driving" alone never counts, and bike, horse, ride and rideshare are never counted.
 - When an AI card that isn't scenic matches:
-  - START HERE shows "Pick your destination or route first. Need a place? Tap FIND A PLACE NEAR ME below." in place of the AI step.
-  - The main button becomes **FIND A PLACE NEAR ME**, which opens the ordinary Nearby screen with no search parameters. It does not mark the idea liked.
-- The AI text never becomes a Maps search or link. Built-in cards are not affected.
+  - START HERE shows "Pick your destination or route first. Need a place? Tap FIND A PLACE NEAR ME below."
+  - The main button becomes **FIND A PLACE NEAR ME**. It opens ordinary `/nearby` with no search parameters and does not mark anything liked.
+- AI text never becomes a Maps search or link. Built-in cards are not affected.
 
-## Tests (new and updated, existing Vitest only)
-- Time fit: at 10 min no scenic built-in is in the Pick deck. At 30 min, sunset-drive is shown and sunrise-drive is not. A scenic AI card with minutes 45 is hidden at 30 min.
-- Distance: the scenic filter keeps 2.9 mi and drops 98.1 mi and unknown distances at 10 min. The limits are exactly 3/5/10/15. Non-scenic modes are not filtered.
-- Fits: Nearby place cards have no "time" tag, and whyTags itself is unchanged.
-- Scenic button source has no `markLiked`, and TRY THIS still calls it.
-- START MY N MIN navigates with `a: "Scenic drive"` only. Its handler references no `p.name`, `address` or `mapsUri`, it only shows in scenic mode, and nothing calls `/hour` on mount.
-- Drive-in cases from item 6, plus the existing scenic tests.
-- `isCarDriveStep` is true for "Drive to the lake" and "Get in your car and head out". It's false for "Ride your bike", "Go horseback riding", "Take a rideshare", "Drive-in movie night" and "Test-drive a recipe idea"? (hyphenated "test-drive" counts as drive. Listed for your review: proposal is to also exclude "test-drive"/"test drive".)
-- The guarded AI card shows the replacement text and FIND A PLACE NEAR ME, and never navigates to `/hour`.
-- Still true: getPosition only runs from requestLocation, the location notice comes before USE MY LOCATION, `resultLimit: 9, includePhotos: true`, and meetings queries are unchanged.
-- Then the full test suite and type check.
+## 8. Scenic place-card button (`nearby.tsx`)
+- In scenic mode only, the place card's TRY THIS becomes **START MY {N} MIN**. There is still one main button, not two.
+- On tap it runs `markLiked(placeRef(p.id))`, the same as TRY THIS today, so saving stays ID-only. Then it navigates to `/hour` with `{ m: profile.minutes, a: "Scenic drive" }`.
+- No place name, address, Google link, Place ID or search goes to the timer.
+- NOT THIS, Directions, phone, More Info, the save heart and SHOW ME ANOTHER are unchanged. Nothing starts the timer by itself.
+- Outside scenic mode, TRY THIS is unchanged.
+
+## 9. No unverified time on real places
+- Every Nearby place card's Why chip leaves out the "time" tag. `whyTags` itself is unchanged.
+
+## Preserved
+Maps Speed Pass 1, 12 results asked of Google, blocked-place filtering, Maps results never saved, the location notice, location only from USE MY LOCATION, Google attribution, saved spots kept as Place IDs only, ordinary Nearby, Meetings, Animals, Confidence and Blueprint.
+
+## Tests
+**`scenic-drive.test.ts`**
+- The distance table covers exactly 5/10/15/20/30/60 and matches the approved miles.
+- No scenic card appears at 5, 10, 15 or 20 minutes. An AI scenic card claiming 10 minutes is still left out at 20 minutes. At 30, sunset-drive is shown and sunrise-drive is not.
+- Every built-in backup card shown has minutes no more than the chosen time, checked at all six times.
+- The drive-in and test-drive titles are not scenic. "Drive somewhere with a sunset view" is scenic.
+- `isCarDriveStep` is true for drive to, drive over to, drive out to, drive toward, drive somewhere, driving to, get in your car, hop in the car and take the car. It is false for drive alone, driving alone, drive-in, drive in, test-drive, test drive, driving range, drive the ball, ride your bike, horseback ride and take a rideshare.
+- A guarded AI card shows the replacement text and FIND A PLACE NEAR ME, and it never goes to `/hour`.
+- The scenic button source has no `markLiked`, and TRY THIS still calls it.
+- In scenic mode the place card shows START MY N MIN instead of TRY THIS. It navigates with `a: "Scenic drive"` exactly, and its handler mentions no `p.name`, `address`, `mapsUri`, `p.id` (beyond placeRef) or `query`. Non-scenic TRY THIS is unchanged.
+- The scenic query key includes the distance limit, and other modes keep the six-part key.
+- Place cards have no time tag.
+
+**`maps-speed.test.ts` (mocked Google, no real calls)**
+- A far place is dropped before `resultLimit`, and it gets zero photo calls.
+- When places 1 through 9 are blocked or far, places 10 to 12 can still come back.
+- A place with no location is dropped when the limit is on and kept when it is off.
+- Without `maxDistanceMiles`, results and photo-call counts match today's existing cases.
+
+**`maps-cache.test.ts`**
+- A scenic key with the distance limit is never saved, and it is removed after a restore.
+
+Existing checks stay: getPosition only runs from requestLocation, the location notice comes before USE MY LOCATION, `resultLimit: 9, includePhotos: true`, and meetings queries are unchanged. Then the full test suite and the type check.
 
 ## Exact files
-- `src/lib/scenic.ts`: drive-in exclusion, `isCarDriveStep`, distance limits and the filter helper
-- `src/routes/pick.tsx`: time fit, no markLiked on the scenic tap, AI driving guard
-- `src/routes/nearby.tsx`: scenic distance filter, time tag removed from place cards, START MY N MIN in scenic mode
-- `src/__tests__/scenic-drive.test.ts`: tests
+Application:
+- `src/lib/nearby.functions.ts`
+- `src/lib/scenic.ts`
+- `src/routes/pick.tsx`
+- `src/routes/nearby.tsx`
 
-No changes to `nearby.functions.ts`, `activity-images.ts`, `profile.ts`, `hour.tsx`, Animals, AI consent or payload, privacy pages, billing, packages, database or native files. If any other file turns out to be needed, I stop and report first.
+Tests:
+- `src/__tests__/scenic-drive.test.ts`
+- `src/__tests__/maps-speed.test.ts`
+- `src/__tests__/maps-cache.test.ts`
+
+No changes to `activity-images.ts`, `profile.ts`, `hour.tsx`, Animals, Confidence, Blueprint, AI consent or payload, privacy pages, billing, packages, database or native files. If any other file is needed, I stop and report first.
