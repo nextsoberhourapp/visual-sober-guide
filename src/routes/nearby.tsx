@@ -53,10 +53,7 @@ import {
 } from "@/lib/profile";
 
 export const Route = createFileRoute("/nearby")({
-  validateSearch: (
-    search: Record<string, unknown>,
-  ): { k?: "meetings" } =>
-    search["k"] === "meetings" ? { k: "meetings" } : {},
+  validateSearch: validateNearbySearch,
   head: () => ({
     meta: [
       { title: "Fun Near You — Sober Places Nearby" },
@@ -117,6 +114,7 @@ const meetingQueries = [
 function Nearby() {
   const { k } = Route.useSearch();
   const meetings = k === "meetings";
+  const scenic = k === "scenic";
   const navigate = useNavigate();
   const router = useRouter();
   const [profile, setProfile] = useState<Profile>(defaultProfile);
@@ -136,10 +134,12 @@ function Nearby() {
   const ask = useServerFn(findNearby);
   const query = useMemo(
     () =>
-      meetings
-        ? meetingQueries[seed % meetingQueries.length]!
-        : pickQuery(profile, seed),
-    [profile, seed, meetings],
+      scenic
+        ? SCENIC_QUERIES[seed % SCENIC_QUERIES.length]!
+        : meetings
+          ? meetingQueries[seed % meetingQueries.length]!
+          : pickQuery(profile, seed),
+    [profile, seed, meetings, scenic],
   );
 
   const requestLocation = () => {
