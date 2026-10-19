@@ -45,7 +45,13 @@ import { plainTitle, plainLine } from "@/lib/plain-title";
 import { AiChoiceHost } from "@/components/AiChoiceSheet";
 import { aiStaleTime, AI_OFF, useAiConsent, withAiConsent } from "@/lib/ai-consent";
 import { buildAdventuresRequest, filterRepeats } from "@/lib/ai-payload";
-import { isCarDriveStep, isScenicDrive, scenicFits } from "@/lib/scenic";
+import {
+  CAR_GUARD_STEP,
+  fitsBuiltIn,
+  isCarDriveStep,
+  isScenicDrive,
+  scenicFits,
+} from "@/lib/scenic";
 
 const cats: Category[] = [
   "drink",
@@ -89,11 +95,7 @@ type Card = {
   ai?: boolean;
 };
 
-/** Built-in ideas shown only when they fit the chosen time; scenic drives need 30+ too. */
-export function fitsBuiltIn(s: { id: string; title: string; minutes: number }, minutes: number) {
-  if (s.minutes > minutes) return false;
-  return isScenicDrive(s) ? scenicFits(s.minutes, minutes) : true;
-}
+export { fitsBuiltIn };
 
 /** Pick card tags: never claim an over-time idea fits the chosen window. */
 export function cardTags(profile: Profile, card: { minutes?: number | undefined }, cat?: Category) {
@@ -106,8 +108,7 @@ export function cardTags(profile: Profile, card: { minutes?: number | undefined 
     : tags;
 }
 
-export const CAR_GUARD_STEP =
-  "Pick your destination or route first. Need a place? Tap FIND A PLACE NEAR ME below.";
+export { CAR_GUARD_STEP };
 
 function isBreathingCueCard(card: Card) {
   const t = card.title.toLowerCase();

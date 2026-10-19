@@ -90,3 +90,24 @@ export function isCarDriveStep(step: string | undefined): boolean {
   const s = stripNonDrive(normalize(step));
   return CAR_PHRASES.some((p) => s.includes(` ${p} `));
 }
+
+/** Built-in ideas shown only when they fit the chosen time; scenic drives need 30+ too. */
+export function fitsBuiltIn(s: { id: string; title: string; minutes: number }, minutes: number) {
+  if (s.minutes > minutes) return false;
+  return isScenicDrive(s) ? scenicFits(s.minutes, minutes) : true;
+}
+
+export const CAR_GUARD_STEP =
+  "Pick your destination or route first. Need a place? Tap FIND A PLACE NEAR ME below.";
+
+export const SCENIC_GUARD_STEP =
+  "Pick your destination or route first. Need a place? Tap FIND A VIEW NEAR ME below.";
+
+/** /moment is "right now": every AI idea must fit the chosen time, planAhead included. */
+export function momentAiFits(
+  a: { title: string; minutes?: number | undefined },
+  minutes: number,
+): boolean {
+  if (typeof a.minutes !== "number" || a.minutes > minutes) return false;
+  return isScenicDrive({ id: a.title, title: a.title }) ? scenicFits(a.minutes, minutes) : true;
+}
