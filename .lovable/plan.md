@@ -24,6 +24,14 @@ No changes to `src/lib/animals.functions.ts`: optional prompt hardening is omitt
 - Retain checks that FIND ONE NEAR ME is present for out cards, that its handler does not request geolocation, and that the location notice precedes USE MY LOCATION.
 - Run the full Vitest suite. Use the platform’s automatic TypeScript/code check; inspect its results before reporting completion. Do not run an Android build or add packages.
 - With existing Python Playwright tooling, verify a controlled AI-out response displays the destination-first step rather than raw travel wording, the destination button remains directly below TRY THIS, and no location request occurs without USE MY LOCATION. Verify a controlled home response still displays its AI step. No real Maps request is needed.
+- Lock the pairing in tests: an AI `out` card has both the exact START HERE text and the exact button label **“FIND ONE NEAR ME”**; an AI `home` card has neither, and keeps its AI step. The existing `"home" | "out"` schema is not expanded.
+- Verification is self-contained: AI responses are mocked or controlled; no real AI, provider or Maps calls are made for these tests.
+
+## File limit
+Only `src/lib/animals.ts`, `src/routes/animals.tsx` and `src/__tests__/animals-destination.test.tsx` may change. If any other file needs changing, stop and report before editing. Explicitly untouched: `src/lib/ai-payload.ts`, `src/lib/ai-consent.ts`, `src/components/AiChoiceSheet.tsx`, `src/lib/animals.functions.ts`, Maps code, privacy pages, packages.
+
+## Completion report
+State the exact final START HERE text, the exact button label, files changed, and test/type-check results. Nothing published or deployed.
 
 ## Unchanged
 Maps privacy/storage, destination query matching, Show me another, pet/vibe rotation, geolocation behavior, packages, AI disclosure wording, Maps speed, and all other features remain unchanged. No publish or deploy.
