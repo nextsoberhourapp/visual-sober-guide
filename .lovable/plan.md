@@ -98,6 +98,10 @@ Maps Speed Pass 1, 12 results asked of Google, blocked-place filtering, Maps res
 - In scenic mode the place card shows START MY N MIN instead of TRY THIS. It navigates with `a: "Scenic drive"` exactly, and its handler mentions no `p.name`, `address`, `mapsUri`, `p.id` (beyond placeRef) or `query`. Non-scenic TRY THIS is unchanged.
 - The scenic query key includes the distance limit, and other modes keep the six-part key.
 - Place cards have no time tag.
+- In scenic mode, the time choices are exactly 30 and 60. START MY N MIN can never appear at 5, 10, 15 or 20, and it is allowed at 30 and 60.
+- Opening scenic directly with a 10-minute profile sends no Maps request and shows the 30-minute message. After 30 or 60 is tapped, the request turns on.
+- Ordinary Nearby and Meetings still offer all six time options.
+- On Picked for you, a 10-minute profile with a 45-minute planAhead AI card shows no "Fits 10 min". A real 10-minute card shows "Fits 10 min". The built-in time-fit tests are unchanged.
 
 **`maps-speed.test.ts` (mocked Google, no real calls)**
 - A far place is dropped before `resultLimit`, and it gets zero photo calls.
