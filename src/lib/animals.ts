@@ -117,3 +117,12 @@ export function destinationQueryFor(
   const q = hit ?? nearbyQueries(prefs)[0]!;
   return ANIMAL_PLACE_QUERIES.includes(q) ? q : "animal shelter";
 }
+
+/** START HERE text shown for every AI-generated outing idea, replacing the AI's own step. */
+export const AI_OUT_START_STEP =
+  "Pick your destination or route first. Need a place? Tap FIND ONE NEAR ME below.";
+
+/** Display step for an AI Animals idea: fixed handoff text when out, the AI step when home. */
+export function aiDisplayStep(where: "home" | "out", firstStep?: string): string | undefined {
+  return where === "out" ? AI_OUT_START_STEP : firstStep;
+}
