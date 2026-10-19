@@ -70,6 +70,7 @@ describe("Maps results are never persisted or reused", () => {
     ["confidence-nearby", "42.33", "-83.05", "board game cafe", 3, true],
     ["nearby", "42.33", "-83.05", "dessert", 2, false],
     ["nearby", "42.33", "-83.05", "aa meeting", 9, true],
+    ["nearby", "42.33", "-83.05", "scenic overlook", 9, true, 10],
   ];
 
   it("keys with resultLimit/includePhotos are never persisted", () => {

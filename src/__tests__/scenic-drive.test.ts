@@ -90,3 +90,174 @@ describe("Nearby scenic mode", () => {
     expect(nearbySrc).toContain('"community center support group"');
   });
 });
+
+import {
+  isCarDriveStep,
+  MIN_SCENIC_DRIVE_MINUTES,
+  SCENIC_MAX_MILES,
+  SCENIC_TIME_OPTIONS,
+  scenicFits,
+  scenicMaxMiles,
+  SCENIC_TIMER_LABEL,
+} from "@/lib/scenic";
+import { timeOptions, defaultProfile } from "@/lib/profile";
+import { cardTags, CAR_GUARD_STEP, fitsBuiltIn } from "@/routes/pick";
+
+describe("scenic locality and time fit", () => {
+  it("every time option has an explicit distance cap", () => {
+    expect(Object.keys(SCENIC_MAX_MILES).map(Number)).toEqual([...timeOptions]);
+    expect(SCENIC_MAX_MILES).toEqual({ 5: 1.5, 10: 3, 15: 5, 20: 7, 30: 10, 60: 15 });
+    expect(scenicMaxMiles(45)).toBe(10);
+    expect(scenicMaxMiles(1)).toBe(1.5);
+  });
+
+  it("scenic ideas are impossible below 30 minutes, even if AI claims shorter", () => {
+    expect(MIN_SCENIC_DRIVE_MINUTES).toBe(30);
+    for (const m of [5, 10, 15, 20]) {
+      expect(scenicFits(5, m)).toBe(false);
+      expect(scenicFits(10, m)).toBe(false);
+    }
+    expect(scenicFits(30, 30)).toBe(true);
+    expect(scenicFits(45, 30)).toBe(false);
+    expect(scenicFits(undefined, 60)).toBe(false);
+  });
+
+  it("built-in scenic: none below 30, sunset at 30, sunrise only at 60", () => {
+    const sunset = suggestions.find((s) => s.id === "sunset-drive")!;
+    const sunrise = suggestions.find((s) => s.id === "sunrise-drive")!;
+    for (const m of [5, 10, 15, 20]) {
+      expect(fitsBuiltIn(sunset, m)).toBe(false);
+      expect(fitsBuiltIn(sunrise, m)).toBe(false);
+    }
+    expect(fitsBuiltIn(sunset, 30)).toBe(true);
+    expect(fitsBuiltIn(sunrise, 30)).toBe(false);
+    expect(fitsBuiltIn(sunrise, 60)).toBe(true);
+  });
+
+  it("every built-in fallback shown fits the chosen time", () => {
+    for (const m of timeOptions) {
+      for (const s of suggestions.filter((x) => fitsBuiltIn(x, m))) {
+        expect(s.minutes).toBeLessThanOrEqual(m);
+      }
+    }
+  });
+
+  it("Pick filters the built-in deck and tiles with fitsBuiltIn", () => {
+    expect(pickSrc).toContain("fallback.filter((s) => fitsBuiltIn(s, profile.minutes))");
+    expect(pickSrc).toContain("rankedFor(profile, c).filter((s) => fitsBuiltIn(s, profile.minutes))");
+    expect(pickSrc).toContain("scenicFits(a.minutes, profile.minutes)");
+  });
+
+  it("no false Fits on over-time cards", () => {
+    const p = { ...defaultProfile, minutes: 10 };
+    const over = cardTags(p, { minutes: 45 });
+    expect(over.some((t) => t.label === "Fits 10 min")).toBe(false);
+    expect(over.some((t) => t.kind === "time")).toBe(false);
+    expect(cardTags(p, { minutes: 10 }).some((t) => t.label === "Fits 10 min")).toBe(true);
+  });
+});
+
+describe("tighter scenic titles", () => {
+  it("drive-in wording is not scenic", () => {
+    expect(isScenicDrive({ id: "a", title: "Drive-in sunset movie" })).toBe(false);
+    expect(isScenicDrive({ id: "a", title: "Drive in movie at sunset" })).toBe(false);
+    expect(isScenicDrive({ id: "a", title: "Drive somewhere with a sunset view" })).toBe(true);
+    expect(isScenicDrive({ id: "a", title: "Ride to see the sunset view" })).toBe(false);
+  });
+});
+
+describe("isCarDriveStep", () => {
+  it("matches only explicit car trip phrases", () => {
+    for (const s of [
+      "Drive to the lake",
+      "Drive over to the park",
+      "Drive out to the edge of town",
+      "Drive toward the hills",
+      "Drive somewhere quiet",
+      "Start driving to the river",
+      "Get in your car and go",
+      "Hop in the car",
+      "Take the car out",
+    ])
+      expect(isCarDriveStep(s)).toBe(true);
+  });
+  it("ignores false positives", () => {
+    for (const s of [
+      "Drive",
+      "Driving feels good",
+      "Drive-in movie night",
+      "Find a drive in theater",
+      "Test-drive a recipe",
+      "Test drive the new game",
+      "Hit the driving range",
+      "Drive the ball down the fairway",
+      "Ride your bike to the park",
+      "Go horseback riding",
+      "Take a rideshare",
+      undefined,
+    ])
+      expect(isCarDriveStep(s)).toBe(false);
+  });
+  it("guarded AI card shows the replacement step and never goes to /hour", () => {
+    expect(CAR_GUARD_STEP).toBe(
+      "Pick your destination or route first. Need a place? Tap FIND A PLACE NEAR ME below.",
+    );
+    const guard = pickSrc.slice(pickSrc.indexOf(") : carGuard ? ("), pickSrc.indexOf("TRY THIS"));
+    expect(guard).toContain("FIND A PLACE NEAR ME");
+    expect(guard).toContain('navigate({ to: "/nearby" })');
+    expect(guard).not.toContain("/hour");
+    expect(guard).not.toContain("markLiked");
+    expect(pickSrc).toContain("carGuard ? CAR_GUARD_STEP : current.firstStep");
+  });
+});
+
+describe("scenic CTA and Nearby scenic mode", () => {
+  it("FIND A VIEW NEAR ME does not mark liked; TRY THIS still does", () => {
+    const scenicBtn = pickSrc.slice(
+      pickSrc.indexOf("isScenicDrive(current) ?"),
+      pickSrc.indexOf("FIND A VIEW NEAR ME"),
+    );
+    expect(scenicBtn).not.toContain("markLiked");
+    const tryBtn = pickSrc.slice(pickSrc.indexOf('to: "/hour"') - 200, pickSrc.indexOf('to: "/hour"'));
+    expect(tryBtn).toContain("markLiked(current.id)");
+  });
+
+  it("scenic place card has START MY N MIN with the generic label only", () => {
+    expect(SCENIC_TIMER_LABEL).toBe("Scenic drive");
+    const start = nearbySrc.slice(nearbySrc.indexOf("{scenic ? ("), nearbySrc.indexOf("START MY"));
+    expect(start).toContain("search: { m: profile.minutes, a: SCENIC_TIMER_LABEL }");
+    expect(start).toContain("markLiked(placeRef(p.id))");
+    for (const bad of ["p.name", "address", "mapsUri", "query", "a: p."]) expect(start).not.toContain(bad);
+    expect(nearbySrc).toContain("START MY {profile.minutes} MIN");
+    expect(nearbySrc.match(/TRY THIS/g)?.length).toBe(1);
+    expect(nearbySrc.match(/to: "\/hour"/g)?.length).toBe(1);
+  });
+
+  it("scenic time choices are 30 and 60 only; others keep all six", () => {
+    expect([...SCENIC_TIME_OPTIONS]).toEqual([30, 60]);
+    expect(nearbySrc).toContain("scenic ? SCENIC_TIME_OPTIONS : timeOptions");
+    expect([...timeOptions]).toEqual([5, 10, 15, 20, 30, 60]);
+  });
+
+  it("below 30 min no search runs and the message shows", () => {
+    expect(nearbySrc).toContain(
+      "const scenicBlocked = scenic && (!loaded || profile.minutes < MIN_SCENIC_DRIVE_MINUTES);",
+    );
+    expect(nearbySrc).toContain("enabled: !!coords && !scenicBlocked,");
+    expect(nearbySrc).toContain("Give yourself at least 30 minutes for a scenic drive.");
+    expect(nearbySrc).toContain("{!scenicBlocked && options.length > 0 && (");
+    expect(nearbySrc).toContain("{!scenicBlocked && !coords && !denied && (");
+  });
+
+  it("scenic sends maxDistanceMiles and adds it to the key; others do not", () => {
+    expect(nearbySrc).toContain("...(scenic ? { maxDistanceMiles: maxMiles } : {})");
+    expect(nearbySrc).toContain(".concat(scenic ? [maxMiles!] : [])");
+  });
+
+  it("real place cards render no WhyChip", () => {
+    expect(nearbySrc).not.toContain("WhyChip");
+    expect(nearbySrc).not.toContain("whyTags");
+    expect(pickSrc).toContain("<WhyChip");
+  });
+});
+
