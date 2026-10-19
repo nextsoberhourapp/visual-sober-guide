@@ -65,3 +65,49 @@ export function nearbyQueries(p: AnimalPrefs): string[] {
   if (p.vibe === "active") return ["dog park", "nature trail", "hiking trail", ...base];
   return base;
 }
+
+/** Every approved animal-place search term. Used to prove no other text reaches Maps. */
+export const ANIMAL_PLACE_QUERIES: readonly string[] = [
+  "animal shelter", "aquarium", "zoo", "cat cafe", "wildlife center", "farm animal sanctuary",
+  "horse stable", "bird sanctuary", "dog park", "pet store", "dog friendly park",
+  "pet friendly cafe", "nature trail", "pet bakery", "pet grooming", "hiking trail",
+];
+
+/** Built-in "out" ideas → fixed search. */
+export const BUILTIN_DESTINATION_QUERY: Record<string, string> = {
+  "dog-park": "dog park",
+  "cat-cafe": "cat cafe",
+  "shelter-visit": "animal shelter",
+  "pet-store": "pet store",
+  "trail-walk": "dog friendly park",
+};
+
+const KEYWORD_QUERIES: [RegExp, string][] = [
+  [/dog\s*park/i, "dog park"],
+  [/cat/i, "cat cafe"],
+  [/shelter|rescue|adopt/i, "animal shelter"],
+  [/pet\s*(store|shop)/i, "pet store"],
+  [/aquarium/i, "aquarium"],
+  [/zoo/i, "zoo"],
+  [/farm|sanctuary/i, "farm animal sanctuary"],
+  [/horse|stable/i, "horse stable"],
+  [/bird/i, "bird sanctuary"],
+  [/wildlife/i, "wildlife center"],
+  [/trail|hike|walk/i, "nature trail"],
+  [/caf[eé]|coffee/i, "pet friendly cafe"],
+  [/groom/i, "pet grooming"],
+  [/bakery|treat/i, "pet bakery"],
+  [/park/i, "dog friendly park"],
+];
+
+/** Safe Maps search for an "out" card; null for home. Never returns the card's own text. */
+export function destinationQueryFor(
+  card: { id: string; title: string; where: "home" | "out" },
+  prefs: AnimalPrefs,
+): string | null {
+  if (card.where !== "out") return null;
+  const fixed = BUILTIN_DESTINATION_QUERY[card.id];
+  const hit = fixed ?? KEYWORD_QUERIES.find(([re]) => re.test(card.title))?.[1];
+  const q = hit ?? nearbyQueries(prefs)[0]!;
+  return ANIMAL_PLACE_QUERIES.includes(q) ? q : "animal shelter";
+}
