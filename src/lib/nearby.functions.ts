@@ -10,6 +10,8 @@ export const NearbyInput = z.object({
   resultLimit: z.number().int().min(1).max(9).default(9),
   /** false = no photo fields requested and zero photo media calls. */
   includePhotos: z.boolean().default(true),
+  /** Optional hard straight-line limit, applied before resultLimit and photos. */
+  maxDistanceMiles: z.number().min(0.5).max(50).optional(),
 });
 
 /** Third-party data provider Google requires us to credit. */
@@ -204,10 +206,17 @@ export const findNearby = createServerFn({ method: "POST" })
 
     const json = (await res.json()) as { places?: any[] };
     const nameBlocked = /\b(bar|tavern|pub|brewery|brewing|winery|distillery|liquor|spirits|saloon|lounge|cocktail|casino)\b/i;
+    const maxMiles = data.maxDistanceMiles;
     const raw = (json.places ?? []).filter((p) => {
       const types: string[] = p.types ?? [];
       if (types.some((t) => BLOCKED.includes(t))) return false;
-      return !nameBlocked.test(p.displayName?.text ?? "");
+      if (nameBlocked.test(p.displayName?.text ?? "")) return false;
+      if (maxMiles == null) return true;
+      // Hard locality limit: drop far or unlocated places before the limit and photos.
+      const lat = p.location?.latitude;
+      const lng = p.location?.longitude;
+      if (typeof lat !== "number" || typeof lng !== "number") return false;
+      return miles(data.lat, data.lng, lat, lng) <= maxMiles;
     });
 
     const places: NearbyPlace[] = await Promise.all(
