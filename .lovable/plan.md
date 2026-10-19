@@ -8,7 +8,7 @@
   - Location already shared this visit: the list updates to that place type right away.
   - Location was turned down: they see the existing "Location is off" note.
 - TRY THIS, SOMETHING DIFFERENT, SURPRISE ME, CHANGE TIME and BACK work as they do now. Going out is never forced.
-- "Show me another" up there goes back to the normal rotation of place types.
+- After a search for one idea, "Show me another" returns to the normal rotation and moves to the next place type.
 
 ## Which place type is searched (fixed list only)
 Built-in ideas map to fixed searches:
@@ -25,20 +25,24 @@ Location only after their own tap, notice shown before USE MY LOCATION, no savin
 
 ## Technical details
 - `src/lib/animals.ts`: add `where: "home" | "out"` handling helpers:
-  - `ANIMAL_PLACE_QUERIES` (the existing approved list, now exported and reused by `nearbyQueries`)
+  - `ANIMAL_PLACE_QUERIES`: an allowlist of every term `nearbyQueries` can return, used only to check results. `nearbyQueries` keeps its pet/vibe lists, order and choices exactly as they are.
   - `BUILTIN_DESTINATION_QUERY` (the five built-in out IDs → query)
-  - `destinationQueryFor(card, prefs)` returns `null` for home and otherwise a value always in `ANIMAL_PLACE_QUERIES`.
+  - `destinationQueryFor(card, prefs)` returns `null` for home and otherwise a value always in `ANIMAL_PLACE_QUERIES`. Raw AI text is never returned.
 - `src/components/AnimalDestinationAction.tsx` (new): renders FIND ONE NEAR ME only when `where === "out"`. It receives `onFind`.
 - `src/routes/animals.tsx`:
   - Add `where` to `Card`: home ideas are "home", out ideas "out", AI ideas use `a.where`.
-  - Add `destQuery` state: `query = destQuery ?? rotation`; "Show me another" clears it.
-  - The button sets `destQuery`, then scrolls/focuses the section (`id="animal-places"`, `tabIndex=-1`). It does not call geolocation.
+  - Add `destQuery` state: `query = destQuery ?? rotation`. "Show me another" runs `setDestQuery(null)` and `setPlaceSeed((s) => s + 1)`, so the next normal place type appears.
+  - Wrap the whole "Animal places near you" area (title, notice, USE MY LOCATION, results) in a dedicated wrapper `<section id="animal-places" tabIndex={-1}>`. The shared `SectionTitle` component and its props stay unchanged.
+  - The button sets `destQuery`, then scrolls to and focuses that wrapper. It does not call geolocation.
   - Existing query key, `mapsQueryOptions`, notice and USE MY LOCATION stay the same.
 - `src/__tests__/animals-destination.test.tsx` (new, existing Vitest + `renderToStaticMarkup`, no new packages):
   - home card: no button
   - built-in out card: button
   - AI out card: button
   - the five built-in mappings give the expected queries
+  - `nearbyQueries` output for each pet/vibe mix matches today's lists exactly
+  - every `destinationQueryFor` result is in `ANIMAL_PLACE_QUERIES`
+  - a source check that "Show me another" clears `destQuery` and advances `placeSeed`
   - AI titles map only into the approved list, and unknown text falls back without passing raw text
   - a source check that the button handler has no `geolocation` call, while `requestLocation` stays the only geolocation call
   - `MapsLocationNotice` stays before USE MY LOCATION in `animals.tsx`
