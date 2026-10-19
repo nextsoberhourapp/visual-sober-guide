@@ -33,6 +33,7 @@ import { aiStaleTime, AI_OFF, useAiConsent, withAiConsent } from "@/lib/ai-conse
 import { buildAnimalsRequest, filterRepeats } from "@/lib/ai-payload";
 import { findNearby, type NearbyPlace } from "@/lib/nearby.functions";
 import { mapsQueryOptions } from "@/lib/maps-query";
+import { AnimalDestinationAction } from "@/components/AnimalDestinationAction";
 import { MapsLocationNotice } from "@/components/MapsLocationNotice";
 import {
   GoogleAttribution,
@@ -42,6 +43,7 @@ import {
 import {
   defaultAnimalPrefs,
   loadAnimalPrefs,
+  destinationQueryFor,
   nearbyQueries,
   petLabels,
   placeLabels,
@@ -88,22 +90,23 @@ type Card = {
   caption: string;
   firstStep?: string;
   image: string;
+  where: "home" | "out";
 };
 
 const homeIdeas: Card[] = [
-  { id: "brush-pet", title: "Brush your pet", caption: "5 min · slow hands, calm head", image: animalsImg },
-  { id: "teach-trick", title: "Teach one new trick", caption: "10 min · treats out, phone down", image: animalsImg },
-  { id: "pet-photos", title: "Photo shoot at home", caption: "10 min · window light works best", image: animalsImg },
-  { id: "draw-pet", title: "Draw your pet", caption: "15 min · badly is fine", image: animalsImg },
-  { id: "animal-videos", title: "Funny animal videos", caption: "5 min · pure distraction", image: catcafe },
+  { where: "home", id: "brush-pet", title: "Brush your pet", caption: "5 min · slow hands, calm head", image: animalsImg },
+  { where: "home", id: "teach-trick", title: "Teach one new trick", caption: "10 min · treats out, phone down", image: animalsImg },
+  { where: "home", id: "pet-photos", title: "Photo shoot at home", caption: "10 min · window light works best", image: animalsImg },
+  { where: "home", id: "draw-pet", title: "Draw your pet", caption: "15 min · badly is fine", image: animalsImg },
+  { where: "home", id: "animal-videos", title: "Funny animal videos", caption: "5 min · pure distraction", image: catcafe },
 ];
 
 const outIdeas: Card[] = [
-  { id: "dog-park", title: "Hit the dog park", caption: "30 min · other people's dogs count", image: dogpark },
-  { id: "cat-cafe", title: "Cat café stop", caption: "45 min · coffee and cats", image: catcafe },
-  { id: "shelter-visit", title: "Visit a shelter", caption: "30 min · walk a dog that needs it", image: shelter },
-  { id: "pet-store", title: "Wander a pet store", caption: "20 min · free entertainment", image: dogpark },
-  { id: "trail-walk", title: "Trail walk, leash on", caption: "45 min · fresh air resets it", image: dogpark },
+  { where: "out", id: "dog-park", title: "Hit the dog park", caption: "30 min · other people's dogs count", image: dogpark },
+  { where: "out", id: "cat-cafe", title: "Cat café stop", caption: "45 min · coffee and cats", image: catcafe },
+  { where: "out", id: "shelter-visit", title: "Visit a shelter", caption: "30 min · walk a dog that needs it", image: shelter },
+  { where: "out", id: "pet-store", title: "Wander a pet store", caption: "20 min · free entertainment", image: dogpark },
+  { where: "out", id: "trail-walk", title: "Trail walk, leash on", caption: "45 min · fresh air resets it", image: dogpark },
 ];
 
 function fallbackCards(prefs: AnimalPrefs): Card[] {
@@ -213,6 +216,7 @@ function Animals() {
       caption: a.why,
       firstStep: a.firstStep,
       image: imageFor(a.where, n),
+      where: a.where,
     }));
     const rest = fallbackCards(prefs);
     return fromAi.length ? [...fromAi, ...rest] : rest;
@@ -263,10 +267,21 @@ function Animals() {
     navigate({ to: "/" });
   };
 
+  const [destQuery, setDestQuery] = useState<string | null>(null);
   const query = useMemo(() => {
+    if (destQuery) return destQuery;
     const list = nearbyQueries(prefs);
     return list[placeSeed % list.length]!;
-  }, [prefs, placeSeed]);
+  }, [prefs, placeSeed, destQuery]);
+
+  /** Point the places section at this idea. Never asks for location. */
+  const findNearCurrent = () => {
+    if (!current) return;
+    setDestQuery(destinationQueryFor(current, prefs));
+    const el = document.getElementById("animal-places");
+    el?.scrollIntoView({ behavior: "smooth", block: "start" });
+    el?.focus({ preventScroll: true });
+  };
 
   const requestLocation = () => {
     if (typeof navigator === "undefined" || !navigator.geolocation) {
@@ -419,6 +434,7 @@ function Animals() {
             >
               TRY THIS
             </ActionButton>
+            <AnimalDestinationAction where={current.where} onFind={findNearCurrent} />
             <ActionButton tone="warm" icon={Shuffle} onClick={somethingDifferent}>
               SOMETHING DIFFERENT
             </ActionButton>
@@ -487,12 +503,16 @@ function Animals() {
         </>
       )}
 
+      <section id="animal-places" tabIndex={-1} className="scroll-mt-4 outline-none">
       <SectionTitle
         action={
           coords ? (
             <button
               type="button"
-              onClick={() => setPlaceSeed((s) => s + 1)}
+              onClick={() => {
+                setDestQuery(null);
+                setPlaceSeed((s) => s + 1);
+              }}
               className="text-xs font-semibold tracking-wide text-primary uppercase"
             >
               Show me another
@@ -623,6 +643,7 @@ function Animals() {
           <GoogleAttribution />
         </div>
       )}
+      </section>
     </Screen>
   );
 }
