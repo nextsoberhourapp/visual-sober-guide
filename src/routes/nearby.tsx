@@ -159,6 +159,8 @@ function Nearby() {
       coords ? coords.lat.toFixed(2) : "",
       coords ? coords.lng.toFixed(2) : "",
       query,
+      9,
+      true,
     ],
     queryFn: ({ signal }) =>
       ask({
@@ -166,7 +168,7 @@ function Nearby() {
           lat: coords!.lat,
           lng: coords!.lng,
           query,
-          radiusMeters: 16000,
+          radiusMeters: 16000, resultLimit: 9, includePhotos: true,
         },
         signal,
       }),
