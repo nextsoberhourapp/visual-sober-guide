@@ -11,7 +11,7 @@ export function AnimalDestinationAction({
 }) {
   if (where !== "out") return null;
   return (
-    <ActionButton tone="plain" icon={MapPin} onClick={onFind}>
+    <ActionButton tone="quiet" icon={MapPin} onClick={onFind}>
       FIND ONE NEAR ME
     </ActionButton>
   );
