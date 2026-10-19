@@ -211,14 +211,17 @@ function Animals() {
   });
 
   const cards: Card[] = useMemo(() => {
-    const fromAi = filterRepeats(ai.data?.adventures ?? [], profile.rejected).map((a, n) => ({
-      id: a.title,
-      title: a.title,
-      caption: a.why,
-      firstStep: aiDisplayStep(a.where, a.firstStep),
-      image: imageFor(a.where, n),
-      where: a.where,
-    }));
+    const fromAi = filterRepeats(ai.data?.adventures ?? [], profile.rejected).map((a, n): Card => {
+      const step = aiDisplayStep(a.where, a.firstStep);
+      return {
+        id: a.title,
+        title: a.title,
+        caption: a.why,
+        ...(step ? { firstStep: step } : {}),
+        image: imageFor(a.where, n),
+        where: a.where,
+      };
+    });
     const rest = fallbackCards(prefs);
     return fromAi.length ? [...fromAi, ...rest] : rest;
   }, [ai.data, prefs, profile.rejected]);

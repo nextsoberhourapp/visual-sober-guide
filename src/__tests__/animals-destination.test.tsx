@@ -134,7 +134,7 @@ describe("AI outing START HERE text", () => {
     },
   );
   it("route applies the helper only to AI cards", () => {
-    expect(route).toContain("firstStep: aiDisplayStep(a.where, a.firstStep),");
+    expect(route).toContain("const step = aiDisplayStep(a.where, a.firstStep);");
     expect(route.match(/aiDisplayStep\(/g)?.length).toBe(1);
   });
 });
