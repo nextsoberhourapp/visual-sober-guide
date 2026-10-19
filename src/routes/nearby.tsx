@@ -51,6 +51,14 @@ import {
   type Profile,
 
 } from "@/lib/profile";
+import { SCENIC_QUERIES } from "@/lib/scenic";
+
+export function validateNearbySearch(
+  search: Record<string, unknown>,
+): { k?: "meetings" | "scenic" } {
+  const k = search["k"];
+  return k === "meetings" || k === "scenic" ? { k } : {};
+}
 
 export const Route = createFileRoute("/nearby")({
   validateSearch: validateNearbySearch,
@@ -222,7 +230,7 @@ function Nearby() {
 
   return (
     <Screen>
-      <TopBar title={meetings ? "Meetings near you" : "Fun near you"} />
+      <TopBar title={scenic ? "Views near you" : meetings ? "Meetings near you" : "Fun near you"} />
 
       {!coords && !denied && (
         <div className="mx-5 rounded-3xl bg-surface p-5">
