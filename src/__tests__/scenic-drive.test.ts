@@ -46,19 +46,24 @@ describe("scenic drive detection", () => {
 });
 
 describe("Pick scenic CTA", () => {
-  const branch = pickSrc.slice(
-    pickSrc.indexOf("isScenicDrive(current) ?"),
-    pickSrc.indexOf("TRY THIS"),
-  );
+  const start = pickSrc.indexOf("isScenicDrive(current) && (");
+  const branch = pickSrc.slice(start, pickSrc.indexOf("FIND A VIEW NEAR ME") + 30);
   it("goes to /nearby with only the fixed scenic token", () => {
+    expect(start).toBeGreaterThan(0);
     expect(branch).toContain('navigate({ to: "/nearby", search: { k: "scenic" } })');
     expect(branch).toContain("FIND A VIEW NEAR ME");
   });
-  it("scenic branch never goes to /hour or carries card text", () => {
-    const scenicPart = branch.slice(0, branch.indexOf(") : ("));
-    expect(scenicPart).not.toContain("/hour");
-    expect(scenicPart).not.toContain("current.title");
-    expect(scenicPart).not.toContain("firstStep");
+  it("scenic branch never goes to /hour, marks liked, or carries card text", () => {
+    expect(branch).not.toContain("/hour");
+    expect(branch).not.toContain("markLiked");
+    expect(branch).not.toContain("current.title");
+    expect(branch).not.toContain("firstStep");
+  });
+  it("renders exactly once, above the OR TRY alternates", () => {
+    expect(pickSrc.split("FIND A VIEW NEAR ME").length - 1).toBe(1);
+    expect(pickSrc.indexOf("FIND A VIEW NEAR ME")).toBeLessThan(pickSrc.indexOf("<AltPicks"));
+    expect(pickSrc).toContain("{isScenicDrive(current) ? null : carGuard ? (");
+    expect(pickSrc).toContain("FIND A PLACE NEAR ME");
   });
   it("non-scenic TRY THIS still goes to /hour", () => {
     expect(pickSrc).toContain('to: "/hour",\n                    search: { m: profile.minutes, a: current.title }');
@@ -215,7 +220,7 @@ describe("isCarDriveStep", () => {
 describe("scenic CTA and Nearby scenic mode", () => {
   it("FIND A VIEW NEAR ME does not mark liked; TRY THIS still does", () => {
     const scenicBtn = pickSrc.slice(
-      pickSrc.indexOf("isScenicDrive(current) ?"),
+      pickSrc.indexOf("isScenicDrive(current) && ("),
       pickSrc.indexOf("FIND A VIEW NEAR ME"),
     );
     expect(scenicBtn).not.toContain("markLiked");
