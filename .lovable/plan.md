@@ -67,6 +67,22 @@ Before matching, the phrases `drive-in`, `drive in`, `test-drive` and `test driv
 ## 9. No unverified time on real places
 - Every Nearby place card's Why chip leaves out the "time" tag. `whyTags` itself is unchanged.
 
+## 10. 30-minute minimum inside scenic Nearby (`nearby.tsx`)
+- In scenic mode, Change my time offers only 30 min and 60 min. It uses the existing `pickTime` and saves the profile the same way. It never offers 5, 10, 15 or 20.
+- If scenic Nearby opens with a chosen time under 30 (including someone typing `/nearby?k=scenic` directly):
+  - No Maps search runs. The query is turned off until at least 30 is chosen.
+  - USE MY LOCATION and START MY N MIN are hidden.
+  - A short message shows: "Give yourself at least 30 minutes for a scenic drive." Below it are the 30 min and 60 min buttons.
+  - The time changes only when the person taps one. Nothing is changed for them.
+- Once the time is 30 or more, the screen works as described in sections 1, 2 and 8.
+- Ordinary Nearby and Meetings keep all six time options and today's behavior.
+
+## 11. No false "Fits N min" on over-time AI cards (`pick.tsx`)
+- `whyTags` itself stays as it is. On Picked for you only, the card's tags are built as follows:
+  - If the card's minutes are no more than the chosen time, use `whyTags(profile, { minutes: card.minutes, cat })`. That shows the real time.
+  - If the card's minutes are more than the chosen time, use the same call and then remove the "time" tag. No "Fits N min" shows.
+- The "Plan this soon" caption on planAhead cards stays exactly as it is.
+
 ## Preserved
 Maps Speed Pass 1, 12 results asked of Google, blocked-place filtering, Maps results never saved, the location notice, location only from USE MY LOCATION, Google attribution, saved spots kept as Place IDs only, ordinary Nearby, Meetings, Animals, Confidence and Blueprint.
 
