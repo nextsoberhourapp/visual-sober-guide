@@ -185,4 +185,43 @@ describe("Maps speed pass 1", () => {
       expect(src).toMatch(new RegExp(`(query|NEARBY_QUERY),\\s*${lim},\\s*${ph},\\s*\\]`));
     }
   });
+
+  describe("maxDistanceMiles", () => {
+    // lat 1, lng 2 origin; 0.01 deg lat ~ 0.69 mi, 2 deg ~ 138 mi.
+    const near = (i: number) => cand(i, { location: { latitude: 1.01, longitude: 2 } });
+    const far = (i: number) => cand(i, { location: { latitude: 3, longitude: 2 } });
+
+    it("drops far places before resultLimit and fetches zero photos for them", async () => {
+      candidates = [far(1), near(2), far(3), near(4)];
+      const r = await search({ resultLimit: 9, maxDistanceMiles: 3 });
+      expect(r.places.map((p) => p.id)).toEqual(["p2", "p4"]);
+      expect(mediaCount()).toBe(2);
+      expect(calls.some((c) => c.url.includes("/p1/") || c.url.includes("/p3/"))).toBe(false);
+    });
+
+    it("candidates 10-12 survive when 1-9 are blocked or far", async () => {
+      candidates = Array.from({ length: 12 }, (_, k) => {
+        const i = k + 1;
+        if (i >= 10) return near(i);
+        return i % 2 ? far(i) : cand(i, { types: ["bar"], location: { latitude: 1, longitude: 2 } });
+      });
+      const r = await search({ resultLimit: 9, maxDistanceMiles: 3 });
+      expect(r.places.map((p) => p.id)).toEqual(["p10", "p11", "p12"]);
+      expect(mediaCount()).toBe(3);
+    });
+
+    it("no-location places drop when the limit is on, stay when off", async () => {
+      candidates = [cand(1), near(2)];
+      expect((await search({ maxDistanceMiles: 3 })).places.map((p) => p.id)).toEqual(["p2"]);
+      expect((await search({})).places.map((p) => p.id)).toEqual(["p1", "p2"]);
+    });
+
+    it("rejects out-of-range limits and keeps it out of the Google body", async () => {
+      for (const v of [0, 0.4, 51]) {
+        expect(() => NearbyInput.parse({ lat: 1, lng: 2, query: "x y", maxDistanceMiles: v })).toThrow();
+      }
+      await search({ maxDistanceMiles: 3 });
+      expect(String(searchCall().init!.body)).not.toContain("maxDistance");
+    });
+  });
 });

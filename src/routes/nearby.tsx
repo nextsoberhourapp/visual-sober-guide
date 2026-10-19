@@ -21,7 +21,6 @@ import {
   Screen,
   SectionTitle,
   TopBar,
-  WhyChip,
 } from "@/components/visual";
 import { findNearby, getPlaceDetails } from "@/lib/nearby.functions";
 import { getPosition } from "@/lib/native";
@@ -47,11 +46,16 @@ import {
   markRejected,
   saveProfile,
   timeOptions,
-  whyTags,
   type Profile,
 
 } from "@/lib/profile";
-import { SCENIC_QUERIES } from "@/lib/scenic";
+import {
+  MIN_SCENIC_DRIVE_MINUTES,
+  SCENIC_QUERIES,
+  SCENIC_TIME_OPTIONS,
+  SCENIC_TIMER_LABEL,
+  scenicMaxMiles,
+} from "@/lib/scenic";
 
 export function validateNearbySearch(
   search: Record<string, unknown>,
@@ -133,11 +137,18 @@ function Nearby() {
   const [showTime, setShowTime] = useState(false);
   const [saved, setSaved] = useState<SavedSpot[]>([]);
   const [hidden, setHidden] = useState<string[]>([]);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     setProfile(loadProfile());
     setSaved(loadSavedSpots());
+    setLoaded(true);
   }, []);
+
+  // Scenic drives need at least 30 minutes; nothing searches until the person picks 30 or 60.
+  const scenicBlocked = scenic && (!loaded || profile.minutes < MIN_SCENIC_DRIVE_MINUTES);
+  const maxMiles = scenic ? scenicMaxMiles(profile.minutes) : undefined;
+  const shownTimes: readonly number[] = scenic ? SCENIC_TIME_OPTIONS : timeOptions;
 
   const ask = useServerFn(findNearby);
   const query = useMemo(
@@ -161,15 +172,15 @@ function Nearby() {
   // Google Places content is held only while this screen shows it; never reused.
   const nearby = useQuery({
     ...mapsQueryOptions,
-    enabled: !!coords,
-    queryKey: [
+    enabled: !!coords && !scenicBlocked,
+    queryKey: ([
       "nearby",
       coords ? coords.lat.toFixed(2) : "",
       coords ? coords.lng.toFixed(2) : "",
       query,
       9,
       true,
-    ],
+    ] as (string | number | boolean)[]).concat(scenic ? [maxMiles!] : []),
     queryFn: ({ signal }) =>
       ask({
         data: {
@@ -177,6 +188,7 @@ function Nearby() {
           lng: coords!.lng,
           query,
           radiusMeters: 16000, resultLimit: 9, includePhotos: true,
+          ...(scenic ? { maxDistanceMiles: maxMiles } : {}),
         },
         signal,
       }),
@@ -187,7 +199,7 @@ function Nearby() {
     [nearby.data, hidden],
   );
   const state: "idle" | "loading" | "ok" | "needs_connection" | "key_restricted" | "error" =
-    !coords
+    !coords || scenicBlocked
       ? "idle"
       : nearby.isPending
         ? "loading"
@@ -232,7 +244,32 @@ function Nearby() {
     <Screen>
       <TopBar title={scenic ? "Views near you" : meetings ? "Meetings near you" : "Fun near you"} />
 
-      {!coords && !denied && (
+      {scenicBlocked && loaded && (
+        <div className="mx-5 rounded-3xl bg-surface p-5">
+          <p className="text-base font-semibold">
+            Give yourself at least 30 minutes for a scenic drive.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {SCENIC_TIME_OPTIONS.map((t) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => pickTime(t)}
+                className="min-h-11 rounded-full bg-surface-2 px-5 py-2 text-sm font-semibold text-foreground"
+              >
+                {t} min
+              </button>
+            ))}
+          </div>
+          <div className="mt-3">
+            <ActionButton tone="quiet" icon={ArrowLeft} onClick={goBack}>
+              BACK
+            </ActionButton>
+          </div>
+        </div>
+      )}
+
+      {!scenicBlocked && !coords && !denied && (
         <div className="mx-5 rounded-3xl bg-surface p-5">
           <p className="text-base font-semibold">Show me real places close by</p>
           <div className="mt-1">
@@ -283,7 +320,7 @@ function Nearby() {
       )}
 
 
-      {options.length > 0 && (
+      {!scenicBlocked && options.length > 0 && (
         <div className="mx-5 mt-1 grid gap-4">
           {options.map((p) => (
             <article key={p.id} className="overflow-hidden rounded-3xl bg-surface">
@@ -330,7 +367,6 @@ function Nearby() {
                     .filter(Boolean)
                     .join(" · ")}
                 </p>
-                <WhyChip tags={whyTags(profile)} />
                 {p.address && (
                   <p className="mt-1 text-xs text-muted-foreground">{p.address}</p>
                 )}
@@ -374,17 +410,34 @@ function Nearby() {
                   </a>
                 </div>
                 <div className="mt-2 grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      markLiked(placeRef(p.id));
-                      setProfile(loadProfile());
-                    }}
-                    className="flex min-h-11 items-center justify-center gap-1.5 rounded-2xl bg-surface-2 py-2.5 text-xs font-semibold"
-                  >
-                    <Check className="size-5 text-primary" />
-                    TRY THIS
-                  </button>
+                  {scenic ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        markLiked(placeRef(p.id));
+                        navigate({
+                          to: "/hour",
+                          search: { m: profile.minutes, a: SCENIC_TIMER_LABEL },
+                        });
+                      }}
+                      className="flex min-h-11 items-center justify-center gap-1.5 rounded-2xl bg-surface-2 py-2.5 text-xs font-semibold"
+                    >
+                      <Clock className="size-5 text-primary" />
+                      START MY {profile.minutes} MIN
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        markLiked(placeRef(p.id));
+                        setProfile(loadProfile());
+                      }}
+                      className="flex min-h-11 items-center justify-center gap-1.5 rounded-2xl bg-surface-2 py-2.5 text-xs font-semibold"
+                    >
+                      <Check className="size-5 text-primary" />
+                      TRY THIS
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => {
@@ -425,7 +478,7 @@ function Nearby() {
         </>
       )}
 
-      {coords && (
+      {coords && !scenicBlocked && (
         <>
           <SectionTitle>Keep looking</SectionTitle>
           <div className="grid gap-2.5 px-5">
@@ -455,7 +508,7 @@ function Nearby() {
             </div>
             {showTime && (
               <div className="flex flex-wrap gap-2">
-                {timeOptions.map((t) => (
+                {shownTimes.map((t) => (
                   <button
                     key={t}
                     type="button"
