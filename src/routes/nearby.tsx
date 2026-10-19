@@ -51,12 +51,17 @@ import {
   type Profile,
 
 } from "@/lib/profile";
+import { SCENIC_QUERIES } from "@/lib/scenic";
+
+export function validateNearbySearch(
+  search: Record<string, unknown>,
+): { k?: "meetings" | "scenic" } {
+  const k = search["k"];
+  return k === "meetings" || k === "scenic" ? { k } : {};
+}
 
 export const Route = createFileRoute("/nearby")({
-  validateSearch: (
-    search: Record<string, unknown>,
-  ): { k?: "meetings" } =>
-    search["k"] === "meetings" ? { k: "meetings" } : {},
+  validateSearch: validateNearbySearch,
   head: () => ({
     meta: [
       { title: "Fun Near You — Sober Places Nearby" },
@@ -117,6 +122,7 @@ const meetingQueries = [
 function Nearby() {
   const { k } = Route.useSearch();
   const meetings = k === "meetings";
+  const scenic = k === "scenic";
   const navigate = useNavigate();
   const router = useRouter();
   const [profile, setProfile] = useState<Profile>(defaultProfile);
@@ -136,10 +142,12 @@ function Nearby() {
   const ask = useServerFn(findNearby);
   const query = useMemo(
     () =>
-      meetings
-        ? meetingQueries[seed % meetingQueries.length]!
-        : pickQuery(profile, seed),
-    [profile, seed, meetings],
+      scenic
+        ? SCENIC_QUERIES[seed % SCENIC_QUERIES.length]!
+        : meetings
+          ? meetingQueries[seed % meetingQueries.length]!
+          : pickQuery(profile, seed),
+    [profile, seed, meetings, scenic],
   );
 
   const requestLocation = () => {
@@ -222,7 +230,7 @@ function Nearby() {
 
   return (
     <Screen>
-      <TopBar title={meetings ? "Meetings near you" : "Fun near you"} />
+      <TopBar title={scenic ? "Views near you" : meetings ? "Meetings near you" : "Fun near you"} />
 
       {!coords && !denied && (
         <div className="mx-5 rounded-3xl bg-surface p-5">

@@ -45,6 +45,7 @@ import { plainTitle, plainLine } from "@/lib/plain-title";
 import { AiChoiceHost } from "@/components/AiChoiceSheet";
 import { aiStaleTime, AI_OFF, useAiConsent, withAiConsent } from "@/lib/ai-consent";
 import { buildAdventuresRequest, filterRepeats } from "@/lib/ai-payload";
+import { isScenicDrive } from "@/lib/scenic";
 
 const cats: Category[] = [
   "drink",
@@ -345,18 +346,30 @@ function Pick() {
           </div>
 
           <div className="mt-4 grid gap-2.5 px-5">
-            <ActionButton
-              icon={Check}
-              onClick={() => {
-                markLiked(current.id);
-                navigate({
-                  to: "/hour",
-                  search: { m: profile.minutes, a: current.title },
-                });
-              }}
-            >
-              TRY THIS
-            </ActionButton>
+            {isScenicDrive(current) ? (
+              <ActionButton
+                icon={MapPin}
+                onClick={() => {
+                  markLiked(current.id);
+                  navigate({ to: "/nearby", search: { k: "scenic" } });
+                }}
+              >
+                FIND A VIEW NEAR ME
+              </ActionButton>
+            ) : (
+              <ActionButton
+                icon={Check}
+                onClick={() => {
+                  markLiked(current.id);
+                  navigate({
+                    to: "/hour",
+                    search: { m: profile.minutes, a: current.title },
+                  });
+                }}
+              >
+                TRY THIS
+              </ActionButton>
+            )}
             <ActionButton tone="warm" icon={Shuffle} onClick={somethingDifferent}>
               SOMETHING DIFFERENT
             </ActionButton>
