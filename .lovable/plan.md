@@ -65,7 +65,9 @@ Before matching, the phrases `drive-in`, `drive in`, `test-drive` and `test driv
 - Outside scenic mode, TRY THIS is unchanged.
 
 ## 9. No unverified time on real places
-- Every Nearby place card's Why chip leaves out the "time" tag. `whyTags` itself is unchanged.
+- The `WhyChip` is removed entirely from every real Google place card on Nearby, in all modes. Those tags (time, energy, pace, standing, trigger safety, social fit) are not verified facts about a real place.
+- Real place facts stay: place type, distance, cost, rating, address, hours, Directions, phone, More Info and Google attribution.
+- `whyTags` itself is unchanged. Picked for you idea cards keep their WhyChip.
 
 ## 10. 30-minute minimum inside scenic Nearby (`nearby.tsx`)
 - In scenic mode, Change my time offers only 30 min and 60 min. It uses the existing `pickTime` and saves the profile the same way. It never offers 5, 10, 15 or 20.
@@ -97,7 +99,7 @@ Maps Speed Pass 1, 12 results asked of Google, blocked-place filtering, Maps res
 - The scenic button source has no `markLiked`, and TRY THIS still calls it.
 - In scenic mode the place card shows START MY N MIN instead of TRY THIS. It navigates with `a: "Scenic drive"` exactly, and its handler mentions no `p.name`, `address`, `mapsUri`, `p.id` (beyond placeRef) or `query`. Non-scenic TRY THIS is unchanged.
 - The scenic query key includes the distance limit, and other modes keep the six-part key.
-- Place cards have no time tag.
+- Nearby source does not render `WhyChip` or call `whyTags` for place cards, so place cards can't show "Fits", energy, pace, trigger-safety or social-fit claims. The Picked for you source still renders `WhyChip`.
 - In scenic mode, the time choices are exactly 30 and 60. START MY N MIN can never appear at 5, 10, 15 or 20, and it is allowed at 30 and 60.
 - Opening scenic directly with a 10-minute profile sends no Maps request and shows the 30-minute message. After 30 or 60 is tapped, the request turns on.
 - Ordinary Nearby and Meetings still offer all six time options.
