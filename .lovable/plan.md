@@ -20,15 +20,21 @@ Only the word-matching for AI outing titles changes. The button, location behavi
 15. park → "dog friendly park"
 16. No match → first type in the usual pet/vibe list (unchanged)
 
-Words must stand on their own (`\b` word boundaries), so "education" or "location" never count as "cat". Every result is still checked against `ANIMAL_PLACE_QUERIES`. AI wording is never sent to Maps.
+Before matching, the title is lowercased and its accents are removed: `normalize("NFD")`, then strip combining marks (`\p{M}` with the `u` flag). For example "café" becomes "cafe". Each rule then matches whole words only, on the plain-ASCII text, so "education" or "location" never count as "cat". Every result is still checked against `ANIMAL_PLACE_QUERIES`. AI wording is never sent to Maps.
 
 ## Technical details
-- `src/lib/animals.ts`: replace `KEYWORD_QUERIES` with an ordered list of word-boundary rules. Cat café becomes a two-part check (`\bcats?\b` and `\bcaf[eé]\b`). `destinationQueryFor` is otherwise unchanged.
+- `src/lib/animals.ts`:
+  - Add a small `normalizeTitle()`: lowercase, NFD, strip `\p{M}`.
+  - Replace `KEYWORD_QUERIES` with an ordered list of whole-word rules, run on the normalized title.
+  - Cat café becomes a two-part check: `\bcats?\b` and `\bcafe\b`, both required.
+  - `destinationQueryFor` is otherwise unchanged.
 - `src/__tests__/animals-destination.test.tsx`: add tests for:
   - "Animal education center" is not "cat cafe" (falls back to the usual list)
   - "Visit a cat shelter" → "animal shelter"
   - "Bird sanctuary visit" → "bird sanctuary"
   - "Cat cafe afternoon" → "cat cafe"
+  - "Cat café afternoon" → "cat cafe"
+  - "Café break with your dog" → "pet friendly cafe" (accented café alone, no cat)
   - "See the horses at a stable" → "horse stable"
   - "Visit a wildlife center" → "wildlife center"
   - "Afternoon at a farm sanctuary" → "farm animal sanctuary"
