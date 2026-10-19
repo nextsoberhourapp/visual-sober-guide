@@ -92,3 +92,21 @@ describe("location stays user-initiated", () => {
     expect(route.indexOf("USE MY LOCATION")).toBeGreaterThan(notice);
   });
 });
+
+describe("AI title matching order", () => {
+  const q = (t: string) => destinationQueryFor({ id: t, title: t, where: "out" }, defaultAnimalPrefs);
+  it.each([
+    ["Visit a cat shelter", "animal shelter"],
+    ["Bird sanctuary visit", "bird sanctuary"],
+    ["Cat cafe afternoon", "cat cafe"],
+    ["Cat café afternoon", "cat cafe"],
+    ["Café break with your dog", "pet friendly cafe"],
+    ["See the horses at a stable", "horse stable"],
+    ["Visit a wildlife center", "wildlife center"],
+    ["Afternoon at a farm sanctuary", "farm animal sanctuary"],
+  ])("%s → %s", (t, want) => expect(q(t)).toBe(want));
+  it("Animal education center is not cat cafe", () => {
+    expect(q("Animal education center")).not.toBe("cat cafe");
+    expect(q("Animal education center")).toBe(nearbyQueries(defaultAnimalPrefs)[0]);
+  });
+});

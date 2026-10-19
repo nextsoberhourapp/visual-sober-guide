@@ -82,22 +82,28 @@ export const BUILTIN_DESTINATION_QUERY: Record<string, string> = {
   "trail-walk": "dog friendly park",
 };
 
-const KEYWORD_QUERIES: [RegExp, string][] = [
-  [/dog\s*park/i, "dog park"],
-  [/cat/i, "cat cafe"],
-  [/shelter|rescue|adopt/i, "animal shelter"],
-  [/pet\s*(store|shop)/i, "pet store"],
-  [/aquarium/i, "aquarium"],
-  [/zoo/i, "zoo"],
-  [/farm|sanctuary/i, "farm animal sanctuary"],
-  [/horse|stable/i, "horse stable"],
-  [/bird/i, "bird sanctuary"],
-  [/wildlife/i, "wildlife center"],
-  [/trail|hike|walk/i, "nature trail"],
-  [/caf[eé]|coffee/i, "pet friendly cafe"],
-  [/groom/i, "pet grooming"],
-  [/bakery|treat/i, "pet bakery"],
-  [/park/i, "dog friendly park"],
+/** Lowercase and strip accents so "café" matches "cafe" with plain word boundaries. */
+export function normalizeTitle(t: string): string {
+  return t.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+}
+
+/** Ordered: more specific meanings first. Run on normalizeTitle() output. */
+const KEYWORD_QUERIES: [(t: string) => boolean, string][] = [
+  [(t) => /\b(shelter|rescue|adopt|adoption)\b/.test(t), "animal shelter"],
+  [(t) => /\bdog\s+park\b/.test(t), "dog park"],
+  [(t) => /\bcats?\b/.test(t) && /\bcafe\b/.test(t), "cat cafe"],
+  [(t) => /\bpet\s+(store|shop)\b/.test(t), "pet store"],
+  [(t) => /\baquarium\b/.test(t), "aquarium"],
+  [(t) => /\bzoo\b/.test(t), "zoo"],
+  [(t) => /\bbirds?\b/.test(t), "bird sanctuary"],
+  [(t) => /\b(horses?|stables?)\b/.test(t), "horse stable"],
+  [(t) => /\bwildlife\b/.test(t), "wildlife center"],
+  [(t) => /\b(farm|sanctuary)\b/.test(t), "farm animal sanctuary"],
+  [(t) => /\b(trail|hike|hiking|walk)\b/.test(t), "nature trail"],
+  [(t) => /\b(cafe|coffee)\b/.test(t), "pet friendly cafe"],
+  [(t) => /\b(grooming|groomer)\b/.test(t), "pet grooming"],
+  [(t) => /\b(bakery|treats)\b/.test(t), "pet bakery"],
+  [(t) => /\bpark\b/.test(t), "dog friendly park"],
 ];
 
 /** Safe Maps search for an "out" card; null for home. Never returns the card's own text. */
@@ -107,7 +113,7 @@ export function destinationQueryFor(
 ): string | null {
   if (card.where !== "out") return null;
   const fixed = BUILTIN_DESTINATION_QUERY[card.id];
-  const hit = fixed ?? KEYWORD_QUERIES.find(([re]) => re.test(card.title))?.[1];
+  const hit = fixed ?? KEYWORD_QUERIES.find(([m]) => m(normalizeTitle(card.title)))?.[1];
   const q = hit ?? nearbyQueries(prefs)[0]!;
   return ANIMAL_PLACE_QUERIES.includes(q) ? q : "animal shelter";
 }
