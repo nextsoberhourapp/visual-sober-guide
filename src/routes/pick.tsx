@@ -45,7 +45,7 @@ import { plainTitle, plainLine } from "@/lib/plain-title";
 import { AiChoiceHost } from "@/components/AiChoiceSheet";
 import { aiStaleTime, AI_OFF, useAiConsent, withAiConsent } from "@/lib/ai-consent";
 import { buildAdventuresRequest, filterRepeats } from "@/lib/ai-payload";
-import { isScenicDrive } from "@/lib/scenic";
+import { isCarDriveStep, isScenicDrive, scenicFits } from "@/lib/scenic";
 
 const cats: Category[] = [
   "drink",
@@ -85,7 +85,26 @@ type Card = {
   image: string;
   firstStep?: string;
   cat?: Category | undefined;
+  minutes?: number | undefined;
+  ai?: boolean;
 };
+
+/** Built-in ideas shown only when they fit the chosen time; scenic drives need 30+ too. */
+export function fitsBuiltIn(s: { id: string; title: string; minutes: number }, minutes: number) {
+  if (s.minutes > minutes) return false;
+  return isScenicDrive(s) ? scenicFits(s.minutes, minutes) : true;
+}
+
+/** Pick card tags: never claim an over-time idea fits the chosen window. */
+export function cardTags(profile: Profile, card: { minutes?: number | undefined }, cat?: Category) {
+  const tags = whyTags(profile, { minutes: card.minutes, cat });
+  return typeof card.minutes === "number" && card.minutes > profile.minutes
+    ? tags.filter((t) => t.kind !== "time")
+    : tags;
+}
+
+export const CAR_GUARD_STEP =
+  "Pick your destination or route first. Need a place? Tap FIND A PLACE NEAR ME below.";
 
 function isBreathingCueCard(card: Card) {
   const t = card.title.toLowerCase();
@@ -152,7 +171,13 @@ function Pick() {
   const fallback = useMemo(() => rankedFor(profile, k), [profile, k]);
 
   const cards: Card[] = useMemo(() => {
-    const fromAi = filterRepeats(ai.data?.adventures ?? [], profile.rejected).map((a) => ({
+    const fromAi = filterRepeats(ai.data?.adventures ?? [], profile.rejected)
+      .filter(
+        (a) =>
+          !isScenicDrive({ id: a.title, title: a.title }) ||
+          scenicFits(a.minutes, profile.minutes),
+      )
+      .map((a) => ({
       id: a.title,
       title: plainTitle(a.title),
       caption: `${a.planAhead ? "Plan this soon · " : ""}${plainLine(a.why)}`,
@@ -160,18 +185,23 @@ function Pick() {
       image: photoFor(a.title, a.firstStep, a.cat),
       cat: a.cat as Category | undefined,
       planAhead: a.planAhead ?? false,
+      minutes: a.minutes,
+      ai: true,
     }));
-    const fromList = fallback.map((s) => ({
+    const fromList = fallback.filter((s) => fitsBuiltIn(s, profile.minutes)).map((s) => ({
       id: s.id,
       title: s.title,
       caption: s.caption,
       image: s.image,
       cat: s.cat,
+      minutes: s.minutes,
     }));
     return fromAi.length ? [...fromAi, ...fromList] : fromList;
-  }, [ai.data, fallback, profile.rejected]);
+  }, [ai.data, fallback, profile.rejected, profile.minutes]);
 
   const current = cards.length ? cards[i % cards.length]! : undefined;
+  const carGuard =
+    !!current && !!current.ai && !isScenicDrive(current) && isCarDriveStep(current.firstStep);
   const others = cats.filter((c) => c !== k).slice(0, 3);
   const alts = useMemo(() => alternates(cards, i), [cards, i]);
 
@@ -279,7 +309,7 @@ function Pick() {
               >
                 {current.caption}
               </p>
-              <WhyChip tags={whyTags(profile, k ? { cat: k } : undefined)} />
+              <WhyChip tags={cardTags(profile, current, k)} />
             </div>
             <div className="absolute inset-x-0 top-0 h-1 bg-foreground/10">
               <div
@@ -333,13 +363,13 @@ function Pick() {
                 START HERE
               </span>
               <br />
-              {current.firstStep}
+              {carGuard ? CAR_GUARD_STEP : current.firstStep}
             </p>
           )}
 
           <div className="mt-3 flex justify-end px-5">
             <SpeakButton
-              text={[current.title, current.caption, current.firstStep]
+              text={[current.title, current.caption, carGuard ? CAR_GUARD_STEP : current.firstStep]
                 .filter(Boolean)
                 .join(". ")}
             />
@@ -350,11 +380,19 @@ function Pick() {
               <ActionButton
                 icon={MapPin}
                 onClick={() => {
-                  markLiked(current.id);
                   navigate({ to: "/nearby", search: { k: "scenic" } });
                 }}
               >
                 FIND A VIEW NEAR ME
+              </ActionButton>
+            ) : carGuard ? (
+              <ActionButton
+                icon={MapPin}
+                onClick={() => {
+                  navigate({ to: "/nearby" });
+                }}
+              >
+                FIND A PLACE NEAR ME
               </ActionButton>
             ) : (
               <ActionButton
@@ -436,7 +474,7 @@ function Pick() {
           <SectionTitle>Try one of these instead</SectionTitle>
           <div className="grid grid-cols-3 gap-3 px-5">
             {others.map((c) => {
-              const top = rankedFor(profile, c)[0];
+              const top = rankedFor(profile, c).filter((s) => fitsBuiltIn(s, profile.minutes))[0];
               return top ? (
                 <PhotoCard
                   key={c}
