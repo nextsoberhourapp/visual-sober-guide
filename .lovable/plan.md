@@ -9,7 +9,6 @@
   - Location was turned down: they see the existing "Location is off" note.
 - TRY THIS, SOMETHING DIFFERENT, SURPRISE ME, CHANGE TIME and BACK work as they do now. Going out is never forced.
 - After a search for one idea, "Show me another" returns to the normal rotation and moves to the next place type.
-- "Show me another" up there goes back to the normal rotation of place types.
 
 ## Which place type is searched (fixed list only)
 Built-in ideas map to fixed searches:
