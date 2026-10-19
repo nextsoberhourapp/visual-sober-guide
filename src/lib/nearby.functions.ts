@@ -1,11 +1,15 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-const Input = z.object({
+export const NearbyInput = z.object({
   lat: z.number(),
   lng: z.number(),
   query: z.string().min(2).max(120),
   radiusMeters: z.number().min(500).max(50000).default(16000),
+  /** Applied after blocked-place filtering; Google order is kept. */
+  resultLimit: z.number().int().min(1).max(9).default(9),
+  /** false = no photo fields requested and zero photo media calls. */
+  includePhotos: z.boolean().default(true),
 });
 
 /** Third-party data provider Google requires us to credit. */
@@ -31,7 +35,7 @@ export type NearbyPlace = {
   website: string | null;
 };
 
-export const SEARCH_FIELD_MASK = [
+const SEARCH_BASE_FIELDS = [
   "places.id",
   "places.displayName",
   "places.formattedAddress",
@@ -46,10 +50,14 @@ export const SEARCH_FIELD_MASK = [
   "places.googleMapsUri",
   "places.websiteUri",
   "places.attributions",
+];
+const SEARCH_PHOTO_FIELDS = [
   "places.photos.name",
   "places.photos.authorAttributions",
   "places.photos.googleMapsUri",
-].join(",");
+];
+export const SEARCH_FIELD_MASK = [...SEARCH_BASE_FIELDS, ...SEARCH_PHOTO_FIELDS].join(",");
+export const SEARCH_FIELD_MASK_NO_PHOTOS = SEARCH_BASE_FIELDS.join(",");
 
 export const DETAILS_FIELD_MASK = [
   "id",
@@ -156,10 +164,12 @@ async function resolvePhoto(
 }
 
 export const findNearby = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Input.parse(input))
+  .inputValidator((input: unknown) => NearbyInput.parse(input))
   .handler(async ({ data }) => {
     const k = keys();
     if (!k) return { status: "needs_connection" as const, places: [] as NearbyPlace[] };
+    const resultLimit = data.resultLimit ?? 9;
+    const includePhotos = data.includePhotos ?? true;
 
     const res = await fetch(`${GATEWAY}/places/v1/places:searchText`, {
       method: "POST",
@@ -167,8 +177,9 @@ export const findNearby = createServerFn({ method: "POST" })
         Authorization: `Bearer ${k.lovableKey}`,
         "X-Connection-Api-Key": k.mapsKey,
         "Content-Type": "application/json",
-        "X-Goog-FieldMask": SEARCH_FIELD_MASK,
+        "X-Goog-FieldMask": includePhotos ? SEARCH_FIELD_MASK : SEARCH_FIELD_MASK_NO_PHOTOS,
       },
+      // Built only from validated fields; input is never spread into the body.
       body: JSON.stringify({
         textQuery: data.query,
         openNow: true,
@@ -200,8 +211,10 @@ export const findNearby = createServerFn({ method: "POST" })
     });
 
     const places: NearbyPlace[] = await Promise.all(
-      raw.slice(0, 9).map(async (p) => {
-        const { photo, photoMeta } = await resolvePhoto(p.photos, k);
+      raw.slice(0, resultLimit).map(async (p) => {
+        const { photo, photoMeta } = includePhotos
+          ? await resolvePhoto(p.photos, k)
+          : { photo: null, photoMeta: null };
         const hoursList: string[] = p.currentOpeningHours?.weekdayDescriptions ?? [];
         const today = hoursList[(new Date().getDay() + 6) % 7] ?? null;
         return {

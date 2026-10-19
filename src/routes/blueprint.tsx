@@ -144,6 +144,8 @@ function Blueprint() {
       coords ? coords.lat.toFixed(2) : "",
       coords ? coords.lng.toFixed(2) : "",
       NEARBY_QUERY,
+      2,
+      false,
     ],
     queryFn: ({ signal }) =>
       askNearby({
@@ -151,7 +153,7 @@ function Blueprint() {
           lat: coords!.lat,
           lng: coords!.lng,
           query: NEARBY_QUERY,
-          radiusMeters: 16000,
+          radiusMeters: 16000, resultLimit: 2, includePhotos: false,
         },
         signal,
       }),

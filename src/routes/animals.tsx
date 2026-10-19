@@ -307,11 +307,13 @@ function Animals() {
       coords ? coords.lat.toFixed(2) : "",
       coords ? coords.lng.toFixed(2) : "",
       query,
+      3,
+      true,
     ],
     ...mapsQueryOptions,
     queryFn: ({ signal }) =>
       askNearby({
-        data: { lat: coords!.lat, lng: coords!.lng, query, radiusMeters: 16000 },
+        data: { lat: coords!.lat, lng: coords!.lng, query, radiusMeters: 16000, resultLimit: 3, includePhotos: true },
         signal,
       }),
   });
