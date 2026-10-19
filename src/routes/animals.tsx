@@ -41,6 +41,7 @@ import {
   PlaceAttributions,
 } from "@/components/GoogleAttribution";
 import {
+  aiDisplayStep,
   defaultAnimalPrefs,
   loadAnimalPrefs,
   destinationQueryFor,
@@ -214,7 +215,7 @@ function Animals() {
       id: a.title,
       title: a.title,
       caption: a.why,
-      firstStep: a.firstStep,
+      firstStep: aiDisplayStep(a.where, a.firstStep),
       image: imageFor(a.where, n),
       where: a.where,
     }));

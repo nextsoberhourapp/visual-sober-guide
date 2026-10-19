@@ -3,6 +3,8 @@ import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { AnimalDestinationAction } from "@/components/AnimalDestinationAction";
 import {
+  AI_OUT_START_STEP,
+  aiDisplayStep,
   ANIMAL_PLACE_QUERIES,
   defaultAnimalPrefs,
   destinationQueryFor,
@@ -108,5 +110,31 @@ describe("AI title matching order", () => {
   it("Animal education center is not cat cafe", () => {
     expect(q("Animal education center")).not.toBe("cat cafe");
     expect(q("Animal education center")).toBe(nearbyQueries(defaultAnimalPrefs)[0]);
+  });
+});
+
+describe("AI outing START HERE text", () => {
+  it("uses the exact deterministic text", () => {
+    expect(AI_OUT_START_STEP).toBe(
+      "Pick your destination or route first. Need a place? Tap FIND ONE NEAR ME below.",
+    );
+  });
+  it("home keeps the AI step and has no destination text or button", () => {
+    expect(aiDisplayStep("home", "Grab the brush")).toBe("Grab the brush");
+    expect(aiDisplayStep("home", undefined)).toBeUndefined();
+    expect(renderToStaticMarkup(<AnimalDestinationAction where="home" onFind={noop} />)).toBe("");
+  });
+  it.each(["drive somewhere", "head out", "head toward a path", "go for a drive", undefined])(
+    "out never shows raw AI step %s, and pairs with FIND ONE NEAR ME",
+    (step) => {
+      expect(aiDisplayStep("out", step)).toBe(AI_OUT_START_STEP);
+      expect(renderToStaticMarkup(<AnimalDestinationAction where="out" onFind={noop} />)).toContain(
+        "FIND ONE NEAR ME",
+      );
+    },
+  );
+  it("route applies the helper only to AI cards", () => {
+    expect(route).toContain("firstStep: aiDisplayStep(a.where, a.firstStep),");
+    expect(route.match(/aiDisplayStep\(/g)?.length).toBe(1);
   });
 });
