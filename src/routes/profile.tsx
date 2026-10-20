@@ -2,6 +2,7 @@ import { isNativeAndroid, isNativeIOS } from "@/lib/native";
 import { cachedAndroidPlus, checkAndroidEntitlement } from "@/lib/iap-android";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   defaultProfile,
   loadProfile,
@@ -29,9 +30,9 @@ import {
   Lock,
   ShieldCheck,
 } from "lucide-react";
-import { wipeEverything } from "@/lib/wipe";
+import { wipeSession } from "@/lib/wipe";
 import { AiChoiceHost } from "@/components/AiChoiceSheet";
-import { openAiChoice, resetAiConsentMemory, turnAiOff, useAiConsent } from "@/lib/ai-consent";
+import { AI_QUERY_KEYS, openAiChoice, turnAiOff, useAiConsent } from "@/lib/ai-consent";
 
 import story from "@/assets/story.jpg";
 import faith from "@/assets/faith.jpg";
@@ -379,7 +380,15 @@ function Profile() {
         ))}
         <button
           type="button"
-          onClick={() => (aiConsent === "yes" ? turnAiOff() : openAiChoice())}
+          onClick={() => {
+            if (aiConsent !== "yes") return openAiChoice();
+            turnAiOff();
+            // Drop AI ideas already in memory; late replies are discarded by withAiConsent.
+            for (const k of AI_QUERY_KEYS) {
+              void qc.cancelQueries({ queryKey: [k] });
+              qc.removeQueries({ queryKey: [k] });
+            }
+          }}
           aria-pressed={aiConsent === "yes"}
           className="flex items-center gap-3 rounded-2xl bg-surface p-4 text-left"
         >
@@ -435,11 +444,10 @@ function Profile() {
           type="button"
           onClick={() => {
             if (confirmWipe) {
-              wipeEverything();
-              resetAiConsentMemory();
               setConfirmWipe(false);
               setHidden(false);
               setP(defaultProfile);
+              void wipeSession(qc);
             } else {
               setConfirmWipe(true);
             }

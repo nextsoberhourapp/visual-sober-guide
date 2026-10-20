@@ -1,3 +1,7 @@
+import { revokeAiConsentForWipe } from "./ai-consent";
+import { clearVoiceCache } from "./voice";
+import { purgeStoredQueryCache } from "./query-persist";
+
 /** Remove every piece of on-device data this app has stored. */
 export function wipeEverything() {
   if (typeof window === "undefined") return;
@@ -25,8 +29,6 @@ export async function wipeSession(
   queryClient: { cancelQueries: () => Promise<void>; clear: () => void },
   reload: () => void = () => window.location.reload(),
 ) {
-  const [{ revokeAiConsentForWipe }, { clearVoiceCache }, { purgeStoredQueryCache }] =
-    await Promise.all([import("./ai-consent"), import("./voice"), import("./query-persist")]);
   revokeAiConsentForWipe();
   try {
     await queryClient.cancelQueries();
