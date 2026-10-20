@@ -8,7 +8,7 @@ import {
 
 const src = readFileSync("src/components/AiChoiceSheet.tsx", "utf8");
 const handlerFor = (label: string) => {
-  const at = src.indexOf(`\n              ${label}\n`);
+  const at = src.search(new RegExp(`>\\s*${label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*<`));
   const start = src.lastIndexOf("onClick={", at);
   return src.slice(start, src.indexOf("}", src.indexOf("=>", start)) + 1);
 };
