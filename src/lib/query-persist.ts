@@ -1,46 +1,17 @@
-import { createSyncStoragePersister } from "@tanstack/query-sync-storage-persister";
-import type { Query } from "@tanstack/react-query";
-import { MAPS_QUERY_KEYS } from "./maps-query";
-
 /**
- * Cached results survive a reload for an hour. Only safe, non-real-time
- * content is written to storage — never beta/subscription checks, guide or
- * companion conversations, Google Maps / Places content, or anything that
- * must be current.
+ * Query results are kept in memory only. Nothing is written to phone storage:
+ * every query that used to be saved was AI content (ideas, Moment, Faith,
+ * Animals, Blueprint, Game plan, Confidence) whose keys carried recovery choices.
+ *
+ * Older versions saved them under this key; it is removed on every app open.
  */
-const PERSISTED_KEYS = [
-  "adventures",
-  "blueprint-plan",
-  "moment",
-  "faith",
-  "animals",
-  "game-plan",
-  "confidence-challenge",
-  "confidence-help",
-];
+export const LEGACY_QUERY_CACHE_KEY = "nsh.query-cache";
 
-/** No-op storage so the same provider can render during SSR. */
-const memoryStorage: Storage = {
-  length: 0,
-  clear: () => {},
-  getItem: () => null,
-  key: () => null,
-  removeItem: () => {},
-  setItem: () => {},
-};
-
-export const queryPersister = createSyncStoragePersister({
-  storage: typeof window === "undefined" ? memoryStorage : window.localStorage,
-  key: "nsh.query-cache",
-  throttleTime: 1000,
-});
-
-export const persistMaxAge = 60 * 60 * 1000;
-
-export function shouldPersistQuery(query: Pick<Query, "queryKey" | "state">): boolean {
-  if (query.state.status !== "success") return false;
-  const head = query.queryKey[0];
-  if (typeof head !== "string") return false;
-  if ((MAPS_QUERY_KEYS as readonly string[]).includes(head)) return false;
-  return PERSISTED_KEYS.includes(head);
+export function purgeStoredQueryCache(): void {
+  try {
+    if (typeof window === "undefined") return;
+    window.localStorage.removeItem(LEGACY_QUERY_CACHE_KEY);
+  } catch {
+    /* storage blocked: nothing to remove */
+  }
 }
