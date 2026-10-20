@@ -124,8 +124,11 @@ async function fetchClip(text: string, voice: VoiceName): Promise<string> {
     const url = await req;
     if (gen !== voiceGen) {
       // Cleared while this clip was in flight: never keep or play it.
-      if (cache.get(key) === url) cache.delete(key);
-      URL.revokeObjectURL(url);
+      // (clearVoiceCache already revoked links that were in the cache.)
+      if (cache.get(key) === url) {
+        cache.delete(key);
+        URL.revokeObjectURL(url);
+      }
       throw new DOMException("cleared", "AbortError");
     }
     return url;
