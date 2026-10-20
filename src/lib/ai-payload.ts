@@ -169,17 +169,14 @@ function minutesOf(v: unknown, fallback = 15): number {
   return Number.isFinite(n) && n > 0 ? Math.min(Math.round(n), 240) : fallback;
 }
 
-/** Only exact matches to the built-in list pass; anything typed by the person is dropped. */
+/** Only exact matches to the built-in list pass (legacy wording normalized); typed text and "Not sure" are dropped. */
 export function triggerTags(list: unknown): string[] {
   if (!Array.isArray(list)) return [];
   const out: string[] = [];
-  for (const t of list) {
-    if (
-      (BUILTIN_TRIGGERS as readonly string[]).includes(t as string) &&
-      !out.includes(t as string)
-    ) {
-      out.push(t as string);
-    }
+  for (const raw of list) {
+    if (typeof raw !== "string") continue;
+    const t = Object.hasOwn(LEGACY_TRIGGER_ALIASES, raw) ? LEGACY_TRIGGER_ALIASES[raw] : raw;
+    if ((BUILTIN_TRIGGERS as readonly string[]).includes(t) && !out.includes(t)) out.push(t);
   }
   return out.slice(0, 8);
 }
