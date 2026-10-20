@@ -110,6 +110,7 @@ function Profile() {
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [hidden, setHidden] = useState(false);
   const [confirmWipe, setConfirmWipe] = useState(false);
+  const qc = useQueryClient();
   const { consent: aiConsent } = useAiConsent();
 
   useEffect(() => {
