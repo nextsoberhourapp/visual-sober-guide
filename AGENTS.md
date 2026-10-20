@@ -10,3 +10,5 @@
 <!-- LOVABLE:END -->
 
 - Android Plus unlocks only after server verification with the Google Play Developer API (src/lib/play-billing.*); iOS StoreKit code in src/lib/iap.ts stays separate. Why: the user chose a server check over device-only unlocking.
+- No React Query result is persisted to storage (plain QueryClientProvider; legacy nsh.query-cache purged on open). Why: every saved query was AI output keyed by recovery choices.
+- Delete Everything runs wipeSession(): revoke stored AI consent first, cancel + clear queries, clear voice cache, remove nsh.*, then reload. Why: guarantees no session state survives or re-persists.
