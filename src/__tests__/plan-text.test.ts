@@ -6,13 +6,13 @@ const input: PlanTextInput = {
   windowLabel: "Tonight",
   ideas: [{ title: "Walk", caption: "Fresh air" }],
   drink: { name: "Berry spritz", build: "Soda and berries" },
-  person: { name: "Jess" },
+  hasPerson: true,
 };
 
 describe("Blueprint spoken plan never includes Google Places content", () => {
   it("keeps today's wording", () => {
     expect(buildPlanText(input)).toBe(
-      "Your plan for tonight. Walk. Fresh air Something to drink: Berry spritz. Soda and berries. If it gets loud, text Jess. Ride home: Uber or Lyft.",
+      "Your plan for tonight. Walk. Fresh air Something to drink: Berry spritz. Soda and berries. If it gets loud, text your trusted person. Ride home: Uber or Lyft.",
     );
   });
 

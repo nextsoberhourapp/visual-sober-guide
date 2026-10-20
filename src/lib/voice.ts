@@ -254,3 +254,5 @@ export function useVoice(): VoiceState {
     toggle,
   };
 }
+
+export const __fetchClipForTests = fetchClip;
