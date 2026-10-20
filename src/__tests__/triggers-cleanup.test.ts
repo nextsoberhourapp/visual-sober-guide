@@ -78,7 +78,7 @@ describe("/triggers page privacy", () => {
 
 describe("/moment trigger choices", () => {
   const src = readFileSync("src/routes/moment.tsx", "utf8");
-  const values = [...src.slice(src.indexOf("const triggers"), src.indexOf("const tones")).matchAll(/value: "([^"]+)"/g)].map((m) => m[1]);
+  const values = [...src.slice(src.indexOf("const triggers"), src.indexOf("const tones")).matchAll(/value: "([^"]+)"/g)].map((m) => m[1] ?? "");
   it("keeps 'Not sure' and every other choice is a valid AI tag", () => {
     expect(values).toContain("Not sure");
     for (const v of values.filter((v) => v !== "Not sure")) expect(triggerTags([v])).toEqual([v]);
