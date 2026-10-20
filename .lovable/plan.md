@@ -1,6 +1,6 @@
-# Nearby State + Hours Cleanup (revised)
+# PLAN REVISION — Nearby State + Hours Cleanup
 
-Preview only. No publishing.
+This replaces the old Nearby plan and follows your revised requirements 1-8. Preview only. No code edits until approved. No publishing.
 
 ## 1. Moment -> Nearby time sync (`src/routes/moment.tsx`)
 - `m` is already validated by `validateSearch` against `timeOptions` (5, 10, 15, 20, 30, 60); anything else becomes `undefined`. Tighten it so only an integer number or an integer-only string matching a fixed option passes (no decimals, arrays, 0, negatives, `"30abc"`).
