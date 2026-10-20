@@ -13,21 +13,24 @@ import type { Profile } from "./profile";
 
 /* ---------------- Fixed choice lists ---------------- */
 
-/** Every trigger / feeling the app offers as a tap (Triggers screen, Moment flow, default profile). */
+/** Canonical trigger tags that may reach AI. "Not sure" is a Moment-only UI choice and never an AI tag. */
 export const BUILTIN_TRIGGERS = [
   "Stress",
-  "Lonely",
   "Loneliness",
-  "Crowd",
-  "Celebrating",
-  "Celebration",
   "Boredom",
-  "End of day",
   "Anger",
   "Relationship problems",
+  "Celebration",
   "Social pressure",
-  "Not sure",
+  "End of day",
+  "Crowd",
 ] as const;
+
+/** Older stored wording, normalized before sending. */
+export const LEGACY_TRIGGER_ALIASES: Record<string, string> = {
+  Lonely: "Loneliness",
+  Celebrating: "Celebration",
+};
 
 /** Dating & Confidence goal options (including the three intimacy options). */
 export const CONFIDENCE_GOALS = [
@@ -166,17 +169,14 @@ function minutesOf(v: unknown, fallback = 15): number {
   return Number.isFinite(n) && n > 0 ? Math.min(Math.round(n), 240) : fallback;
 }
 
-/** Only exact matches to the built-in list pass; anything typed by the person is dropped. */
+/** Only exact matches to the built-in list pass (legacy wording normalized); typed text and "Not sure" are dropped. */
 export function triggerTags(list: unknown): string[] {
   if (!Array.isArray(list)) return [];
   const out: string[] = [];
-  for (const t of list) {
-    if (
-      (BUILTIN_TRIGGERS as readonly string[]).includes(t as string) &&
-      !out.includes(t as string)
-    ) {
-      out.push(t as string);
-    }
+  for (const raw of list) {
+    if (typeof raw !== "string") continue;
+    const t: string = (Object.hasOwn(LEGACY_TRIGGER_ALIASES, raw) && LEGACY_TRIGGER_ALIASES[raw]) || raw;
+    if ((BUILTIN_TRIGGERS as readonly string[]).includes(t) && !out.includes(t)) out.push(t);
   }
   return out.slice(0, 8);
 }
