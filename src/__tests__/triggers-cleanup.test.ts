@@ -66,7 +66,7 @@ describe("/triggers page privacy", () => {
     expect(src).not.toMatch(/saveProfile|markLiked|fetch\(|functions|useServerFn/);
   });
   it("search params only carry category keys, never trigger names", () => {
-    const searches = [...src.matchAll(/search=\{\{([^}]*)\}\}/g)].map((m) => m[1]);
+    const searches = [...src.matchAll(/search=\{\{([^}]*)\}\}/g)].map((m) => m[1] ?? "");
     for (const s of searches.filter((s) => s.includes("k:"))) {
       expect(s).toMatch(/^\s*k: "(quiet|social|creative|outside)"\s*$/);
     }
