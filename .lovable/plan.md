@@ -36,11 +36,13 @@ Preview only. No publishing, no package changes, no provider, Maps, billing, wor
 - `src/lib/query-persist.ts` — reduced to `purgeStoredQueryCache()`, which removes `nsh.query-cache`. The persister, `PERSISTED_KEYS`, `persistMaxAge` and `shouldPersistQuery` are deleted.
 - `src/lib/maps-query.ts` — `dropRestoredMapsQueries` becomes unused and is removed. `MAPS_QUERY_KEYS` and `mapsQueryOptions` stay.
 - `src/lib/ai-consent.ts`:
-  - add an `aiEpoch` counter, bumped by `turnAiOff()` and `resetAiConsentMemory()`
+  - add an `aiEpoch` counter, bumped by `turnAiOff()`, `resetAiConsentMemory()` and the new `revokeAiConsentForWipe()`
   - make `withAiConsent` drop a reply that comes back after a revoke
   - add an `AI_QUERY_KEYS` list
 - `src/lib/wipe.ts` — add `wipeSession(queryClient)`, which runs the ordered steps below. `wipeEverything()` stays as the storage step.
-- `src/lib/voice.ts` — add `clearVoiceCache()`: stop playback, abort any fetch, clear in-flight requests, release every stored audio link, clear the cache. Add `speakableText()` for Issue 3.
+- `src/lib/voice.ts`:
+  - add a `voiceGen` counter and `clearVoiceCache()`, guarded so a late fetch cannot add to the cache again
+  - add a narrow `speakableText()` that removes only emails and phone numbers
 - `src/lib/plan-text.ts` — the spoken line becomes "If it gets loud, text your trusted person." It stays "Pick a safe person to text." when nobody is saved.
 - `src/routes/blueprint.tsx` — only passes a yes/no for whether a person is saved, so the name never enters the spoken text.
 - `src/routes/profile.tsx`:
@@ -57,27 +59,46 @@ Preview only. No publishing, no package changes, no provider, Maps, billing, wor
 - The package stays installed but unused; removing it would be a package change.
 
 **Issue 2 — `wipeSession(qc)`, in this order**
-1. Stop the AI choice sheet first: `resetAiConsentMemory()` bumps `aiEpoch`, so pending waiters resolve as "off" and late replies are dropped.
+1. **Revoke consent first, in one step:** a new `revokeAiConsentForWipe()` in `ai-consent.ts`:
+   - removes the stored `nsh.ai-consent` key, so `readAiConsent()` returns unanswered, never "yes"
+   - bumps `aiEpoch`
+   - settles all waiters as "off", hiding the sheet
+
+   `resetAiConsentMemory()` alone does not do this: it only settles in-memory waiters and leaves a stored "yes" in place. That is why the key must be removed before any query is touched. Consent ends up unanswered, not "no", so after the reload the person is asked again.
 2. Cancel running queries with `qc.cancelQueries()`, which aborts them in the browser.
 3. Empty the in-memory cache with `qc.clear()`.
-4. Run `clearVoiceCache()`: stop audio, abort the fetch, release every stored audio link, empty the cache.
-5. Run `wipeEverything()`, which removes `nsh.*` storage, including `nsh.ai-consent`.
+4. Run `clearVoiceCache()` (details under Issue 3).
+5. Run `wipeEverything()`, which removes the remaining `nsh.*` storage.
 6. Run `purgeStoredQueryCache()` again as a safety net. With persistence gone, no pending saver can write it back.
 7. Reload with `window.location.reload()`.
 
 **Why reload:** it is the only way to be sure no mounted screen keeps sensitive state of its own. Examples are Guide messages, Moment answers, Faith flow steps, open AI choice sheets, and closures holding old replies. It also stops a screen that reacts to the emptied cache from refetching.
-- Steps 1–3 come first, so any refetch in the instant before the reload sees no consent and sends nothing.
+- Step 1 runs before anything else. Any refetch triggered by steps 2–3 reaches `withAiConsent`, finds no stored "yes", and sends nothing. While the sheet waits for an answer, the reload ends it.
 - No location is requested: location only happens when the person taps USE MY LOCATION, and the reload starts with no saved coordinates.
 - The phone app loads the live site, so a reload is safe there too.
 - Only `nsh.*` keys are touched.
 
-**Issue 3 — Blueprint-only fix, plus a small device-side safety net**
-- A Blueprint-only change in `buildPlanText` is the smallest fix that is guaranteed: the name is never placed into the text at all.
-- A central sanitizer on its own is weaker. Name matching is best-effort, and it would also rewrite Stories, which read real author names that are not contacts.
-- Recommendation:
-  - Fix Blueprint at the source.
-  - Add a narrow `speakableText()` safety net in `voice.ts` just before the POST. It reuses the existing `redactText` with the saved contact names, but swaps a matched name for "your trusted person" and an email or phone number for nothing.
-  - Ordinary text with no names, emails or numbers passes through unchanged. Stories are unaffected unless an author's name happens to be a saved contact.
+**Voice clearing: `clearVoiceCache()`**
+- A module-level `voiceGen` counter is added to `voice.ts`, and `fetchClip` records it when it starts.
+- `clearVoiceCache()`:
+  - adds 1 to `voiceGen`
+  - stops and releases the current audio
+  - aborts the current fetch and clears in-flight requests
+  - releases every cached audio link and empties the cache
+- In `fetchClip`, if `voiceGen` changed while the request was out, the late reply is thrown away:
+  - if an audio link was already created, it is released immediately
+  - the clip is never cached
+  - it is never played: `fetchClip` throws an abort-style error that `speak()` already treats as silent
+
+**Issue 3 — fix Blueprint at the source, plus a narrow email/phone check**
+- The guaranteed fix is in `buildPlanText`: the saved contact's name is never placed into the Blueprint spoken text. It says "If it gets loud, text your trusted person."
+- No general replacement of saved contact names in voice text. Ordinary content can legitimately contain words like "Grace", and Stories intentionally read author names. The Guide already reduces saved contact names itself before anything is sent to AI.
+- A narrow `speakableText()` in `voice.ts`, run just before the POST, removes only:
+  - email-shaped words
+  - phone-shaped runs of 7 or more digits
+
+  It uses the same patterns as `redactText`, but with no contact names. Everything else passes through byte-identical.
+- Provider-side data keeping remains unresolved.
 - Provider-side data keeping remains unresolved.
 
 **Issue 4**
@@ -100,19 +121,29 @@ Preview only. No publishing, no package changes, no provider, Maps, billing, wor
 - These are seeded first, and `wipeSession` removes them:
   - an in-memory AI query (`qc.getQueryData` returns undefined afterwards)
   - a stored `nsh.query-cache`
-  - `nsh.ai-consent` (consent is back to unanswered and no waiters remain)
+  - `nsh.ai-consent` (consent is back to unanswered, not "no", and no waiters remain)
+- **Consent gate during the wipe:** stored consent starts as "yes".
+  - A mocked AI request is attempted from inside the wipe, through a `cancelQueries`/`clear` spy that tries `withAiConsent` the moment step 2 begins.
+  - It returns "off", and the mocked server function is called 0 times.
 - The voice cache is empty afterwards, and the audio link release (`URL.revokeObjectURL`) is called once for each cached clip.
 - After `wipeSession`, nothing writes `nsh.query-cache`, even after the old 1-second throttle has passed.
 - A spy shows no AI server function call and no location call during the wipe.
-- The order is checked: cancel, then clear, then storage, then reload (reload is mocked).
+- The order is checked: consent revoked, then cancel, then clear, then voice, then storage, then reload (reload is mocked).
 
 **C. Voice**
 - `buildPlanText` with a saved person gives "If it gets loud, text your trusted person." With nobody saved it gives "Pick a safe person to text."
 - The mocked `/api/voice` POST body for Blueprint never contains the seeded contact name "Jess".
+- Names are not rewritten in general:
+  - a faith line containing "Grace" reaches the POST body as "Grace", even when "Grace" is a saved contact
+  - a Story line ending "— Marcus" reaches it unchanged
 - `speakableText()`:
-  - a contact name becomes "your trusted person"
-  - an email and a 10-digit phone number are removed
-  - ordinary text comes back byte-identical
+  - removes an email address and a 10-digit phone number
+  - returns ordinary text byte-identical
+- **Late voice fetch:**
+  1. Start a mocked fetch.
+  2. Call `clearVoiceCache()`.
+  3. Resolve the old fetch.
+  4. Check that the cache is still empty, that `URL.revokeObjectURL` was called on the late audio link, and that `Audio` was never constructed or played.
 - The Blueprint screen still shows the contact's call and text options the same way it does today.
 
 **D. Late replies**
@@ -128,7 +159,8 @@ Then the full existing suite is run.
 - Ideas no longer survive a page reload, so a reload asks the AI again (with consent). This is intended. In-memory caching within a visit is unchanged.
 - The page reload after Delete Everything is a visible, brief flash.
 - Turning AI off drops ideas already on screen. They are replaced by the existing built-in ideas or the "off" state.
-- `speakableText` could swap a word that matches a saved contact name, for example a contact called "Grace" and the word "grace" in a faith reading. This only affects the spoken audio.
+- `speakableText` only removes email addresses and phone-shaped runs of 7 or more digits. Spoken text that legitimately contains a long digit run, such as a phone number on purpose, would lose it. No current spoken screen does this deliberately.
+- Wipe step 1 briefly sets consent to unanswered before everything is cleared. If the page reload fails, the next AI screen shows the choice sheet again. Nothing is sent without a fresh "yes".
 
 ## 6. Parts of the request that are unnecessary or inaccurate
 
