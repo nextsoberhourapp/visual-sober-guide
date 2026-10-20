@@ -58,7 +58,7 @@ const faithActions: { photo: string; phrases: string[] }[] = [
 function hasPhrase(text: string, phrase: string): boolean {
   const i = text.indexOf(phrase);
   if (i < 0) return false;
-  const before = i === 0 ? " " : text[i - 1];
+  const before = (i === 0 ? " " : text[i - 1]) ?? " ";
   const after = text[i + phrase.length] ?? " ";
   if (!/[a-z0-9]/.test(before) && !/[a-z0-9]/.test(after)) return true;
   return hasPhrase(text.slice(i + 1), phrase);
