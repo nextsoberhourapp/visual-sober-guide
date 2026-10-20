@@ -25,11 +25,18 @@ Confirmed in code: requests go to the Lovable AI Gateway (`ai.gateway.lovable.de
 
 ## Technical details
 - `src/components/AiChoiceSheet.tsx`: replace `AI_CHOICE_COPY` with `AI_CHOICE_SHORT` (3 paragraphs) and `AI_CHOICE_DETAIL` (sections); local `useState` toggle `showDetail`, reset when `open` becomes false; detail area scrolls (`max-h` ~45vh) only in the second layer. `answerAiChoice` calls unchanged.
-- New `src/__tests__/ai-choice-sheet.test.tsx`: render the sheet open with consent unanswered and a mocked AI function pending via `withAiConsent`; assert short copy exact; click SEE WHAT'S SENT then BACK, assert detail reachable, storage still null, waiter still pending, AI mock not called; USE AI IDEAS stores "yes" and runs AI once; USE BUILT-IN IDEAS stores "no" and no call; dismiss stores nothing and no call; detail text contains "Lovable AI Gateway" and "Google Gemini" and does not claim GPS/mood/cause/liked/rejected/intimacy are sent.
-- Existing tests in `ai-consent.test.ts` / `ai-consent-host.test.ts` stay as is.
+- Detail is exported as `AI_CHOICE_DETAIL`, a list of sections; the "what may be sent" section is a separate exported list `AI_SENT_FIELDS` (one string per field), so tests can check the sent list on its own.
+- New `src/__tests__/ai-choice-sheet.test.ts` (no new packages, no DOM rendering; uses the exported copy plus source reads, like the existing tests):
+  - `AI_CHOICE_SHORT` equals the approved three paragraphs exactly; source contains "SEE WHAT'S SENT" and "BACK".
+  - Detail contains "Lovable AI Gateway", "Google Gemini", the Guide warning sentence, and a Moment line saying the place category is not GPS location.
+  - Source has `useState` for `showDetail`; the SEE WHAT'S SENT and BACK click handlers contain only `setShowDetail(...)` and no `answerAiChoice`, storage or AI calls.
+  - Drawer `onOpenChange` still calls `answerAiChoice("dismiss")`; USE AI IDEAS calls `answerAiChoice("yes")`; USE BUILT-IN IDEAS calls `answerAiChoice("no")`.
+  - Negative claims: no entry in `AI_SENT_FIELDS` mentions GPS/coordinates, mood, typed cause, liked/rejected history, or intimacy focus; "not GPS" wording elsewhere in the detail is allowed.
+- Consent behavior (yes/no/dismiss storage, no request while unanswered) stays covered by the existing `ai-consent.test.ts` and `ai-consent-host.test.ts`, which are not duplicated or changed.
+- Tapping through the two layers will be checked on the phone preview, since there is no click test.
 
 ## Files that change
 - `src/components/AiChoiceSheet.tsx`
-- `src/__tests__/ai-choice-sheet.test.tsx` (new)
+- `src/__tests__/ai-choice-sheet.test.ts` (new)
 
 Preview only. Not published.
