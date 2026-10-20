@@ -1,33 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 import { QueryClient, QueryObserver } from "@tanstack/react-query";
-import { shouldPersistQuery } from "@/lib/query-persist";
-import { MAPS_QUERY_KEYS, dropRestoredMapsQueries, mapsQueryOptions } from "@/lib/maps-query";
+import { MAPS_QUERY_KEYS, mapsQueryOptions } from "@/lib/maps-query";
 
 const q = (key: string, status: "success" | "pending" = "success") =>
   ({ queryKey: [key], state: { status } }) as never;
 
 describe("Maps results are never persisted or reused", () => {
-  it("never persists Maps keys", () => {
-    for (const k of ["nearby", "confidence-nearby", "place-details"]) {
-      expect(shouldPersistQuery(q(k))).toBe(false);
-    }
+  it("lists the Maps keys", () => {
     expect(MAPS_QUERY_KEYS).toEqual(["nearby", "confidence-nearby", "place-details"]);
-  });
-
-  it("still persists every other existing key", () => {
-    for (const k of [
-      "adventures",
-      "blueprint-plan",
-      "moment",
-      "faith",
-      "animals",
-      "game-plan",
-      "confidence-challenge",
-      "confidence-help",
-    ]) {
-      expect(shouldPersistQuery(q(k))).toBe(true);
-    }
-    expect(shouldPersistQuery(q("moment", "pending"))).toBe(false);
   });
 
   it("uses no stale/garbage-collection window", () => {
@@ -63,29 +43,5 @@ describe("Maps results are never persisted or reused", () => {
     unsub();
     await new Promise((r) => setTimeout(r, 5));
     expect(client.getQueryData(["moment"])).toBe(1);
-  });
-
-  const extendedKeys = [
-    ["nearby", "42.33", "-83.05", "dog park", 3, true],
-    ["confidence-nearby", "42.33", "-83.05", "board game cafe", 3, true],
-    ["nearby", "42.33", "-83.05", "dessert", 2, false],
-    ["nearby", "42.33", "-83.05", "aa meeting", 9, true],
-    ["nearby", "42.33", "-83.05", "scenic overlook", 9, true, 10],
-  ];
-
-  it("keys with resultLimit/includePhotos are never persisted", () => {
-    for (const queryKey of extendedKeys) {
-      expect(shouldPersistQuery({ queryKey, state: { status: "success" } } as never)).toBe(false);
-    }
-  });
-
-  it("keys with resultLimit/includePhotos are removed after restore", () => {
-    const client = new QueryClient();
-    for (const k of extendedKeys) client.setQueryData(k, { places: [] });
-    client.setQueryData(["moment"], 1);
-    dropRestoredMapsQueries(client);
-    for (const k of extendedKeys) expect(client.getQueryCache().find({ queryKey: k })).toBeUndefined();
-    expect(client.getQueryData(["moment"])).toBe(1);
-    expect(mapsQueryOptions).toMatchObject({ staleTime: 0, gcTime: 0, refetchOnMount: "always" });
   });
 });

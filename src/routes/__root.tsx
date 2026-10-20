@@ -1,12 +1,6 @@
-import { QueryClient } from "@tanstack/react-query";
-import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { type ErrorComponentProps } from "@tanstack/react-router";
-import {
-  queryPersister,
-  persistMaxAge,
-  shouldPersistQuery,
-} from "@/lib/query-persist";
-import { dropRestoredMapsQueries } from "@/lib/maps-query";
+import { purgeStoredQueryCache } from "@/lib/query-persist";
 import {
   Outlet,
   Link,
@@ -145,6 +139,8 @@ function RootComponent() {
   // Re-check beta tester access on app open so removed/expired testers lose it.
   // (Throttled inside revalidateBeta so a refresh doesn't re-ask every time.)
   useEffect(() => {
+    // Older versions saved AI results on the phone; remove any leftover copy.
+    purgeStoredQueryCache();
     void revalidateBeta();
     // One-time: Find Nearby place names in liked/rejected → place IDs; saved spots → IDs only.
     void Promise.all([import("@/lib/spots"), import("@/lib/builtin-ids")]).then(
@@ -153,20 +149,11 @@ function RootComponent() {
   }, []);
 
   return (
-    <PersistQueryClientProvider
-      client={queryClient}
-      persistOptions={{
-        persister: queryPersister,
-        maxAge: persistMaxAge,
-        dehydrateOptions: { shouldDehydrateQuery: shouldPersistQuery },
-      }}
-      // Drop any Google Places results restored from an older stored cache.
-      onSuccess={() => dropRestoredMapsQueries(queryClient)}
-    >
+    <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
       <BottomNav />
-    </PersistQueryClientProvider>
+    </QueryClientProvider>
   );
 }
 

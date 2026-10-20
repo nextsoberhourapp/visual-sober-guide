@@ -19,7 +19,35 @@ export function chunkForSpeech(text: string, maxChars = 900): string[] {
   return chunks;
 }
 
+/**
+ * Narrow device-side safety net before text leaves for read-aloud: removes only
+ * email-shaped words and phone-shaped runs of 7+ digits. Names are never rewritten.
+ * Everything else is returned unchanged.
+ */
+export function speakableText(text: string): string {
+  let changed = false;
+  let out = text
+    .split(/(\s+)/)
+    .map((tok) => {
+      const at = tok.indexOf("@");
+      if (at > 0 && tok.indexOf(".", at + 2) > at + 1 && !/\s/.test(tok)) {
+        changed = true;
+        return "";
+      }
+      return tok;
+    })
+    .join("");
+  out = out.replace(/\+?\(?\d[\d\s().-]{5,}\d/g, (m) => {
+    if (m.replace(/\D/g, "").length < 7) return m;
+    changed = true;
+    return "";
+  });
+  return changed ? out.replace(/[ \t]{2,}/g, " ").trim() : text;
+}
+
 const cache = new Map<string, string>();
+/** Bumped by clearVoiceCache(); a clip fetched under an older generation is discarded. */
+let voiceGen = 0;
 const inflight = new Map<string, Promise<string>>();
 let currentAudio: HTMLAudioElement | null = null;
 let currentFetch: AbortController | null = null;
@@ -41,7 +69,30 @@ export function stopVoice() {
   notify();
 }
 
+/**
+ * Delete Everything: stop playback, abort the fetch, release every audio link and
+ * empty the replay cache. A late fetch that finishes afterwards is never cached or played.
+ */
+export function clearVoiceCache() {
+  voiceGen += 1;
+  stopVoice();
+  inflight.clear();
+  for (const url of cache.values()) {
+    try {
+      URL.revokeObjectURL(url);
+    } catch {
+      /* ignore */
+    }
+  }
+  cache.clear();
+}
+
+export function __voiceCacheSizeForTests() {
+  return cache.size;
+}
+
 async function fetchClip(text: string, voice: VoiceName): Promise<string> {
+  const gen = voiceGen;
   const key = `${voice}::${text}`;
   const hit = cache.get(key);
   if (hit) return hit;
@@ -54,19 +105,35 @@ async function fetchClip(text: string, voice: VoiceName): Promise<string> {
     const res = await fetch("/api/voice", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text, voice }),
+      body: JSON.stringify({ text: speakableText(text), voice }),
       signal: controller.signal,
     });
     if (!res.ok) throw new Error(`voice ${res.status}`);
-    const url = URL.createObjectURL(await res.blob());
+    const blob = await res.blob();
+    if (gen !== voiceGen) throw new DOMException("cleared", "AbortError");
+    const url = URL.createObjectURL(blob);
+    if (gen !== voiceGen) {
+      URL.revokeObjectURL(url);
+      throw new DOMException("cleared", "AbortError");
+    }
     cache.set(key, url);
     return url;
   })();
   inflight.set(key, req);
   try {
-    return await req;
+    const url = await req;
+    if (gen !== voiceGen) {
+      // Cleared while this clip was in flight: never keep or play it.
+      // (clearVoiceCache already revoked links that were in the cache.)
+      if (cache.get(key) === url) {
+        cache.delete(key);
+        URL.revokeObjectURL(url);
+      }
+      throw new DOMException("cleared", "AbortError");
+    }
+    return url;
   } finally {
-    inflight.delete(key);
+    if (inflight.get(key) === req) inflight.delete(key);
     if (currentFetch === controller) currentFetch = null;
   }
 }
@@ -187,3 +254,5 @@ export function useVoice(): VoiceState {
     toggle,
   };
 }
+
+export const __fetchClipForTests = fetchClip;

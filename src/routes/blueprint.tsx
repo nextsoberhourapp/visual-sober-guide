@@ -193,7 +193,7 @@ function Blueprint() {
     windowLabel: win ? windowLabels[win] : "",
     ideas: doIdeas,
     drink: drink ?? null,
-    person: person ?? null,
+    hasPerson: Boolean(person),
   });
 
   return (

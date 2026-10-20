@@ -39,6 +39,20 @@ let version = 0;
 const listeners = new Set<() => void>();
 const hosts: number[] = [];
 let nextHost = 1;
+/** Bumped whenever consent is revoked locally; replies from an older epoch are dropped. */
+let aiEpoch = 0;
+
+/** Query-key prefixes of every AI request/result query. */
+export const AI_QUERY_KEYS = [
+  "adventures",
+  "blueprint-plan",
+  "moment",
+  "faith",
+  "animals",
+  "game-plan",
+  "confidence-challenge",
+  "confidence-help",
+] as const;
 
 function emit() {
   version += 1;
@@ -84,15 +98,23 @@ export function ensureAiConsent(signal?: AbortSignal): Promise<boolean> {
   });
 }
 
-/** Run an AI call only after consent; otherwise return `off` without calling it. */
+/**
+ * Run an AI call only after consent; otherwise return `off` without calling it.
+ * A reply that comes back after the request was aborted, AI was turned off, or
+ * Delete Everything ran is dropped and `off` is returned instead. (This only stops
+ * the app from showing/keeping it; work already on the server is not recalled.)
+ */
 export async function withAiConsent<T, O>(
   signal: AbortSignal | undefined,
   run: () => Promise<T>,
   off: O,
 ): Promise<T | O> {
+  const epoch = aiEpoch;
   const ok = await ensureAiConsent(signal);
-  if (!ok || signal?.aborted) return off;
-  return run();
+  if (!ok || signal?.aborted || epoch !== aiEpoch) return off;
+  const result = await run();
+  if (signal?.aborted || epoch !== aiEpoch || readAiConsent() !== "yes") return off;
+  return result;
 }
 
 /** "yes"/"no" are stored; "dismiss" stores nothing and sends no request this time. */
@@ -111,13 +133,29 @@ export function openAiChoice() {
 
 /** You screen: turning AI off needs no sheet. */
 export function turnAiOff() {
+  aiEpoch += 1;
   writeAiConsent("no");
   settle(false);
 }
 
 /** Delete Everything: drop any in-memory pending state too. */
 export function resetAiConsentMemory() {
+  aiEpoch += 1;
   settle(false);
+}
+
+/**
+ * Delete Everything, step 1: removes the stored choice (so it reads as unanswered,
+ * never "yes"), bumps the epoch and settles every waiter as "off" — before any
+ * query is cancelled or cleared. Unanswered, not "no": the person is asked again.
+ */
+export function revokeAiConsentForWipe() {
+  try {
+    if (typeof window !== "undefined") window.localStorage.removeItem(AI_CONSENT_KEY);
+  } catch {
+    /* storage blocked */
+  }
+  resetAiConsentMemory();
 }
 
 function subscribe(l: () => void) {
