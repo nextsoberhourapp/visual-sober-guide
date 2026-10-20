@@ -77,7 +77,7 @@ export const defaultProfile: Profile = {
   tradition: "",
   readingStyle: "verse",
   cause: "",
-  triggers: ["End of day", "Crowd"],
+  triggers: [],
   liked: [],
   rejected: [],
   contacts: [

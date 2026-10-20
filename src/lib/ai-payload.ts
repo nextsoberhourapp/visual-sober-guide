@@ -13,21 +13,24 @@ import type { Profile } from "./profile";
 
 /* ---------------- Fixed choice lists ---------------- */
 
-/** Every trigger / feeling the app offers as a tap (Triggers screen, Moment flow, default profile). */
+/** Canonical trigger tags that may reach AI. "Not sure" is a Moment-only UI choice and never an AI tag. */
 export const BUILTIN_TRIGGERS = [
   "Stress",
-  "Lonely",
   "Loneliness",
-  "Crowd",
-  "Celebrating",
-  "Celebration",
   "Boredom",
-  "End of day",
   "Anger",
   "Relationship problems",
+  "Celebration",
   "Social pressure",
-  "Not sure",
+  "End of day",
+  "Crowd",
 ] as const;
+
+/** Older stored wording, normalized before sending. */
+export const LEGACY_TRIGGER_ALIASES: Record<string, string> = {
+  Lonely: "Loneliness",
+  Celebrating: "Celebration",
+};
 
 /** Dating & Confidence goal options (including the three intimacy options). */
 export const CONFIDENCE_GOALS = [
