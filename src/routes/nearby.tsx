@@ -1,7 +1,8 @@
 import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { applyLocationResult } from "@/lib/location-state";
 import {
   ArrowLeft,
   Clock,
@@ -138,11 +139,18 @@ function Nearby() {
   const [saved, setSaved] = useState<SavedSpot[]>([]);
   const [hidden, setHidden] = useState<string[]>([]);
   const [loaded, setLoaded] = useState(false);
+  const [locError, setLocError] = useState<"timeout" | "unavailable" | null>(null);
+  const reqId = useRef(0);
+  const mounted = useRef(true);
 
   useEffect(() => {
+    mounted.current = true;
     setProfile(loadProfile());
     setSaved(loadSavedSpots());
     setLoaded(true);
+    return () => {
+      mounted.current = false;
+    };
   }, []);
 
   // Scenic drives need at least 30 minutes; nothing searches until the person picks 30 or 60.
@@ -163,9 +171,20 @@ function Nearby() {
 
   const requestLocation = () => {
     // Uses native iOS geolocation on device, browser geolocation elsewhere.
-    void getPosition({ timeout: 10000 }).then((pos) => {
-      if (pos) setCoords(pos);
-      else setDenied(true);
+    // Only the latest request may update state; nothing updates after unmount.
+    const id = ++reqId.current;
+    void getPosition({ timeout: 10000 }).then((result) => {
+      if (!mounted.current) return;
+      const next = applyLocationResult(
+        { coords, denied, locError },
+        result,
+        id,
+        reqId.current,
+      );
+      if (id !== reqId.current) return;
+      setCoords(next.coords);
+      setDenied(next.denied);
+      setLocError(next.locError);
     });
   };
 
@@ -272,6 +291,11 @@ function Nearby() {
       {!scenicBlocked && !coords && !denied && (
         <div className="mx-5 rounded-3xl bg-surface p-5">
           <p className="text-base font-semibold">Show me real places close by</p>
+          {locError && (
+            <p className="mt-1 text-sm text-muted-foreground">
+              We couldn&apos;t get your location. Tap USE MY LOCATION to try again.
+            </p>
+          )}
           <div className="mt-1">
             <MapsLocationNotice />
           </div>

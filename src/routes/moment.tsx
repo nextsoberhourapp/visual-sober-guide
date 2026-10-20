@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
-import { Suspense, lazy, useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
+import { parseMomentMinutes, syncMomentMinutes } from "@/lib/moment-minutes";
 import {
   ArrowLeft,
   Car,
@@ -45,11 +46,7 @@ const preloadResult = () => {
 
 
 export const Route = createFileRoute("/moment")({
-  validateSearch: (search: Record<string, unknown>) => ({
-    m: (timeOptions as readonly number[]).includes(Number(search["m"]))
-      ? Number(search["m"])
-      : undefined,
-  }),
+  validateSearch: (search: Record<string, unknown>) => ({ m: parseMomentMinutes(search["m"]) }),
   head: () => ({
     meta: [
       { title: "This Moment — What Do You Want To Do Next?" },
@@ -151,6 +148,18 @@ function Moment() {
     setProfile(loadProfile());
     setReady(true);
   }, []);
+
+  // Once per mount, after load: copy a valid m into saved minutes only.
+  const synced = useRef(false);
+  useEffect(() => {
+    if (!ready || m === undefined || synced.current) return;
+    synced.current = true;
+    const next = syncMomentMinutes(loadProfile(), m);
+    if (next) {
+      saveProfile(next);
+      setProfile(next);
+    }
+  }, [ready, m]);
 
   const done = step >= 6;
   const minutes = answers.minutes ?? profile.minutes;

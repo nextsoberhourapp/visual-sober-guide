@@ -2,6 +2,7 @@
 // falls back to the existing web behavior everywhere else, so the Android and
 // web apps keep working exactly as before.
 import { Capacitor } from "@capacitor/core";
+import { classifyGeoError, type GeoResult } from "./location-state";
 
 export function isNativeIOS() {
   return Capacitor.isNativePlatform() && Capacitor.getPlatform() === "ios";
@@ -11,27 +12,25 @@ export function isNativeAndroid() {
   return Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android";
 }
 
-// Same signature/behavior as navigator.geolocation.getCurrentPosition so the
-// Nearby screen keeps its exact flow; on native iOS it uses Core Location.
-export async function getPosition(options?: {
-  timeout?: number;
-}): Promise<{ lat: number; lng: number } | null> {
+// Typed result so callers can tell denied from timeout/unavailable.
+// On native iOS it uses Core Location.
+export async function getPosition(options?: { timeout?: number }): Promise<GeoResult> {
   if (isNativeIOS()) {
     try {
       const { Geolocation } = await import("@capacitor/geolocation");
       const pos = await Geolocation.getCurrentPosition({
         timeout: options?.timeout ?? 10000,
       });
-      return { lat: pos.coords.latitude, lng: pos.coords.longitude };
-    } catch {
-      return null;
+      return { status: "ok", lat: pos.coords.latitude, lng: pos.coords.longitude };
+    } catch (err) {
+      return { status: classifyGeoError(err) };
     }
   }
-  if (typeof navigator === "undefined" || !navigator.geolocation) return null;
+  if (typeof navigator === "undefined" || !navigator.geolocation) return { status: "unavailable" };
   return new Promise((resolve) => {
     navigator.geolocation.getCurrentPosition(
-      (p) => resolve({ lat: p.coords.latitude, lng: p.coords.longitude }),
-      () => resolve(null),
+      (p) => resolve({ status: "ok", lat: p.coords.latitude, lng: p.coords.longitude }),
+      (err) => resolve({ status: classifyGeoError(err) }),
       { timeout: options?.timeout ?? 10000 },
     );
   });

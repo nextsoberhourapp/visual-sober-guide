@@ -44,7 +44,6 @@ const SEARCH_BASE_FIELDS = [
   "places.location",
   "places.nationalPhoneNumber",
   "places.currentOpeningHours.openNow",
-  "places.currentOpeningHours.weekdayDescriptions",
   "places.priceLevel",
   "places.rating",
   "places.primaryTypeDisplayName",
@@ -109,6 +108,11 @@ function miles(aLat: number, aLng: number, bLat: number, bLng: number) {
 }
 
 const str = (v: unknown) => (typeof v === "string" && v ? v : null);
+
+/** Only Google's own openNow flag; never picks a weekday line by server clock. */
+export function openHoursLabel(h: { openNow?: unknown } | null | undefined): string | null {
+  return h?.openNow === true ? "Open now" : null;
+}
 
 export function readAttributions(raw: unknown): PlaceAttribution[] {
   if (!Array.isArray(raw)) return [];
@@ -224,8 +228,6 @@ export const findNearby = createServerFn({ method: "POST" })
         const { photo, photoMeta } = includePhotos
           ? await resolvePhoto(p.photos, k)
           : { photo: null, photoMeta: null };
-        const hoursList: string[] = p.currentOpeningHours?.weekdayDescriptions ?? [];
-        const today = hoursList[(new Date().getDay() + 6) % 7] ?? null;
         return {
           id: String(p.id),
           name: p.displayName?.text ?? "Place",
@@ -236,7 +238,7 @@ export const findNearby = createServerFn({ method: "POST" })
               ? miles(data.lat, data.lng, p.location.latitude, p.location.longitude)
               : null,
           phone: p.nationalPhoneNumber ?? null,
-          hours: p.currentOpeningHours?.openNow === true ? (today ?? "Open now") : today,
+          hours: openHoursLabel(p.currentOpeningHours),
           cost: p.priceLevel ? (COST[p.priceLevel] ?? null) : null,
           rating: typeof p.rating === "number" ? p.rating : null,
           photo,
