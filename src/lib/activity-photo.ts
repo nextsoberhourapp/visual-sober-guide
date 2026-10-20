@@ -41,12 +41,44 @@ const rules: { photo: string; words: string[] }[] = [
   { photo: art, words: ["paint", "sketch", "draw", "write", "journal", "music", "playlist", "guitar", "photo", "build", "craft"] },
 ];
 
+/**
+ * Faith-only exceptions: a small, explicit, finite phrase allowlist matched
+ * against the TITLE only. Anything else in the faith category gets the faith photo.
+ */
+const faithActions: { photo: string; phrases: string[] }[] = [
+  { photo: animals, phrases: ["feed your pet", "pet your dog", "pet your cat", "walk the dog", "care for your pet"] },
+  { photo: walk, phrases: ["walk outside", "go for a walk", "walk around", "take a walk", "prayer walk", "pray while you walk"] },
+  { photo: drive, phrases: ["drive to", "drive somewhere"] },
+  { photo: support, phrases: ["call a friend", "call someone", "call your sponsor", "text a friend", "text someone", "text your sponsor"] },
+  { photo: stretch, phrases: ["stretch", "stretching", "yoga"] },
+  { photo: gym, phrases: ["workout", "work out", "exercise"] },
+  { photo: art, phrases: ["draw", "paint", "sketch", "create art", "make art"] },
+];
+
+function hasPhrase(text: string, phrase: string): boolean {
+  const i = text.indexOf(phrase);
+  if (i < 0) return false;
+  const before = (i === 0 ? " " : text[i - 1]) ?? " ";
+  const after = text[i + phrase.length] ?? " ";
+  if (!/[a-z0-9]/.test(before) && !/[a-z0-9]/.test(after)) return true;
+  return hasPhrase(text.slice(i + 1), phrase);
+}
+
+export function faithActionPhoto(title: string): string | null {
+  const t = (title ?? "").toLowerCase();
+  for (const a of faithActions) {
+    if (a.phrases.some((p) => hasPhrase(t, p))) return a.photo;
+  }
+  return null;
+}
+
 /** Pick the photo that best matches what an activity actually asks the user to do. */
 export function photoFor(
   title: string,
   firstStep: string | undefined,
   cat: Category | undefined,
 ): string {
+  if (cat === "faith") return faithActionPhoto(title) ?? faith;
   const text = `${title ?? ""} ${firstStep ?? ""}`.toLowerCase();
   for (const r of rules) {
     if (r.words.some((w) => text.includes(w))) return r.photo;
