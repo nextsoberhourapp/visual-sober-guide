@@ -6,21 +6,33 @@ This plan covers one change only. The performance findings and measurements from
 `AiChoiceSheet.tsx` imports the drawer parts directly, so the 20.7 KB gzip (67 KB raw) `drawer` chunk downloads on every AI screen: pick, animals, confidence, blueprint, game-plan, guide, profile, the Moment result and the faith flow. That happens even when consent is already decided and the sheet never shows.
 
 ## What changes
+0. **New `src/lib/ai-choice-copy.ts` (tiny, no imports):** the wording constants move here unchanged: `AI_CHOICE_SHORT`, `AI_SENT_FIELDS`, `AI_GUIDE_WARNING`, `AI_CHOICE_DETAIL`, `AI_OFF_TEXT`, `AI_OFF_LINK`, `AI_UNAVAILABLE_TEXT`. `AiChoiceSheet.tsx` re-exports them, so existing imports and tests keep working.
 1. **`src/components/AiChoiceSheet.tsx` (stays always loaded):**
    - Keeps everything that runs consent, unchanged and where it is today:
      - `AiChoiceHost` and how it works out `sheetOpen` (via `useAiSheetHost()`)
      - `useAiConsent()` and the invalidation of "AI off" results when consent turns "yes"
-     - `AiNeutralState` and every exported wording constant (`AI_CHOICE_SHORT`, `AI_SENT_FIELDS`, `AI_GUIDE_WARNING`, `AI_CHOICE_DETAIL`, `AI_OFF_*`, `AI_UNAVAILABLE_TEXT`)
+     - `AiNeutralState`
+   - Imports the wording from `@/lib/ai-choice-copy`.
    - Removes its direct import of `@/components/ui/drawer`.
    - Adds `const AiChoiceDrawer = lazy(() => import("./AiChoiceDrawer"))`.
    - `AiChoiceHost` renders `<Suspense fallback={null}><AiChoiceDrawer open={sheetOpen} /></Suspense>` only after `sheetOpen` has been `true` at least once while this host is mounted. A local `useState` flag records that, and it never resets while the host is mounted. That keeps the close animation working. If `sheetOpen` has never been true, nothing is rendered and the drawer chunk is never requested.
 2. **New `src/components/AiChoiceDrawer.tsx` (loaded on demand):** the current `AiChoiceSheet({ open })` drawer layout moves here unchanged:
-   - same wording, imported from `AiChoiceSheet.tsx`
+   - same wording, imported from `@/lib/ai-choice-copy`, never from `AiChoiceSheet.tsx`
    - same SEE WHAT'S SENT / BACK view switch
    - same USE AI IDEAS / USE BUILT-IN IDEAS buttons
    - same `onOpenChange`, where closing calls `answerAiChoice("dismiss")`
 
    `AiChoiceSheet` stays exported from `AiChoiceSheet.tsx` as a lazy wrapper of the same drawer, so existing imports and tests keep working.
+
+**Import graph, with no cycle:**
+
+```text
+ai-choice-copy.ts  <-  AiChoiceSheet.tsx  --lazy-->  AiChoiceDrawer.tsx
+       ^                                                    |
+       +----------------------------------------------------+
+```
+
+`AiChoiceDrawer.tsx` imports only `ai-choice-copy`, `ai-consent`, `ui/drawer`, `lucide-react` and `react`.
 
 ## Unchanged (explicitly)
 `useAiSheetHost()`, `useAiConsent()`, `answerAiChoice()`, `ensureAiConsent()`, host registration and unregistration, consent waiters, consent invalidation, `src/lib/ai-consent.ts`.
@@ -54,6 +66,7 @@ While the drawer chunk is loading, nothing resolves consent: waiters stay pendin
   - check the sheet appears and both buttons work
 
 ## Files
+- `src/lib/ai-choice-copy.ts` (new)
 - `src/components/AiChoiceSheet.tsx` (edit)
 - `src/components/AiChoiceDrawer.tsx` (new)
 - `src/__tests__/ai-choice-sheet.test.ts` (edit)
