@@ -43,3 +43,33 @@ export function mergeFaithDeck<B extends DeckCard, A extends DeckCard>(
   }
   return out;
 }
+
+/** "More personal ideas are on the way" shows only while consent is exactly yes and a request is pending. */
+export function aiOnTheWay(consent: string | null, hasIntent: boolean, fetching: boolean): boolean {
+  return consent === "yes" && hasIntent && fetching;
+}
+
+/** Appended AI cards are shown only for the deck + consent state they were merged for. */
+export function visibleAiCards<T>(
+  aiDeck: { key: string; aiKey: string; cards: T[] } | null,
+  deckKey: string,
+  aiKey: string,
+): T[] {
+  return aiDeck && aiDeck.key === deckKey && aiDeck.aiKey === aiKey && aiKey === "ai-on"
+    ? aiDeck.cards
+    : [];
+}
+
+/**
+ * Show me another, by card ID. At the end of the deck: wrap to card 1 while an AI
+ * request is pending (so it isn't cancelled), otherwise ask for a fresh batch.
+ */
+export function nextAfterSkip(
+  ids: readonly string[],
+  currentId: string | null,
+  aiPending: boolean,
+): { id: string | null; bumpBatch: boolean } {
+  const at = currentId ? Math.max(0, ids.indexOf(currentId)) : 0;
+  if (at + 1 < ids.length) return { id: ids[at + 1]!, bumpBatch: false };
+  return { id: null, bumpBatch: !aiPending };
+}

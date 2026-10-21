@@ -69,7 +69,7 @@ import { faithFallbackCards, type FaithCard } from "@/lib/faith-fallbacks";
 import { secularFallbackCards, type SecularCard } from "@/lib/secular-fallbacks";
 import { isVerbatimSource } from "@/lib/secular-quotes";
 import { plainTitle, plainLine } from "@/lib/plain-title";
-import { mergeFaithDeck } from "@/lib/faith-deck";
+import { aiOnTheWay, mergeFaithDeck, nextAfterSkip, visibleAiCards } from "@/lib/faith-deck";
 
 type FallbackCard = FaithCard | SecularCard;
 type DeckItem = {
@@ -319,10 +319,7 @@ export function SpiritualFlow({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ai.data]);
 
-  const aiItems: DeckItem[] =
-    aiDeck && aiDeck.key === deckKey && aiDeck.aiKey === aiKey && aiKey === "ai-on"
-      ? aiDeck.cards
-      : [];
+  const aiItems: DeckItem[] = visibleAiCards(aiDeck, deckKey, aiKey);
   const items: DeckItem[] = useMemo(
     () => (intent ? [...builtIn, ...aiItems] : []),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -330,7 +327,7 @@ export function SpiritualFlow({
   );
 
   /** "More personal ideas are on the way": only while consent is exactly yes and pending. */
-  const aiPending = consent === "yes" && !!intent && ai.isFetching;
+  const aiPending = aiOnTheWay(consent, !!intent, ai.isFetching);
   const usingFallback = !!intent && !aiPending && aiItems.length === 0;
 
   // Current card tracked by ID, so appends never change the card on screen.
@@ -375,14 +372,13 @@ export function SpiritualFlow({
       setProfile(next);
       saveProfile(next);
     }
-    if (i + 1 < items.length) setCurId(items[i + 1]!.id);
-    else if (aiPending) {
-      // Wrap instead of bumping batch, so the pending request isn't cancelled.
-      setCurId(null);
-    } else {
-      setCurId(null);
-      setBatch((b) => b + 1);
-    }
+    const next = nextAfterSkip(
+      items.map((it) => it.id),
+      current?.id ?? null,
+      aiPending,
+    );
+    setCurId(next.id);
+    if (next.bumpBatch) setBatch((b) => b + 1);
   };
 
   /** New uplifting set: drop the current deck and ask for a fresh batch. */
