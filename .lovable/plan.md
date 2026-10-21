@@ -63,5 +63,11 @@ Yes. Built-in ideas are local constants. They don't touch consent, AI payloads, 
 
 **Not touched:** AI consent, AI payloads, AI providers, Maps, billing, voice, storage keys and design.
 
+## Storage and ID rules
+- **Required now:** every new item gets a stable unique ID. Add the new Animals and Game Plan IDs to `builtin-ids.ts`, and check the 3 Game Plan plays that aren't listed there today. Add a test that every built-in ID is unique and registered.
+- **Separate later pass (not in this step):**
+  - Faith skips are saved by title in `SpiritualFlow.tsx`; move them to IDs.
+  - The timer sends the activity title to the server's `message_events.activity`, which is deleted after 30 days; replace the title with an ID or a category.
+
 ## Open question
 Should I write the new idea wording myself, in the app's short, action-first voice, or do you want to supply or approve the list first?
