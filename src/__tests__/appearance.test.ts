@@ -26,7 +26,7 @@ function fakeDom() {
     style: { colorScheme: "" },
   };
   const g = globalThis as Record<string, unknown>;
-  g.document = {
+  g["document"] = {
     documentElement: el,
     querySelector: () => meta,
     querySelectorAll: () => [meta],
@@ -39,9 +39,9 @@ function fakeDom() {
     addEventListener: (_: string, f: () => void) => listeners.push(f),
     removeEventListener: () => {},
   });
-  w.matchMedia = mm;
-  g.matchMedia = mm;
-  g.localStorage = w.localStorage;
+  w["matchMedia"] = mm;
+  g["matchMedia"] = mm;
+  g["localStorage"] = w["localStorage"];
   return { classes, meta };
 }
 
@@ -101,7 +101,7 @@ describe("appearance", () => {
   it("startup script never throws without storage", () => {
     fakeDom();
     const g = globalThis as Record<string, unknown>;
-    g.localStorage = undefined;
+    g["localStorage"] = undefined;
     expect(() => runInit()).not.toThrow();
   });
 
