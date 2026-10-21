@@ -41,7 +41,7 @@ While the drawer chunk is loading, nothing resolves consent: waiters stay pendin
 4. While the drawer is loading: consent waiter still pending, no AI request.
 5. USE AI IDEAS: consent becomes "yes" and the normal AI request goes out.
 6. USE BUILT-IN IDEAS: consent becomes "no" and no AI request goes out.
-7. Dismiss: consent becomes "no", same as today.
+7. Dismiss: calls `answerAiChoice("dismiss")`, stores no consent value, consent stays unanswered (null), no AI request goes out, and the next eligible AI attempt may show the consent choice again. Dismiss is never changed to "no".
 8. The faith and Moment flow (`SpiritualFlow`, `MomentResult`) still opens the consent sheet through its host.
 9. The full existing suite passes, including consent, privacy, wipe, AI payload and Maps.
 
