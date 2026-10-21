@@ -84,16 +84,20 @@ No changes to `ai-consent.ts`, `adventures.functions.ts`, AI payload fields, ret
 9. AI turned off, Delete Everything, or leaving the screen mid-request: nothing is added and nothing is saved.
 10. AI error, timeout or empty reply: built-in cards stay usable with no blocking error.
 11. Matching titles or passages are not added twice.
-12. An AI card whose quote is outside the selected tradition's verified list is shown without that unverified quote (existing server protection preserved).
-13. Existing verified-quote tests still pass.
+12. Server function test (mocked provider): an AI card whose quote is outside the selected tradition's verified list comes back without that quote. This checks the existing server protection, with no new client filtering.
+13. Existing verified-quote tests still pass. Any test expecting AI cards to borrow built-in verses is updated on purpose, because this pass removes verse backfill to avoid duplicate passages. None was found in the current tests.
 14. The full existing suite passes, including consent, privacy, wipe, Maps and Speed Pass 1.
 15. The timer still receives only "Spiritual practice" and the minutes, never card text.
 16. The append doesn't move focus, and the focused element stays the same after it.
 17. The last built-in card wraps while a request is running and doesn't cancel the request.
+18. Built-in card IDs and order stay the same across re-renders, consent changes and skips.
+19. Appended AI cards are not recomputed after `profile.rejected` changes, and the visible card ID stays the same.
+20. After the append, timers are advanced past any old persistence delay. No AI card text appears in localStorage, sessionStorage or `nsh.query-cache`.
+21. The "on the way" line shows only while consent is "yes" and the request is pending. It disappears on success, error, empty reply, abort, consent change and unmount.
 
 ## Measurement
 
-- Playwright on a phone-size screen using a production build: time from the final Faith tap to the first card visible (target under 1 s), recorded for "yes" and for unanswered consent.
+- Playwright on a phone-size screen using a production build: time from the final Faith tap to the first card visible (target under 1 s), recorded for "yes" and for unanswered consent. The AI response is mocked and delayed by intercepting the request; Playwright never calls the real provider.
 - AI completion time is recorded separately from the AI service logs. It no longer blocks the first card.
 
 ## Why consent and privacy are not weakened
