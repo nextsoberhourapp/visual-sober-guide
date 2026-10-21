@@ -36,6 +36,12 @@ index i is never changed by the append; card at deck[i] is identical before/afte
 - "Normalized" means lowercase, with punctuation and extra spaces removed. A match is exact equality after that.
 - AI card titles and "why" text are not word-filtered. Scripture protection stays the existing server rule: a quote outside the selected tradition's verified list is removed and not shown.
 - The deck is kept in a small local state keyed by the query key (without consent state). That way, changing a choice or tapping shuffle resets to a fresh built-in deck and card 1, as today.
+- **Built-in deck is frozen** for the current choice set + batch. It is built once and stored. Consent changes, likes, skips and other profile updates never rebuild or reorder it (today it is a `useMemo` that also re-runs on unrelated changes and re-rolls verses).
+- **Appended AI cards are frozen.** Skipped-card and duplicate filtering runs once, when the reply arrives. The result is stored for this choice set and is not recomputed when `profile.rejected` changes later.
+- **Handlers work by card ID.** Show me another, skip and continue look up the current card by its ID, not its array position. The visible card never changes because the profile updated.
+- **No new tradition keyword filter, and no client-side tradition word filtering.** Current behavior is preserved, and scripture protection stays the existing server-side verified quote matching.
+- **"More personal ideas are on the way" line:** shown only while consent is exactly "yes" and the AI request is actively pending. It is removed immediately on success, error, timeout, empty reply, abort, consent change, unmount or wipe.
+- **Zero persistence confirmed active:** `src/lib/query-persist.ts` saves nothing and `__root.tsx` removes the old `nsh.query-cache` on every app open (plain `QueryClientProvider`). No new persistence is added; frozen decks live in screen memory only.
 
 ## Race conditions found
 
@@ -60,7 +66,8 @@ The secular path is left exactly as today. The change applies only when the fait
 - `src/lib/faith-deck.ts` (new, small, pure): `mergeFaithDeck(builtIn, ai, { rejected })` handles the skipped-card filter and title/passage dedupe. A helper is needed so the rule can be tested without rendering.
 - `src/__tests__/faith-deck.test.ts` (new): merge-rule tests.
 - `src/__tests__/faith-speed.test.tsx` (new): flow tests with a mocked server function and mocked consent.
-- `AGENTS.md`: one rule, "Faith deck is append-only; AI never replaces the visible card."
+- `src/__tests__/ai-provider-boundary.test.ts`: add the test #12 server check (no existing test covers the server's verified quote matching directly).
+- `AGENTS.md` is not edited in this pass.
 
 No changes to `ai-consent.ts`, `adventures.functions.ts`, AI payload fields, retries, providers, timer, Maps, voice, billing, storage or privacy wording.
 
@@ -77,16 +84,20 @@ No changes to `ai-consent.ts`, `adventures.functions.ts`, AI payload fields, ret
 9. AI turned off, Delete Everything, or leaving the screen mid-request: nothing is added and nothing is saved.
 10. AI error, timeout or empty reply: built-in cards stay usable with no blocking error.
 11. Matching titles or passages are not added twice.
-12. An AI card whose quote is outside the selected tradition's verified list is shown without that unverified quote (existing server protection preserved).
-13. Existing verified-quote tests still pass.
+12. Server function test (mocked provider): an AI card whose quote is outside the selected tradition's verified list comes back without that quote. This checks the existing server protection, with no new client filtering.
+13. Existing verified-quote tests still pass. Any test expecting AI cards to borrow built-in verses is updated on purpose, because this pass removes verse backfill to avoid duplicate passages. None was found in the current tests.
 14. The full existing suite passes, including consent, privacy, wipe, Maps and Speed Pass 1.
 15. The timer still receives only "Spiritual practice" and the minutes, never card text.
 16. The append doesn't move focus, and the focused element stays the same after it.
 17. The last built-in card wraps while a request is running and doesn't cancel the request.
+18. Built-in card IDs and order stay the same across re-renders, consent changes and skips.
+19. Appended AI cards are not recomputed after `profile.rejected` changes, and the visible card ID stays the same.
+20. After the append, timers are advanced past any old persistence delay. No AI card text appears in localStorage, sessionStorage or `nsh.query-cache`.
+21. The "on the way" line shows only while consent is "yes" and the request is pending. It disappears on success, error, empty reply, abort, consent change and unmount.
 
 ## Measurement
 
-- Playwright on a phone-size screen using a production build: time from the final Faith tap to the first card visible (target under 1 s), recorded for "yes" and for unanswered consent.
+- Playwright on a phone-size screen using a production build: time from the final Faith tap to the first card visible (target under 1 s), recorded for "yes" and for unanswered consent. The AI response is mocked and delayed by intercepting the request; Playwright never calls the real provider.
 - AI completion time is recorded separately from the AI service logs. It no longer blocks the first card.
 
 ## Why consent and privacy are not weakened
