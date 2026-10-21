@@ -89,7 +89,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content:
           "A visual companion that helps adults get through the next 15, 30 or 60 minutes without alcohol.",
       },
-      { name: "theme-color", content: "#1a1f26" },
       { property: "og:title", content: "Next Sober Hour" },
       {
         property: "og:description",
