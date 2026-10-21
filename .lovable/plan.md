@@ -36,6 +36,12 @@ index i is never changed by the append; card at deck[i] is identical before/afte
 - "Normalized" means lowercase, with punctuation and extra spaces removed. A match is exact equality after that.
 - AI card titles and "why" text are not word-filtered. Scripture protection stays the existing server rule: a quote outside the selected tradition's verified list is removed and not shown.
 - The deck is kept in a small local state keyed by the query key (without consent state). That way, changing a choice or tapping shuffle resets to a fresh built-in deck and card 1, as today.
+- **Built-in deck is frozen** for the current choice set + batch. It is built once and stored. Consent changes, likes, skips and other profile updates never rebuild or reorder it (today it is a `useMemo` that also re-runs on unrelated changes and re-rolls verses).
+- **Appended AI cards are frozen.** Skipped-card and duplicate filtering runs once, when the reply arrives. The result is stored for this choice set and is not recomputed when `profile.rejected` changes later.
+- **Handlers work by card ID.** Show me another, skip and continue look up the current card by its ID, not its array position. The visible card never changes because the profile updated.
+- **No new tradition keyword filter, and no client-side tradition word filtering.** Current behavior is preserved, and scripture protection stays the existing server-side verified quote matching.
+- **"More personal ideas are on the way" line:** shown only while consent is exactly "yes" and the AI request is actively pending. It is removed immediately on success, error, timeout, empty reply, abort, consent change, unmount or wipe.
+- **Zero persistence confirmed active:** `src/lib/query-persist.ts` saves nothing and `__root.tsx` removes the old `nsh.query-cache` on every app open (plain `QueryClientProvider`). No new persistence is added; frozen decks live in screen memory only.
 
 ## Race conditions found
 
@@ -60,7 +66,8 @@ The secular path is left exactly as today. The change applies only when the fait
 - `src/lib/faith-deck.ts` (new, small, pure): `mergeFaithDeck(builtIn, ai, { rejected })` handles the skipped-card filter and title/passage dedupe. A helper is needed so the rule can be tested without rendering.
 - `src/__tests__/faith-deck.test.ts` (new): merge-rule tests.
 - `src/__tests__/faith-speed.test.tsx` (new): flow tests with a mocked server function and mocked consent.
-- `AGENTS.md`: one rule, "Faith deck is append-only; AI never replaces the visible card."
+- `src/__tests__/ai-provider-boundary.test.ts`: add the test #12 server check (no existing test covers the server's verified quote matching directly).
+- `AGENTS.md` is not edited in this pass.
 
 No changes to `ai-consent.ts`, `adventures.functions.ts`, AI payload fields, retries, providers, timer, Maps, voice, billing, storage or privacy wording.
 
