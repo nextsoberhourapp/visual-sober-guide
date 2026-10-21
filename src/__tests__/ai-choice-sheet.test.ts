@@ -6,7 +6,7 @@ import {
   AI_SENT_FIELDS,
 } from "@/components/AiChoiceSheet";
 
-const src = readFileSync("src/components/AiChoiceSheet.tsx", "utf8");
+const src = readFileSync("src/components/AiChoiceDrawer.tsx", "utf8");
 const handlerFor = (label: string) => {
   const at = src.search(new RegExp(`>\\s*${label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*<`));
   const start = src.lastIndexOf("onClick={", at);
