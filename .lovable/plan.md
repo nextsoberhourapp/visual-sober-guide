@@ -41,14 +41,14 @@ index i is never changed by the append; card at deck[i] is identical before/afte
 - **Handlers work by card ID.** Show me another, skip and continue look up the current card by its ID, not its array position. The visible card never changes because the profile updated.
 - **No new tradition keyword filter, and no client-side tradition word filtering.** Current behavior is preserved, and scripture protection stays the existing server-side verified quote matching.
 - **"More personal ideas are on the way" line:** shown only while consent is exactly "yes" and the AI request is actively pending. It is removed immediately on success, error, timeout, empty reply, abort, consent change, unmount or wipe.
-- **Zero persistence confirmed active:** `src/lib/query-persist.ts` saves nothing and `__root.tsx` removes the old `nsh.query-cache` on every app open (plain `QueryClientProvider`). No new persistence is added; frozen decks live in screen memory only.
+- **Zero persistence confirmed active:** `src/lib/query-persist.ts` saves nothing and `__root.tsx` removes the old `nsh.query-cache` on every app open (plain `QueryClientProvider`). AI results are not automatically persisted merely because they arrive or are appended; the appended deck itself remains screen-memory only. The existing rejected-card behavior is unchanged: if the user explicitly skips/rejects a card, its title may be stored locally in `profile.rejected` as it is today. This pass adds no new persistence and does not persist the AI response, deck or query result.
 
 ## Race conditions found
 
 1. **End of built-in deck while AI is in flight.** Today "Show me another" on the last card bumps `batch`, which changes the query key and cancels the pending AI request. Fix: while consent is "yes" and the request is still running, the last built-in card wraps to card 1 instead of bumping `batch`. Shuffle and Try Again keep today's behavior.
 2. **Built-in verse reused by AI cards.** The current backfill (`fallback[n++]`) gives AI cards built-in verses. With both decks showing, the same passage would appear twice. Fix: covered by the merge rule above.
 3. **Card counter and dots grow.** "2 of 5" becomes "2 of 9" and more dots appear. The visible card doesn't change. The counter isn't announced (no live region exists), so focus and screen-reader position don't move.
-4. **Duplicate request pairs** seen in the AI service logs are out of scope here. Retry and refetch stay unchanged, and a test only checks that one request goes out per stable set of choices.
+4. **Duplicate request pairs** seen in service logs remain out of scope. Retry/refetch behavior is unchanged. Tests only verify that this Speed Pass does not increase request count over the current mocked baseline, and that wrapping the built-in deck while a request is pending does not trigger an additional request.
 
 ## Labels
 
@@ -92,7 +92,7 @@ No changes to `ai-consent.ts`, `adventures.functions.ts`, AI payload fields, ret
 17. The last built-in card wraps while a request is running and doesn't cancel the request.
 18. Built-in card IDs and order stay the same across re-renders, consent changes and skips.
 19. Appended AI cards are not recomputed after `profile.rejected` changes, and the visible card ID stays the same.
-20. After the append, timers are advanced past any old persistence delay. No AI card text appears in localStorage, sessionStorage or `nsh.query-cache`.
+20. After AI results append, and before any user skip/reject action, timers are advanced past any old persistence delay. The AI response/deck has not been written to localStorage, sessionStorage or `nsh.query-cache`. This test does not prohibit the existing `profile.rejected` behavior after an explicit user skip.
 21. The "on the way" line shows only while consent is "yes" and the request is pending. It disappears on success, error, empty reply, abort, consent change and unmount.
 
 ## Measurement
@@ -104,4 +104,4 @@ No changes to `ai-consent.ts`, `adventures.functions.ts`, AI payload fields, ret
 
 - The AI request still runs only inside `withAiConsent()`, at the same moment as today (after the need is picked). Nothing starts earlier or on mount, and no new data is sent.
 - Built-in cards use only data already on the phone, so nothing leaves the device for people who haven't said yes.
-- Late-reply dropping, epoch checks, Delete Everything order and zero saved AI results are untouched. Appended cards live only in screen memory and are never written to storage.
+- Late-reply dropping, epoch checks, Delete Everything order and zero saved AI results are untouched. AI results are not automatically persisted because they arrive or are appended, and the appended deck stays in screen memory only. An explicitly skipped card's title may still be stored locally in `profile.rejected`, as today. This pass adds no new persistence.
