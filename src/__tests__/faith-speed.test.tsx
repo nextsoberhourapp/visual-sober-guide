@@ -88,7 +88,7 @@ describe.each([
 
   it("append keeps built-in order and IDs; nothing persisted before any skip", async () => {
     vi.useFakeTimers();
-    const b = built();
+    const b: { id: string; title: string; quote: string | null; quoteSource: string | null }[] = built();
     const before = b.map((c) => c.id);
     const appended = mergeFaithDeck(b, [{ id: "ai-9", title: "SENTINEL_AI_CARD", quote: null, quoteSource: null }], {
       rejected: [],
