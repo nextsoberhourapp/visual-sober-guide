@@ -31,7 +31,7 @@ function fakeDom() {
     querySelector: () => meta,
     querySelectorAll: () => [meta],
   };
-  const w = g.window as Record<string, unknown>;
+  const w = g["window"] as Record<string, unknown>;
   const mm = () => ({
     get matches() {
       return osDark;
