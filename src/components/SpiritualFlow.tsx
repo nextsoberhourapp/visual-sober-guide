@@ -239,7 +239,7 @@ export function SpiritualFlow({
 
   const mins = minutes ?? profile.minutes;
   const askAi = useServerFn(generateAdventures);
-  const { aiKey } = useAiConsent();
+  const { aiKey, consent } = useAiConsent();
 
   const ai = useQuery({
     enabled: ready && !!intent,
@@ -612,6 +612,18 @@ export function SpiritualFlow({
 
       {intent && (
         <div className="mt-4 animate-fade-in">
+          {aiPending && items.length > 0 && (
+            <div
+              data-testid="ai-on-the-way"
+              className="mb-3 flex items-start gap-2.5 rounded-2xl bg-surface-2 p-3"
+            >
+              <Sparkles className="mt-0.5 size-4 shrink-0 text-primary" />
+              <p className="text-xs leading-snug text-muted-foreground">
+                More personal ideas are on the way.
+              </p>
+            </div>
+          )}
+
           {usingFallback && items.length > 0 && (
             <div className="mb-3 flex items-start gap-2.5 rounded-2xl bg-surface-2 p-3">
               <Sparkles className="mt-0.5 size-4 shrink-0 text-primary" />
@@ -645,9 +657,7 @@ export function SpiritualFlow({
             </div>
           )}
 
-          {ai.isFetching && !current ? (
-            <SkeletonCard mins={mins} intent={intent} />
-          ) : current ? (
+          {current ? (
             <section
               key={current.id}
               className="relative animate-card-swap overflow-hidden rounded-3xl"
@@ -666,6 +676,12 @@ export function SpiritualFlow({
                 <p className="text-[11px] font-semibold tracking-[0.18em] text-primary uppercase">
                   Your {mins} min
                 </p>
+                {current.ai ? (
+                  <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-background/60 px-2.5 py-1 text-[10px] font-semibold backdrop-blur-sm">
+                    <Sparkles className="size-3 text-primary" />
+                    AI-personalized idea
+                  </span>
+                ) : null}
                 <h2 className="mt-1 text-2xl leading-tight font-semibold">
                   {current.title}
                 </h2>
