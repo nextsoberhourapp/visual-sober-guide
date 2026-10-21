@@ -30,7 +30,8 @@ While the drawer chunk is loading, nothing resolves consent: waiters stay pendin
 ## Expected behavior
 - **Saved "yes":** the drawer chunk is never requested.
 - **Saved "no":** the drawer chunk is not requested, unless the person opens the AI choice from You. That happens through the existing path that sets `sheetOpen`, which loads it at that point.
-- **Fresh user:** the drawer chunk is requested only when the sheet actually needs to appear. It shows after one small request (about 21 KB), and there's no stuck loading.
+- **Fresh user:** the existing host and waiter logic opens the choice flow as it does today. The drawer chunk is requested only when `sheetOpen` becomes true. It shows after one small request (about 21 KB), with no AI content while loading and no stuck loading.
+- **No early preload:** the drawer is never fetched just because consent is unanswered (null). It loads only when the sheet is actually being shown.
 - **No AI call** before USE AI IDEAS.
 
 ## Tests (`src/__tests__/ai-choice-sheet.test.ts` + `src/__tests__/ai-consent-host.test.ts`)
