@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
@@ -65,10 +65,25 @@ import animalsImg from "@/assets/animals.jpg";
 import activitiesImg from "@/assets/activities.jpg";
 import blueprintImg from "@/assets/blueprint.jpg";
 import companionImg from "@/assets/companion.jpg";
-import { faithFallbackCards } from "@/lib/faith-fallbacks";
-import { secularFallbackCards } from "@/lib/secular-fallbacks";
+import { faithFallbackCards, type FaithCard } from "@/lib/faith-fallbacks";
+import { secularFallbackCards, type SecularCard } from "@/lib/secular-fallbacks";
 import { isVerbatimSource } from "@/lib/secular-quotes";
 import { plainTitle, plainLine } from "@/lib/plain-title";
+import { aiOnTheWay, mergeFaithDeck, nextAfterSkip, visibleAiCards } from "@/lib/faith-deck";
+
+type FallbackCard = FaithCard | SecularCard;
+type DeckItem = {
+  id: string;
+  title: string;
+  why: string;
+  firstStep: string;
+  steps?: string[];
+  minutes?: number;
+  quote?: string | null;
+  quoteSource?: string | null;
+  /** true only for AI-personalized ideas appended after the built-in deck. */
+  ai?: boolean;
+};
 
 
 /** Keyword -> photos, so each idea in the deck looks like itself (and no repeats). */
@@ -151,49 +166,6 @@ const allSecularImages = [
   stepsImg, stretchImg, coffeeImg, shelterImg, rideImg, blueprintImg,
 ];
 
-/** Friendly shimmer placeholder shown while the AI is finding ideas. */
-function SkeletonCard({ mins, intent }: { mins: number; intent: Intent }) {
-  return (
-    <section className="relative overflow-hidden rounded-3xl bg-surface">
-      <div className="relative h-52 w-full overflow-hidden bg-surface-2">
-        <img
-          src={intent.image}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          className="h-full w-full object-cover opacity-30"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-background/20 to-transparent animate-shimmer-sweep" />
-        <div className="absolute inset-0 scrim-warm" />
-        <span className="absolute top-3 right-3 flex items-center gap-1.5 rounded-full bg-background/60 px-3 py-1.5 text-[11px] font-semibold backdrop-blur-sm">
-          <Sparkles className="size-3.5 text-primary" />
-          Finding something for you… please wait while we finish loading.
-        </span>
-      </div>
-      <div className="p-4">
-        <p className="text-[11px] font-semibold tracking-[0.18em] text-primary uppercase">
-          Your {mins} min
-        </p>
-        <div className="mt-2 h-7 w-3/4 rounded-lg bg-surface-2 animate-pulse" />
-        <div className="mt-2 h-4 w-1/2 rounded-lg bg-surface-2 animate-pulse" />
-        <div className="mt-4 grid gap-2">
-          <div className="flex animate-pulse items-center gap-3 rounded-2xl bg-surface-2 p-3">
-            <span className="size-9 shrink-0 rounded-full bg-surface" />
-            <span className="h-4 flex-1 rounded-lg bg-surface" />
-          </div>
-          <div className="flex animate-pulse items-center gap-3 rounded-2xl bg-surface-2 p-3">
-            <span className="size-9 shrink-0 rounded-full bg-surface" />
-            <span className="h-4 flex-1 rounded-lg bg-surface" />
-          </div>
-        </div>
-        <p className="mt-3 text-center text-xs text-muted-foreground">
-          This only takes a few seconds.
-        </p>
-      </div>
-    </section>
-  );
-}
-
 export function SpiritualFlow({
   minutes,
   onContinue,
@@ -210,7 +182,6 @@ export function SpiritualFlow({
   const [readingStyle, setReadingStyle] = useState<ReadingStyle>("verse");
   const [secularStyle, setSecularStyle] = useState<string>("quote");
   const [batch, setBatch] = useState(0);
-  const [i, setI] = useState(0);
 
   /** NOT SPIRITUAL: nothing faith-related may appear anywhere below. */
   const secular = tradition === SECULAR;
@@ -225,7 +196,7 @@ export function SpiritualFlow({
 
   const mins = minutes ?? profile.minutes;
   const askAi = useServerFn(generateAdventures);
-  const { aiKey } = useAiConsent();
+  const { aiKey, consent } = useAiConsent();
 
   const ai = useQuery({
     enabled: ready && !!intent,
@@ -280,9 +251,26 @@ export function SpiritualFlow({
 
   const aiError = ai.data?.error ?? (ai.isError ? "unavailable" : null);
 
-  const fallback = useMemo(
-    () =>
-      !intent
+  /** Identity of the current deck: choices + batch, never consent or skips. */
+  const deckKey = JSON.stringify([
+    secular,
+    tradition,
+    intent?.value ?? null,
+    mins,
+    profile.energy,
+    profile.body,
+    secular ? secularStyle : readingStyle,
+    moment,
+    batch,
+  ]);
+
+  // Built-in deck: built once per deckKey and frozen, so likes, skips and
+  // consent changes never rebuild or reorder it.
+  const builtInRef = useRef<{ key: string; cards: FallbackCard[] }>({ key: "", cards: [] });
+  if (builtInRef.current.key !== deckKey) {
+    builtInRef.current = {
+      key: deckKey,
+      cards: !intent
         ? []
         : secular
           ? secularFallbackCards({
@@ -300,38 +288,54 @@ export function SpiritualFlow({
               readingStyle,
               minutes: mins,
             }),
-    [intent, secular, tradition, moment, profile.energy, readingStyle, secularStyle, mins],
-  );
+    };
+  }
+  const builtIn = builtInRef.current.cards;
 
-  const aiItems = useMemo(
-    () => filterRepeats(ai.data?.adventures ?? [], profile.rejected),
-    [ai.data, profile.rejected],
-  );
-  const usingFallback = !ai.isFetching && aiItems.length === 0 && !!intent;
-
-  const items = useMemo(() => {
-    if (aiItems.length) {
-      // Backfill any card the model left without a verse.
-      let n = 0;
-      return aiItems.map((raw) => {
-        const a = {
-          ...raw,
-          title: plainTitle(raw.title),
-          why: plainLine(raw.why),
-        };
-        if (a.quote) return a;
-        const spare = fallback[n++];
-        return spare?.quote
-          ? { ...a, quote: spare.quote, quoteSource: spare.quoteSource }
-          : a;
-      });
-    }
-    return usingFallback ? fallback : [];
+  // AI cards: filtered once when the reply arrives, then frozen for this deck.
+  // Lives only in screen memory; never written to storage.
+  const [aiDeck, setAiDeck] = useState<{
+    key: string;
+    aiKey: string;
+    data: unknown;
+    cards: DeckItem[];
+  } | null>(null);
+  useEffect(() => {
+    const data = ai.data;
+    if (!data || !data.adventures.length) return;
+    if (aiDeck && aiDeck.data === data) return;
+    const cleaned = data.adventures.map((raw) => ({
+      ...raw,
+      title: plainTitle(raw.title),
+      why: plainLine(raw.why),
+    }));
+    setAiDeck({
+      key: deckKey,
+      aiKey,
+      data,
+      cards: mergeFaithDeck(builtIn, cleaned, { rejected: profile.rejected }),
+    });
+    // Only a new reply triggers a merge; later profile.rejected changes do not.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ai.data, fallback, usingFallback]);
+  }, [ai.data]);
 
+  const aiItems: DeckItem[] = visibleAiCards(aiDeck, deckKey, aiKey);
+  const items: DeckItem[] = useMemo(
+    () => (intent ? [...builtIn, ...aiItems] : []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [builtIn, aiItems, intent],
+  );
+
+  /** "More personal ideas are on the way": only while consent is exactly yes and pending. */
+  const aiPending = aiOnTheWay(consent, !!intent, ai.isFetching);
+  const usingFallback = !!intent && !aiPending && aiItems.length === 0;
+
+  // Current card tracked by ID, so appends never change the card on screen.
+  const [curId, setCurId] = useState<string | null>(null);
+  const foundAt = curId ? items.findIndex((it) => it.id === curId) : -1;
+  const i = foundAt >= 0 ? foundAt : 0;
   const current = items[i];
-
+  const setI = (n: number) => setCurId(n === 0 ? null : (items[n]?.id ?? null));
 
   /** One distinct photo per card in the deck. */
   const deckImages = useMemo(() => {
@@ -368,16 +372,18 @@ export function SpiritualFlow({
       setProfile(next);
       saveProfile(next);
     }
-    if (i + 1 < items.length) setI(i + 1);
-    else {
-      setI(0);
-      setBatch((b) => b + 1);
-    }
+    const next = nextAfterSkip(
+      items.map((it) => it.id),
+      current?.id ?? null,
+      aiPending,
+    );
+    setCurId(next.id);
+    if (next.bumpBatch) setBatch((b) => b + 1);
   };
 
   /** New uplifting set: drop the current deck and ask for a fresh batch. */
   const shuffleDeck = () => {
-    setI(0);
+    setCurId(null);
     setBatch((b) => b + 1);
   };
 
@@ -559,6 +565,18 @@ export function SpiritualFlow({
 
       {intent && (
         <div className="mt-4 animate-fade-in">
+          {aiPending && items.length > 0 && (
+            <div
+              data-testid="ai-on-the-way"
+              className="mb-3 flex items-start gap-2.5 rounded-2xl bg-surface-2 p-3"
+            >
+              <Sparkles className="mt-0.5 size-4 shrink-0 text-primary" />
+              <p className="text-xs leading-snug text-muted-foreground">
+                More personal ideas are on the way.
+              </p>
+            </div>
+          )}
+
           {usingFallback && items.length > 0 && (
             <div className="mb-3 flex items-start gap-2.5 rounded-2xl bg-surface-2 p-3">
               <Sparkles className="mt-0.5 size-4 shrink-0 text-primary" />
@@ -592,9 +610,7 @@ export function SpiritualFlow({
             </div>
           )}
 
-          {ai.isFetching && !current ? (
-            <SkeletonCard mins={mins} intent={intent} />
-          ) : current ? (
+          {current ? (
             <section
               key={current.id}
               className="relative animate-card-swap overflow-hidden rounded-3xl"
@@ -613,6 +629,12 @@ export function SpiritualFlow({
                 <p className="text-[11px] font-semibold tracking-[0.18em] text-primary uppercase">
                   Your {mins} min
                 </p>
+                {current.ai ? (
+                  <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-background/60 px-2.5 py-1 text-[10px] font-semibold backdrop-blur-sm">
+                    <Sparkles className="size-3 text-primary" />
+                    AI-personalized idea
+                  </span>
+                ) : null}
                 <h2 className="mt-1 text-2xl leading-tight font-semibold">
                   {current.title}
                 </h2>
