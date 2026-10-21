@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
@@ -65,10 +65,25 @@ import animalsImg from "@/assets/animals.jpg";
 import activitiesImg from "@/assets/activities.jpg";
 import blueprintImg from "@/assets/blueprint.jpg";
 import companionImg from "@/assets/companion.jpg";
-import { faithFallbackCards } from "@/lib/faith-fallbacks";
-import { secularFallbackCards } from "@/lib/secular-fallbacks";
+import { faithFallbackCards, type FaithCard } from "@/lib/faith-fallbacks";
+import { secularFallbackCards, type SecularCard } from "@/lib/secular-fallbacks";
 import { isVerbatimSource } from "@/lib/secular-quotes";
 import { plainTitle, plainLine } from "@/lib/plain-title";
+import { mergeFaithDeck } from "@/lib/faith-deck";
+
+type FallbackCard = FaithCard | SecularCard;
+type DeckItem = {
+  id: string;
+  title: string;
+  why: string;
+  firstStep: string;
+  steps?: string[];
+  minutes?: number;
+  quote?: string | null;
+  quoteSource?: string | null;
+  /** true only for AI-personalized ideas appended after the built-in deck. */
+  ai?: boolean;
+};
 
 
 /** Keyword -> photos, so each idea in the deck looks like itself (and no repeats). */
@@ -210,7 +225,6 @@ export function SpiritualFlow({
   const [readingStyle, setReadingStyle] = useState<ReadingStyle>("verse");
   const [secularStyle, setSecularStyle] = useState<string>("quote");
   const [batch, setBatch] = useState(0);
-  const [i, setI] = useState(0);
 
   /** NOT SPIRITUAL: nothing faith-related may appear anywhere below. */
   const secular = tradition === SECULAR;
