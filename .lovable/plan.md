@@ -58,7 +58,12 @@ index i is never changed by the append; card at deck[i] is identical before/afte
 
 ## Secular ("Spiritual, not religious") path
 
-The secular path is left exactly as today. The change applies only when the faith branch is active.
+The same built-in-first behavior applies to the secular path, so no part of Faith & Quiet waits on the AI reply:
+- Its existing local deck (`secularFallbackCards`) shows immediately, frozen for the current choice set + batch.
+- If consent is exactly "yes", the existing secular AI request runs behind the same `withAiConsent()` guard, with the same query key and payload fields.
+- Valid AI ideas are appended after the stable built-in deck using the same merge rule: skipped-card filter, normalized duplicate titles, duplicate verified quote sources. The visible card is never replaced.
+- Existing secular quote and content rules are preserved: server-side `findSecularBySource` matching, and the verbatim-only quotation marks via `isVerbatimSource`. No religious or tradition filtering is added.
+- No new payload fields, providers, storage or consent behavior.
 
 ## Files that would change
 
@@ -94,6 +99,9 @@ No changes to `ai-consent.ts`, `adventures.functions.ts`, AI payload fields, ret
 19. Appended AI cards are not recomputed after `profile.rejected` changes, and the visible card ID stays the same.
 20. After AI results append, and before any user skip/reject action, timers are advanced past any old persistence delay. The AI response/deck has not been written to localStorage, sessionStorage or `nsh.query-cache`. This test does not prohibit the existing `profile.rejected` behavior after an explicit user skip.
 21. The "on the way" line shows only while consent is "yes" and the request is pending. It disappears on success, error, empty reply, abort, consent change and unmount.
+22. Secular path: tests 1–11, 16–21 are repeated for "Spiritual, not religious". This covers the built-in card showing at once, no AI call without "yes", no added requests, a stable card and position on append, mid-request changes and wipe, error and empty fallbacks, dedupe, focus, frozen decks, no persistence, and the "on the way" line.
+23. Secular path: an AI line outside the verified secular list comes back without that quote (server function test), and summaries are still never shown in quotation marks.
+24. Secular path: no religious/tradition filtering is applied to secular AI ideas.
 
 ## Measurement
 
