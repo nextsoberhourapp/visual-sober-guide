@@ -1,73 +1,60 @@
-# Built-in activity library: findings and next step
+# Light / Dark / System follow-up (preview only)
 
-## Findings (current code)
+## What changes
+1. **Startup rule** (`src/lib/appearance.ts`):
+   - A missing or unrecognized saved `nsh.appearance` runs the same migration rule again.
+   - **Existing user:** any `nsh.*` key name other than `nsh.appearance`, checked by name only, never by value. These users get Dark.
+   - **Fresh user:** no such key name, so they get System.
+   - The same rule is exposed as a small pure function so it can be tested.
+2. **Top-bar color (theme-color):**
+   - Current values don't match the real backgrounds: dark is `#1a1f26` (real background `#0e141c`), light is `#f7f4ef` (real background `#f8f5ef`).
+   - Set both to the real background colors.
+   - The single `theme-color` tag in `__root.tsx` uses the shared dark value.
+3. **Photo overlays** (`src/styles.css`): the photo rule also keeps the dark values for these tokens:
 
-### 1. Where the built-in ideas live
-- **Shared pool:** `src/lib/activity-images.ts` has about 51 `Suggestion` items, each tagged with category, minutes, energy, social, cost and mobility. `rankedFor(profile, k)` ranks them. Pick, Blueprint and the Moment result all fall back to this pool:
-  - `pick.tsx` uses `rankedFor` plus `fitsBuiltIn` for minutes.
-  - `blueprint.tsx` shows the top 2 of `rankedFor`.
-  - `MomentResult.tsx` uses its own `fallback`, also built on the shared pool.
-- **Animals:** its own lists in `animals.tsx`: home ideas plus 5 `outIdeas`, about 10 in total. Their IDs are registered in `builtin-ids.ts`.
-- **Game Plan:** `fallbackPlays` in `game-plan.tsx`, 8 items. These are used only when AI returns nothing.
-- **Dating & Confidence:** no real built-in idea deck. The page has goals and help choices, plus 3 static picture tiles (rooftop, coffee tasting, sunset walk).
-- **Faith & Quiet:** `faith-fallbacks.ts` (about 60 entries) and `secular-fallbacks.ts` (about 48). On top of these are verified passages in `scriptures.ts` and `secular-quotes.ts`. This is the richest non-AI area.
-- **Others:** `drinks.ts` (18 drinks plus a base, fresh and finish builder), `stories.ts`, and short fixed lists in `gameday`, `leave` and `flex`.
+   ```text
+   background, card, card-foreground, surface, surface-2, secondary,
+   secondary-foreground, muted, border, input, ring, accent-foreground,
+   primary-foreground
+   ```
 
-### 2. Shared or per-feature
-Mixed. There's one shared tagged pool for Pick, Blueprint and Moment, and per-feature lists for Animals, Game Plan, Faith and Drinks. Confidence has almost no built-in ideas.
+   It already keeps foreground, muted foreground, primary, calm, warm and accent.
+4. **Contrast fixes in Light only**, measured:
+   - Amber text on the light background measures 3.78:1. Darken `--warm` to `oklch(0.52 0.14 60)`: 5.25:1 on the background, 5.65:1 on cards.
+   - Input borders measure 1.2:1. Change `--input` to a solid `oklch(0.58 0.02 250)`: 3.92:1 on the background, 4.21:1 on cards.
+   - All other checked pairs already pass in both themes:
+     - text: 15.3 to 17:1
+     - faded text: 7.1 to 8.3:1
+     - text on main buttons: 5.4 to 9.5:1
+     - focus ring: 5.1 to 9.8:1
+     - dark input border: 3.8:1
+5. **Dark stays the default** in `:root`, so the app stays dark if the startup script fails.
 
-### 3. Approximate counts
-- Shared pool: about 51
-- Faith: about 60 religious and about 48 secular
-- Drinks: 18
-- Animals: about 10
-- Game Plan: 8
-- Confidence: about 3 tiles, no deck
+## Tests (`src/__tests__/appearance.test.ts`)
+- Migration:
+  - fresh install gets System
+  - any `nsh.*` key name gives Dark
+  - an unrecognized saved value re-runs the rule
+  - only `nsh.appearance` saved means fresh
+- After Delete Everything (`wipe.ts` unchanged): with a fake reload, no `nsh.*` keys remain and the next launch gets System.
+- Each top-bar hex color equals its theme's `--background`, converted with a built-in color helper (no new add-ons).
+- Contrast for color pairs read from `styles.css` in both themes:
+  - 4.5:1 for text and placeholders
+  - 3:1 for focus rings and input borders
+  - includes amber on light backgrounds
 
-### 4. Safe to add more?
-Yes. Built-in ideas are local constants. They don't touch consent, AI payloads, storage or Maps.
-- **Rule 1:** every new item needs a stable `id`. Animals and Game Plan items must also be added to `builtin-ids.ts`, otherwise the places-v1 cleanup could treat a saved item as free text.
-- **Rule 2:** no item text may go into an AI request. Today only choice values are sent, so this already holds.
-- **Watch item: photos.** Each new item needs a fitting photo through `activity-photo.ts`, which has existing faith-priority tests.
-- **Watch item: size.** About 500 small items is roughly 30 to 50 KB raw. It's best kept in a module that only the screens using it load, so the home screen isn't affected.
+## Browser checks (under `/tmp`, not added to the project)
+- **Network:** AI, Maps and billing requests are blocked or faked. No purchase buttons are pressed.
+- **Top bar:** exactly one `theme-color` tag after 3 page changes, holding the right color.
+- **No flash:** the main app code is held back, and the theme class must already be on the page before it runs.
+- **Photo overlays:** every photo shade on every page is found automatically and checked one by one. Badges, chips and buttons inside it must keep the dark values.
+- **Contrast backstop:** text is hidden, the brightest pixel behind each visible text element is sampled, and contrast is computed from it.
+- **Logo and Google's Maps credit:** confirmed unchanged in styling.
 
-### 5. Recommended shape for a larger library
-- One data module, `src/lib/library/`, that reuses the existing `Suggestion` type and adds a few optional tags:
-  - `place`: home, out or car
-  - `indoor` (true or false)
-  - `faith`: secular, faith or any
-  - `scenario`: game day, after work, party exit, and so on
-  - `firstStep`
-- Split it by category (move, outside, quiet, creative, social, faith, game day, animals, dating), using static imports per screen.
-- One shared ranker (an extension of `rankedFor`) filters by fixed `timeOptions`, energy, body, budget, social and mobility, and leaves out rejected IDs.
-- Animals, Game Plan and Confidence would then use the shared ranker with a category filter instead of their own lists.
-- AI stays optional and unchanged. When AI is on, its ideas are still added after the built-in ones, as Faith does today.
+## Files
+`src/lib/appearance.ts`, `src/styles.css`, `src/routes/__root.tsx` (the top-bar color value only), `src/__tests__/appearance.test.ts`.
 
-## Smallest next step (proposed, not built)
-1. Grow the shared pool from about 51 to about 120 items. Fill the thinnest spots first:
-   - 5 and 10 minute ideas
-   - seated or low-energy ideas
-   - free ideas at home
-   - ideas with people for evenings
-2. Give Dating & Confidence a built-in deck of about 15 sober date and confidence ideas, in its own small list with stable IDs.
-3. Grow Game Plan from 8 plays to about 20, and Animals from about 10 to about 20, with IDs added to `builtin-ids.ts`.
-4. Tests:
-   - every ID is unique
-   - every item's minutes value is one of the fixed time options
-   - every time option returns at least 3 ideas for the default profile and for seated, low-energy profiles
-   - Animals and Game Plan IDs are in `builtin-ids.ts`
-   - the AI request payload is unchanged
-   - each new item gets a non-drink photo, unless it's a drink idea
+**Not touched:** `wipe.ts`, `plus.tsx`, Android and iPhone files, packages, AI, Maps, billing, voice, the database. Nothing is published.
 
-**Files for that step:** `src/lib/activity-images.ts`, `src/routes/confidence.tsx` (or a new `src/lib/confidence-ideas.ts`), `src/routes/game-plan.tsx`, `src/routes/animals.tsx`, `src/lib/builtin-ids.ts`, and a new `src/__tests__/library.test.ts`.
-
-**Not touched:** AI consent, AI payloads, AI providers, Maps, billing, voice, storage keys and design.
-
-## Storage and ID rules
-- **Required now:** every new item gets a stable unique ID. Add the new Animals and Game Plan IDs to `builtin-ids.ts`, and check the 3 Game Plan plays that aren't listed there today. Add a test that every built-in ID is unique and registered.
-- **Separate later pass (not in this step):**
-  - Faith skips are saved by title in `SpiritualFlow.tsx`; move them to IDs.
-  - The timer sends the activity title to the server's `message_events.activity`, which is deleted after 30 days; replace the title with an ID or a category.
-
-## Open question
-Should I write the new idea wording myself, in the app's short, action-first voice, or do you want to supply or approve the list first?
+## After the build
+A manual check of System mode on a real Android phone is still needed.
