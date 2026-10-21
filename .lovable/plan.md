@@ -1,57 +1,95 @@
-# Faith & Quiet slowness — diagnosis and Speed Pass 2 options
+# Faith Speed Pass 2 — built-in card first, AI cards appended
 
-Read-only diagnosis. No code changed, nothing published.
+Faith & Quiet only. Preview only, nothing published.
 
-## Short answer
+## What changes for the person
 
-The slowness is **after the AI call starts, not before it**. The code, photos and taps are fast. The wait is the AI reply itself: **11 to 18 seconds** per Faith request in the last hour. During that whole time the screen shows only a placeholder, even though a ready-made deck of verified faith cards is already on the phone.
+- After the last Faith choice, a matching built-in faith card shows **at once**, with no loading placeholder.
+- If AI is already on ("yes"), a small quiet line says more personal ideas are on the way. When they arrive, they are **added after** the cards already in the deck, each with a small "AI-personalized idea" label. The card on screen never changes.
+- If AI is unanswered, off, dismissed, or the choice sheet is still loading, the person sees built-in cards only and no "AI is loading" line. The consent sheet behaves exactly as today.
+- If the AI fails, times out or returns nothing, the built-in cards stay usable and no error screen blocks them.
 
-## Exact loading sequence (current code)
+## Current code facts this relies on (verified)
+
+- `faithFallbackCards()` (`src/lib/faith-fallbacks.ts`) already matches the need, energy, feeling and reading style. Verses come from `pickScriptureCandidates()`, which filters **strictly by the chosen tradition** and returns no verse for "Other" or no tradition. So built-in cards can never carry another tradition's text; at worst a card has no verse (neutral fallback).
+- Today `usingFallback = !ai.isFetching && aiItems.length === 0` (`SpiritualFlow.tsx` ~310) hides that deck while the AI works, and `SkeletonCard` shows instead (~595).
+- `withAiConsent()` (`src/lib/ai-consent.ts`) drops late replies after the screen is left, AI is turned off, Delete Everything, or the consent version changes. The query key (~230) already includes consent state, tradition, need, minutes, energy, body, reading style, feeling and batch, so changed choices cancel the old request.
+- AI quotes are already replaced with stored wording or dropped on the server, so AI can't add unchecked scripture.
+- Photo choice (`deckImages`) walks cards in order, so adding cards at the end doesn't change photos already given out.
+
+## Deck merge rule (exact)
 
 ```text
-tap Faith & Quiet
- 1. /faith route chunk + faith.jpg header photo (eager, 113 KB)     ~fast
- 2. SpiritualFlow chunk (lazy, ~59 KB raw / ~16 KB gzip)            one extra round trip
-    - includes faith-fallbacks -> scriptures, secular-fallbacks,
-      secular-quotes (client copies used for the built-in deck)
-    - 27 photo imports are URLs only; photos load when shown
- 3. profile read from the phone (useEffect) -> tradition screen      instant
- 4. tap tradition -> intent screen                                   instant, no network
- 5. tap intent -> AI query starts immediately (enabled: ready && intent)
-    - consent "yes": request goes out right away
-    - consent unanswered: drawer chunk (~21 KB gzip) loads, sheet waits for a tap
- 6. server: generateAdventures -> scriptures/secular-quotes imported
-    server-side -> Gemini (gemini-3.6-flash, structured output, 5 cards)
- 7. placeholder skeleton ("This only takes a few seconds") shown the
-    WHOLE time, because the built-in deck only appears when
-    !ai.isFetching (SpiritualFlow.tsx line ~310)
- 8. AI reply arrives -> card + photo render
+deck = builtIn                                   (stable for this set of choices + batch)
+when AI query resolves with adventures (and withAiConsent did not return AI_OFF):
+  aiCards = filterRepeats(ai, profile.rejected)  (existing skipped-card filter)
+          minus cards whose normalized title matches any deck title
+          minus cards whose quoteSource matches any deck quoteSource
+          minus cards whose title/why names another tradition (finite word list)
+  aiCards keep their own verified quote or none — they no longer borrow
+          built-in verses (those are already in the deck, so borrowing would duplicate)
+  deck = builtIn ++ aiCards, tagged source: "ai"
+index i is never changed by the append; card at deck[i] is identical before/after
 ```
 
-No hidden timers or artificial delays were found in this path.
+- "Normalized" means lowercase, with punctuation and extra spaces removed. A match is exact equality after that.
+- The other-tradition list is a short fixed list, for example Quran, hadith, Torah, rosary, saint, Dhammapada and sutta. A word counts as "other" only when it doesn't belong to the chosen tradition. For "Spiritual, not religious", "Other" and no tradition, every listed religious word counts as "other".
+- The deck is kept in a small local state keyed by the query key (without consent state). That way, changing a choice or tapping shuffle resets to a fresh built-in deck and card 1, as today.
 
-## Top causes, with evidence
+## Race conditions found
 
-1. **AI reply time (main cause, ~90%+ of the wait).** AI service logs for Faith requests today: 18.3 s, 13.0 s, 16.1 s, 14.1 s, 14.3 s, 11.0 s. Each reply is 2,400 to 3,700 output words-pieces ("tokens") for 5 short cards, which is very large. That points to the prompt asking for 5 full cards with steps, quotes and planAhead, plus the model's internal "thinking" counted as output. This is provider time, but the size of what we ask for is ours to control (`src/lib/adventures.functions.ts`).
-2. **Built-in deck is hidden while the AI works.** `usingFallback = !ai.isFetching && aiItems.length === 0` (`src/components/SpiritualFlow.tsx`). The verified faith cards (`faithFallbackCards`) are already computed in memory but never shown until the AI fails or finishes. So the person stares at a placeholder for 11–18 s for no reason.
-3. **Occasional duplicate requests (minor, needs confirmation).** Logs show pairs one second apart (19:59:18 and 19:59:19, both later cancelled; 02:15:45 and 02:15:47). Likely a re-render or a quick double-tap changing the query key (for example `moment` or reading style set right after intent). Each pair doubles cost but not visible wait. Not yet reproduced.
+1. **End of built-in deck while AI is in flight.** Today "Show me another" on the last card bumps `batch`, which changes the query key and cancels the pending AI request. Fix: while consent is "yes" and the request is still running, the last built-in card wraps to card 1 instead of bumping `batch`. Shuffle and Try Again keep today's behavior.
+2. **Built-in verse reused by AI cards.** The current backfill (`fallback[n++]`) gives AI cards built-in verses. With both decks showing, the same passage would appear twice. Fix: covered by the merge rule above.
+3. **Card counter and dots grow.** "2 of 5" becomes "2 of 9" and more dots appear. The visible card doesn't change. The counter isn't announced (no live region exists), so focus and screen-reader position don't move.
+4. **Duplicate request pairs** seen in the AI service logs are out of scope here. Retry and refetch stay unchanged, and a test only checks that one request goes out per stable set of choices.
 
-Not causes: the scripture/quote data is not a meaningful client cost (it rides in the already-lazy SpiritualFlow chunk, ~16 KB gzip total); the server loads its own copy only after the request arrives. Route -> SpiritualFlow is one lazy hop, then no further client hop before the AI call (except the consent drawer for first-time users only).
+## Labels
 
-## Speed Pass 2 options, smallest first
+- AI cards: one small chip, "AI-personalized idea", near the title.
+- The verse block on an AI card keeps its source line with no AI label, because the wording comes from the checked list.
+- Built-in cards: no chip. The existing "We keep these five ideas ready" note shows only when AI is not "yes" or has finished with nothing.
 
-1. **Show the built-in faith card instantly, swap in the AI deck when it arrives.** Change only the `usingFallback` condition so the verified built-in deck displays while the AI is working, with a small "Finding more ideas…" note. Consent, payload, and privacy unchanged: built-in cards are already allowed for everyone. Risk: the card may change under the person's thumb — so only swap if they are still on the first card; otherwise append the AI cards after. File: `src/components/SpiritualFlow.tsx`. Expected: first real card in under 1 s instead of 11–18 s.
-2. **Ask the AI for less.** In the faith/secular branch only: 3 cards instead of 5, and turn off model thinking for this request if the gateway supports it. Wording rules and verified-quote matching stay the same. File: `src/lib/adventures.functions.ts`. Expected: roughly halve the AI time. Measure with the same AI service logs before/after.
-3. **Confirm and stop duplicate requests.** Reproduce in the browser, then (if confirmed) keep the query key from changing in the first second after intent is picked. File: `src/components/SpiritualFlow.tsx`.
+## Secular ("Spiritual, not religious") path
 
-Not recommended: preloading or starting the AI before consent or before the intent tap (would send data the person hasn't chosen to send), caching AI results on the phone (removed for privacy), or changing providers.
+The secular path is left exactly as today. The change applies only when the faith branch is active.
 
-## Preserved in every option
+## Files that would change
 
-AI consent and the sheet, dismiss behavior, zero saved AI results, Delete Everything, verified-quotes-only rule, no drinks in faith, voice, Maps, billing.
+- `src/components/SpiritualFlow.tsx`: show the built-in deck immediately, append AI cards, wrap at the end while the request is running, add the chip, and show the "on the way" line only when consent is "yes".
+- `src/lib/faith-deck.ts` (new, small, pure): `mergeFaithDeck(builtIn, ai, { tradition, rejected })` handles the dedupe and the other-tradition filter. A helper is needed so the rule can be tested without rendering.
+- `src/__tests__/faith-deck.test.ts` (new): merge-rule tests.
+- `src/__tests__/faith-speed.test.tsx` (new): flow tests with a mocked server function and mocked consent.
+- `AGENTS.md`: one rule, "Faith deck is append-only; AI never replaces the visible card."
 
-## How to measure before/after
+No changes to `ai-consent.ts`, `adventures.functions.ts`, AI payload fields, retries, providers, timer, Maps, voice, billing, storage or privacy wording.
 
-- Time from intent tap to first visible card (browser script, production build, phone size).
-- AI service duration and output size per Faith request.
-- Count of AI requests per intent tap (should be 1).
+## Tests
+
+1. Unanswered: the built-in card shows at once and no AI call is made.
+2. "no": same as test 1.
+3. Dismissed: same as test 1, and consent stays unanswered.
+4. "yes": the built-in card shows before the AI request finishes.
+5. Exactly one AI request per stable set of choices.
+6. The AI reply arrives while the person is on card 1: same card, same position.
+7. The person moves ahead before the AI reply: the position stays the same after the append.
+8. A choice changes mid-request: old AI cards are never added.
+9. AI turned off, Delete Everything, or leaving the screen mid-request: nothing is added and nothing is saved.
+10. AI error, timeout or empty reply: built-in cards stay usable with no blocking error.
+11. Matching titles or passages are not added twice.
+12. An AI card naming another tradition is not added.
+13. Existing verified-quote tests still pass.
+14. The full existing suite passes, including consent, privacy, wipe, Maps and Speed Pass 1.
+15. The timer still receives only "Spiritual practice" and the minutes, never card text.
+16. The append doesn't move focus, and the focused element stays the same after it.
+17. The last built-in card wraps while a request is running and doesn't cancel the request.
+
+## Measurement
+
+- Playwright on a phone-size screen using a production build: time from the final Faith tap to the first card visible (target under 1 s), recorded for "yes" and for unanswered consent.
+- AI completion time is recorded separately from the AI service logs. It no longer blocks the first card.
+
+## Why consent and privacy are not weakened
+
+- The AI request still runs only inside `withAiConsent()`, at the same moment as today (after the need is picked). Nothing starts earlier or on mount, and no new data is sent.
+- Built-in cards use only data already on the phone, so nothing leaves the device for people who haven't said yes.
+- Late-reply dropping, epoch checks, Delete Everything order and zero saved AI results are untouched. Appended cards live only in screen memory and are never written to storage.
