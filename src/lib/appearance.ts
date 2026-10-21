@@ -68,8 +68,8 @@ export function watchSystemAppearance(): () => void {
  */
 export const APPEARANCE_INIT_SCRIPT = `(function(){try{var s=localStorage,k=${JSON.stringify(
   APPEARANCE_KEY,
-)},a=s.getItem(k);if(a!=="light"&&a!=="dark"&&a!=="system"){var e=${JSON.stringify(
+)},a=s.getItem(k);if(a===null){var e=${JSON.stringify(
   EXISTING_INSTALL_KEYS,
-)}.some(function(n){return s.getItem(n)!==null});a=e?"dark":"system";s.setItem(k,a)}var m=a==="system"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):a,d=document.documentElement;d.classList.remove("light","dark");d.classList.add(m);d.style.colorScheme=m;var c=document.querySelector('meta[name="theme-color"]');if(c)c.setAttribute("content",m==="light"?${JSON.stringify(
+)}.some(function(n){return s.getItem(n)!==null});a=e?"dark":"system";s.setItem(k,a)}else if(a!=="light"&&a!=="dark"&&a!=="system"){a="system"}var m=a==="system"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):a,d=document.documentElement;d.classList.remove("light","dark");d.classList.add(m);d.style.colorScheme=m;var c=document.querySelector('meta[name="theme-color"]');if(c)c.setAttribute("content",m==="light"?${JSON.stringify(
   THEME_COLORS.light,
 )}:${JSON.stringify(THEME_COLORS.dark)})}catch(_){}})();`;
