@@ -24,8 +24,9 @@ deck = builtIn                                   (stable for this set of choices
 when AI query resolves with adventures (and withAiConsent did not return AI_OFF):
   aiCards = filterRepeats(ai, profile.rejected)  (existing skipped-card filter)
           minus cards whose normalized title matches any deck title
-          minus cards whose quoteSource matches any deck quoteSource
-          minus cards whose title/why names another tradition (finite word list)
+          minus cards whose verified quoteSource/passage matches any deck quoteSource
+  (no tradition keyword filter; quotes are trusted only through the existing
+   server-side verified quote matching for the selected tradition)
   aiCards keep their own verified quote or none — they no longer borrow
           built-in verses (those are already in the deck, so borrowing would duplicate)
   deck = builtIn ++ aiCards, tagged source: "ai"
@@ -33,7 +34,7 @@ index i is never changed by the append; card at deck[i] is identical before/afte
 ```
 
 - "Normalized" means lowercase, with punctuation and extra spaces removed. A match is exact equality after that.
-- The other-tradition list is a short fixed list, for example Quran, hadith, Torah, rosary, saint, Dhammapada and sutta. A word counts as "other" only when it doesn't belong to the chosen tradition. For "Spiritual, not religious", "Other" and no tradition, every listed religious word counts as "other".
+- AI card titles and "why" text are not word-filtered. Scripture protection stays the existing server rule: a quote outside the selected tradition's verified list is removed and not shown.
 - The deck is kept in a small local state keyed by the query key (without consent state). That way, changing a choice or tapping shuffle resets to a fresh built-in deck and card 1, as today.
 
 ## Race conditions found
@@ -56,7 +57,7 @@ The secular path is left exactly as today. The change applies only when the fait
 ## Files that would change
 
 - `src/components/SpiritualFlow.tsx`: show the built-in deck immediately, append AI cards, wrap at the end while the request is running, add the chip, and show the "on the way" line only when consent is "yes".
-- `src/lib/faith-deck.ts` (new, small, pure): `mergeFaithDeck(builtIn, ai, { tradition, rejected })` handles the dedupe and the other-tradition filter. A helper is needed so the rule can be tested without rendering.
+- `src/lib/faith-deck.ts` (new, small, pure): `mergeFaithDeck(builtIn, ai, { rejected })` handles the skipped-card filter and title/passage dedupe. A helper is needed so the rule can be tested without rendering.
 - `src/__tests__/faith-deck.test.ts` (new): merge-rule tests.
 - `src/__tests__/faith-speed.test.tsx` (new): flow tests with a mocked server function and mocked consent.
 - `AGENTS.md`: one rule, "Faith deck is append-only; AI never replaces the visible card."
@@ -69,14 +70,14 @@ No changes to `ai-consent.ts`, `adventures.functions.ts`, AI payload fields, ret
 2. "no": same as test 1.
 3. Dismissed: same as test 1, and consent stays unanswered.
 4. "yes": the built-in card shows before the AI request finishes.
-5. Exactly one AI request per stable set of choices.
+5. This pass adds no AI request beyond the current mocked baseline, and wrapping from the last built-in card back to card 1 while AI is in flight triggers no new AI request.
 6. The AI reply arrives while the person is on card 1: same card, same position.
 7. The person moves ahead before the AI reply: the position stays the same after the append.
 8. A choice changes mid-request: old AI cards are never added.
 9. AI turned off, Delete Everything, or leaving the screen mid-request: nothing is added and nothing is saved.
 10. AI error, timeout or empty reply: built-in cards stay usable with no blocking error.
 11. Matching titles or passages are not added twice.
-12. An AI card naming another tradition is not added.
+12. An AI card whose quote is outside the selected tradition's verified list is shown without that unverified quote (existing server protection preserved).
 13. Existing verified-quote tests still pass.
 14. The full existing suite passes, including consent, privacy, wipe, Maps and Speed Pass 1.
 15. The timer still receives only "Spiritual practice" and the minutes, never card text.
