@@ -50,6 +50,7 @@ import {
   TopBar,
 } from "@/components/visual";
 import { VoiceBar } from "@/components/VoiceBar";
+import { AppearanceControl } from "@/components/AppearanceControl";
 
 export const Route = createFileRoute("/profile")({
   head: () => ({
@@ -365,6 +366,7 @@ function Profile() {
 
       <SectionTitle>Settings</SectionTitle>
       <div className="grid gap-2.5 px-5">
+        <AppearanceControl />
         {[
           { icon: Bell, label: "Remind me later", value: "8:00 PM" },
           { icon: Mic, label: "Voice support", value: "On" },

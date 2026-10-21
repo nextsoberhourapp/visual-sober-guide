@@ -15,6 +15,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { BottomNav } from "@/components/BottomNav";
 import { revalidateBeta } from "@/lib/beta";
+import { APPEARANCE_INIT_SCRIPT, applyAppearance, watchSystemAppearance } from "@/lib/appearance";
 
 
 function NotFoundComponent() {
@@ -121,9 +122,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
+        <script dangerouslySetInnerHTML={{ __html: APPEARANCE_INIT_SCRIPT }} />
       </head>
       <body>
         {children}
@@ -138,6 +140,11 @@ function RootComponent() {
 
   // Re-check beta tester access on app open so removed/expired testers lose it.
   // (Throttled inside revalidateBeta so a refresh doesn't re-ask every time.)
+  useEffect(() => {
+    applyAppearance();
+    return watchSystemAppearance();
+  }, []);
+
   useEffect(() => {
     // Older versions saved AI results on the phone; remove any leftover copy.
     purgeStoredQueryCache();
