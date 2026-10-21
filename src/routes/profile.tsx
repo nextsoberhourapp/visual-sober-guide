@@ -50,6 +50,7 @@ import {
   TopBar,
 } from "@/components/visual";
 import { VoiceBar } from "@/components/VoiceBar";
+import { AppearanceControl } from "@/components/AppearanceControl";
 
 export const Route = createFileRoute("/profile")({
   head: () => ({
