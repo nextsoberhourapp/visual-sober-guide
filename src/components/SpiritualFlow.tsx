@@ -280,9 +280,26 @@ export function SpiritualFlow({
 
   const aiError = ai.data?.error ?? (ai.isError ? "unavailable" : null);
 
-  const fallback = useMemo(
-    () =>
-      !intent
+  /** Identity of the current deck: choices + batch, never consent or skips. */
+  const deckKey = JSON.stringify([
+    secular,
+    tradition,
+    intent?.value ?? null,
+    mins,
+    profile.energy,
+    profile.body,
+    secular ? secularStyle : readingStyle,
+    moment,
+    batch,
+  ]);
+
+  // Built-in deck: built once per deckKey and frozen, so likes, skips and
+  // consent changes never rebuild or reorder it.
+  const builtInRef = useRef<{ key: string; cards: FallbackCard[] }>({ key: "", cards: [] });
+  if (builtInRef.current.key !== deckKey) {
+    builtInRef.current = {
+      key: deckKey,
+      cards: !intent
         ? []
         : secular
           ? secularFallbackCards({
@@ -300,38 +317,57 @@ export function SpiritualFlow({
               readingStyle,
               minutes: mins,
             }),
-    [intent, secular, tradition, moment, profile.energy, readingStyle, secularStyle, mins],
-  );
+    };
+  }
+  const builtIn = builtInRef.current.cards;
 
-  const aiItems = useMemo(
-    () => filterRepeats(ai.data?.adventures ?? [], profile.rejected),
-    [ai.data, profile.rejected],
-  );
-  const usingFallback = !ai.isFetching && aiItems.length === 0 && !!intent;
-
-  const items = useMemo(() => {
-    if (aiItems.length) {
-      // Backfill any card the model left without a verse.
-      let n = 0;
-      return aiItems.map((raw) => {
-        const a = {
-          ...raw,
-          title: plainTitle(raw.title),
-          why: plainLine(raw.why),
-        };
-        if (a.quote) return a;
-        const spare = fallback[n++];
-        return spare?.quote
-          ? { ...a, quote: spare.quote, quoteSource: spare.quoteSource }
-          : a;
-      });
-    }
-    return usingFallback ? fallback : [];
+  // AI cards: filtered once when the reply arrives, then frozen for this deck.
+  // Lives only in screen memory; never written to storage.
+  const [aiDeck, setAiDeck] = useState<{
+    key: string;
+    aiKey: string;
+    data: unknown;
+    cards: DeckItem[];
+  } | null>(null);
+  useEffect(() => {
+    const data = ai.data;
+    if (!data || !data.adventures.length) return;
+    if (aiDeck && aiDeck.data === data) return;
+    const cleaned = data.adventures.map((raw) => ({
+      ...raw,
+      title: plainTitle(raw.title),
+      why: plainLine(raw.why),
+    }));
+    setAiDeck({
+      key: deckKey,
+      aiKey,
+      data,
+      cards: mergeFaithDeck(builtIn, cleaned, { rejected: profile.rejected }),
+    });
+    // Only a new reply triggers a merge; later profile.rejected changes do not.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ai.data, fallback, usingFallback]);
+  }, [ai.data]);
 
+  const aiItems: DeckItem[] =
+    aiDeck && aiDeck.key === deckKey && aiDeck.aiKey === aiKey && aiKey === "ai-on"
+      ? aiDeck.cards
+      : [];
+  const items: DeckItem[] = useMemo(
+    () => (intent ? [...builtIn, ...aiItems] : []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [builtIn, aiItems, intent],
+  );
+
+  /** "More personal ideas are on the way": only while consent is exactly yes and pending. */
+  const aiPending = consent === "yes" && !!intent && ai.isFetching;
+  const usingFallback = !!intent && !aiPending && aiItems.length === 0;
+
+  // Current card tracked by ID, so appends never change the card on screen.
+  const [curId, setCurId] = useState<string | null>(null);
+  const foundAt = curId ? items.findIndex((it) => it.id === curId) : -1;
+  const i = foundAt >= 0 ? foundAt : 0;
   const current = items[i];
-
+  const setI = (n: number) => setCurId(n === 0 ? null : (items[n]?.id ?? null));
 
   /** One distinct photo per card in the deck. */
   const deckImages = useMemo(() => {
@@ -368,16 +404,19 @@ export function SpiritualFlow({
       setProfile(next);
       saveProfile(next);
     }
-    if (i + 1 < items.length) setI(i + 1);
-    else {
-      setI(0);
+    if (i + 1 < items.length) setCurId(items[i + 1]!.id);
+    else if (aiPending) {
+      // Wrap instead of bumping batch, so the pending request isn't cancelled.
+      setCurId(null);
+    } else {
+      setCurId(null);
       setBatch((b) => b + 1);
     }
   };
 
   /** New uplifting set: drop the current deck and ask for a fresh batch. */
   const shuffleDeck = () => {
-    setI(0);
+    setCurId(null);
     setBatch((b) => b + 1);
   };
 
