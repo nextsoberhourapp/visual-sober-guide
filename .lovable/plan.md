@@ -13,7 +13,12 @@
 
 ## Behavior
 - Choices: Light, Dark, System. Fresh users get **System**.
-- **Existing users:** there's no saved preference to keep. Today everyone sees dark, so on System they'll see the light look if their phone is set to light. This changes how the app looks for current users. If you'd rather existing users keep dark, the alternative is to default to Dark when other `nsh.*` data already exists. The plan uses plain System unless you say otherwise.
+- **Existing users keep Dark.** This is a one-time step in the startup script, which runs before any app code. If `nsh.appearance` is missing, the script checks only key *names*: it looks for `nsh.migrations.places-v1` or `nsh.profile`. Neither value is ever read.
+  - If either key is present, it saves `dark`.
+  - If not, it saves `system`.
+  - Saving straight away is the one-time marker, so no separate migration key is needed.
+  - The check must run before the root effect writes `nsh.migrations.places-v1`. That effect runs on every first open, so a fresh user would otherwise look like an existing one on their second visit.
+  - Known limit: an older install that only saved other keys (for example `nsh.ai-consent`) would get System instead of Dark.
 - Stored only in localStorage key `nsh.appearance` (`light` | `dark` | `system`). Nothing goes to the server and no analytics event is sent. Delete Everything already removes `nsh.*`, so the choice resets to System.
 - The control lives on the You page under Settings as a 3-option segmented control. A quick toggle elsewhere would be redundant, so there won't be one.
 
