@@ -365,6 +365,7 @@ function Profile() {
 
       <SectionTitle>Settings</SectionTitle>
       <div className="grid gap-2.5 px-5">
+        <AppearanceControl />
         {[
           { icon: Bell, label: "Remind me later", value: "8:00 PM" },
           { icon: Mic, label: "Voice support", value: "On" },
