@@ -16,6 +16,8 @@ import drive from "@/assets/drive.jpg";
 import gym from "@/assets/gym.jpg";
 import coffee from "@/assets/coffee.jpg";
 import type { Category, Profile, Suggestion } from "./profile";
+import { libraryIdeas } from "./library/shared";
+import { isRetired } from "./library/retired";
 
 export const suggestions: Suggestion[] = [
   {
@@ -631,6 +633,7 @@ export const suggestions: Suggestion[] = [
     cost: "free",
     mobility: "easy",
   },
+  ...libraryIdeas,
 ];
 
 
@@ -653,6 +656,8 @@ export function rankedFor(p: Profile, cat?: Category): Suggestion[] {
   return suggestions
     .filter((s) => (cat ? s.cat === cat : true))
     .filter((s) => !p.rejected.includes(s.id))
+    .filter((s) => s.status !== "retired" && !isRetired(s.id))
+    .filter((s) => !(s.activeOnly && p.body === "seated"))
     .sort((a, b) => score(b, p) - score(a, p));
 }
 

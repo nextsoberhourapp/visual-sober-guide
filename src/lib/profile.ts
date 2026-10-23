@@ -12,6 +12,16 @@ export type Suggestion = {
   social: "alone" | "people";
   cost: "free" | "cheap";
   mobility: "easy" | "active";
+  /** Library-pass fields (optional; older built-ins omit them). */
+  firstStep?: string;
+  where?: "home" | "out";
+  /** Hidden when the person's body setting is "seated". */
+  activeOnly?: boolean;
+  /** Uses the existing pick-a-place-first handoff. */
+  needsDestination?: boolean;
+  status?: "active" | "retired";
+  since?: string;
+  tags?: string[];
 };
 
 export type Body = "seated" | "light" | "athletic";
