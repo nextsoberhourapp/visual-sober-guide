@@ -203,8 +203,10 @@ describe("built-in library", () => {
   });
 });
 
+
+const BANNED_WORDS = /\b(bars?|shots?|last call|happy hour|buzz\w*|hangover|tipsy|booze|beers?|wines?|liquor|vodka|bets?|betting|props?|odds|wager\w*|casinos?|sober|sobriety|craving\w*|relapse\w*|recovery|urges?|addict\w*)\b/i;
+
 describe("banned words in built-in idea text", () => {
-  const BANNED = /\b(bars?|shots?|last call|happy hour|buzz\w*|hangover|tipsy|booze|beers?|wines?|liquor|vodka|bets?|betting|props?|odds|wager\w*|casinos?|sober|sobriety|craving\w*|relapse\w*|recovery|urges?|addict\w*)\b/i;
   const texts: string[] = [
     ...suggestions.flatMap((s) => [s.title, s.caption ?? ""]),
     ...libraryIdeas.flatMap((s) => [s.title, s.caption ?? "", s.firstStep ?? ""]),
@@ -213,9 +215,27 @@ describe("banned words in built-in idea text", () => {
     ...DC_IDEAS.flatMap((d) => [d.title, d.firstStep]),
   ];
   it("no built-in title, caption or first step uses a banned word", () => {
-    expect(texts.filter((t) => BANNED.test(t))).toEqual([]);
+    expect(texts.filter((t) => BANNED_WORDS.test(t))).toEqual([]);
   });
   it("no Dating & Confidence title uses the word date", () => {
     expect(DC_IDEAS.filter((d) => /\bdates?\b/i.test(d.title))).toEqual([]);
+  });
+});
+
+describe("banned words in older built-in Animals and Game Plan cards", () => {
+  const block = (file: string, start: string) => {
+    const src = readFileSync(`src/routes/${file}`, "utf8");
+    const from = src.indexOf(start);
+    return src.slice(from, src.indexOf("\n];", from));
+  };
+  const strings = (text: string) => [...text.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((m) => m[1]);
+  const gp = block("game-plan.tsx", "const fallbackPlays = [");
+  const an = block("animals.tsx", "const homeIdeas") + block("animals.tsx", "const outIdeas");
+  it("finds every older card", () => {
+    expect(gp.match(/id: "gp-/g)?.length).toBe(4);
+    expect(an.match(/id: "/g)?.length).toBe(10);
+  });
+  it("no older card text uses a banned word", () => {
+    expect([...strings(gp), ...strings(an)].filter((t): t is string => !!t && BANNED_WORDS.test(t))).toEqual([]);
   });
 });
