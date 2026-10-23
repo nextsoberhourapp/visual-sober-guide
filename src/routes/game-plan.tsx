@@ -35,6 +35,8 @@ import activitiesImg from "@/assets/activities.jpg";
 import supportImg from "@/assets/support.jpg";
 import bowlingImg from "@/assets/bowling.jpg";
 import outsideImg from "@/assets/outside.jpg";
+import { GP_LIBRARY_PLAYS, playGroupFor } from "@/lib/library/game-plan";
+import { isRetired } from "@/lib/library/retired";
 import {
   defaultProfile,
   loadProfile,
@@ -113,7 +115,7 @@ type Answers = {
 const empty: Answers = { place: null, crew: null, near: null, minutes: null };
 
 /** Always-ready plays so the screen is never empty while the AI works. */
-const fallbackPlays = [
+const inlinePlays = [
   {
     id: "gp-order",
     title: "Order your signature drink",
@@ -125,18 +127,6 @@ const fallbackPlays = [
     ],
     minutes: 15,
     image: mocktailsImg,
-  },
-  {
-    id: "gp-props",
-    title: "Run a prop bet sheet",
-    why: "Puts you in charge of the fun.",
-    steps: [
-      "Write five wild game predictions.",
-      "Pass it around the group.",
-      "Loser buys the food.",
-    ],
-    minutes: 30,
-    image: gamedayImg,
   },
   {
     id: "gp-lap",
@@ -175,6 +165,31 @@ const fallbackPlays = [
     image: bowlingImg,
   },
 ];
+
+const playImages = {
+  gameday: gamedayImg,
+  mocktails: mocktailsImg,
+  support: supportImg,
+  outside: outsideImg,
+  bowling: bowlingImg,
+  activities: activitiesImg,
+} as const;
+
+/** Built-in plays for a place and time; never longer than the chosen minutes. */
+function fallbackPlaysFor(place: string | null, minutes: number) {
+  const group = playGroupFor(place);
+  const lib = GP_LIBRARY_PLAYS.filter((p) => !group || p.group === group).map((p) => ({
+    id: p.id,
+    title: p.title,
+    why: p.firstStep,
+    steps: [] as string[],
+    minutes: p.minutes,
+    image: playImages[p.image],
+  }));
+  const all = [...inlinePlays, ...lib].filter((p) => !isRetired(p.id));
+  const fit = all.filter((p) => p.minutes <= minutes);
+  return fit.length ? fit : all;
+}
 
 function GamePlan() {
   const navigate = useNavigate();
@@ -235,10 +250,10 @@ function GamePlan() {
           Math.abs(a.title.length) % 5
         ] ?? gamedayImg,
     }));
-    const list = fromAi.length ? fromAi : fallbackPlays;
+    const list = fromAi.length ? fromAi : fallbackPlaysFor(answers.place, minutes);
     const start = (batch * 3) % list.length;
     return [0, 1, 2].map((n) => list[(start + n) % list.length]!);
-  }, [ai.data, batch, minutes, profile.rejected]);
+  }, [ai.data, batch, minutes, profile.rejected, answers.place]);
 
   const goBack = () => {
     if (safety) return setSafety(false);
