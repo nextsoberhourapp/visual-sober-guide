@@ -418,7 +418,7 @@ function Confidence() {
       <SectionTitle>Sober date ideas</SectionTitle>
       <ImageRow
         items={[
-          { image: rooftopImg, title: "Rooftop, no bar", caption: "60 min" },
+          { image: rooftopImg, title: "Rooftop view", caption: "60 min" },
           { image: coffeeImg, title: "Coffee tasting", caption: "45 min" },
           { image: outsideImg, title: "Sunset walk", caption: "30 min" },
         ]}

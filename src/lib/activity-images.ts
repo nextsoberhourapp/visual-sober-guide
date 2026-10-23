@@ -46,7 +46,7 @@ export const suggestions: Suggestion[] = [
   },
   {
     id: "ginger-mule",
-    title: "Ginger mule, no vodka",
+    title: "Ginger lime fizz",
     caption: "3 min · copper mug optional",
     image: mocktails,
     cat: "drink",
@@ -83,6 +83,7 @@ export const suggestions: Suggestion[] = [
   {
     id: "sunset-drive",
     title: "Drive somewhere with a view",
+    needsDestination: true,
     caption: "30 min · windows down",
     image: drive,
     cat: "outside",
@@ -468,7 +469,7 @@ export const suggestions: Suggestion[] = [
   {
     id: "live-music",
     title: "Find live music tonight",
-    caption: "60 min · music, not the bar",
+    caption: "60 min · music is the main event",
     image: bowling,
     cat: "social",
     minutes: 60,
@@ -612,6 +613,7 @@ export const suggestions: Suggestion[] = [
   {
     id: "sunrise-drive",
     title: "Drive out for the sunrise",
+    needsDestination: true,
     caption: "60 min · leave early, windows down",
     image: drive,
     cat: "outside",
