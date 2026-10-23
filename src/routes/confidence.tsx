@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
@@ -33,6 +33,10 @@ import exitlineImg from "@/assets/exitline.jpg";
 import rooftopImg from "@/assets/rooftop.jpg";
 import coffeeImg from "@/assets/coffee.jpg";
 import outsideImg from "@/assets/outside.jpg";
+import stretchImg from "@/assets/stretch.jpg";
+import artImg from "@/assets/art.jpg";
+import bowlingImg from "@/assets/bowling.jpg";
+import { dcDeck, type DcImage } from "@/lib/library/confidence";
 import {
   ActionButton,
   ImageRow,
@@ -50,6 +54,8 @@ import { VoiceBar } from "@/components/VoiceBar";
 import {
   defaultProfile,
   loadProfile,
+  markLiked,
+  markRejected,
   whyTags,
   type Profile,
 } from "@/lib/profile";
@@ -135,6 +141,76 @@ function socialQueryFor(p: Profile, n: number) {
       : [...socialQueries.easy, ...socialQueries.bold];
   const list = p.energy === "high" || p.body === "athletic" ? [...pool, ...socialQueries.active] : pool;
   return list[n % list.length]!;
+}
+
+const dcImages: Record<DcImage, string> = {
+  dating,
+  coffee: coffeeImg,
+  myself,
+  support,
+  stretch: stretchImg,
+  art: artImg,
+  bowling: bowlingImg,
+  leave: exitlineImg,
+};
+
+/** Built-in deck: works with AI off. Skip and like use the existing profile lists. */
+function BuiltInDeck({ profile, onChange }: { profile: Profile; onChange: () => void }) {
+  const navigate = useNavigate();
+  const [i] = useState(0);
+  const deck = dcDeck(profile.minutes, profile.rejected);
+  if (!deck.length) return null;
+  const d = deck[i % deck.length]!;
+  return (
+    <>
+      <SectionTitle>Built-in ideas</SectionTitle>
+      <div className="mx-5 overflow-hidden rounded-3xl bg-surface">
+        <img
+          src={dcImages[d.image]}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="h-36 w-full object-cover"
+        />
+        <div className="p-4">
+          <p className="text-base font-semibold">{d.title}</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {d.minutes} min · {d.firstStep}
+          </p>
+          <div className="mt-3 flex justify-end">
+            <SpeakButton text={`${d.title}. ${d.firstStep}`} />
+          </div>
+          <div className="mt-3 space-y-2">
+            {d.needsDestination ? (
+              <ActionButton icon={MapPin} onClick={() => navigate({ to: "/nearby" })}>
+                FIND A PLACE NEAR ME
+              </ActionButton>
+            ) : (
+              <ActionButton
+                icon={Play}
+                onClick={() => {
+                  markLiked(d.id);
+                  navigate({ to: "/hour", search: { m: d.minutes, a: d.title } });
+                }}
+              >
+                TRY THIS
+              </ActionButton>
+            )}
+            <ActionButton
+              tone="quiet"
+              icon={RefreshCw}
+              onClick={() => {
+                markRejected(d.id);
+                onChange();
+              }}
+            >
+              SOMETHING DIFFERENT
+            </ActionButton>
+          </div>
+        </div>
+      </div>
+    </>
+  );
 }
 
 function Confidence() {
@@ -415,10 +491,12 @@ function Confidence() {
         </div>
       </MoreOptions>
 
+      <BuiltInDeck profile={profile} onChange={() => setProfile(loadProfile())} />
+
       <SectionTitle>Sober date ideas</SectionTitle>
       <ImageRow
         items={[
-          { image: rooftopImg, title: "Rooftop, no bar", caption: "60 min" },
+          { image: rooftopImg, title: "Rooftop view", caption: "60 min" },
           { image: coffeeImg, title: "Coffee tasting", caption: "45 min" },
           { image: outsideImg, title: "Sunset walk", caption: "30 min" },
         ]}

@@ -1,0 +1,118 @@
+import mocktails from "@/assets/mocktails.jpg";
+import art from "@/assets/art.jpg";
+import bowling from "@/assets/bowling.jpg";
+import support from "@/assets/support.jpg";
+import gameday from "@/assets/gameday.jpg";
+import steps from "@/assets/steps.jpg";
+import walk from "@/assets/walk.jpg";
+import outside from "@/assets/outside.jpg";
+import breathe from "@/assets/breathe.jpg";
+import stretch from "@/assets/stretch.jpg";
+import drive from "@/assets/drive.jpg";
+import gym from "@/assets/gym.jpg";
+import coffee from "@/assets/coffee.jpg";
+import type { Suggestion } from "@/lib/profile";
+import { idea } from "./define";
+
+const A = { activeOnly: true } as const;
+const D = { dest: true } as const;
+const DA = { dest: true, activeOnly: true } as const;
+
+export const quietIdeas: Suggestion[] = [
+  idea("quiet", "q-body-scan", "Slow body scan", "Lie down, notice your feet, work up", 15, "low", "home", "solo", "free", breathe),
+  idea("quiet", "q-cold-water", "Splash cool water on your face", "Run the tap cool, splash gently, pat dry", 5, "low", "home", "solo", "free", breathe),
+  idea("quiet", "q-shower-reset", "Warm shower", "Phone in another room, water warm, not hot", 15, "low", "home", "solo", "free", breathe),
+  idea("quiet", "q-window-sky", "Watch the sky for five", "Find a window, count clouds or lights", 5, "low", "home", "solo", "free", outside),
+  idea("quiet", "q-floor-stretch", "Put your feet up", "Recline with your feet on a cushion or couch arm", 15, "low", "home", "solo", "free", stretch),
+  idea("quiet", "q-tea-ritual", "Make tea and drink it slowly", "Kettle on, no screen until the cup's empty", 15, "low", "home", "solo", "free", coffee),
+  idea("quiet", "q-audiobook", "Start an audiobook chapter", "Pick one, lie back, just listen", 30, "low", "home", "solo", "free", breathe),
+  idea("quiet", "q-tidy-one", "Tidy one small surface", "Clear one table, nothing else", 15, "low", "home", "solo", "free", stretch),
+  idea("quiet", "q-puzzle", "Do a puzzle", "Finish one crossword or sudoku", 30, "low", "home", "solo", "free", art),
+  idea("quiet", "q-brain-dump", "Write down what's loud in your head", "One page, then close the notebook", 15, "low", "home", "solo", "free", art),
+  idea("quiet", "q-nap-reset", "Lie down for twenty minutes", "Timer on, lights low", 30, "low", "home", "solo", "free", breathe),
+  idea("quiet", "q-sound-bath", "Rain or ocean sounds, eyes closed", "Headphones on, volume low", 15, "low", "home", "solo", "free", outside),
+  idea("quiet", "q-five-senses", "Name five things you can see", "Then four you can hear, three you can touch", 5, "low", "home", "solo", "free", breathe),
+];
+
+export const outsideIdeas: Suggestion[] = [
+  idea("outside", "o-porch-sunset", "Watch the light change outside", "Step out, stay until it shifts", 15, "low", "out", "solo", "free", outside),
+  idea("outside", "o-new-street", "Walk a new block nearby", "Stay on a familiar, well-lit, busy route", 30, "med", "out", "solo", "free", steps),
+  idea("outside", "o-bench-sit", "Sit on a bench and people-watch", "Find the nearest bench, phone away", 15, "low", "out", "solo", "free", outside),
+  idea("outside", "o-stargaze", "Look for three stars", "Step outside after dark, look up", 15, "low", "out", "solo", "free", outside),
+  idea("outside", "o-garden", "Tend your plants", "Water them or trim dead leaves, seated is fine", 15, "low", "home", "solo", "free", outside),
+  idea("outside", "o-park-loop", "Walk a loop in a park", "Pick the park first, then go", 30, "med", "out", "solo", "free", walk, D),
+  idea("outside", "o-walk-friend", "Walk and talk with someone", 'Text one person: "walk?"', 30, "med", "out", "people", "free", support),
+  idea("outside", "o-jog-easy", "Easy jog, walk when you need", "Shoes on, out the door", 15, "high", "out", "solo", "free", steps, A),
+  idea("outside", "o-scenic-spot", "Sit somewhere with a view", "Pick the spot first, then go", 60, "low", "out", "solo", "free", drive, D),
+  idea("outside", "o-sunrise-walk", "Early morning walk", "Head out once it's light", 30, "med", "out", "solo", "free", walk),
+];
+
+export const creativeIdeas: Suggestion[] = [
+  idea("creative", "c-doodle", "Fill a page with doodles", "Any pen, any paper", 15, "low", "home", "solo", "free", art),
+  idea("creative", "c-learn-song", "Learn one song", "Play it, sing it, or follow an app or tutorial", 30, "med", "home", "solo", "free", art),
+  idea("creative", "c-rearrange", "Rearrange one shelf or corner", "Small, light things only", 30, "low", "home", "solo", "free", stretch),
+  idea("creative", "c-collage", "Make a collage", "Old magazines, scissors, glue", 30, "low", "home", "solo", "cheap", art),
+  idea("creative", "c-letter", "Write a private letter", 'Start with "Here\'s what I want to say"', 15, "low", "home", "solo", "free", art),
+  idea("creative", "c-bake", "Bake something simple", "Pick a recipe with five ingredients", 60, "med", "home", "solo", "cheap", art),
+  idea("creative", "c-fix-thing", "Fix one broken thing", "That drawer, that button, that hinge", 30, "med", "home", "solo", "free", art),
+  idea("creative", "c-lego", "Build something with your hands", "Blocks, a model, or a kit", 60, "low", "home", "solo", "cheap", art),
+  idea("creative", "c-phone-photos", "Look through old photos", "No deleting today; save favorites to an album", 15, "low", "home", "solo", "free", art),
+  idea("creative", "c-learn-words", "Learn ten words in a new language", "Pick a free app or a video", 15, "low", "home", "solo", "free", art),
+];
+
+export const socialIdeas: Suggestion[] = [
+  idea("social", "s-cake-night", "Celebrate with dessert", "Pick a treat, invite one person", 60, "med", "home", "people", "cheap", bowling),
+  idea("social", "s-board-game", "Play a board or card game", "Text one person, set it up", 60, "low", "home", "people", "free", bowling),
+  idea("social", "s-cook-together", "Cook dinner with someone", "Pick one dish together", 60, "med", "home", "people", "cheap", support),
+  idea("social", "s-video-call", "Video call someone you miss", 'Send "free for 15?"', 15, "low", "home", "people", "free", support),
+  idea("social", "s-movie-friend", "Movie night with a friend", "Pick the film before they arrive", 60, "low", "home", "people", "free", bowling),
+  idea("social", "s-karaoke-home", "Karaoke in the living room", 'Search "karaoke" plus any song', 30, "med", "home", "people", "free", bowling),
+  idea("social", "s-mini-golf", "Mini golf", "Pick the place first, then go", 60, "med", "out", "people", "cheap", bowling, D),
+  idea("social", "s-class", "Try a beginner class", "Pick the class first: dance, art or cooking", 60, "med", "out", "people", "cheap", support, D),
+  idea("social", "s-group-walk", "Join a group walk or run", "Look one up, show up", 60, "med", "out", "people", "free", walk, D),
+  idea("social", "s-toast-alt", "Say one good thing out loud", "At home, with whoever's there", 5, "low", "home", "people", "free", support),
+  idea("social", "s-voice-note", "Send someone a voice note", "Thirty seconds, say how you're doing", 5, "low", "home", "people", "free", support),
+  idea("social", "s-share-win", "Text someone one good thing", "One line about your day", 5, "low", "home", "people", "free", support),
+];
+
+export const moveIdeas: Suggestion[] = [
+  idea("move", "m-dance", "Dance to three songs", "Volume up, door closed", 15, "high", "home", "solo", "free", gym),
+  idea("move", "m-stairs", "Walk the stairs slowly", "Hold the rail, stop whenever you need", 15, "med", "home", "solo", "free", steps, A),
+  idea("move", "m-chair-moves", "Seated stretches", "Roll shoulders, reach up, twist", 5, "low", "home", "solo", "free", stretch),
+  idea("move", "m-jump-rope", "March in place", "Lift your knees to music; jump rope if you like", 15, "med", "home", "solo", "free", gym),
+  idea("move", "m-bodyweight", "Chair and wall moves", "Sit-to-stand from a chair, push-ups against the wall", 15, "med", "home", "solo", "free", gym),
+  idea("move", "m-hula", "Toss a frisbee or ball with someone", "Grab whatever's around", 15, "med", "out", "people", "free", outside),
+  idea("move", "m-walk-hour", "Long walk with music", "One ear free, volume low enough to hear traffic", 60, "med", "out", "solo", "free", walk),
+  idea("move", "m-skate", "Skate or scooter loop", "Helmet on, smooth path, easy pace", 30, "high", "out", "solo", "free", steps, A),
+  idea("move", "m-yoga-gentle", "Gentle or chair yoga", 'Search "gentle yoga" or "chair yoga"', 15, "low", "home", "solo", "free", stretch),
+  idea("move", "m-shadowbox", "Shadowbox to music", "Fists loose, light and quick", 15, "high", "home", "solo", "free", gym),
+  idea("move", "m-swim-out", "Swim at a staffed pool", "Pick a pool with a lifeguard first, then go", 60, "med", "out", "solo", "cheap", gym, DA),
+  idea("move", "m-pickup-game", "Join a pickup game", "Pick the court first, then go", 60, "high", "out", "people", "free", gym, DA),
+];
+
+export const drinkIdeas: Suggestion[] = [
+  idea("drink", "d-iced-tea", "Brew a pitcher of iced tea", "Kettle on, ice ready", 15, "low", "home", "solo", "cheap", mocktails),
+  idea("drink", "d-hot-cocoa", "Hot cocoa, done properly", "Any milk, slow heat", 5, "low", "home", "solo", "cheap", coffee),
+  idea("drink", "d-smoothie", "Blend a fruit smoothie", "Frozen fruit, splash of juice", 5, "low", "home", "solo", "cheap", mocktails),
+  idea("drink", "d-sparkling-mix", "Sparkling water with fruit", "Slice whatever's in the fridge", 5, "low", "home", "solo", "free", mocktails),
+  idea("drink", "d-new-tea", "Try a tea you've never had", "Steep it, sip it slow", 5, "low", "home", "solo", "cheap", coffee),
+  idea("drink", "d-cold-brew", "Make cold brew for tomorrow", "Grounds, water, fridge", 5, "low", "home", "solo", "cheap", coffee),
+  idea("drink", "d-host-drinks", "Make mocktails for everyone", "One recipe, enough for the room", 15, "low", "home", "people", "cheap", mocktails),
+];
+
+export const gamedayIdeas: Suggestion[] = [
+  idea("gameday", "gd-snack-duty", "Run snack duty", "You own the food table", 15, "med", "home", "people", "cheap", gameday),
+  idea("gameday", "gd-predict", "Write your score prediction", "Paper on the fridge, winner picks the next game", 5, "low", "home", "people", "free", gameday),
+  idea("gameday", "gd-walk-break", "Walk at halftime", "Back by the second half", 15, "med", "out", "solo", "free", steps),
+];
+
+/** Every new shared-pool idea from the library pass. */
+export const libraryIdeas: Suggestion[] = [
+  ...quietIdeas,
+  ...outsideIdeas,
+  ...creativeIdeas,
+  ...socialIdeas,
+  ...moveIdeas,
+  ...drinkIdeas,
+  ...gamedayIdeas,
+];

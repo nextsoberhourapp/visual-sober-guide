@@ -18,6 +18,9 @@ import animalsImg from "@/assets/animals.jpg";
 import dogpark from "@/assets/dogpark.jpg";
 import catcafe from "@/assets/catcafe.jpg";
 import shelter from "@/assets/shelter.jpg";
+import outsideImg from "@/assets/outside.jpg";
+import { AN_LIBRARY_IDEAS, animalIdeaFits } from "@/lib/library/animals";
+import { isRetired } from "@/lib/library/retired";
 import {
   ActionButton,
   LoadingMessage,
@@ -110,11 +113,27 @@ const outIdeas: Card[] = [
   { where: "out", id: "trail-walk", title: "Trail walk, leash on", caption: "45 min · fresh air resets it", image: dogpark },
 ];
 
+const libImages = { animals: animalsImg, dogpark, outside: outsideImg, shelter } as const;
+
+/** Library-pass ideas for these prefs: own-pet and species rules applied. */
+function libraryCards(prefs: AnimalPrefs, where: "home" | "out"): Card[] {
+  return AN_LIBRARY_IDEAS.filter((a) => a.where === where && animalIdeaFits(a, prefs.pet)).map((a) => ({
+    where: a.where,
+    id: a.id,
+    title: a.title,
+    caption: `${a.minutes} min · ${a.firstStep.charAt(0).toLowerCase()}${a.firstStep.slice(1)}`,
+    image: libImages[a.image],
+  }));
+}
+
 function fallbackCards(prefs: AnimalPrefs): Card[] {
-  const home = prefs.pet === "none" ? homeIdeas.filter((c) => c.id === "animal-videos") : homeIdeas;
+  const inlineHome =
+    prefs.pet === "none" ? homeIdeas.filter((c) => c.id === "animal-videos") : homeIdeas;
+  const home = [...inlineHome, ...libraryCards(prefs, "home")].filter((c) => !isRetired(c.id));
+  const out = [...outIdeas, ...libraryCards(prefs, "out")].filter((c) => !isRetired(c.id));
   if (prefs.place === "home") return home;
-  if (prefs.place === "out") return outIdeas;
-  return [...home, ...outIdeas];
+  if (prefs.place === "out") return out;
+  return [...home, ...out];
 }
 
 function imageFor(where: "home" | "out", n: number) {

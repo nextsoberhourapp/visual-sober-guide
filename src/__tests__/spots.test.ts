@@ -139,8 +139,8 @@ describe("built-in NSH IDs survive the one-time cleanup", () => {
     const { builtinNshIds, ANIMAL_BUILTIN_IDS, GAME_PLAN_BUILTIN_IDS } = await import("@/lib/builtin-ids");
     const { suggestions } = await import("@/lib/activity-images");
     const set = builtinNshIds();
-    expect(ANIMAL_BUILTIN_IDS).toHaveLength(10);
-    expect(GAME_PLAN_BUILTIN_IDS).toHaveLength(5);
+    expect(ANIMAL_BUILTIN_IDS).toHaveLength(20);
+    expect(GAME_PLAN_BUILTIN_IDS).toHaveLength(19);
     for (const id of [...ANIMAL_BUILTIN_IDS, ...GAME_PLAN_BUILTIN_IDS, ...suggestions.map((s) => s.id)]) {
       expect(set.has(id)).toBe(true);
     }
