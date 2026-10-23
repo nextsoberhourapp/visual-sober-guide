@@ -204,7 +204,9 @@ describe("built-in library", () => {
 });
 
 
-words in built-in idea text", () => {
+const BANNED_WORDS = /\b(bars?|shots?|last call|happy hour|buzz\w*|hangover|tipsy|booze|beers?|wines?|liquor|vodka|bets?|betting|props?|odds|wager\w*|casinos?|sober|sobriety|craving\w*|relapse\w*|recovery|urges?|addict\w*)\b/i;
+
+describe("banned words in built-in idea text", () => {
   const texts: string[] = [
     ...suggestions.flatMap((s) => [s.title, s.caption ?? ""]),
     ...libraryIdeas.flatMap((s) => [s.title, s.caption ?? "", s.firstStep ?? ""]),
