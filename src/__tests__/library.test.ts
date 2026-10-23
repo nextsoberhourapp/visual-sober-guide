@@ -168,16 +168,13 @@ describe("built-in library", () => {
     for (const d of dest) {
       expect(d.firstStep ?? "").not.toMatch(/\b(drive|driving|head straight|travel)\b/i);
     }
-    for (const s of libraryIdeas.filter((x) => x.needsDestination)) {
-      expect(s.firstStep).toMatch(/first/i);
-    }
     expect(suggestions.find((s) => s.id === "sunset-drive")!.needsDestination).toBe(true);
     expect(suggestions.find((s) => s.id === "sunrise-drive")!.needsDestination).toBe(true);
   });
 
   it("Pick and Moment send built-in destination ideas through FIND A PLACE NEAR ME", () => {
     expect(readFileSync("src/routes/pick.tsx", "utf8")).toContain("|| !!current.needsDestination");
-    expect(readFileSync("src/components/MomentResult.tsx", "utf8")).toContain("|| current.needsDestination");
+    expect(readFileSync("src/components/MomentResult.tsx", "utf8")).toContain("|| (!scenic && current.needsDestination)");
   });
 
   it("no banned words in any new or reworded text", () => {

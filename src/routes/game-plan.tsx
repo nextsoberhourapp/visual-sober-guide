@@ -115,7 +115,7 @@ type Answers = {
 const empty: Answers = { place: null, crew: null, near: null, minutes: null };
 
 /** Always-ready plays so the screen is never empty while the AI works. */
-const inlinePlays = [
+const fallbackPlays = [
   {
     id: "gp-order",
     title: "Order your signature drink",
@@ -186,7 +186,7 @@ function fallbackPlaysFor(place: string | null, minutes: number) {
     minutes: p.minutes,
     image: playImages[p.image],
   }));
-  const all = [...inlinePlays, ...lib].filter((p) => !isRetired(p.id));
+  const all = [...fallbackPlays, ...lib].filter((p) => !isRetired(p.id));
   const fit = all.filter((p) => p.minutes <= minutes);
   return fit.length ? fit : all;
 }

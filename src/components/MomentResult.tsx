@@ -136,7 +136,8 @@ export default function MomentResult({
   const current = cards.length ? cards[i % cards.length]! : undefined;
   const scenic = !!current && isScenicDrive(current);
   const carGuard =
-    !!current && !scenic && ((current.ai && isCarDriveStep(current.firstStep)) || current.needsDestination);
+    !!current &&
+    ((current.ai && !scenic && isCarDriveStep(current.firstStep)) || (!scenic && current.needsDestination));
   const firstMove = !current
     ? undefined
     : scenic
