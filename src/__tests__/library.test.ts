@@ -31,6 +31,7 @@ const SHIPPED_IDS = [
 
 const ACTIVE_ONLY = ["o-jog-easy", "m-stairs", "m-skate", "m-swim-out", "m-pickup-game"];
 
+const BANNED = [
   "bar", "liquor", "vodka", "beer", "wine", "shots", "bet", "prop", "wager", "casino", "gamble",
   "sober", "last round", "drinking stretch", "cooler duty",
 ];
