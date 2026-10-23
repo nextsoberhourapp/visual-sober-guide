@@ -236,6 +236,6 @@ describe("banned words in older built-in Animals and Game Plan cards", () => {
     expect(an.match(/id: "/g)?.length).toBe(10);
   });
   it("no older card text uses a banned word", () => {
-    expect([...strings(gp), ...strings(an)].filter((t) => BANNED_WORDS.test(t))).toEqual([]);
+    expect([...strings(gp), ...strings(an)].filter((t): t is string => !!t && BANNED_WORDS.test(t))).toEqual([]);
   });
 });
