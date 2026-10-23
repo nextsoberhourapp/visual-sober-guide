@@ -157,7 +157,7 @@ const dcImages: Record<DcImage, string> = {
 /** Built-in deck: works with AI off. Skip and like use the existing profile lists. */
 function BuiltInDeck({ profile, onChange }: { profile: Profile; onChange: () => void }) {
   const navigate = useNavigate();
-  const [i, setI] = useState(0);
+  const [i] = useState(0);
   const deck = dcDeck(profile.minutes, profile.rejected);
   if (!deck.length) return null;
   const d = deck[i % deck.length]!;
@@ -202,7 +202,6 @@ function BuiltInDeck({ profile, onChange }: { profile: Profile; onChange: () => 
               onClick={() => {
                 markRejected(d.id);
                 onChange();
-                setI((n) => n);
               }}
             >
               SOMETHING DIFFERENT
