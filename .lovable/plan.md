@@ -168,3 +168,21 @@ Out, with a destination
 "active-only" can't be fully enforced today. The current picker only scores people's movement setting; it never hides ideas. Hiding these for people who chose easy movement would need a one-line filter in the picker, and that touches the stop rule. The options are:
 - **(a)** allow that one filter, or
 - **(b)** drop those ideas for now.
+
+---
+
+# Movement setting check (answers the open question)
+
+1. **How movement is stored today:** there are two settings in the saved profile.
+   - `mobility` ("easy" or "active", default "easy"). No screen lets anyone change it, so every user is "easy".
+   - `body` ("seated", "light" or "athletic", default "light"). People set this on the You page. It's the only real movement choice.
+2. **Can the picker hide ideas today?** No. `score()` only adds 1 point when an idea's `mobility` matches. `rankedFor()` hides only skipped ideas and other categories, then sorts by score. Nothing is ever hidden for movement.
+3. **Smallest change:** in `rankedFor()`, add one more filter that hides an idea when it's flagged active-only and the person's `body` is "seated". It has to use `body`, because filtering on `mobility` would hide these ideas from everyone. Pick, Moment, Blueprint and Companion all use `rankedFor()`, so they all get the filter. All six active-only ideas are in the shared pool. Animals and Game Plan have none.
+4. **Effect on order and rotation:** none beyond the filter. There's no seed in `rankedFor()`. It's a plain score sort, and Pick and Moment simply step through that sorted list. Filtering only removes ineligible ideas; the rest keep the same scores and order.
+5. **Files:**
+   - `src/lib/activity-images.ts` (the one filter line)
+   - `src/lib/profile.ts` (an optional `activeOnly` field on the idea type)
+   - New tests in `src/__tests__/library.test.ts`: a seated profile never gets an active-only idea, light and athletic profiles still can, and every seated deck still has ideas.
+   - AI payload, saved data and stored settings are unchanged.
+6. **Narrow safety filter**, not a ranker refactor. Scores, sorting and rotation stay the same.
+7. **Recommendation: (a), allow the one-line filter,** keyed on `body` being "seated". Keep the "active-only" ideas in Draft 2.
