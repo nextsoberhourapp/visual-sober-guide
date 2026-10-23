@@ -116,6 +116,7 @@ export default function MomentResult({
       planAhead: a.planAhead ?? false,
       minutes: a.minutes as number | undefined,
       ai: true,
+      needsDestination: false,
     }));
     const fromList = fallback.map((s) => ({
       id: s.id,
@@ -127,13 +128,15 @@ export default function MomentResult({
       planAhead: false,
       minutes: s.minutes as number | undefined,
       ai: false,
+      needsDestination: !!s.needsDestination,
     }));
     return fromAi.length ? [...fromAi, ...fromList] : fromList;
   }, [ai.data, fallback, profile.rejected, minutes]);
 
   const current = cards.length ? cards[i % cards.length]! : undefined;
   const scenic = !!current && isScenicDrive(current);
-  const carGuard = !!current && current.ai && !scenic && isCarDriveStep(current.firstStep);
+  const carGuard =
+    !!current && !scenic && ((current.ai && isCarDriveStep(current.firstStep)) || current.needsDestination);
   const firstMove = !current
     ? undefined
     : scenic

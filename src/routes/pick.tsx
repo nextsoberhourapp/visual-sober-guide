@@ -93,6 +93,7 @@ type Card = {
   cat?: Category | undefined;
   minutes?: number | undefined;
   ai?: boolean;
+  needsDestination?: boolean;
 };
 
 export { fitsBuiltIn };
@@ -199,13 +200,16 @@ function Pick() {
       image: s.image,
       cat: s.cat,
       minutes: s.minutes,
+      ...(s.needsDestination ? { needsDestination: true } : {}),
     }));
     return fromAi.length ? [...fromAi, ...fromList] : fromList;
   }, [ai.data, fallback, profile.rejected, profile.minutes]);
 
   const current = cards.length ? cards[i % cards.length]! : undefined;
   const carGuard =
-    !!current && !!current.ai && !isScenicDrive(current) && isCarDriveStep(current.firstStep);
+    !!current &&
+    !isScenicDrive(current) &&
+    ((!!current.ai && isCarDriveStep(current.firstStep)) || !!current.needsDestination);
   const others = cats.filter((c) => c !== k).slice(0, 3);
   const alts = useMemo(() => alternates(cards, i), [cards, i]);
 
