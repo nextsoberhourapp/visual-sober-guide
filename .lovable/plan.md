@@ -88,3 +88,36 @@ Draft process: write the full list as a review document, not wired in. You appro
 ## E) Verdict
 
 **READY TO DRAFT CONTENT**, once you answer C1 to C3.
+
+---
+
+# Triggers check (read-only findings, folded into this pass)
+
+## Findings
+1. **Stress** goes to the Pick page's quiet ideas. There are 6 built-in ideas, and they use 2 different photos, not one:
+   - box-breathe and ride-wave use the breathing photo.
+   - movie-night, jazz-record and comedy-special use the art photo.
+   - porch-sit is outside, not quiet, so it doesn't appear here.
+   - Why so few photos: each built-in idea has one photo picked by hand from the 17 existing ones, and the quiet group only has the breathing and art photos. AI ideas are matched to a photo by keywords, where "calm", "pause" and "quiet" also lead to the breathing photo.
+2. **Celebration** (tile goes to the Pick page's social ideas): the tile photo was already replaced in the preview. It now shows people laughing around a birthday cake with candles, with no glasses or drinks. The social idea cards use the board-game photo (people with mugs and a board game, no alcohol), plus the coffee and support photos. None of these shows alcohol.
+3. **"Pin them down on time":** no built-in idea, caption or first step anywhere in the app contains "pin", "pin down", "set a time" or anything similar. That card was most likely an AI-written idea, which built-in tests can't control. The closest built-in idea is "Set up a game night — text two people", meaning invite two people and agree on a time.
+4. **Trigger tiles and their built-in idea counts:**
+
+| Tile | Where it goes | Built-in ideas |
+| --- | --- | --- |
+| Stress | quiet ideas | 6 |
+| Loneliness | the Support page | not part of the idea pool |
+| Crowd | the Game Day page | 2 game-day ideas |
+| Celebration | social ideas | 13 |
+| Boredom | creative ideas | 13 |
+| End of day | outside ideas | 8 |
+
+## Additions to this pass
+- **Stress:** add about 12 quiet ideas (already counted in the quiet target of 18). Give them varied existing photos (stretch, outside, art, breathing), set by hand for each item. No new imports.
+- **Celebration:** keep the new tile photo. Add 10 social ideas (already counted). They must never use the drink photo. Add a test that social and celebration ideas never show the drink photo.
+- **Confusing wording:** a new title test rejects vague verbs ("pin down", "lock in") in built-in text. Every new item needs a concrete first step.
+- **Photo variety test:** no quiet, social, creative or outside group may use one photo for more than half of its items.
+- No changes to the Triggers page links, AI, privacy, saved data or Maps.
+
+## Question
+If you have a screenshot or the exact text of the "pin them down" card, please share it. That way I can confirm it came from AI rather than a built-in idea.
