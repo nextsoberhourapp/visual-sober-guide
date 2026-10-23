@@ -493,7 +493,7 @@ function Confidence() {
 
       <BuiltInDeck profile={profile} onChange={() => setProfile(loadProfile())} />
 
-      <SectionTitle>Sober date ideas</SectionTitle>
+      <SectionTitle>Ideas for going out</SectionTitle>
       <ImageRow
         items={[
           { image: rooftopImg, title: "Rooftop view", caption: "60 min" },

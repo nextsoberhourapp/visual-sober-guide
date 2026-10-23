@@ -202,3 +202,20 @@ describe("built-in library", () => {
     }
   });
 });
+
+describe("banned words in built-in idea text", () => {
+  const BANNED = /\b(bars?|shots?|last call|happy hour|buzz\w*|hangover|tipsy|booze|beers?|wines?|liquor|vodka|bets?|betting|props?|odds|wager\w*|casinos?|sober|sobriety|craving\w*|relapse\w*|recovery|urges?|addict\w*)\b/i;
+  const texts: string[] = [
+    ...suggestions.flatMap((s) => [s.title, s.caption ?? ""]),
+    ...libraryIdeas.flatMap((s) => [s.title, s.caption ?? "", s.firstStep ?? ""]),
+    ...AN_LIBRARY_IDEAS.flatMap((a) => [a.title, a.firstStep]),
+    ...GP_LIBRARY_PLAYS.flatMap((g) => [g.title, g.firstStep]),
+    ...DC_IDEAS.flatMap((d) => [d.title, d.firstStep]),
+  ];
+  it("no built-in title, caption or first step uses a banned word", () => {
+    expect(texts.filter((t) => BANNED.test(t))).toEqual([]);
+  });
+  it("no Dating & Confidence title uses the word date", () => {
+    expect(DC_IDEAS.filter((d) => /\bdates?\b/i.test(d.title))).toEqual([]);
+  });
+});
