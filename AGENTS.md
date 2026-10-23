@@ -13,3 +13,4 @@
 - No React Query result is persisted to storage (plain QueryClientProvider; legacy nsh.query-cache purged on open). Why: every saved query was AI output keyed by recovery choices.
 - Delete Everything runs wipeSession(): revoke stored AI consent first, cancel + clear queries, clear voice cache, remove nsh.*, then reload. Why: guarantees no session state survives or re-persists.
 - AI choice drawer (vaul) is lazy-loaded via AiChoiceDrawer only once sheetOpen is true; consent state/host logic stays in AiChoiceSheet + ai-consent, wording in src/lib/ai-choice-copy.ts (no import cycle). Why: most AI-screen visits never show the sheet, so ~21 KB gzip is skipped.
+- Built-in ideas live in src/lib/library/* (stable IDs, retired IDs in retired.ts never reused); rankedFor() hides activeOnly ideas when profile.body is "seated". Why: one shared schema, safe content growth without a ranker refactor.
