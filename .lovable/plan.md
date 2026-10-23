@@ -40,3 +40,35 @@ No changes made, nothing built or published. If you approve this, nothing gets b
 3. Wording of the research-style quotes: soften them to "may help" or "some people find", and consider a safety note on the cold-water idea for heart conditions. This needs the clinical/content review.
 4. Backup cards shown when the AI fails still say "craving", "urge" and "shots" (known from the earlier audit).
 5. Still open: clinical/content review, manual Android check, deep security scan, and the live security-header check.
+
+---
+
+# Read-only addendum: possible youth-serving pilot
+
+## Adult-only today
+- The only place the app says it is adult-only is the Terms page: "Made by the app owner, for adults 18+."
+- Onboarding, the home screen, the You page and Dating & Confidence do not say this anywhere on screen.
+- Dating & Confidence is written for adults. The AI instructions say "sober adults ... flirty and romantic situations" and use an "adult" tone. The screen offers "Flirt" and "Feel confident in bed", plus sober date ideas.
+- There are no personal accounts. People use the app without signing up, and everything is stored on the phone. The only sign-in is the owner's admin page.
+
+## Age gate or parent consent
+- None. There is no age question, no birth date, no age gate and no parent or guardian consent step.
+
+## Staff or organization check-in
+- None. There is no staff role, no organization, no check-in and no escalation to staff. Searches for staff, organization, check-in and escalation words found nothing.
+
+## Crisis help and handoff to a person
+- Help is only through tap-to-call or text actions: the person's own trusted contacts, 911, 988 and the "Crisis help line" button (tel:988), plus links to rides and AA/NA meetings.
+- There is no automatic alert, no live person built into the app, and no monitoring. The AI Guide is not a crisis responder.
+
+## Current pilots
+- Pilots are individual app access only. Beta testers get a code from the owner's admin page, and the code is checked on the phone (`nsh.beta`).
+- There is no staff dashboard, no reporting, and nobody can see testers' activity.
+
+## Assumptions that make a youth pilot inappropriate without a separate design and review
+- The Terms say adults 18+ only, and the app has no way to check age.
+- Dating & Confidence includes intimacy and flirting content written for adults.
+- Content is built around adult drinking situations: bars, nightlife, rideshares, date scenarios and mocktails as drink stand-ins.
+- The medical disclaimer is written for adult alcohol dependence.
+- The app relies on staying private on the phone with no oversight. A youth program would likely need age-appropriate consent, oversight, and legal and privacy review (for example COPPA and school or organization rules). None of that exists today.
+- AI can be used with only the person's own yes. There is no adult or organization approval layer.
