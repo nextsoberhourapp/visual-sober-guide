@@ -107,8 +107,8 @@ export const suggestions: Suggestion[] = [
   },
   {
     id: "ride-wave",
-    title: "Surf the craving wave",
-    caption: "20 min · slow breaths until the urge peaks and passes",
+    title: "Ride the wave",
+    caption: "20 min · slow breaths until the feeling peaks and passes",
     image: breathe,
     cat: "quiet",
     minutes: 30,
@@ -252,7 +252,7 @@ export const suggestions: Suggestion[] = [
   {
     id: "seat-stay",
     title: "Stay in your seat till the quarter ends",
-    caption: "15 min · the bar line is the trap",
+    caption: "15 min · eyes on the game",
     image: gameday,
     cat: "gameday",
     minutes: 15,
@@ -336,7 +336,7 @@ export const suggestions: Suggestion[] = [
   },
   {
     id: "photo-walk",
-    title: "Photo walk, ten shots",
+    title: "Photo walk, ten photos",
     caption: "30 min · phone camera is fine",
     image: walk,
     cat: "creative",

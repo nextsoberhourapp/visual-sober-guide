@@ -118,7 +118,7 @@ const empty: Answers = { place: null, crew: null, near: null, minutes: null };
 const fallbackPlays = [
   {
     id: "gp-order",
-    title: "Order your signature drink",
+    title: "Order a soda and lime",
     why: "Hands full, nobody asks twice.",
     steps: [
       "Ask for soda water, lime, extra ice.",
