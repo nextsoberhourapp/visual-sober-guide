@@ -87,6 +87,19 @@ export function clientIpFromHeaders(headers: Headers): string | null {
   return normalizeIp(headers.get("cf-connecting-ip"));
 }
 
+export type IpHeaderStatus = { present: boolean; valid: boolean; family: "v4" | "v6" | null };
+
+/** Temporary release-gate check: booleans only, never the address itself. */
+export function ipHeaderStatus(headers: Headers): IpHeaderStatus {
+  const raw = headers.get("cf-connecting-ip");
+  const norm = normalizeIp(raw);
+  return {
+    present: Boolean(raw && raw.trim()),
+    valid: norm !== null,
+    family: norm === null ? null : norm.includes(":") ? "v6" : "v4",
+  };
+}
+
 const PROJECT = "a41c1ac2-a7c2-4706-9492-78a628915cbb";
 
 export const ALLOWED_ORIGINS: readonly string[] = [

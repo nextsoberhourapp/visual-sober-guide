@@ -109,6 +109,20 @@ export const ownerStatus = createServerFn({ method: "GET" }).handler(async () =>
   return { owner: Boolean(session.data.owner) };
 });
 
+/** TEMPORARY release-gate check (owner only): did the trusted visitor-address header arrive? */
+export const visitorHeaderCheck = createServerFn({ method: "GET" }).handler(async () => {
+  await requireOwner();
+  const { getRequest } = await import("@tanstack/react-start/server");
+  const { ipHeaderStatus } = await import("./rate-limit-core");
+  let headers: Headers;
+  try {
+    headers = getRequest()?.headers ?? new Headers();
+  } catch {
+    headers = new Headers();
+  }
+  return ipHeaderStatus(headers);
+});
+
 export const listTesters = createServerFn({ method: "GET" }).handler(async () => {
   await requireOwner();
   const db = await admin();
