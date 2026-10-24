@@ -3,7 +3,30 @@ import { loadProfile, saveProfile, type VoiceName } from "@/lib/profile";
 
 export const voiceNames: VoiceName[] = ["Calm", "Warm", "Steady"];
 
-/** Split long text at sentence boundaries so each request stays small. */
+/** Hard-split one piece to <= maxChars UTF-16 units: last space, else by code point. */
+function splitLong(piece: string, maxChars: number): string[] {
+  const out: string[] = [];
+  let rest = piece.trim();
+  while (rest.length > maxChars) {
+    const space = rest.lastIndexOf(" ", maxChars);
+    if (space > 0) {
+      out.push(rest.slice(0, space).trim());
+      rest = rest.slice(space + 1).trim();
+      continue;
+    }
+    let cut = "";
+    for (const cp of Array.from(rest)) {
+      if (cut.length + cp.length > maxChars) break;
+      cut += cp;
+    }
+    out.push(cut);
+    rest = rest.slice(cut.length).trim();
+  }
+  if (rest) out.push(rest);
+  return out;
+}
+
+/** Split long text at sentence boundaries; no piece ever exceeds maxChars (server cap 900). */
 export function chunkForSpeech(text: string, maxChars = 900): string[] {
   const sentences = text.match(/[^.!?]+[.!?]*\s*/g) ?? [text];
   const chunks: string[] = [];
@@ -16,7 +39,7 @@ export function chunkForSpeech(text: string, maxChars = 900): string[] {
     current += s;
   }
   if (current.trim()) chunks.push(current.trim());
-  return chunks;
+  return chunks.flatMap((c) => (c.length > maxChars ? splitLong(c, maxChars) : [c]));
 }
 
 /**

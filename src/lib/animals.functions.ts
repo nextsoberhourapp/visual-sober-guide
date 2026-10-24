@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { checkRateLimit } from "./rate-limit.server";
 import { NoObjectGeneratedError, Output, streamText } from "ai";
 import { z } from "zod";
 import { sanitizeAnimalsInput, type AnimalsRequest } from "./ai-payload";
@@ -27,6 +28,12 @@ export const generateAnimalIdeas = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const key = process.env["LOVABLE_API_KEY"];
     if (!key) return { adventures: [], error: "unavailable" as const };
+    const rl = await checkRateLimit("ai");
+    if (!rl.ok) {
+      return rl.reason === "limited"
+        ? { adventures: [], error: "busy" as const }
+        : { adventures: [], error: "unavailable" as const };
+    }
 
     const { createLovableAiGatewayProvider } = await import("./ai-gateway.server");
     const gateway = createLovableAiGatewayProvider(key, undefined, {

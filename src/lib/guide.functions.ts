@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { checkRateLimit } from "./rate-limit.server";
 import { streamText } from "ai";
 import { sanitizeGuideInput, type GuideWire } from "./ai-payload";
 
@@ -27,6 +28,12 @@ export const askGuide = createServerFn({ method: "POST" })
     const key = process.env["LOVABLE_API_KEY"];
     if (!key) return { text: "", error: "unavailable" as const };
     if (!data.messages.length) return { text: "", error: "unavailable" as const };
+    const rl = await checkRateLimit("ai");
+    if (!rl.ok) {
+      return rl.reason === "limited"
+        ? { text: "", error: "busy" as const }
+        : { text: "", error: "unavailable" as const };
+    }
 
     const { createLovableAiGatewayProvider } = await import("./ai-gateway.server");
     const gateway = createLovableAiGatewayProvider(key);

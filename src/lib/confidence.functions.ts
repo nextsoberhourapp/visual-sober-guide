@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { checkRateLimit } from "./rate-limit.server";
 import { NoObjectGeneratedError, Output, streamText } from "ai";
 import { z } from "zod";
 import {
@@ -59,6 +60,12 @@ export const generateConfidenceChallenge = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const key = process.env["LOVABLE_API_KEY"];
     if (!key) return { challenge: null, error: "unavailable" as const };
+    const rl = await checkRateLimit("ai");
+    if (!rl.ok) {
+      return rl.reason === "limited"
+        ? { challenge: null, error: "busy" as const }
+        : { challenge: null, error: "unavailable" as const };
+    }
 
     const { createLovableAiGatewayProvider } = await import("./ai-gateway.server");
     const gateway = createLovableAiGatewayProvider(key, undefined, {
@@ -137,6 +144,12 @@ export const confidenceQuickHelp = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const key = process.env["LOVABLE_API_KEY"];
     if (!key) return { lines: [], error: "unavailable" as const };
+    const rl = await checkRateLimit("ai");
+    if (!rl.ok) {
+      return rl.reason === "limited"
+        ? { lines: [], error: "busy" as const }
+        : { lines: [], error: "unavailable" as const };
+    }
 
     const { createLovableAiGatewayProvider } = await import("./ai-gateway.server");
     const gateway = createLovableAiGatewayProvider(key, undefined, {

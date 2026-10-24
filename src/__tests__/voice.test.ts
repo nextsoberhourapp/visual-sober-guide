@@ -1,4 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+
+// The paid-call limiter has its own tests (rate-limit.test.ts); here it always allows.
+vi.mock("@/lib/rate-limit.server", async (orig) => ({
+  ...(await orig<typeof import("@/lib/rate-limit.server")>()),
+  checkRateLimit: async () => ({ ok: true }),
+  checkRateLimitFor: async () => ({ ok: true }),
+}));
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
