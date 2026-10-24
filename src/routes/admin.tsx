@@ -89,7 +89,7 @@ function Admin() {
     try {
       const res = await ownerSignIn({ data: { password } });
       if (!res.ok) {
-        setError("That password doesn't match.");
+        setError("Couldn't sign in. Check the password or try again later.");
         return;
       }
       setPassword("");

@@ -86,7 +86,19 @@ export const ownerSignIn = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const expected = process.env["ADMIN_PASSWORD"];
     if (!expected) throw new Error("Owner password is not set up yet");
-    if (!matches(data.password, expected)) return { ok: false as const };
+    const { checkOwnerPassword } = await import("./owner-signin.server");
+    const { getRequest } = await import("@tanstack/react-start/server");
+    let headers: Headers;
+    try {
+      headers = getRequest()?.headers ?? new Headers();
+    } catch {
+      headers = new Headers();
+    }
+    const result = await checkOwnerPassword(data.password, headers, {
+      expected,
+      secret: process.env["SESSION_SECRET"],
+    });
+    if (result !== "ok") return { ok: false as const };
     const session = await useSession<OwnerSession>(sessionConfig());
     await session.update({ owner: true });
     return { ok: true as const };

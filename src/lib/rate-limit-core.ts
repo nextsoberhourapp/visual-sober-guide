@@ -1,12 +1,14 @@
 /** Pure rate-limit helpers (no I/O). See rate-limit.server.ts for the counter. */
 
-export type LimitKind = "ai" | "voice" | "ms" | "md";
+export type LimitKind = "ai" | "voice" | "ms" | "md" | "admin";
 
 export const LIMITS: Record<LimitKind, { minute: number; day: number; global: number }> = {
   ai: { minute: 10, day: 150, global: 3000 },
   voice: { minute: 30, day: 400, global: 6000 },
   ms: { minute: 10, day: 100, global: 2000 },
   md: { minute: 90, day: 800, global: 8000 },
+  // Owner sign-in: one account, so very low. Counts every attempt.
+  admin: { minute: 5, day: 20, global: 100 },
 };
 
 /** Per-client limits are multiplied by this for callers with no trusted IP. */
