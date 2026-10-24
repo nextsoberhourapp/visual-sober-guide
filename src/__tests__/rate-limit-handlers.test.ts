@@ -1,11 +1,15 @@
+// @ts-nocheck -- imports the server-side split modules (`?tss-serverfn-split`), which have no types.
 // Real limiter, real handlers: when the limiter cannot run, no paid provider is called.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runWithStartContext } from "@tanstack/start-storage-context";
-import { askGuide } from "@/lib/guide.functions";
-import { generateAdventures } from "@/lib/adventures.functions";
-import { generateAnimalIdeas } from "@/lib/animals.functions";
-import { generateConfidenceChallenge, confidenceQuickHelp } from "@/lib/confidence.functions";
-import { findNearby, getPlaceDetails } from "@/lib/nearby.functions";
+
+const load = async () => ({
+  ...(await import("../lib/guide.functions.ts?tss-serverfn-split")),
+  ...(await import("../lib/adventures.functions.ts?tss-serverfn-split")),
+  ...(await import("../lib/animals.functions.ts?tss-serverfn-split")),
+  ...(await import("../lib/confidence.functions.ts?tss-serverfn-split")),
+  ...(await import("../lib/nearby.functions.ts?tss-serverfn-split")),
+});
 
 function call(fn: unknown, data: unknown): Promise<any> {
   return runWithStartContext(
@@ -44,6 +48,7 @@ afterEach(() => {
 
 describe("missing SESSION_SECRET fails closed for every paid call", () => {
   it("AI calls return unavailable and never reach the AI provider", async () => {
+    const { askGuide, generateAdventures, generateAnimalIdeas, generateConfidenceChallenge, confidenceQuickHelp } = await load();
     const guide = await call(askGuide, { messages: [{ role: "user", content: "where is voice?" }] });
     expect(guide.error).toBe("unavailable");
     expect((await call(generateAdventures, {})).error).toBe("unavailable");
@@ -55,6 +60,7 @@ describe("missing SESSION_SECRET fails closed for every paid call", () => {
   });
 
   it("Maps calls return their existing error states and never reach Google", async () => {
+    const { findNearby, getPlaceDetails } = await load();
     const s = await call(findNearby, { lat: 42.3, lng: -83.0, query: "park" });
     expect(s).toEqual({ status: "error", places: [] });
     const d = await call(getPlaceDetails, { id: "abc" });
