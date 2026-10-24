@@ -1,17 +1,21 @@
-# S4 owner sign-in: already implemented in Preview, verify only
+# Release gate: is the visitor address reaching the app? (Preview check, no publish)
 
-The approved change is already in Preview, built exactly to the plan:
-- 5 attempts per minute per visitor (`admin:m:<id>`)
-- 20 attempts per UTC day per visitor (`admin:d:<id>`)
-- no global admin bucket (`admin:g` is never created)
+## Why
+The per-visitor limits (owner sign-in, AI, Voice, Maps) tell visitors apart only by the trusted `CF-Connecting-IP` header, which the app turns into a scrambled ID and never stores. If that header is missing, everyone falls into one shared "unknown" counter, and a stranger could fill it.
 
-Files changed: `src/lib/rate-limit-core.ts`, `src/__tests__/rate-limit.test.ts`, `src/__tests__/owner-signin.test.ts`.
-Last run: 392/392 tests passing, type check clean. No database, package, native or analytics changes. Nothing published.
+## Approach
+Add a temporary, owner-only check that answers yes or no to "did the header arrive, and was it a valid address?" It never shows, stores or logs the address itself.
 
-## On approval (verification only, no code edits)
-1. Re-run the S4 tests (`owner-signin.test.ts` and `rate-limit.test.ts`), then the full suite and the type check.
-2. Confirm the AI, Voice, Maps search and Maps details global buckets are still 3000, 6000, 2000 and 8000 per day.
-3. Report items 1–8 as requested.
+1. Add a temporary owner-only server function, `ipHeaderStatus`, that runs only with a valid owner session cookie. It returns only `{ present: boolean, valid: boolean, family: "v4" | "v6" | null }`, using the existing `normalizeIp`.
+2. Add a small "Visitor address check" line on the existing owner page (`/admin`) that shows Yes/No.
+3. Test, with you doing the custom-domain and phone parts:
+   - Preview: I check it myself in the browser while signed in as owner.
+   - Live/custom domain: this check only appears there after a publish. I'll ask before publishing; nothing goes live without your OK.
+   - Android: open the owner page in the installed app (it loads the live site) and read the Yes/No.
+4. If any path shows "No": stop and report before release, with no other changes.
+5. After all three paths pass, remove the temporary check (or keep it owner-only if you want; your call).
 
-## Release gate (still open)
-If the trusted client-IP header is missing on Preview, the live custom domain or the Android path, stop and report before release. Do not publish.
+## Technical details
+- Files: `src/lib/beta.functions.ts` (owner-checked server function, reusing the existing session check), `src/routes/admin.tsx` (one status line), and one test proving it returns only booleans and never the address.
+- No change to the limiter, database, packages, native files, analytics, AI, Maps or Voice.
+- Run the full suite and type check. Don't publish without separate approval.
