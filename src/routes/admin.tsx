@@ -13,8 +13,10 @@ import {
   setGlobalBeta,
   setTesterActive,
   setTesterExpiry,
+  visitorHeaderCheck,
 } from "@/lib/beta.functions";
 import { getMessageStats, type MessageStat } from "@/lib/analytics.functions";
+import type { IpHeaderStatus } from "@/lib/rate-limit-core";
 
 type Tester = {
   id: string;
@@ -60,11 +62,15 @@ function Admin() {
   const [copied, setCopied] = useState("");
   const [stats, setStats] = useState<MessageStat[]>([]);
   const [totals, setTotals] = useState({ shown: 0, completed: 0, rate: 0 });
+  const [ipCheck, setIpCheck] = useState<IpHeaderStatus | "error" | null>(null);
 
   const load = useCallback(async () => {
     const data = await listTesters();
     setTesters(data.testers as Tester[]);
     setEnabled(data.enabled);
+    visitorHeaderCheck()
+      .then(setIpCheck)
+      .catch(() => setIpCheck("error"));
     try {
       const a = await getMessageStats();
       setStats(a.stats as MessageStat[]);
@@ -311,6 +317,23 @@ function Admin() {
             ))}
           </>
         )}
+      </div>
+
+      <div className="px-5 pt-6">
+        <div className="rounded-2xl bg-surface p-4">
+          <p className="text-sm font-semibold">Visitor address check</p>
+          <p className="pt-1 text-xs text-muted-foreground">
+            {ipCheck === null
+              ? "Checking…"
+              : ipCheck === "error"
+                ? "Could not check"
+                : ipCheck.valid
+                  ? `Yes — received (${ipCheck.family === "v6" ? "IPv6" : "IPv4"})`
+                  : ipCheck.present
+                    ? "No — received but not a valid address"
+                    : "No — not received"}
+          </p>
+        </div>
       </div>
 
       <div className="px-5 pt-6">
