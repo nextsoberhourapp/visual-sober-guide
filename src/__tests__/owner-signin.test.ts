@@ -24,7 +24,20 @@ afterEach(() => vi.restoreAllMocks());
 
 describe("owner sign-in", () => {
   it("uses the agreed admin limits", () => {
-    expect(LIMITS.admin).toEqual({ minute: 5, day: 20, global: 100 });
+    expect(LIMITS.admin.minute).toBe(5);
+    expect(LIMITS.admin.day).toBe(20);
+  });
+
+  it("150 failed attempts from other visitors don't lock out the owner", async () => {
+    const { hit } = memoryHit();
+    for (let i = 0; i < 150; i++) {
+      const h = new Headers({ "cf-connecting-ip": `198.51.100.${i % 250}` });
+      // spread across many addresses so no single visitor hits its own limit early
+      await checkOwnerPassword("wrong", h, { expected: PASSWORD, secret: SECRET, hit, now });
+    }
+    expect(
+      await checkOwnerPassword(PASSWORD, headers(), { expected: PASSWORD, secret: SECRET, hit, now }),
+    ).toBe("ok");
   });
 
   it("accepts the correct password", async () => {
