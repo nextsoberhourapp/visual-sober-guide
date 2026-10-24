@@ -14,7 +14,13 @@ const noStore = { "Cache-Control": "no-store", Pragma: "no-cache" };
 
 export async function handleVoice(
   request: Request,
-  env: { apiKey?: string; secret?: string; dev?: boolean; hit?: Hit; fetchImpl?: typeof fetch },
+  env: {
+    apiKey?: string | undefined;
+    secret?: string | undefined;
+    dev?: boolean | undefined;
+    hit?: Hit | undefined;
+    fetchImpl?: typeof fetch | undefined;
+  },
 ): Promise<Response> {
   if (checkOrigin(request.headers, env.dev ?? false) === "reject") {
     console.error("VOICE_ORIGIN_REJECTED");

@@ -38,7 +38,7 @@ async function defaultHit(bucket: string, windowSeconds: number): Promise<number
 export async function checkRateLimitFor(
   kind: LimitKind,
   headers: Headers,
-  opts: { secret?: string; hit?: Hit; now?: Date } = {},
+  opts: { secret?: string | undefined; hit?: Hit | undefined; now?: Date | undefined } = {},
 ): Promise<LimitResult> {
   const secret = opts.secret;
   if (!secret) {
