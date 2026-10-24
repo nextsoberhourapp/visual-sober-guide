@@ -57,7 +57,7 @@ One table `usage_daily` storing counts only: `day date, event text, key text, co
 - Safe: daily count per fixed category; count of "Not sure".
 - Do not collect: free text, combinations per person, trigger + time + place, anything linked across days, Guide text, names, contacts, stories, location.
 
-**6. Retention.** Daily counts kept 13 months; drop rare keys (count under 5) from the dashboard. No persistent user identifiers. Also switch on the 30-day timer-record cleanup.
+**6. Retention.** Daily counts kept 13 months; drop rare keys (count under 5) from the dashboard. No persistent user identifiers. (Timer-record 30-day cleanup is already active — see Fact check 2.)
 
 **7. Feasible?** Yes, with the existing database and server functions. No Google Analytics, Meta Pixel or cookies. Lovable's built-in analytics already covers raw traffic and referrers.
 
@@ -71,3 +71,13 @@ Visits per day and by source; top screens; trigger categories ranked; activity c
 
 ## Verdict
 Speed: no regressions found; font self-hosting is the main safe win. Analytics: feasible as first-party daily counts only; needs your approval, one database change and a privacy-text update.
+
+Correction to section B2 above: the timer-record cleanup is active, not just planned.
+
+## Fact check (Oct 24, 03:15 UTC)
+
+**1. Lovable analytics: on.** Recording live-site visits. Oct 17-24: 7 visits, 9 page views. Pages: / 5, /privacy-policy 2, /guide 1. Source: all Direct. Devices: 6 desktop, 1 mobile. Country: US 5, Unknown 2. It's built into hosting, with no tracking code in the app. The owner sees it in the project's Analytics view. The project files don't show exactly what it collects (for example cookies or IP handling). Check that in Lovable's documentation or settings.
+
+**2. Timer-record cleanup: active.** A daily database job, `message-events-30d-retention`, runs at 02:00 UTC: `DELETE FROM public.message_events WHERE shown_at < now() - interval '30 days'`. Last run Oct 24 at 02:00: succeeded. Now: 65 records, oldest Sep 29, none older than 30 days. One database serves both Preview and the live site. The Oct 18 retention plan was carried out later, so the earlier "verified" notes were right and the audit above was wrong.
+
+**3. Owner sign-in (S4): still open.** It uses one owner password stored as a secret. The check is constant-time, and success sets an 8-hour secure, http-only cookie. There's no lockout and no rate limit: the shared limiter covers only AI, voice and Places, not the owner sign-in.
