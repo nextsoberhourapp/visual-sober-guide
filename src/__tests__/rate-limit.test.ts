@@ -65,7 +65,7 @@ describe("buckets and limits", () => {
   it("uses the approved limits", () => {
     expect(LIMITS).toEqual({
       ai: { minute: 10, day: 150, global: 3000 },
-      admin: { minute: 5, day: 20, global: 100 },
+      admin: { minute: 5, day: 20, global: 0 },
       voice: { minute: 30, day: 400, global: 6000 },
       ms: { minute: 10, day: 100, global: 2000 },
       md: { minute: 90, day: 800, global: 8000 },
@@ -82,8 +82,13 @@ describe("buckets and limits", () => {
       const [m, d, g] = bucketsFor(k, id);
       expect(m!.name).toBe(`${k}:m:${id}`);
       expect(d!.name).toBe(`${k}:d:${id}`);
-      expect(g!.name).toBe(`${k}:g`);
+      if (k === "admin") expect(g).toBeUndefined();
+      else expect(g!.name).toBe(`${k}:g`);
     }
+  });
+
+  it("owner sign-in has only per-client buckets (no shared lockout bucket)", () => {
+    expect(bucketsFor("admin", "abc").map((b) => b.name)).toEqual(["admin:m:abc", "admin:d:abc"]);
   });
 
   it("covers a full saved-spots batch (40) opened twice in a minute", () => {

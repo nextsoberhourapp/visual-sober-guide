@@ -8,7 +8,8 @@ export const LIMITS: Record<LimitKind, { minute: number; day: number; global: nu
   ms: { minute: 10, day: 100, global: 2000 },
   md: { minute: 90, day: 800, global: 8000 },
   // Owner sign-in: one account, so very low. Counts every attempt.
-  admin: { minute: 5, day: 20, global: 100 },
+  // `global` is unused for admin (no shared bucket; see bucketsFor).
+  admin: { minute: 5, day: 20, global: 0 },
 };
 
 /** Per-client limits are multiplied by this for callers with no trusted IP. */
@@ -126,11 +127,16 @@ export function bucketsFor(kind: LimitKind, id: string | null): Bucket[] {
   const l = LIMITS[kind];
   const who = id ?? "unknown";
   const mult = id ? 1 : UNKNOWN_MULTIPLIER;
-  return [
+  const buckets: Bucket[] = [
     { name: `${kind}:m:${who}`, windowSeconds: MINUTE_SECONDS, max: l.minute * mult },
     { name: `${kind}:d:${who}`, windowSeconds: DAY_SECONDS, max: l.day * mult },
-    { name: `${kind}:g`, windowSeconds: DAY_SECONDS, max: l.global },
   ];
+  // Owner sign-in has no shared bucket: strangers could fill it and lock the
+  // owner out. Per-client limits plus a long random password are the defence.
+  if (kind !== "admin") {
+    buckets.push({ name: `${kind}:g`, windowSeconds: DAY_SECONDS, max: l.global });
+  }
+  return buckets;
 }
 
 export function secondsToWindowEnd(now: Date, windowSeconds: number): number {
