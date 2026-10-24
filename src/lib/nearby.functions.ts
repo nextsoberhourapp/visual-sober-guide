@@ -1,9 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
+import { checkRateLimit } from "./rate-limit.server";
 import { z } from "zod";
 
 export const NearbyInput = z.object({
-  lat: z.number(),
-  lng: z.number(),
+  lat: z.number().finite().min(-90).max(90),
+  lng: z.number().finite().min(-180).max(180),
   query: z.string().min(2).max(120),
   radiusMeters: z.number().min(500).max(50000).default(16000),
   /** Applied after blocked-place filtering; Google order is kept. */
@@ -174,6 +175,9 @@ export const findNearby = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const k = keys();
     if (!k) return { status: "needs_connection" as const, places: [] as NearbyPlace[] };
+    if (!(await checkRateLimit("ms")).ok) {
+      return { status: "error" as const, places: [] as NearbyPlace[] };
+    }
     const resultLimit = data.resultLimit ?? 9;
     const includePhotos = data.includePhotos ?? true;
 
@@ -274,6 +278,7 @@ export const getPlaceDetails = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const k = keys();
     if (!k) return { status: "needs_connection" as const, place: null };
+    if (!(await checkRateLimit("md")).ok) return { status: "unavailable" as const, place: null };
     try {
       const res = await fetch(`${GATEWAY}/places/v1/places/${encodeURIComponent(data.id)}`, {
         headers: {
