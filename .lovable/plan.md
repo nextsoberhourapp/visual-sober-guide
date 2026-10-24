@@ -1,44 +1,51 @@
-# Final implementation plan — S1/S2/S3 rate limits (Preview only)
+# Revised final implementation plan — S1/S2/S3 rate limits (Preview only)
 
-Approving this plan lets the build start in Preview. Nothing gets published. If anything turns out to need more than this, the work stops and I report back.
+Approving this lets the build start in Preview. Nothing is published. If anything turns out to need more than this, the work stops and I report back.
 
-## 1. Files to be changed
+**Two findings change the earlier plan (both inside S1/S2/S3):**
+- **Voice chunking (item 7):** `chunkForSpeech` does **not** keep pieces at 900 characters today. One sentence with no `. ! ?` (a long AI line, a story with no full stop, a long unbroken string) becomes a single piece of any length, so the new 900 cap would break Listen for it. Fix: a hard split inside `src/lib/voice.ts` (only that function changes).
+- **Maps details (item 8):** saved spots can hold up to **40** (`MAX_SPOTS = 40` in `src/lib/spots.ts`). Every saved card fetches details each time Nearby opens (no reuse, 3 at a time). Opening Nearby twice in a minute is 80 calls, so the proposed 30-per-minute limit would fail in normal use. Fix: raise the details limits (see the table).
 
-New files:
-- `src/lib/rate-limit.server.ts`: the shared helper: IP lookup, IPv6 /64 grouping, HMAC, the counter call, the limit table
-- `src/lib/rate-limit-core.ts`: pure functions (`clientKeyFromHeaders`, `normalizeIp`, `isAllowedOrigin`, `LIMITS`), so they can be tested with no database
+## 1. Files
+
+New:
+- `src/lib/rate-limit-core.ts`: pure functions (`normalizeIp`, `clientIpFromHeaders`, `isAllowedOrigin`, `bucketsFor`, `utcDay`, `LIMITS`)
+- `src/lib/rate-limit.server.ts`: `checkRateLimit(kind)`: HMAC plus the database counter calls, fail-closed
 - `src/__tests__/rate-limit.test.ts`
-- One migration, written by the migration tool
+- One migration
 
-Edited (only a few lines in each):
-- `src/routes/api/voice.ts`: origin check, limit check, 900-character cap
-- `src/lib/guide.functions.ts`: `askGuide`
-- `src/lib/adventures.functions.ts`: `generateAdventures`
-- `src/lib/animals.functions.ts`: `generateAnimalIdeas`
-- `src/lib/confidence.functions.ts`: `generateConfidenceChallenge`, `confidenceQuickHelp`
-- `src/lib/nearby.functions.ts`: `findNearby`, `getPlaceDetails`, latitude/longitude ranges
-- `AGENTS.md`: one rule line
+Edited:
+- `src/routes/api/voice.ts`
+- `src/lib/guide.functions.ts`
+- `src/lib/adventures.functions.ts`
+- `src/lib/animals.functions.ts`
+- `src/lib/confidence.functions.ts`
+- `src/lib/nearby.functions.ts`
+- `src/lib/voice.ts`: `chunkForSpeech` hard split only
+- `src/__tests__/voice.test.ts`: adds the chunking tests
+- `AGENTS.md`: one rule
 
 Not touched:
-- Screens and components
-- `src/lib/ai-payload.ts`, `ai-consent.ts`, `voice.ts` (on the phone)
+- Screens
+- `ai-payload.ts`, `ai-consent.ts`
 - Billing, beta, analytics
 - Native files, packages
 - Generated database client files
 
-## 2. Database migration
+## 2. Migration
 
 ```sql
 CREATE TABLE public.rate_limits (
-  bucket       text        NOT NULL,   -- e.g. "ai:<hmac>" or "ai:global"
+  bucket       text        NOT NULL,
   window_start timestamptz NOT NULL,
   hits         integer     NOT NULL DEFAULT 0,
   PRIMARY KEY (bucket, window_start)
 );
 CREATE INDEX rate_limits_window_idx ON public.rate_limits (window_start);
+REVOKE ALL ON public.rate_limits FROM PUBLIC, anon, authenticated;
 GRANT ALL ON public.rate_limits TO service_role;
 ALTER TABLE public.rate_limits ENABLE ROW LEVEL SECURITY;
--- No policies: anon/authenticated have no grants and no access.
+-- No policies for visitors.
 
 CREATE OR REPLACE FUNCTION public.hit_rate_limit(_bucket text, _window_seconds int)
 RETURNS integer
@@ -47,15 +54,20 @@ SECURITY DEFINER
 SET search_path = public
 AS $$
 DECLARE
-  _start timestamptz := to_timestamp(floor(extract(epoch FROM now()) / _window_seconds) * _window_seconds);
+  _start timestamptz;
   _hits int;
 BEGIN
+  IF _window_seconds IS NULL OR _window_seconds <= 0 THEN
+    RAISE EXCEPTION 'invalid window';
+  END IF;
+  IF _bucket IS NULL OR length(_bucket) = 0 OR length(_bucket) > 80 THEN
+    RAISE EXCEPTION 'invalid bucket';
+  END IF;
+  _start := to_timestamp(floor(extract(epoch FROM now()) / _window_seconds) * _window_seconds);
   INSERT INTO public.rate_limits AS r (bucket, window_start, hits)
   VALUES (_bucket, _start, 1)
   ON CONFLICT (bucket, window_start) DO UPDATE SET hits = r.hits + 1
   RETURNING hits INTO _hits;
-
-  -- Bounded cleanup: about 1 in 50 calls removes up to 500 rows older than 2 days.
   IF random() < 0.02 THEN
     DELETE FROM public.rate_limits
     WHERE ctid IN (SELECT ctid FROM public.rate_limits
@@ -67,102 +79,122 @@ REVOKE ALL ON FUNCTION public.hit_rate_limit(text, int) FROM PUBLIC, anon, authe
 GRANT EXECUTE ON FUNCTION public.hit_rate_limit(text, int) TO service_role;
 ```
 
-Each row holds only a bucket name (a route name plus a hash), a time window and a count. Only the server can reach it, through the admin client loaded inside the handler. There is no scheduled job.
+- Expired rows are cleaned up inside the function: about 1 call in 50 deletes up to 500 rows older than 2 days. There is no scheduled job.
+- Day windows are 86,400 seconds aligned to the epoch, which equals UTC midnight.
 
-## 3–4. Buckets and limits
+## 3–4. Buckets and limits (separate names, no shared rows)
 
-| Bucket | Covers | Per client, per minute | Per client, per day | All users, per day |
-|---|---|---|---|---|
-| `ai` | Guide, adventures, animals, confidence challenge, quick help | 10 | 150 | 3,000 |
-| `voice` | `/api/voice` | 30 | 400 | 6,000 |
-| `maps-search` | `findNearby` | 10 | 100 | 2,000 |
-| `maps-details` | `getPlaceDetails` | 30 | 300 | 5,000 |
+| Kind | Per-minute bucket | Daily client bucket | All-users bucket | Minute | Client/day | All users/day |
+|---|---|---|---|---|---|---|
+| AI (Guide, adventures, animals, challenge, quick help) | `ai:m:<id>` | `ai:d:<id>` | `ai:g` | 10 | 150 | 3,000 |
+| Voice | `voice:m:<id>` | `voice:d:<id>` | `voice:g` | 30 | 400 | 6,000 |
+| Maps search | `ms:m:<id>` | `ms:d:<id>` | `ms:g` | 10 | 100 | 2,000 |
+| Maps details | `md:m:<id>` | `md:d:<id>` | `md:g` | **90** | **800** | 8,000 |
 
-- Each call checks three counters: client per minute, client per day, and all users per day. The minute check runs first, so a blocked call stops right there.
-- The voice limits are higher because one spoken answer is split into several pieces.
-- Saved spots fetch details for each card, so details also get a higher limit.
-- All numbers live in one `LIMITS` constant and are easy to change.
-- If the database is unreachable, the call is **allowed** and an error is logged with no identifiers. A database outage must not take support features down.
+- `<id>` is 32 hex characters.
+- Each bucket is unique per window type, so the minute and day rows at 00:00 UTC are always different rows.
+- Maps details is raised: 90 per minute covers two full openings of 40 saved spots in one minute, plus open place cards.
+- For `unknown` callers (no trusted IP), the per-client limits are multiplied by 5, using bucket `<kind>:m:unknown` and so on. The all-users cap still applies.
+- Order of checks: minute, then client/day, then all users/day. The first one over its limit blocks the call.
 
-## 5. Client IP
+## 5. Fail closed
+`checkRateLimit()` returns `{ ok: false, reason }` in any of these cases:
+- `SESSION_SECRET` is missing (logs `RL_NO_SECRET`)
+- The database client fails to load, or the call errors or times out after 2 seconds (logs `RL_DB_ERROR`)
+- The function returns no number (logs `RL_DB_ERROR`)
 
-- The client is identified by the `CF-Connecting-IP` header only. `X-Forwarded-For` and `X-Real-IP` are never read.
-- If the header is missing or isn't a valid IP, the client is grouped as `unknown`. That bucket gets the normal per-client limits times 5. It is shared by everyone without the header, and the daily cap for all users still applies.
-- After the build, one test request in Preview confirms the header is there. If it is missing in Preview, I'll report that; it doesn't block the work.
+Only that fixed code is logged: no bucket, no hash, no IP, no text. When it fails, the provider is **never** called, and each call answers as in item 10.
 
-## 6. IPv6 /64 grouping and hashing
+## 6. Client IP source
+- Only `CF-Connecting-IP` is read. `X-Forwarded-For`, `X-Real-IP` and `True-Client-IP` are never read.
+- A missing or invalid header means `unknown`, with the stricter limits above.
+- **After the build, a temporary check I'll run in Preview:** run `curl` against a test server call that returns only whether the header was present and valid (true/false), never the value. Then delete it in the same turn. Paths to check:
+  - Preview (`id-preview--a41c1ac2-…lovable.app`)
+  - Production/custom domain: **only observable after a publish.** Release gate: verify it right after the first approved publish. If it's absent there, STOP and report before release.
+  - Android: same production path. Its result is reported from the real-phone check.
 
-- IPv4 addresses are used exactly as received.
-- IPv6 addresses are written out in full (`::` expanded, an IPv4 tail converted, zone removed, lowercased) and cut to the first 4 groups. Example: `2001:db8:a:b:1:2:3:4` becomes `2001:0db8:000a:000b::/64`.
-- The stored key is `hex(HMAC-SHA256(key, normalizedIp))`, shortened to 32 characters, using `node:crypto`.
-- The HMAC key is derived from the existing `SESSION_SECRET`: `HMAC(SESSION_SECRET, "nsh-rate-limit-v1")`. No new secret is needed. Changing `SESSION_SECRET` only resets the counters.
-- If `SESSION_SECRET` is missing, the call is allowed, with no limit and no logging of the address.
-- The raw IP address is never stored or logged.
+## 7. Hashing (one shared UTC day)
+- `day = utcDay(now)` gives `YYYY-MM-DD` in UTC.
+- `dayKey = HMAC-SHA256(SESSION_SECRET, "nsh-rl-v1:" + day)`
+- `id = hex(HMAC-SHA256(dayKey, normalizedIp)).slice(0, 32)`
+- The same UTC day is used for the hash and the 86,400-second window, so a client's daily counter and hash change at the same moment (00:00 UTC). IDs can't be linked across days.
+- IPv4 is used as given. IPv6 is written out in full (`::` expanded, IPv4 tail converted, zone removed, lowercased) and cut to the first 4 groups (/64).
+- Raw IPs are never stored, returned or logged.
 
-## 7. Voice Origin/Referer
+## 8. Voice Origin/Referer
+- Allowed origins are exact strings or anchored patterns:
+  - `https://www.nextsoberhourapp.com`
+  - `https://nextsoberhourapp.com`
+  - `https://visual-sober-guide.lovable.app` (still listed in `capacitor.config.ts` `allowNavigation`)
+  - `https://id-preview--a41c1ac2-a7c2-4706-9492-78a628915cbb.lovable.app`
+  - `https://project--a41c1ac2-a7c2-4706-9492-78a628915cbb.lovable.app`
+  - `https://project--a41c1ac2-a7c2-4706-9492-78a628915cbb-dev.lovable.app`
+  - `http://localhost:8080`: only when `import.meta.env.DEV` is true
+- Matching is an exact `URL(origin).origin` string comparison; there are no wildcards.
+- The origin is checked first. If it's absent, it comes from `Referer`. Present but not allowed (unparseable included) gets a 403 and logs `VOICE_ORIGIN_REJECTED` only.
+- Both missing: the call goes on to rate limiting (Android compatibility).
+- The Android origin is **not guessed**. The app loads `https://www.nextsoberhourapp.com`, so it is expected to match. The real-device check must confirm it before release, and any differing value is added exactly in a follow-up.
 
-These origins are allowed:
-- `https://www.nextsoberhourapp.com`
-- `https://nextsoberhourapp.com`
-- `https://visual-sober-guide.lovable.app`
-- Any `https://*.lovable.app` preview origin for this project (`id-preview--a41c1ac2-…`, `project--a41c1ac2-…`)
-- `http://localhost:8080` (dev)
+## 9. Voice cap and chunking
+- Server cap: text over **900** characters after trimming (counted as `string.length`, UTF-16) gets a 400.
+- `chunkForSpeech` fix: after sentence grouping, any piece over 900 is split at the last space at or before 900. With no space (one long unbroken string), it's split by code points (`Array.from`), so emoji and surrogate pairs are never cut in half. Each piece is kept at 900 or fewer UTF-16 units.
+- Listen sources all go through `useVoice().speak()`, then `chunkForSpeech`: cards, stories, notes, Blueprint, AI text. A test covers each shape.
 
-Rules:
-- `Origin` is checked first. If it's absent, the origin is taken from `Referer`.
-- Present and not allowed: rejected with 403. Nothing is logged except the code "voice origin rejected".
-- Both headers missing (some Android WebViews leave them out): allowed, but rate-limited normally. A missing header is never blocked.
+## 10. Latitude/longitude
+`lat: z.number().finite().min(-90).max(90)`, `lng: z.number().finite().min(-180).max(180)`.
 
-## 8. Voice text cap
-900 characters after trimming, down from 2,500. That matches the phone's `chunkForSpeech` maximum (900), so normal app use is unchanged. Anything longer gets a 400.
+## 11. What happens when a limit is hit, or the limiter fails
+No screen changes; each call reuses a response it already handles:
+- **Voice:** a hit limit returns `429` + `Retry-After` (seconds to the window end) + `no-store`. A limiter failure returns `503` "Voice unavailable". ElevenLabs is not called.
+- **AI:** a hit limit returns `error: "busy"`; a limiter failure returns `error: "unavailable"`. In both cases the AI isn't called, and the screens show their existing busy or fallback state.
+- **Maps search:** returns `{ status: "error", places: [] }`. **Maps details:** returns `{ status: "unavailable", place: null }`. Google isn't called.
+- The order is: validation, then rate limit, then provider. Every caller already uses `retry: false`.
 
-## 9. Latitude and longitude
-`lat: z.number().finite().min(-90).max(90)` and `lng: z.number().finite().min(-180).max(180)` in `NearbyInput`. Out-of-range values are rejected by validation, just as bad input is today. The app always sends real phone coordinates, so it is unaffected.
+## 12. Tests
+`src/__tests__/rate-limit.test.ts`:
+1. IPv4 is used as given; an invalid value becomes `unknown`.
+2. IPv6 /64 grouping: same /64, same id; a different /64 gives a different id.
+3. `::`, IPv4-in-IPv6 and zone forms normalize the same.
+4. `X-Forwarded-For` / `X-Real-IP` alone give `unknown`.
+5. The id is 32 hex characters, stable within one UTC day, and different on the next UTC day (23:59:59Z vs 00:00:00Z), and never contains the IP.
+6. **Midnight collision:** at 2026-10-24T00:00:00Z, the minute, client-day and all-users buckets for each kind are 3 distinct strings, and no two kinds share any bucket.
+7. `LIMITS` values match the table.
+8. Origins: production is allowed; Preview/project hosts for a41c1ac2 are allowed; `https://id-preview--00000000-0000-0000-0000-000000000000.lovable.app` and `https://evil.lovable.app` are rejected; `https://evil.example` is rejected; an allowed Referer with no Origin passes; no headers at all passes; localhost is rejected when not in dev.
+9. The production origin `https://www.nextsoberhourapp.com` (the expected Android origin) is allowed. The exact device value is a manual check.
+10. **Fail closed:** the database call throws, then each AI function returns `unavailable`, voice returns 503, and Maps returns error/unavailable; the AI provider, ElevenLabs fetch and Google fetch are never called (all mocked).
+11. **Missing `SESSION_SECRET`:** same fail-closed result; the only log line is `RL_NO_SECRET`.
+12. Over the limit: AI returns `busy`, voice returns 429 + `Retry-After`, and Maps returns error/unavailable, with no provider call.
+13. Voice accepts 900 characters and returns 400 for 901.
+14. Latitude ±91 and longitude ±181 are rejected; ±90 / ±180 are accepted.
+15. **No raw IP in logs:** `console.error`/`warn`/`log` are captured during the over-limit, failure and success paths; the test IP and its /64 never appear.
 
-## 10. What happens when a limit is hit
+`src/__tests__/voice.test.ts` (added):
+16. `chunkForSpeech` never emits more than 900 characters for: a 5,000-character sentence with no punctuation, a 3,000-character unbroken string, a 2,000-emoji string (no broken surrogate pairs), a mixed card/story/Blueprint/AI-shaped text. Joining the pieces keeps all the words.
 
-Nothing changes on any screen; each call reuses a response it already handles:
-- **Voice:** `429` with `Retry-After: <seconds to window end>` and `Cache-Control: no-store`. The phone already treats any non-OK reply as "voice unavailable" and never retries on its own.
-- **AI** (all five calls): returns the existing `error: "busy"` result before any AI request is made. The screens already show their busy or fallback state, and every caller already uses `retry: false`.
-- **Maps search:** returns the existing `{ status: "error", places: [] }`. The screen already shows its error state, with no new status and no retry.
-- **Maps details:** returns the existing `{ status: "unavailable", place: null }`.
-- The limit check runs after input validation and before any provider call, so a blocked call costs nothing.
+Manual check, reported separately: anon and authenticated callers can't read or write `rate_limits` or run `hit_rate_limit`. Two `curl` calls to the database API with the publishable key must get a permission error. This runs after the migration; it's read-only and needs no code.
 
-## 11. Tests added (`src/__tests__/rate-limit.test.ts`)
-1. IPv4 is used as given; an invalid string becomes `unknown`.
-2. IPv6 grouping: `2001:db8:a:b:1:2:3:4` and `2001:db8:a:b:ffff::1` share a key; `2001:db8:a:c::1` does not.
-3. `::` shorthand, IPv4-in-IPv6 and zone forms give the same /64 as the full form.
-4. `X-Forwarded-For` alone is ignored (key = `unknown`).
-5. The HMAC key is 32 hex characters, the same for the same IP, and never contains the raw IP.
-6. Origin rules: a production origin is allowed; `https://evil.example` is rejected; an allowed Referer passes when Origin is absent; no headers at all is allowed.
-7. The `LIMITS` values match this plan (ai 10/150/3000, voice 30/400/6000, maps-search 10/100/2000, maps-details 30/300/5000).
-8. The voice route returns 400 for 901 characters and accepts 900; it returns 429 with `Retry-After` when the limiter says over (limiter mocked).
-9. Each AI call returns `error: "busy"`, and the AI provider is never called, when over the limit (limiter mocked).
-10. `findNearby` gives `status:"error"` and `getPlaceDetails` gives `status:"unavailable"` when over the limit, with no Google fetch (fetch mocked).
-11. `findNearby` rejects latitude 91 / -91 and longitude 181 / -181, and accepts the edge values.
-12. The limiter allows the call when the database call throws.
+Then the full test suite runs. AI payload, consent, wipe, voice and Maps tests stay green without edits, apart from the new voice chunk test.
 
-Then the full test suite runs. AI payload, consent, wipe, voice and Maps tests must stay green with no changes.
+## 13. Settings you configure yourself
+- **Lovable AI:** set a workspace spending limit; turn off auto top-up or cap it.
+- **ElevenLabs:** set a character/usage limit on the API key, keep only the text-to-speech permission, and review the retention/training settings for your plan. Only ElevenLabs can confirm what it keeps.
+- **Google Cloud:**
+  - Server key: Places API (New) only, with daily quotas on Text Search, Place Details and Place Photos.
+  - Browser key: referrer-restricted to `nextsoberhourapp.com/*`, `www.nextsoberhourapp.com/*` and the Lovable hosts above.
+  - A billing budget with alerts.
 
-## 12. Settings you set up yourself at each provider
-- **AI (Lovable AI):** in the workspace, Settings → Cloud & AI balance: set a monthly spending limit and turn off auto top-up (or keep it, with a cap you're comfortable with).
-- **ElevenLabs:** in your ElevenLabs account, set a usage/character limit on the API key used here, keep only the text-to-speech permission on that key, and check data retention/"training" options in your plan settings. Whether they keep or train on audio can only be confirmed by ElevenLabs.
-- **Google Maps/Places (Google Cloud Console):**
-  - Server key: restrict it to Places API (New) only, then set per-day quotas on Text Search, Place Details and Place Photos.
-  - Browser key: restrict it by HTTP referrer to `nextsoberhourapp.com/*`, `www.nextsoberhourapp.com/*` and `*.lovable.app/*`.
-  - Set a billing budget with email alerts.
-
-## 13. Confirmations
-- No recovery text is stored: rows hold only a route name, a hash, a time and a count.
+## 14. Confirmations
+- No recovery text is stored; rows hold a bucket name, a time and a count only.
 - No Guide messages are stored or logged.
-- No raw IP address is stored or logged (HMAC only, never logged).
-- No new packages (uses `node:crypto` and the existing database client).
-- AI payloads are unchanged (`ai-payload.ts` is not touched; the limit check runs before the request is built).
-- AI consent behavior is unchanged (`ai-consent.ts` and the screens are not touched).
+- No raw IP is stored or logged.
+- No new packages (`node:crypto`, the existing database client, zod).
+- AI payloads are unchanged.
+- AI consent behavior is unchanged.
 - No native Android files change.
 - Nothing is published.
 
-## Technical notes
-- A blocked call costs at most 3 small database round trips, and the minute check stops first. Allowed calls cost the same 3, which is a few milliseconds.
-- The calls are not atomic across the three windows: an over-limit call still increments the windows checked before it. That's acceptable for cost control.
-- AGENTS.md gets one rule: paid provider calls must pass `checkRateLimit()` before the provider call; the limiter allows calls when the database is down.
+## Release gates still open after the build
+- `CF-Connecting-IP` confirmed on the production domain (after an approved publish).
+- The real-device Android Origin/Referer value.
+- The anon/authenticated denial check.
+- The provider settings above.
