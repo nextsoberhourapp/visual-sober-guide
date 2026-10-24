@@ -67,6 +67,11 @@ export async function checkRateLimitFor(
 /** For server functions: reads the current request's headers and SESSION_SECRET. */
 export async function checkRateLimit(kind: LimitKind): Promise<LimitResult> {
   const { getRequest } = await import("@tanstack/react-start/server");
-  const headers = getRequest()?.headers ?? new Headers();
+  let headers: Headers;
+  try {
+    headers = getRequest()?.headers ?? new Headers();
+  } catch {
+    headers = new Headers(); // no request context: treat as "unknown" (stricter bucket)
+  }
   return checkRateLimitFor(kind, headers, { secret: process.env["SESSION_SECRET"] });
 }

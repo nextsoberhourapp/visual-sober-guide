@@ -29,7 +29,7 @@ function call(fn: unknown, data: unknown): Promise<any> {
       handlerType: "serverFn",
     },
     () => (fn as (o: unknown) => Promise<unknown>)({ data, method: "POST", context: {} }),
-  );
+  ).then((r: any) => (r && "result" in r ? r.result : r));
 }
 
 let fetchMock: ReturnType<typeof vi.fn>;
