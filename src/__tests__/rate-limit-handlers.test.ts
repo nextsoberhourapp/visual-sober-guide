@@ -3,13 +3,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runWithStartContext } from "@tanstack/start-storage-context";
 
-const load = async () => ({
-  ...(await import("../lib/guide.functions.ts?tss-serverfn-split")),
-  ...(await import("../lib/adventures.functions.ts?tss-serverfn-split")),
-  ...(await import("../lib/animals.functions.ts?tss-serverfn-split")),
-  ...(await import("../lib/confidence.functions.ts?tss-serverfn-split")),
-  ...(await import("../lib/nearby.functions.ts?tss-serverfn-split")),
-});
+const load = async () => {
+  const all = {
+    ...(await import("../lib/guide.functions.ts?tss-serverfn-split")),
+    ...(await import("../lib/adventures.functions.ts?tss-serverfn-split")),
+    ...(await import("../lib/animals.functions.ts?tss-serverfn-split")),
+    ...(await import("../lib/confidence.functions.ts?tss-serverfn-split")),
+    ...(await import("../lib/nearby.functions.ts?tss-serverfn-split")),
+  };
+  const out = {};
+  for (const [k, v] of Object.entries(all)) out[k.replace("_createServerFn_handler", "")] = v;
+  return out;
+};
 
 function call(fn: unknown, data: unknown): Promise<any> {
   return runWithStartContext(
