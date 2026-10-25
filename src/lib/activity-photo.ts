@@ -16,30 +16,55 @@ import animals from "@/assets/animals.jpg";
 import dogpark from "@/assets/dogpark.jpg";
 import art from "@/assets/art.jpg";
 import gameday from "@/assets/gameday.jpg";
+import golf from "@/assets/golf.jpg";
 import { categoryImages } from "./activity-images";
 import type { Category } from "./profile";
 
-/** Keyword groups, most specific first. First match wins. */
+/**
+ * Keyword groups, most specific first. First match wins.
+ * Matching is whole-word / whole-phrase on normalized text (see normalize),
+ * so every plural or -ing form is listed explicitly.
+ */
 const rules: { photo: string; words: string[] }[] = [
+  { photo: golf, words: ["golf", "driving range", "driving ranges", "putting green", "tee time", "mini golf", "minigolf"] },
+  { photo: outside, words: ["kayak", "kayaking", "canoe", "canoeing", "paddleboard", "paddleboarding", "horseback", "zip line", "zip lines", "zip lining", "zipline", "skiing", "ski trip", "ski slope", "snowboard", "snowboarding"] },
+  { photo: gym, words: ["batting cage", "batting cages", "rock climbing", "climbing wall"] },
   { photo: dogpark, words: ["dog park", "walk the dog", "leash"] },
-  { photo: animals, words: ["dog", "cat", "pet", "puppy", "kitten", "shelter", "animal"] },
-  { photo: gameday, words: ["game", "quarter", "halftime", "stadium", "tailgate", "inning", "team"] },
+  { photo: animals, words: ["dog", "dogs", "cat", "cats", "pet", "pets", "petting", "petting zoo", "puppy", "puppies", "kitten", "kittens", "shelter", "animal", "animals"] },
+  { photo: gameday, words: ["game", "games", "quarter", "halftime", "stadium", "tailgate", "inning", "team", "teams"] },
   { photo: ride, words: ["rideshare", "call a ride", "catch a ride", "ride home", "uber", "lyft", "taxi", "get home safe"] },
-  { photo: leave, words: ["leave", "exit", "head out", "step away", "excuse"] },
-  { photo: drive, words: ["drive", "car", "windows down", "road"] },
+  { photo: leave, words: ["leave", "leaving", "exit", "head out", "step away", "excuse"] },
+  { photo: drive, words: ["drive", "drives", "driving", "car", "cars", "windows down", "road", "roads"] },
   { photo: coffee, words: ["coffee", "espresso", "latte", "tea"] },
-  { photo: mocktails, words: ["drink", "mocktail", "spritz", "fizz", "soda", "juice", "water", "lemon", "cook", "kitchen", "recipe"] },
-  { photo: steps, words: ["step", "steps", "sidewalk", "block", "stroll", "pace"] },
-  { photo: walk, words: ["walk", "walking", "hike"] },
-  { photo: outside, words: ["outside", "outdoor", "fresh air", "porch", "park", "sun", "trail", "sky"] },
-  { photo: gym, words: ["gym", "lift", "weights", "run", "push-up", "pushup", "workout", "sweat", "burn"] },
-  { photo: stretch, words: ["stretch", "yoga", "floor", "shoulders", "mobility"] },
-  { photo: breathe, words: ["breath", "breathe", "inhale", "pause", "calm", "wave", "sit still", "quiet", "rest", "close your eyes", "meditate"] },
-  { photo: faith, words: ["pray", "prayer", "scripture", "verse", "church", "god", "gratitude", "thank"] },
-  { photo: support, words: ["call", "text", "friend", "someone", "buddy", "sponsor", "family", "meeting"] },
-  { photo: bowling, words: ["bowling", "arcade", "group", "people", "meet up", "hang out", "party"] },
-  { photo: art, words: ["paint", "sketch", "draw", "write", "journal", "music", "playlist", "guitar", "photo", "build", "craft"] },
+  { photo: mocktails, words: ["drink", "drinks", "mocktail", "mocktails", "spritz", "fizz", "soda", "juice", "juices", "water", "lemon", "cook", "cooks", "cooking", "cookie", "cookies", "bake", "bakes", "baking", "kitchen", "recipe", "recipes"] },
+  { photo: steps, words: ["step", "steps", "stepping", "sidewalk", "block", "stroll", "strolling", "pace"] },
+  { photo: walk, words: ["walk", "walks", "walked", "walking", "hike", "hikes", "hiking"] },
+  { photo: outside, words: ["outside", "outdoor", "outdoors", "fresh air", "porch", "park", "parks", "sun", "sunset", "sunrise", "sunlight", "sunshine", "sunny", "trail", "trails", "sky", "plant", "plants", "plant care", "garden", "gardening"] },
+  { photo: gym, words: ["gym", "lift", "lifting", "weights", "run", "runs", "running", "push up", "push ups", "pushup", "pushups", "workout", "workouts", "sweat", "burn", "burning"] },
+  { photo: stretch, words: ["stretch", "stretches", "stretching", "stretched", "yoga", "floor", "shoulders", "mobility"] },
+  { photo: breathe, words: ["breath", "breaths", "breathe", "breathing", "inhale", "pause", "paused", "pausing", "calm", "wave", "sit still", "quiet", "rest", "resting", "close your eyes", "meditate", "meditation", "meditating"] },
+  { photo: faith, words: ["pray", "prays", "praying", "prayer", "prayers", "scripture", "verse", "verses", "church", "god", "gratitude", "thank", "thanks", "thankful"] },
+  { photo: support, words: ["call", "calls", "calling", "text", "texts", "texting", "friend", "friends", "someone", "buddy", "sponsor", "family", "families", "meeting", "meetings"] },
+  { photo: bowling, words: ["bowling", "group", "groups", "people", "meet up", "hang out", "party"] },
+  { photo: art, words: ["paint", "painting", "repaint", "repainting", "sketch", "sketching", "draw", "drawing", "write", "writing", "journal", "music", "playlist", "guitar", "photo", "photos", "build", "building", "craft", "crafts", "crafting"] },
 ];
+
+/** Lowercase, strip accents, turn punctuation into spaces, pad with spaces. */
+export function normalize(s: string): string {
+  const t = (s ?? "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/['’`]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+  return ` ${t} `;
+}
+
+/** Whole-word / whole-phrase test on already-normalized text. */
+function hasWord(normText: string, word: string): boolean {
+  return normText.includes(normalize(word));
+}
 
 /**
  * Faith-only exceptions: a small, explicit, finite phrase allowlist matched
@@ -79,9 +104,9 @@ export function photoFor(
   cat: Category | undefined,
 ): string {
   if (cat === "faith") return faithActionPhoto(title) ?? faith;
-  const text = `${title ?? ""} ${firstStep ?? ""}`.toLowerCase();
+  const text = normalize(`${title ?? ""} ${firstStep ?? ""}`);
   for (const r of rules) {
-    if (r.words.some((w) => text.includes(w))) return r.photo;
+    if (r.words.some((w) => hasWord(text, w))) return r.photo;
   }
   return (cat && categoryImages[cat]) || categoryImages.outside;
 }
