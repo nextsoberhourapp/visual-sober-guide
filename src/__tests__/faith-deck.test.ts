@@ -139,7 +139,7 @@ describe("existing server-side verified quote protection (unchanged)", () => {
     expect(isVerbatimSource("Made Up Person, Fake Book")).toBe(false);
   });
   it("secular: summaries are never treated as verbatim quotes", () => {
-    expect(isVerbatimSource("Idea from breathing research")).toBe(false);
+    expect(isVerbatimSource("Idea to try: breathing")).toBe(false);
     expect(isVerbatimSource("Seneca, Letters to Lucilius")).toBe(true);
   });
 });

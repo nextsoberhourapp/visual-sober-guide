@@ -1,13 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
-import { Send, LifeBuoy, Mic } from "lucide-react";
+import { LifeBuoy, Mic } from "lucide-react";
 import { Screen, SectionTitle, TopBar, SpeakButton } from "@/components/visual";
 import { askGuide } from "@/lib/guide.functions";
 import { AiChoiceHost } from "@/components/AiChoiceSheet";
 import { AI_OFF, withAiConsent } from "@/lib/ai-consent";
 import { buildGuideRequest, guideFailureReply, type GuideMsg } from "@/lib/ai-payload";
 import { loadProfile } from "@/lib/profile";
+import { GuideComposer } from "@/components/GuideComposer";
 
 export const Route = createFileRoute("/guide")({
   head: () => ({
@@ -147,27 +148,7 @@ function Guide() {
         ))}
       </div>
 
-      <form
-        className="mt-3 flex items-center gap-2 px-5"
-        onSubmit={(e) => {
-          e.preventDefault();
-          send(text);
-        }}
-      >
-        <input
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder="Ask how something works"
-          className="flex-1 rounded-full bg-surface px-4 py-3 text-sm outline-none"
-        />
-        <button
-          type="submit"
-          aria-label="Send"
-          className="flex size-11 items-center justify-center rounded-full grad-calm text-primary-foreground"
-        >
-          <Send className="size-4.5" />
-        </button>
-      </form>
+      <GuideComposer text={text} setText={setText} onSend={send} />
 
       <SectionTitle>Need support instead?</SectionTitle>
       <div className="grid gap-2.5 px-5">
