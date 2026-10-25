@@ -37,11 +37,33 @@ Extend `src/__tests__/library.test.ts` only:
 
 These checks apply only to these lists. Other screens can keep the words where they fit.
 
-## 5. Found but intentionally not changed (report only)
-These may be accurate, but they would need a source rather than my rewrite:
-- "Breathing out longer than you breathe in shifts the body toward calm within a couple of minutes."
-- "A brisk ten-minute walk can lift mood for a couple of hours afterwards."
-- "Daylight early in the day steadies sleep and mood better than anything on a screen."
+## 5. Three more health/body claims softened
+File: `src/lib/secular-quotes.ts`. Text only.
+
+| Before | After |
+|---|---|
+| "Breathing out longer than you breathe in shifts the body toward calm within a couple of minutes." | "Some people find that slow breathing with a longer exhale helps them feel calmer." |
+| "A brisk ten-minute walk can lift mood for a couple of hours afterwards." | "A short walk can be a simple way to change your surroundings and reset the moment." |
+| "Daylight early in the day steadies sleep and mood better than anything on a screen." | "Getting outside in daylight can be a simple way to change your environment and start the day differently." |
+
+## 6. "Idea from … research" labels
+Audit result: the app contains no citation, study or reference for any of these lines. So every label that names research changes to a neutral label. No sources are invented.
+
+| Before | After |
+|---|---|
+| "Idea from breathing research" | "Idea to try: breathing" |
+| "Idea from affect-labeling research" | "Idea to try: naming the feeling" |
+| "Idea from dive-reflex research" | "Idea to try: cool water" |
+| "Idea from urge-surfing research" | "Idea to try: riding it out" |
+| "Idea from exercise research" | "Idea to try: a short walk" |
+| "Idea from cue-exposure research" | "Idea to try: a new room" |
+| "Idea from attention research" | "Idea to try: busy hands" |
+| "Idea from wellbeing research" | "Idea to try: helping someone" |
+| "Idea from circadian research" | "Idea to try: daylight" |
+
+Each label keeps a short topic after "Idea to try" because the app uses the label to find the exact stored wording the AI picked. Nine identical "Idea to try" labels would make it show the wrong line. These stay "summary" lines, never shown in quotation marks.
+
+Kept, because they name an idea's origin, not research: "Idea from Stoic philosophy", "Idea from William James" (two lines), "Idea from grounding practice".
 
 Outside backup-card scope, kept as is:
 - The Triggers button timer title "Ride out the craving"
@@ -50,8 +72,6 @@ Outside backup-card scope, kept as is:
 - The Moment question "How strong is the urge?"
 - The companion line "This is the loud part, and it fades."
 - The "Craving" option in Faith and in Myself
-
-Each "Idea from … research" source label stays. I'll tell you if you want them softened.
 
 ## 6. Checks and no-touch
 - Run the library test, the full suite and the type check.
