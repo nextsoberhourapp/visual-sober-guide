@@ -33,7 +33,7 @@ const seeds: Record<string, Record<"low" | "med" | "high", Seed[]>> = {
     ],
     high: [
       { title: "Fast walk, big loop", why: "Burn the edge off, come back clear.", steps: ["Pick a 15-minute loop.", "Walk it faster than comfortable.", "Finish with three slow breaths."] },
-      { title: "Stairs and sky", why: "Effort plus a view beats a craving.", steps: ["Find stairs or a hill.", "Climb until your legs talk.", "Stop at the top and look out."] },
+      { title: "Stairs and sky", why: "Effort plus a view can help reset the moment.", steps: ["Find stairs or a hill.", "Climb until your legs talk.", "Stop at the top and look out."] },
       { title: "Build something small", why: "Making beats waiting.", steps: ["Find wood, cardboard or clay.", "Make one small thing.", "Leave it somewhere you'll see it."] },
       { title: "Ten-minute sweat", why: "The body settles the head.", steps: ["Set a ten-minute timer.", "Push hard: push-ups, run, bag work.", "Shower and stretch after."] },
       { title: "Sunrise plan", why: "Something to get up for changes tonight.", steps: ["Pick a spot for sunrise.", "Set the alarm now.", "Lay out clothes by the door."] },
@@ -42,13 +42,13 @@ const seeds: Record<string, Record<"low" | "med" | "high", Seed[]>> = {
   "help me reset": {
     low: [
       { title: "Long exhale, ten times", why: "A slower breath out settles the body first.", steps: ["Sit down, feet flat.", "Breathe in four, out eight.", "Repeat ten times."] },
-      { title: "Cold water reset", why: "Cold on the face slows everything down fast.", steps: ["Run the tap cold.", "Splash your face twice.", "Sit still for one minute."] },
+      { title: "Cool water reset", why: "Some people find a splash of cool water helps them feel calmer.", steps: ["Run the tap cool.", "Splash your face twice.", "Sit still for one minute."] },
       { title: "Name what's here", why: "Grounding pulls you out of the loop.", steps: ["Name three things you see.", "Two you hear.", "One you can touch."] },
       { title: "Three-line dump", why: "Words on paper weigh less than words in your head.", steps: ["Write what's heavy.", "Write what's good.", "Write what you need."] },
       { title: "Lights out, five minutes", why: "Dark and quiet is its own answer.", steps: ["Turn off the lights.", "Set a five-minute timer.", "Just sit until it rings."] },
     ],
     med: [
-      { title: "Change the room", why: "Same urge, weaker in a different space.", steps: ["Leave the room you're in.", "Go somewhere with different light.", "Stay ten minutes."] },
+      { title: "Change the room", why: "A different space can change how the moment feels.", steps: ["Leave the room you're in.", "Go somewhere with different light.", "Stay ten minutes."] },
       { title: "Step outside and listen", why: "Outside air is a different set of cues.", steps: ["Stand outside five minutes.", "Name every sound you hear.", "Breathe once for each."] },
       { title: "Tidy one corner", why: "One ordered corner steadies the rest.", steps: ["Pick one corner.", "Tidy it slowly and well.", "Sit in it when done."] },
       { title: "Walk and talk it out", why: "Saying it out loud shrinks it.", steps: ["Walk and say the problem aloud.", "Keep going until it gets boring.", "Turn back with one next step."] },
@@ -59,7 +59,7 @@ const seeds: Record<string, Record<"low" | "med" | "high", Seed[]>> = {
       { title: "Hill walk, one question", why: "Effort makes room for the real question.", steps: ["Walk uphill twenty minutes.", "Carry one question up.", "Say the answer out loud."] },
       { title: "Long loop, no audio", why: "No headphones, no scrolling — just you.", steps: ["Leave the headphones home.", "Walk a long familiar loop.", "Notice five new things."] },
       { title: "Watch the water", why: "Moving water settles a moving mind.", steps: ["Get to a river, lake or fountain.", "Watch it ten minutes.", "Throw one stone, name what it is."] },
-      { title: "Bike it off", why: "Distance puts space between you and the urge.", steps: ["Ride twenty minutes out.", "Stop and drink water.", "Ride back slower."] },
+      { title: "Bike it off", why: "Distance puts space between you and the feeling.", steps: ["Ride twenty minutes out.", "Stop and drink water.", "Ride back slower."] },
     ],
   },
   "give me something to do": {
@@ -71,7 +71,7 @@ const seeds: Record<string, Record<"low" | "med" | "high", Seed[]>> = {
       { title: "Sort a box to give", why: "Giving away lightens the room.", steps: ["Fill one bag to donate.", "Set it by the door.", "Drop it off this week."] },
     ],
     med: [
-      { title: "Photo walk", why: "Looking for good shots finds them.", steps: ["Walk twenty minutes.", "Photograph ten details.", "Keep your favorite."] },
+      { title: "Photo walk", why: "Looking for good photos helps you find them.", steps: ["Walk twenty minutes.", "Photograph ten details.", "Keep your favorite."] },
       { title: "Cook for a neighbor", why: "Hands, warmth, someone else's night.", steps: ["Make an extra portion of anything.", "Knock or leave it with a note.", "Head home without waiting."] },
       { title: "Fix one broken thing", why: "Repair is quietly satisfying.", steps: ["Find something small that's broken.", "Repair it properly.", "Put it back where it belongs."] },
       { title: "Learn one small skill", why: "Twenty minutes is enough to start something.", steps: ["Pick one skill: knot, chord, phrase.", "Watch one short video.", "Practice until it works once."] },

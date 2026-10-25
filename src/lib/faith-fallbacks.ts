@@ -33,7 +33,7 @@ const seeds: Record<string, Record<"low" | "med" | "high", Seed[]>> = {
     ],
     high: [
       { title: "Fast walk, big loop", why: "Burn the edge off, come back clear.", steps: ["Pick a 15-minute loop.", "Walk it faster than comfortable.", "Finish with three slow breaths."] },
-      { title: "Stairs and sky", why: "Effort plus a view beats a craving.", steps: ["Find stairs or a hill.", "Climb until your legs talk.", "Stop at the top and look out."] },
+      { title: "Stairs and sky", why: "Effort plus a view can help reset the moment.", steps: ["Find stairs or a hill.", "Climb until your legs talk.", "Stop at the top and look out."] },
       { title: "Build something small", why: "Making beats waiting.", steps: ["Find wood, cardboard or clay.", "Make one small thing.", "Leave it somewhere you'll see it."] },
       { title: "Haul it out", why: "Physical service resets the night.", steps: ["Grab a bag.", "Clear litter on one street.", "Wash up and stretch."] },
       { title: "Sunrise plan", why: "Something to get up for changes tonight.", steps: ["Pick a spot for sunrise.", "Set the alarm now.", "Lay out clothes by the door."] },

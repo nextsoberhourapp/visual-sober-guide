@@ -63,7 +63,7 @@ function Triggers() {
       </div>
 
       <div className="px-5 pt-6">
-        <LinkButton to="/hour" search={{ m: 15, a: "Ride out the craving" }} icon={CloudLightning}>
+        <LinkButton to="/hour" search={{ m: 15, a: "Take a breather" }} icon={CloudLightning}>
           Ride it out 15 minutes
         </LinkButton>
       </div>
