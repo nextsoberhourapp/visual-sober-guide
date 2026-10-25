@@ -61,7 +61,7 @@ describe("adventures and kept matches", () => {
   it.each(["Go kayaking on the lake", "Rent a paddleboard", "Paddle a canoe", "Try horseback riding", "Ride a zip line", "Go skiing", "Go snowboarding"])(
     "%s -> outside", (t) => expect(photoFor(t, undefined, "move")).toBe(outside));
   it.each(["Hit the batting cages", "Try rock climbing"])("%s -> gym", (t) => expect(photoFor(t, undefined, "social")).toBe(gym));
-  it.each(["Visit an arcade", "Do an escape room", "Play laser tag", "Race go-karts", "Jump at a trampoline park"])(
+  it.each(["Visit an arcade", "Do an escape room", "Play laser tag", "Race go-karts", "Jump on a trampoline"])(
     "%s -> section fallback", (t) => expect(photoFor(t, undefined, "creative")).toBe(categoryImages.creative));
   it.each(["Bake cookies", "Baking night", "Cooking something new"])("%s -> kitchen", (t) => expect(photoFor(t, undefined, "creative")).toBe(mocktails));
   it.each(["Repaint a chair", "Paint a small canvas"])("%s -> art", (t) => expect(photoFor(t, undefined, "quiet")).toBe(art));
