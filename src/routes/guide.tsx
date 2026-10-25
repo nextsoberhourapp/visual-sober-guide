@@ -8,7 +8,7 @@ import { AiChoiceHost } from "@/components/AiChoiceSheet";
 import { AI_OFF, withAiConsent } from "@/lib/ai-consent";
 import { buildGuideRequest, guideFailureReply, type GuideMsg } from "@/lib/ai-payload";
 import { loadProfile } from "@/lib/profile";
-import { GUIDE_PRIVACY_NOTICE } from "@/lib/guide-notice";
+import { GuideComposer } from "@/components/GuideComposer";
 
 export const Route = createFileRoute("/guide")({
   head: () => ({
@@ -148,34 +148,7 @@ function Guide() {
         ))}
       </div>
 
-      <form
-        className="mt-3 px-5"
-        onSubmit={(e) => {
-          e.preventDefault();
-          send(text);
-        }}
-      >
-        <p id="guide-privacy-notice" className="mb-2 px-1 text-sm text-muted-foreground">
-          {GUIDE_PRIVACY_NOTICE}
-        </p>
-        <div className="flex items-center gap-2">
-          <input
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder="Ask how something works"
-            aria-label="Ask how something works"
-            aria-describedby="guide-privacy-notice"
-            className="flex-1 rounded-full bg-surface px-4 py-3 text-sm outline-none"
-          />
-          <button
-            type="submit"
-            aria-label="Send"
-            className="flex size-11 items-center justify-center rounded-full grad-calm text-primary-foreground"
-          >
-            <Send className="size-4.5" />
-          </button>
-        </div>
-      </form>
+      <GuideComposer text={text} setText={setText} onSend={send} />
 
       <SectionTitle>Need support instead?</SectionTitle>
       <div className="grid gap-2.5 px-5">
