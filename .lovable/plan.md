@@ -32,8 +32,11 @@ Nothing about what Guide sends, or how AI permission works, changes.
 ## 4. Tests
 Extend `src/__tests__/library.test.ts` only:
 - Backup cards (secular and faith, every "why" and title) must not contain craving, cravings, urge, urges, shots or shot as whole words.
-- The science lines must not contain "heart rate", "reliably", "proven", "studies show", or a number followed by "minutes".
+- The science lines must not contain "heart rate", "reliably", "proven", "studies show", "better than", "for a couple of hours", or a number followed by "minutes".
+- No secular label contains the word "research", and every secular label is unique.
 - The Guide page source must contain the exact notice sentence.
+
+Update `src/__tests__/faith-deck.test.ts`: the existing check that a summary label is not verbatim uses "Idea from breathing research"; it changes to "Idea to try: breathing".
 
 These checks apply only to these lists. Other screens can keep the words where they fit.
 
