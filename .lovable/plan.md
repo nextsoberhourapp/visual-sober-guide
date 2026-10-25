@@ -1,99 +1,96 @@
-# Activity photo fixes: revised plan
+# Activity photo fixes: final plan for items 1–3 (item 4 is a separate proposal)
 
-This is a plan only. No code changes, downloads, builds or publishing until you approve.
+Nothing gets built until you give final approval. Nothing is published; the target date is still November 1, 2026.
 
-## Background (from the audit)
-- **Built-in ideas** have a fixed photo for each idea. These are set in `src/lib/activity-images.ts` and `src/lib/library/*`.
-- **AI-written ideas** get a photo from keywords in the title and first step (`photoFor` in `src/lib/activity-photo.ts`). When no keyword matches, the idea gets its section's default photo; for Sit quiet that is `breathe.jpg`.
-- The card and its expanded view use the same photo value, so they can't differ.
-- **Why "Hit a driving range" showed under Sit quiet:** it is an AI-written idea. The server overwrites every AI idea's section with the one you picked (`src/lib/adventures.functions.ts:255-261`). Nothing matches "golf", so it got the Sit quiet photo.
+## Item 1: Golf / driving range photo (approved direction)
 
-## Step 1: Golf / driving range photo
-- Add one photo, `src/assets/golf.jpg` (no people), from one of these:
-  - Unsplash "Golf balls on a driving range", Unsplash License [1](https://unsplash.com/photos/a-bunch-of-white-balls-sitting-on-the-ground-wwAVm3F0NG0)
-  - Pexels "Photo of Golf Balls" by Rene Terp, Pexels License [2](https://www.pexels.com/photo/photo-of-golf-balls-5157880/)
-- Both licenses allow free commercial use with no credit required, but not reselling the photo on its own. Before downloading, I will re-check the license on the photo's page.
-- Add a golf keyword group (`golf`, `driving range`, `putting`, `tee time`, `mini golf`) ahead of the "drive" group, so "driving range" never gets the car photo and "drive home" never gets the golf photo.
+**Before downloading:**
+- Open the photo's page and record the exact link, the photographer and the license wording.
+- First choice: Unsplash "Golf balls on a driving range" (wwAVm3F0NG0). Backup: Pexels "Photo of Golf Balls" by Rene Terp (5157880).
+- If the page doesn't clearly allow commercial use, or the photo is a paid premium one, I stop and report back.
 
-## Step 2: Box breathing photo (shown to you before adding)
-I found these candidates, all free under the Unsplash or Pexels license:
-- Eduard Delputte, "a man with his hands on his chest" [3](https://unsplash.com/photos/a-man-with-his-hands-on-his-chest-A7s9lt5H9-g)
-- Amir Esrafili, black and white, hands on chest [4](https://unsplash.com/photos/a-black-and-white-photo-of-a-woman-with-her-hands-on-her-chest-v68TCczPA2Y)
-- Anastasia Shuraeva, hand on chest with eyes closed (Pexels) [5](https://www.pexels.com/photo/a-woman-holding-her-chest-while-eyes-closed-6014743/)
+**Changes:**
+- `src/assets/golf.jpg` (new): JPG about 1024px wide, under 100 KB, no people.
+- `src/lib/activity-photo.ts`: add an import for the golf photo, and one new keyword group placed **before** the "drive" group:
+  `{ photo: golf, words: ["golf", "driving range", "putting green", "tee time", "mini golf"] }`
+- `src/__tests__/activity-photo.test.ts`: add these checks:
+  - "Hit a driving range" gets the golf photo
+  - "Mini golf night" gets the golf photo
+  - "Drive somewhere with a view" still gets the car photo
+  - a Faith idea such as "Pray on the driving range" still gets the faith photo
 
-I could not see from search alone whether a face shows in these. Once you approve, I will:
-1. Open each candidate and save a preview copy outside the app.
-2. Show you the previews alongside the photographer, link and license.
-3. Wait for you to pick one.
+**Unchanged:** the built-in "Mini golf" card (`s-mini-golf`) keeps its current photo of people together; only AI-written ideas use the keyword matcher.
 
-Your pick then becomes `src/assets/breathing.jpg`, and only the `box-breathe` card changes to it. If none works, I'll keep looking and avoid any photo with a recognizable face. `breathe.jpg` stays on every other calm idea.
+## Item 2: Box breathing photo (needs your pick first)
 
-## Step 3: Better matching for adventure ideas (existing photos only)
-I'll add keywords for the AI adventure list, reusing existing photos:
-- kayak, paddleboard, canoe, horseback, zip line, ski, snowboard → `outside.jpg`
-- batting cage, go-kart, climbing, trampoline, skate park → `gym.jpg`
-- arcade, escape room, laser tag → `bowling.jpg`
+**What I'll do:**
+- Open the candidates (Delputte, Esrafili and Shuraeva hands-on-chest photos, plus more if needed).
+- Save previews only to a temporary folder outside the app.
+- Show you each one with the photographer, link and the license I checked, then wait.
 
-No new images for this step. Faith ideas keep the faith photo first, as before.
+The app photo stays the same until you approve a candidate. After you do, the only changes would be:
+- the new file `src/assets/breathing.jpg`
+- one `image:` line for `box-breathe` in `src/lib/activity-images.ts`
+- one test
 
-## Step 4: Off-topic AI ideas (separate approval)
-In `adventures.functions.ts`, the server would stop renaming every idea's section to the one you picked:
-- If an idea comes back labelled with a different section from the one picked, it is removed from that section's list.
-- **Safe fallback:** if that leaves no AI ideas, the screen shows the built-in ideas for that section, as it already does when AI is off or fails. You never get an empty screen.
-- Faith ideas keep their current handling.
+## Item 3: Adventure keywords (existing photos only)
 
-**What changes:** what the AI is told stays the same and nothing extra is sent to it; only how its answers are filtered changes. Tests will cover four cases:
-- an off-topic idea is removed
-- on-topic ideas are kept
-- if every AI idea is removed, the built-in ideas still show
-- Faith is unchanged
+**Changes:**
+- `src/lib/activity-photo.ts`: three new keyword groups, placed before the general "outside" and "gym" groups:
+  - kayak, canoe, paddleboard, horseback, zip line, ski, snowboard → existing `outside.jpg`
+  - batting cage, go-kart, climbing wall, rock climbing, trampoline, skate park → existing `gym.jpg`
+  - arcade, escape room, laser tag → existing `bowling.jpg`
+- `src/__tests__/activity-photo.test.ts`: one check for each group, plus re-running all the existing checks.
 
-## Image format and performance
-- New photos are compressed JPGs, about 1024px wide and under 100 KB each, matching the existing photos (no WebP).
-- They load only on the screens that use them and are not added to the app's opening screen. No new packages.
+No other photo changes, and no image files are added.
+
+## Item 4: Off-topic AI ideas (proposal only, not to be built yet)
+
+**Today:** the server relabels every AI idea with the section you picked (`src/lib/adventures.functions.ts:255-261`). An off-topic idea such as golf then shows under Sit quiet.
+
+**Proposed:**
+1. Keep the section the AI itself gave each idea instead of overwriting it.
+2. On the pick screen, show only AI ideas whose section matches the one you picked. The rest are dropped quietly.
+3. **Backup:** built-in ideas for that section already appear after the AI ideas. If every AI idea is dropped, you see only built-in ideas, the same as when AI is off or fails, so the screen is never empty.
+4. Faith keeps its current handling.
+
+**What stays the same:**
+- what the AI is told
+- what is sent to it
+- consent
+- the limits on how often it can be used
+- how the backup ideas are ranked
+
+**Files:**
+- `src/lib/adventures.functions.ts`
+- `src/routes/pick.tsx` (the filter)
+- one new test covering: off-topic dropped, on-topic kept, all dropped still shows built-in ideas, Faith unchanged
+
+This waits for your separate approval.
+
+## Performance
+
+- The golf photo loads only on the pick, check-in result and blueprint screens, not on the first screen you see when the app opens. No new packages.
 - I'll report photo sizes and the app's total download size before and after.
 
-## Tests after approval
-- New tests:
-  - golf titles get the golf photo
-  - "drive home" still gets the car photo
-  - `box-breathe` uses the new photo on both its card and its detail view
-  - adventure keywords get the right photos
-  - Faith priority is unchanged
-- Then the full test suite, type check, and a phone-size check in the browser in Light and Dark mode.
-- No claims about your Samsung phone, and no publishing.
+## After building (items 1 and 3)
+
+- Full test suite and type check.
+- Phone-size browser check in Light and Dark mode: a driving range idea shows the golf photo, and other photos are unchanged.
+- I won't claim results from your Samsung phone, and I won't publish.
 
 ## Not touched
+
 These stay exactly as they are:
 - activity IDs, titles and text
 - timers and Take a breather
 - navigation
-- the celebration photo
-- AI consent and privacy notices
+- the celebration photo and other approved photos
+- AI logic and consent
+- privacy notices
 - Listen
 - Maps and location
 - billing and Restore Purchases
-- security limits
+- security
 - analytics
 - saved data
-
-## Files
-- **Steps 1 and 3:**
-  - `src/lib/activity-photo.ts`
-  - `src/__tests__/activity-photo.test.ts`
-  - `src/assets/golf.jpg`
-- **Step 2:**
-  - `src/lib/activity-images.ts` (one line)
-  - `src/assets/breathing.jpg`
-  - one test
-- **Step 4:**
-  - `src/lib/adventures.functions.ts`
-  - a new test
-
-**Rough cost:** about 3–5 messages' worth of credits for everything; I can't see exact prices.
-
-## Approval checklist
-1. Golf photo and golf keywords
-2. Show box breathing candidates, then add the one you pick
-3. Adventure keywords that reuse existing photos
-4. Remove off-topic AI ideas, with the built-in ideas as backup
