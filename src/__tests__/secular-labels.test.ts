@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { findSecularBySource, secularLines } from "@/lib/secular-quotes";
-import { secularFallbackCards } from "@/lib/secular-fallbacks";
-import { faithFallbackCards } from "@/lib/faith-fallbacks";
+import { readFileSync } from "node:fs";
 
 const NEW: Record<string, string> = {
   "Idea to try: breathing": "Some people find that slow breathing with a longer exhale helps them feel calmer.",
@@ -37,17 +36,11 @@ describe("secular labels", () => {
 
   it("backup cards avoid craving, urge and shot words", () => {
     const bad = /\b(cravings?|urges?|shots?)\b/i;
-    for (const energy of ["low", "med", "high"]) {
-      for (const moment of [null, "craving", "anxiety", "loneliness", "anger", "celebration"]) {
-        const cards = [
-          ...secularFallbackCards({ intent: null, moment, energy } as never),
-          ...faithFallbackCards({ intent: null, moment, energy } as never),
-        ];
-        for (const c of cards as { title: string; why: string }[]) {
-          expect(c.title).not.toMatch(bad);
-          expect(c.why).not.toMatch(bad);
-        }
-      }
+    for (const f of ["src/lib/secular-fallbacks.ts", "src/lib/faith-fallbacks.ts"]) {
+      const src = readFileSync(f, "utf8");
+      const vals = [...src.matchAll(/(?:title|why): "((?:[^"\\]|\\.)*)"/g)].map((m) => m[1]);
+      expect(vals.length).toBeGreaterThan(10);
+      expect(vals.filter((v) => bad.test(v))).toEqual([]);
     }
   });
 });
