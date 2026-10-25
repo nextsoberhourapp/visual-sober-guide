@@ -7,6 +7,14 @@ import support from "@/assets/support.jpg";
 import stretch from "@/assets/stretch.jpg";
 import mocktails from "@/assets/mocktails.jpg";
 import coffee from "@/assets/coffee.jpg";
+import golf from "@/assets/golf.jpg";
+import outside from "@/assets/outside.jpg";
+import gym from "@/assets/gym.jpg";
+import art from "@/assets/art.jpg";
+import animals from "@/assets/animals.jpg";
+import { categoryImages, suggestions } from "@/lib/activity-images";
+import { libraryIdeas } from "@/lib/library/shared";
+import builtinImages from "./fixtures/builtin-images.json";
 
 describe("faith photo priority", () => {
   it("psalm + water -> faith", () => expect(photoFor("Read one short psalm", "Pour a glass of water first", "faith")).toBe(faith));
@@ -33,7 +41,7 @@ describe("non-faith unchanged", () => {
 
 describe("whole-word matching", () => {
   it.each(["Practice a new skill", "Skin care routine", "Sketch a plant", "Skip rope for ten minutes"])(
-    "%s never gets the skiing photo", (t) => expect(photoFor(t, undefined, "quiet")).not.toBe(outside === photoFor(t, undefined, "quiet") && !/plant/i.test(t) ? outside : "__never__"));
+    "%s never gets the skiing photo", (t) => expect(photoFor(t, undefined, "quiet")).not.toBe(outside));
   it("Skin care does not match car", () => expect(photoFor("Skin care routine", undefined, "quiet")).toBe(categoryImages.quiet));
   it("Carpet does not match pet", () => expect(photoFor("Carpet picnic indoors", undefined, "quiet")).toBe(categoryImages.quiet));
   it("Restart does not match rest", () => expect(photoFor("Restart the evening", undefined, "creative")).toBe(categoryImages.creative));
