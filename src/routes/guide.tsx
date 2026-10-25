@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
-import { Send, LifeBuoy, Mic } from "lucide-react";
+import { LifeBuoy, Mic } from "lucide-react";
 import { Screen, SectionTitle, TopBar, SpeakButton } from "@/components/visual";
 import { askGuide } from "@/lib/guide.functions";
 import { AiChoiceHost } from "@/components/AiChoiceSheet";

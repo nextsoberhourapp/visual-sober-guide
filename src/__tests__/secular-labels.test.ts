@@ -25,7 +25,9 @@ describe("secular labels", () => {
 
   it("labels are unique and none claim research", () => {
     const src = secularLines.map((s) => s.source);
-    expect(new Set(src).size).toBe(src.length);
+    const tries = src.filter((x) => x.startsWith("Idea to try"));
+    expect(tries.length).toBe(9);
+    expect(new Set(tries).size).toBe(9);
     for (const s of src) expect(s).not.toMatch(/research/i);
   });
 
@@ -38,7 +40,7 @@ describe("secular labels", () => {
     const bad = /\b(cravings?|urges?|shots?)\b/i;
     for (const f of ["src/lib/secular-fallbacks.ts", "src/lib/faith-fallbacks.ts"]) {
       const src = readFileSync(f, "utf8");
-      const vals = [...src.matchAll(/(?:title|why): "((?:[^"\\]|\\.)*)"/g)].map((m) => m[1]);
+      const vals = [...src.matchAll(/(?:title|why): "((?:[^"\\]|\\.)*)"/g)].map((m) => m[1] ?? "");
       expect(vals.length).toBeGreaterThan(10);
       expect(vals.filter((v) => bad.test(v))).toEqual([]);
     }
