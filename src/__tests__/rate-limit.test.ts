@@ -120,6 +120,25 @@ describe("origins", () => {
     expect(checkOrigin(h({ origin: "http://localhost:8080" }), false)).toBe("reject");
     expect(checkOrigin(h({ origin: "http://localhost:8080" }), true)).toBe("allow");
   });
+
+  it("allows the exact Samsung Preview origin and nothing similar", () => {
+    const P = "https://preview--visual-sober-guide.lovable.app";
+    expect(checkOrigin(h({ origin: P }), false)).toBe("allow");
+    expect(checkOrigin(h({ referer: `${P}/hour` }), false)).toBe("allow");
+    for (const bad of [
+      "http://preview--visual-sober-guide.lovable.app",
+      "https://preview--visual-sober-guide.lovable.app.evil.com",
+      "https://evilpreview--visual-sober-guide.lovable.app",
+      "https://preview--other-app.lovable.app",
+      "https://x.preview--visual-sober-guide.lovable.app",
+      "https://preview--visual-sober-guide.lovable.app:8443",
+      "https://a41c1ac2-a7c2-4706-9492-78a628915cbb.lovableproject.com",
+    ]) {
+      expect(checkOrigin(h({ origin: bad }), false)).toBe("reject");
+      expect(checkOrigin(h({ referer: `${bad}/x` }), false)).toBe("reject");
+    }
+    expect(checkOrigin(h({ origin: "null" }), false)).toBe("reject");
+  });
 });
 
 describe("limiter fails closed", () => {
@@ -223,6 +242,26 @@ describe("voice route", () => {
     });
     expect(res.status).toBe(403);
     expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+  it("accepts the Samsung Preview origin, still rejects look-alikes (ElevenLabs mocked)", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const fetchImpl = vi.fn(async () => ok());
+    const env = { apiKey: "k", secret: SECRET, hit: async () => 1, fetchImpl };
+    const good = await handleVoice(
+      req("hi", { origin: "https://preview--visual-sober-guide.lovable.app" }),
+      env,
+    );
+    expect(good.status).toBe(200);
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    for (const bad of [
+      "https://preview--visual-sober-guide.lovable.app.evil.com",
+      "http://preview--visual-sober-guide.lovable.app",
+      "https://preview--other-app.lovable.app",
+    ]) {
+      expect((await handleVoice(req("hi", { origin: bad }), env)).status).toBe(403);
+    }
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
   });
 
   it("never logs the raw IP or its /64", async () => {

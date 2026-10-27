@@ -106,6 +106,7 @@ export const ALLOWED_ORIGINS: readonly string[] = [
   "https://www.nextsoberhourapp.com",
   "https://nextsoberhourapp.com",
   "https://visual-sober-guide.lovable.app",
+  "https://preview--visual-sober-guide.lovable.app",
   `https://id-preview--${PROJECT}.lovable.app`,
   `https://project--${PROJECT}.lovable.app`,
   `https://project--${PROJECT}-dev.lovable.app`,
