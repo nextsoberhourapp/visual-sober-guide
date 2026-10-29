@@ -1,159 +1,123 @@
-# Welcome + Help (?) — Revised pre-implementation plan (read-only)
+# Welcome + Help: final design check (read-only)
 
-Nothing has been changed, built or published. This review generated no AI or paid audio requests.
+Nothing has been changed, built or published. No live probes, AI or audio requests were made.
 
-## 1. Feature scope and exact interactions
+## 1. Attachments inspected
+- **Stage 4 PDF** (`NSH_Stage4_Welcome_Help_Final.pdf`): I read all of it — the four tabs, the Welcome, Help, tab instructions, existing vs new, open questions, the video storyboard and the appendix.
+- **Stage 5 HTML** (`NSH_Welcome_Help_Prototype.html`): I read its wording, its native `<dialog>` setup, the Escape/close handling and the storage logic.
+- Prototype-only parts I won't copy: the toolbar, "Reset Welcome", the fake screens, "Sample profile", the prototype storage key, and the "Prototype: shown as text only…" line.
 
-**A. Welcome pop-up (one panel)**
-- Text: short intro explaining the NOW, DO, SUPPORT and YOU tabs.
-- Buttons:
-  - **SHOW ME HOW**: marks it seen, closes it, then opens `/help` (no extra history entry).
-  - **START EXPLORING**: marks it seen, closes it, stays on NOW.
-  - **Skip**: marks it seen and closes it right away. It's the first thing in focus order and always visible.
-  - **Go to Support**: marks it seen, closes it, then opens the existing `/support`.
-- No new 988 button and no onboarding questions. The existing 988 chip on NOW stays unchanged underneath.
-- It's shown once to new and existing users (R1). Help → **Show the Welcome Again** reopens it.
+## 2. Welcome copy I intend to use (Stage 5, word for word, except one flagged line)
 
-**B. Help (?) Center at `/help`**
-- A "?" button sits in the headers of NOW, DO, SUPPORT and YOU only.
-- It contains:
-  - instructions for the four tabs
-  - FAQs drawn from features that really exist
-  - `hello@nextsoberhourapp.com` as a mailto link, with the exact line "For technical app questions only. Please do not include personal recovery information."
-  - Show the Welcome Again
-  - one plain text/box placeholder for a future 30–45-second video, with no video tag, iframe or network load
-  - a link to the existing Support page, kept visually separate from Help
+```text
+[label]   NEW · FIRST VISIT          <- mismatch, see item 3 (C1)
+[button]  Skip ✕
+Welcome to Next Sober Hour
+Don't lose your power for one tempting hour.
+STOP DOOM SCROLLING. GET BACK TO LIVING.
+Now      Support during tempting moments.
+Do       Discover enjoyable real-world activities, even without a craving.
+Support  Connect with trusted people, rides, and safety resources.
+You      Personalize preferences, contacts, voice, and privacy settings.
+Questions later? Tap ? at the top of any screen.     <- see C4
+Need someone right now?  [Go to Support]
+[SHOW ME HOW]  [START EXPLORING]
+```
 
-**Missing references (blocking for copy):** I couldn't find the Stage 4 wireframes or the Stage 5 HTML prototype in the project or your uploads. I won't invent the final wording. Before implementation, please upload the Stage 5 HTML, or paste the approved Welcome and Help text. If you'd rather, I can draft FAQ copy from the existing features, but only as a separate draft for your approval.
+**C1 fix (smallest change):** I'd replace "NEW · FIRST VISIT" with **"NEW"**. One word fits the existing badge, and it's true for both new and existing users. Nothing else in the copy changes.
 
-## 2. File inventory (corrected)
+## 3. Stage 4 vs Stage 5 differences needing your decision
 
-Edited by hand: 6 existing files.
+- **C2, background:** Stage 4 keeps the header, quick-help row and tabs live, so 988 can be tapped through the card. Stage 5 blocks the background. Following your rule, Stage 5 wins: the background is blocked, and Go to Support is the urgent path. The 988 chip stays visible but dimmed until the card closes.
+- **C3, tab descriptions:** the two versions word the four tab lines differently (Stage 4: "A tempting moment? Pick 15, 30 or 60 min…"). Stage 5 wins.
+- **C4, "at the top of any screen":** Help (?) will only be on the four main tabs, not every screen. The smallest fix is **"at the top of the main screens."** I'll keep the original line if you prefer it.
+- **C5, Help page heading:** Stage 5 shows a "NEW" label beside "Help". I'll leave it out of production unless you want it.
+- **C6, "SOCIAL" in capitals:** Stage 4 writes "Social"; Stage 5 and the app use "SOCIAL" in some places. Help will follow the app.
+- **C7, the video card:** Stage 4 says to hide it until the video exists. Stage 5 shows a "Tutorial video · coming later" placeholder card. Your brief keeps the placeholder, so it'll be static text with no video loading.
 
-| # | File | Change |
-|---|---|---|
-| 1 | `src/components/visual.tsx` | Add an optional `help` prop to `TopBar`. When it's set, a 48px "?" link to `/help` appears (aria-label "Help"). When it isn't, nothing changes, so every inner screen stays the same. |
-| 2 | `src/routes/index.tsx` | Add the "?" link to the existing NOW header. Mount `<WelcomeGate />` here only, not in root. |
-| 3 | `src/routes/activities.tsx` | `<TopBar title="Do this instead" help />` |
-| 4 | `src/routes/support.tsx` | `<TopBar title="Support" help />` |
-| 5 | `src/routes/profile.tsx` | `<TopBar title="You" help />` |
-| 6 | `src/__tests__/wipe.test.ts` | Add a check that `nsh.welcome.seen` is removed. |
+## 4. Help instructions and FAQs checked against the code
 
-New: 4 source files plus 2 test files.
+### Verified, will ship
 
-| # | File | Purpose |
-|---|---|---|
-| 7 | `src/lib/welcome.ts` | `hasSeenWelcome()`, `markWelcomeSeen()` for the key `nsh.welcome.seen`. A `?welcome=1` search flag is used for Show the Welcome Again. |
-| 8 | `src/components/WelcomeGate.tsx` | Reads the flag after hydration and lazy-imports the dialog only if needed. |
-| 9 | `src/components/WelcomeDialog.tsx` | The single panel, built on the existing `ui/dialog`. |
-| 10 | `src/routes/help.tsx` | The Help page, using `TopBar title="Help"` (no "?" on Help itself), with its own head(). |
-| 11 | `src/__tests__/welcome.test.tsx` | Welcome behavior tests. |
-| 12 | `src/__tests__/help.test.tsx` | Help page and "?" placement tests. |
+**Now**
+- Uber, Lyft, Safe person and 988 at the top.
+- 15, 30 and 60 min under "I want to drink right now."
+- IN THE MOMENT.
 
-Generated automatically, not edited by hand: `src/routeTree.gen.ts` regenerates to add `/help`.
+**Do**
+- "What sounds good right now?"
+- HOW LONG? with 5, 15, 30 and 60.
+- The eight categories.
+- Surprise me.
 
-Removed from the earlier plan: `src/routes/__root.tsx` (now untouched) and `src/lib/wipe.ts` (no change needed, since it already deletes every `nsh.*` key, lines 9-13).
+**Support**
+- Call, Text, Ride and Share.
+- YOUR PEOPLE › Add number.
+- Share where I am.
+- GET HOME SAFE.
+- Get me a ride, Add a trusted contact, and Crisis help line.
 
-Total: 6 edited, 6 new, 1 generated.
+**You**
+- YOUR ADVENTURE SETUP.
+- TRUSTED CONTACTS with Add contact and "Add phone number".
+- VOICE with Calm, Warm and Steady, plus an "Autoplay on/off" button.
+- Plan and Go Plus.
+- How we handle your info, Delete everything on this device, Privacy and Terms.
 
-## 3. Startup, Android Back and accessibility
+**FAQs**
+- Now or Do: which should I use?
+- How do I add a number for my people?
+- How do I turn the voice off? The app already says "Turn autoplay on or off. The text always stays." This one has a "Needs confirmation" label in Stage 5; the code confirms it, so I'll ship it without the label.
+- Why are the time choices different? Code confirms Now has 15/30/60, Do has 5/15/30/60, and You has 5/10/15/20/30/60. Shipping without the label.
+- How do I delete my data?
+- Is Next Sober Hour a crisis service? The quote matches the You disclaimer word for word.
+- Email: `mailto:hello@nextsoberhourapp.com` with your exact reminder line.
 
-**What the code shows**
-- The Android app is a Capacitor shell loading `https://www.nextsoberhourapp.com` (`capacitor.config.ts`).
-- There's no `@capacitor/app` back-button listener and no `popstate` handling anywhere in the web code.
-- So native Back falls to the default WebView behavior: go back in web history, or exit the app if there's none. This differs from browser Back and needs Samsung verification.
+### Omit, or reword for your review
 
-**Safest approach**
-- **Mount on NOW only** (`index.tsx`). The timer (`/hour`), Guide, Faith, Plus and deep links never mount it, so it can't interrupt them. If someone deep-links in, it waits until they first reach NOW.
-- **No clash with the AI consent sheet.** It isn't used on NOW (it's on profile, pick, guide, game-plan, confidence, animals, blueprint). The gate also skips opening if another dialog is already open (`[role=dialog][data-state=open]`).
-- **No history workaround.** The dialog pushes no history entry. Escape closes it as Skip.
-- **Android Back with the dialog open** (needs Samsung verification):
-  - Fresh launch onto NOW has no history, so the WebView may close the app. The flag isn't set, so Welcome shows again next open. That's harmless, though repetitive.
-  - To avoid that loop, the flag is saved as soon as the Welcome is shown, not when it's closed. Any exit therefore counts as seen.
-  - This is the one behavior decision for you: see risk D2.
-- **Router:** SHOW ME HOW and Go to Support use TanStack `navigate()` after the dialog closes. Show the Welcome Again uses `navigate({ to: "/", search: { welcome: 1 }, replace: true })` and the gate strips the flag, so no extra history entry is left behind.
-- **Focus:** Radix moves focus into the dialog, starting at Skip, and traps it there. On close it returns to the trigger, or to the NOW heading on first launch.
-- **Accessibility:**
-  - TalkBack reads the dialog's title and description.
-  - Targets are at least 48px, with no fixed heights and a scrollable panel so maximum font size doesn't clip.
-  - Reduced motion turns off the animation (`motion-reduce:`).
-  - Only Light/Dark theme colors are used, with contrast of at least 4.5:1.
-- **Speed:** the dialog code loads only for people who haven't seen it. Help is its own page.
-- **No effect on** AI, consent, voice, billing, timers, photos, rate limits or analytics. There are no network calls.
+- **"Set Remind me later and Voice support."** Both are display-only rows in the app (fixed "8:00 PM" and "On"), so there's nothing to set. I'd remove this instruction and keep only "Check your Plan or tap Go Plus."
+- **"Under SHOW ME MORE OF, choose topics you like."** In the app these are links to pages (Game day, Faith, Drink ideas, Plan ahead, Dating & confidence), not topics you pick. Suggested rewording: "Under SHOW ME MORE OF, tap Game day, Faith, Drink ideas, Plan ahead or Dating & confidence." It needs your approval.
+- **"Follow the next screens to get through that time"** (Now) and **"Then follow the idea you get"** (Do): both are flagged in Stage 5. The flows exist, but the wording is general. I'll leave them out unless you approve them.
+- **FAQ "What does Go Plus include?"** It's still marked "Needs confirmation", and prices exist in the app but change. I'll leave it out until you approve the answer.
+- **FAQ "Where is my information kept?"** It's marked "Answer under review". The app also says "Everything you type stays on this phone", which isn't fully accurate with AI, voice and Maps. I'll leave it out.
 
-## 4. Unpublished Preview changes
+## 5. Final minimal file list
 
-**What I could verify**
-- Preview code is at the latest commit (`3134d9a`). The last known published baseline from earlier records is `b742925`, and there are 601 commits since then.
-- The hosting tools don't expose the exact live build, so I can't produce a precise diff against production.
+**Edited by hand (6 files)**
+- `src/components/visual.tsx`: add an optional `help` prop to `TopBar`. Without it, nothing changes.
+- `src/routes/index.tsx`: add a "?" in the Now header and mount the Welcome gate.
+- `src/routes/activities.tsx`, `src/routes/support.tsx`, `src/routes/profile.tsx`: turn on `help` in the header.
+- `src/__tests__/wipe.test.ts`: check that `nsh.welcome.seen` is removed.
 
-**Pending in Preview, from earlier approved records, all believed not live:**
-- built-in idea library (118 ideas) and copy and safety-wording fixes
-- Light/Dark/System appearance control
-- privacy batch: no saved AI results, Delete Everything revokes consent first, protection against late AI results
-- lazy-loaded AI choice drawer, plus the Faith speed changes
-- S1–S3 rate limits (AI, Voice, Maps) and Voice cross-site checks with 900-character chunking
-- S4 owner sign-in limits, plus the owner-only visitor-address diagnostic
-- Guide privacy notice and softened health claims, with neutral "Idea to try" labels
-- golf photo and whole-word photo matching
-- **Listen origin fix** (`ef9fde8`): adds `https://preview--visual-sober-guide.lovable.app`
+**New (6 files)**
+- `src/lib/welcome.ts`: reads and writes the flag, plus a small in-memory reopen signal.
+- `src/components/WelcomeGate.tsx`: the startup check.
+- `src/components/WelcomeDialog.tsx`: the Welcome card.
+- `src/routes/help.tsx`: the Help page.
+- `src/__tests__/welcome.test.tsx` and `src/__tests__/help.test.tsx`: tests.
 
-**Live check (free, no audio):** I sent the live site an empty Voice request from the Preview address, from a fake site, and from production. All three returned 400, with no 403 cross-site rejection. That suggests production runs the older Voice code without origin checks, so the allowlist fix isn't live and isn't needed there yet. This is an inference, not proof.
+**Generated automatically:** `src/routeTree.gen.ts` gains `/help`.
 
-The database rate-limit table already exists in the shared live database. Database changes apply immediately, but the code that uses it is unpublished.
+**Not touched:** `__root.tsx`, `wipe.ts` (it already removes everything starting with `nsh.`), AI, voice, billing, timers, photos and Support actions. No packages, services, tables or network calls.
 
-**Answers**
-1. **Yes.** Publish ships everything in Preview together. Welcome + Help can't be published on their own.
-2. **No native build is needed.** The installed Android app loads the live website, so a publish reaches phones on next open, with no Play update.
-3. **Still needing verification before release:**
-   - Listen playing on Samsung (needs one short paid clip, with your approval)
-   - trusted visitor-address header on the custom domain and Android
-   - provider spending caps and the Maps key restriction
-   - owner password strength
-   - Samsung checks for consent, timer, Guide notice and theme
-   - clinical/content review
-4. **Preserving fixes and avoiding accidental publishing:** do nothing destructive. Don't press Publish until the November 1 approval. Every approved fix stays saved in Preview history. If needed later, a single known-good version can be restored from history and republished.
+## 6. Android Back and Welcome replay
 
-## 5. Tests
+- **What the code shows:** there's no back-button handling in the web code, and no `popstate` listener. Native Back is the default WebView behavior: go back in history, or exit the app if there's no history.
+- **Dialog:** the existing Radix `ui/dialog`, which blocks the background like Stage 5. Focus starts on Skip and returns to the Now heading on close.
+- **Accessibility:** works with TalkBack, has 48px targets, the card scrolls at maximum font size, and the open/close animation turns off with reduced motion.
+- **When it's marked seen:** only on Skip, START EXPLORING, SHOW ME HOW, Go to Support, or Escape. Simply appearing doesn't count, as you asked.
+- **No history entries or search parameters.** SHOW ME HOW and Go to Support close the card, then use normal router navigation (one normal page change).
+- **Replay:** Help's "Show the Welcome Again" sets an in-memory signal, then navigates to `/`. The gate on Now sees the signal and opens the card. Nothing is added to the address bar or saved.
+- **When it shows:** the gate runs only on Now, after the page loads, and only if no other dialog is open. Timers, deep links and inner screens never show it.
+- **Remaining uncertainty (Samsung test needed):**
+  - Pressing Back while the card is open on a fresh launch may exit the app instead of closing it. The card isn't marked seen in that case, so it shows again next time. That's accepted, not a defect.
+  - Browser Back and Android Back may also behave differently from each other.
 
-**Baseline:** the last recorded full run was 412 tests passing. Two later records exist:
-- the golf-photo pass reported 454 passing
-- the Listen-origin fix was reported as passing, but its exact count is cut off in my records
+## 7. Recommendation
 
-I haven't run tests in this review. I'll run the full suite before and after implementation and report both counts.
+**READY FOR LIMITED IMPLEMENTATION**, provided you approve these copy decisions:
+- C1: "NEW · FIRST VISIT" becomes "NEW"
+- C4: "any screen" becomes "the main screens"
+- the omissions and rewording in item 4
 
-**Automated** (`welcome.test.tsx`, `help.test.tsx`, `wipe.test.ts`):
-- Welcome shows when the flag is absent; it's hidden once the flag is set; the flag is set as soon as it's shown.
-- SHOW ME HOW goes to `/help`; Go to Support goes to `/support`; START EXPLORING, Skip and Escape all close it and stay on `/`.
-- No `history.pushState` or extra entry is created by open or close (spy). Show the Welcome Again replaces the URL and the welcome flag is removed from it afterward.
-- It doesn't render when another dialog is open, and doesn't mount on `/hour`, `/guide` or `/faith`.
-- The "?" button appears on the four tab pages only. `TopBar` without `help` renders no Help link. Help itself has no "?".
-- Help's Back returns to the previous page (`TopBar` history behavior).
-- The `nsh.welcome.seen` flag is removed by `wipeEverything()`.
-- Exact email address and exact reminder sentence are present.
-- No `video`, `iframe` or `audio` elements on Help; `fetch` isn't called while Welcome or Help renders; no new `nsh.*` key other than the welcome flag.
-
-**Samsung manual checks:** Chrome Preview first; the installed app only after a future approved publish.
-1. Clear site data, then open NOW: Welcome appears once. Reload: it's gone.
-2. Try each of the four buttons on a fresh state.
-3. Android Back gesture with Welcome open, in both Chrome and the installed app: note whether it closes or exits, and confirm it doesn't come back.
-4. Back from Help returns to the tab you came from, for each of the four tabs.
-5. TalkBack on: reads the title first, Skip is reachable, focus isn't lost.
-6. Maximum font size and a 360dp-wide screen: nothing clipped, Skip visible.
-7. Light and Dark mode.
-8. 988 chip and Support links visible; check that the dialer opens without placing the call.
-9. NOW → DO navigation, starting a timer to completion, and the timer isn't interrupted.
-10. Listen and autoplay behave as before (one approved paid clip only).
-11. AI consent sheet on You: Welcome never overlaps it.
-12. Go Plus purchase and restore: installed app only, after publish.
-13. Delete Everything brings the Welcome back.
-
-## 6. Decisions and risks needing approval
-- **D1:** approved Stage 4/5 wording. Please upload it, or approve drafted copy separately.
-- **D2:** mark the Welcome seen when it's shown, which avoids a loop if Back exits the app. The alternative is marking it seen only when it's closed.
-- **D3:** the video placeholder's text. It needs wording; no media is loaded.
-- **R-A:** Android Back can't be fully established from the code and needs a Samsung check.
-- **R-B:** publishing ships all pending Preview work, which still has the open checks listed in section 4.
-
-## 7. Verdict
-**REVISE PLAN.** The technical design is ready, but the approved Stage 4/5 copy is missing (D1). Once you provide it and choose D2, this becomes **PROCEED** with no other changes.
+None of these block the technical design. Implementing won't publish anything; publishing stays a separate approval.
