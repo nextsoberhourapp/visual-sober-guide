@@ -1,20 +1,25 @@
-# Help page emergency wording update (Preview only)
+# You screen disclaimer wording + Help visual check (Preview only)
 
-New sentence (used in both places, exactly as written):
+## What I found
+The You screen disclaimer does contain the old sentence. Current text:
+"Stopping suddenly can be dangerous for people with alcohol dependence. If you drink heavily every day, talk to a doctor first. In an emergency call 911 or 988. Next Sober Hour is support, not medical advice, therapy, or a crisis service."
+
+Important: this disclaimer is one shared block (`MedicalDisclaimer` in `src/components/visual.tsx`). The same block also shows on Now, Companion, Plus, Terms, Privacy and the Privacy Policy screens. Changing it on You changes it on all seven screens. Making it different only on You would mean creating a second copy, which I don't recommend because the two would drift apart over time.
+
+## Change
+Replace only the sentence "In an emergency call 911 or 988." with:
 "For immediate danger or a medical emergency, call 911. For suicide, mental health, or emotional crisis support, call or text 988 (U.S.)."
 
-## 1. Introduction on the Help page — `src/routes/help.tsx` line 29
-Current: "Need a person, a ride or crisis help? Use Support. In an emergency call 911 or 988."
-New: "Need a person, a ride or crisis help? Use Support. For immediate danger or a medical emergency, call 911. For suicide, mental health, or emotional crisis support, call or text 988 (U.S.)."
+New full text:
+"Stopping suddenly can be dangerous for people with alcohol dependence. If you drink heavily every day, talk to a doctor first. For immediate danger or a medical emergency, call 911. For suicide, mental health, or emotional crisis support, call or text 988 (U.S.). Next Sober Hour is support, not medical advice, therapy, or a crisis service."
 
-## 2. FAQ "Is Next Sober Hour a crisis service?" — `src/lib/help-copy.ts` line 87
-Current: No. From the app: "Next Sober Hour is support, not medical advice, therapy, or a crisis service. In an emergency call 911 or 988."
-New: No. Next Sober Hour is support, not medical advice, therapy, or a crisis service. For immediate danger or a medical emergency, call 911. For suicide, mental health, or emotional crisis support, call or text 988 (U.S.).
-
-Note for your review: the old answer quoted the You screen disclaimer word for word. That disclaimer is not being changed, so I will remove the "From the app:" quote marks to keep the answer accurate. Tell me if you would rather update the You disclaimer too (not included here).
+File: `src/components/visual.tsx` (one sentence). Nothing else changes.
 
 ## Tests
-- Add one check in `src/__tests__/welcome-help.test.ts`: the FAQ answer contains the exact new sentence and no longer contains "In an emergency call 911 or 988."
-- Run the full test suite and typecheck; report results. No publish.
+- Add one check to `src/__tests__/welcome-help.test.ts`: the disclaimer contains the new sentence, and the old one is gone.
+- Run the full test suite and the type check, then report the results.
 
-Nothing else changes.
+## Visual check
+Check the Help page and the You disclaimer at Samsung phone size (360 wide) in Light and Dark mode. Look at readability, line wrapping and whether anything is cut off. Report back with screenshots.
+
+No publishing.
