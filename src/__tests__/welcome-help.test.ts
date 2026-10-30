@@ -39,3 +39,15 @@ describe("Help", () => {
     expect(readFileSync("src/routes/pick.tsx", "utf8")).not.toMatch(/HelpButton|TopBar[^>]* help/);
   });
 });
+
+describe("Help emergency wording", () => {
+  const S = "For immediate danger or a medical emergency, call 911. For suicide, mental health, or emotional crisis support, call or text 988 (U.S.).";
+  it("uses the approved sentence in the intro and crisis FAQ", () => {
+    const faq = helpFaqs.find((f) => f.q === "Is Next Sober Hour a crisis service?")!;
+    expect(faq.a).toContain(S);
+    expect(faq.a).not.toContain("In an emergency call 911 or 988.");
+    const page = readFileSync("src/routes/help.tsx", "utf8");
+    expect(page).toContain(S);
+    expect(page).not.toContain("In an emergency call 911 or 988.");
+  });
+});
