@@ -1,123 +1,52 @@
-# Welcome + Help: final design check (read-only)
+# Privacy and Data-Flow Accuracy Audit (read-only)
 
-Nothing has been changed, built or published. No live probes, AI or audio requests were made.
+Scope: current Preview source (latest commit 19e8dab, Oct 29 2026). The published production build and Play Console Data Safety form were NOT inspected; nothing below is claimed as verified for the live app. No live requests, no edits.
 
-## 1. Attachments inspected
-- **Stage 4 PDF** (`NSH_Stage4_Welcome_Help_Final.pdf`): I read all of it — the four tabs, the Welcome, Help, tab instructions, existing vs new, open questions, the video storyboard and the appendix.
-- **Stage 5 HTML** (`NSH_Welcome_Help_Prototype.html`): I read its wording, its native `<dialog>` setup, the Escape/close handling and the storage logic.
-- Prototype-only parts I won't copy: the toolbar, "Reset Welcome", the fake screens, "Sample profile", the prototype storage key, and the "Prototype: shown as text only…" line.
+## Priority answer
 
-## 2. Welcome copy I intend to use (Stage 5, word for word, except one flagged line)
+"Everything you type stays on this phone. Nothing is shared unless you tap Call, Text or Share." (`src/routes/profile.tsx:431-434`)
 
-```text
-[label]   NEW · FIRST VISIT          <- mismatch, see item 3 (C1)
-[button]  Skip ✕
-Welcome to Next Sober Hour
-Don't lose your power for one tempting hour.
-STOP DOOM SCROLLING. GET BACK TO LIVING.
-Now      Support during tempting moments.
-Do       Discover enjoyable real-world activities, even without a craving.
-Support  Connect with trusted people, rides, and safety resources.
-You      Personalize preferences, contacts, voice, and privacy settings.
-Questions later? Tap ? at the top of any screen.     <- see C4
-Need someone right now?  [Go to Support]
-[SHOW ME HOW]  [START EXPLORING]
-```
+- Sentence 1 is **inaccurate when AI is on**: Guide messages the user types are sent to the AI service (`src/routes/guide.tsx:70`, `src/lib/guide.functions.ts:24-62`).
+- Sentence 2 is **inaccurate**: data also leaves the device on AI requests, Listen/Autoplay (ElevenLabs), Find nearby (Google Maps), purchase verification (Google Play) and the automatic timer record — none involve Call, Text or Share.
+- It also contradicts the app's own privacy page, which correctly says "Most details stay on your device" (`src/routes/privacy.tsx:18,40-43`).
 
-**C1 fix (smallest change):** I'd replace "NEW · FIRST VISIT" with **"NEW"**. One word fits the existing badge, and it's true for both new and existing users. Nothing else in the copy changes.
+## Data-flow table
 
-## 3. Stage 4 vs Stage 5 differences needing your decision
+| Flow | Data | Local/External | Destination | Consent | Storage evidence | Source | Finding |
+|---|---|---|---|---|---|---|---|
+| Profile, likes/skips, ranking | Interests, energy, body, budget, minutes, faith toggle | Local | None | n/a | `nsh.*` local storage | `src/lib/profile.ts` | VERIFIED |
+| AI ideas (pick, game plan, confidence, animals, blueprint, faith, moment) | Fixed-choice fields for that screen; faith tradition only for faith | External | AI gateway -> model provider | `withAiConsent` gate, "yes" only | Not persisted client-side (no query persistence) | `src/lib/ai-consent.ts:102`, `ai-payload.ts` | VERIFIED (client gate); server does not re-check consent |
+| Guide chat | Up to 3 messages incl. user-typed text | External | AI gateway -> model provider | `withAiConsent` | Best-effort email/phone/contact redaction only | `guide.tsx:70`, `guide.functions.ts:24-30` | POTENTIAL CONCERN vs YOU wording |
+| Late AI results after revoke/wipe | — | — | — | Epoch bump drops stale replies | — | `ai-consent.ts:42` | VERIFIED |
+| Listen (tap) | Text on screen: titles, steps, AI replies, plan text (person shown as "your trusted person") | External | ElevenLabs | None (tap = action) | `no-store` on audio; text not logged | `voice-route.server.ts:40-80`, `blueprint.tsx:192` | VERIFIED; not disclosed in YOU text |
+| Autoplay | Timer message, fixed screen text, Companion replies | External, **no tap** | ElevenLabs | None; `autoplay: true` by default | as above | `profile.ts:99`, `VoiceBar.tsx:11`, `hour.tsx:139`, `companion.tsx:85` | POTENTIAL CONCERN (default-on outbound send) |
+| Companion | User text | Local reply logic; reply (not user text) may be spoken | ElevenLabs (reply only) | None | — | `companion.tsx:77-86` | VERIFIED user text stays local |
+| Find nearby | Exact lat/lng + short query | External after tap | Google Maps Platform | Tap + OS location permission | Not stored in database | `nearby.functions.ts:6-8,194-199` | VERIFIED |
+| External Maps link / Call / Text / Ride / Share | Destination, contact number | Handoff to other app | Maps app, dialer, SMS, ride app, share sheet | User tap | Contacts stored locally | contact/share routes | VERIFIED |
+| Timer record (automatic) | Random session ID, message, activity title (may be AI-generated title), minutes, outcome | External, **no tap** | App database | None | Deleted after 30 days by daily job | `analytics.functions.ts:52-75`, `hour.tsx:82-90`, `win.tsx:85-90` | VERIFIED; contradicts sentence 2 |
+| Rate limiting | Hashed visitor address (UTC-day HMAC), counters | External | App database | None | Short-lived counters; no raw IP stored | `rate-limit-core.ts`, `rate-limit.server.ts` | VERIFIED |
+| Purchase verification (Android) | Play purchase token | External | Google Play Developer API | Purchase action | Not stored by app code reviewed | `play-billing.functions.ts:5-11` | VERIFIED |
+| Hosting / platform analytics | IP, user agent, page views (platform level) | External | Hosting provider | None | Unknown | not in project code | UNKNOWN |
+| Error reporting | Error message, stack, route path | External in editor preview only | Lovable telemetry | None | Unknown | `lovable-error-reporting.ts:26-60` | UNKNOWN for production |
+| Delete Everything | All `nsh.*`, query cache, voice cache, consent revoked first | Local | — | — | Does not delete server timer records (expire at 30 days) | `src/lib/wipe.ts` | VERIFIED |
 
-- **C2, background:** Stage 4 keeps the header, quick-help row and tabs live, so 988 can be tapped through the card. Stage 5 blocks the background. Following your rule, Stage 5 wins: the background is blocked, and Go to Support is the urgent path. The 988 chip stays visible but dimmed until the card closes.
-- **C3, tab descriptions:** the two versions word the four tab lines differently (Stage 4: "A tempting moment? Pick 15, 30 or 60 min…"). Stage 5 wins.
-- **C4, "at the top of any screen":** Help (?) will only be on the four main tabs, not every screen. The smallest fix is **"at the top of the main screens."** I'll keep the original line if you prefer it.
-- **C5, Help page heading:** Stage 5 shows a "NEW" label beside "Help". I'll leave it out of production unless you want it.
-- **C6, "SOCIAL" in capitals:** Stage 4 writes "Social"; Stage 5 and the app use "SOCIAL" in some places. Help will follow the app.
-- **C7, the video card:** Stage 4 says to hide it until the video exists. Stage 5 shows a "Tutorial video · coming later" placeholder card. Your brief keeps the placeholder, so it'll be static text with no video loading.
+## A. High-priority inaccuracies
+1. YOU screen sentence 1 is false for Guide when AI is on.
+2. YOU screen sentence 2 is false: timer records and Autoplay voice are sent with no tap; AI, Listen, Maps and billing send on other taps.
+3. Autoplay is on by default, so on-screen text goes to ElevenLabs without any tap or notice at that moment.
 
-## 4. Help instructions and FAQs checked against the code
+## B. Proposed replacement (not inserted)
+Title: "Your details stay on this phone"
+Body: "Your profile, contacts and saved plans stay here. Some features send what they need to work — AI ideas and Guide (only if you turn AI on), Listen, Find nearby and a short timer record. See How we handle your info."
 
-### Verified, will ship
+## C. Other material disclosure corrections
+- Privacy page: say Autoplay reads aloud automatically (sends text to ElevenLabs without a tap); say Delete Everything does not remove server timer records, which expire within 30 days; mention purchase tokens go to Google Play for verification.
+- Play Data Safety (needs separate check in Play Console): likely declare user-generated content (Guide text, to AI), precise location (Maps, not stored), app activity (timer record), purchase history; processing by third parties; deletion method.
 
-**Now**
-- Uber, Lyft, Safe person and 988 at the top.
-- 15, 30 and 60 min under "I want to drink right now."
-- IN THE MOMENT.
+## D. Unverified
+- Retention/training policies of the AI model provider, ElevenLabs, Google Maps, hosting provider.
+- Whether the live production build matches any of this; current Play Data Safety answers.
+- Whether best-effort redaction meets legal expectations; health-data classification of recovery context — needs legal review.
 
-**Do**
-- "What sounds good right now?"
-- HOW LONG? with 5, 15, 30 and 60.
-- The eight categories.
-- Surprise me.
-
-**Support**
-- Call, Text, Ride and Share.
-- YOUR PEOPLE › Add number.
-- Share where I am.
-- GET HOME SAFE.
-- Get me a ride, Add a trusted contact, and Crisis help line.
-
-**You**
-- YOUR ADVENTURE SETUP.
-- TRUSTED CONTACTS with Add contact and "Add phone number".
-- VOICE with Calm, Warm and Steady, plus an "Autoplay on/off" button.
-- Plan and Go Plus.
-- How we handle your info, Delete everything on this device, Privacy and Terms.
-
-**FAQs**
-- Now or Do: which should I use?
-- How do I add a number for my people?
-- How do I turn the voice off? The app already says "Turn autoplay on or off. The text always stays." This one has a "Needs confirmation" label in Stage 5; the code confirms it, so I'll ship it without the label.
-- Why are the time choices different? Code confirms Now has 15/30/60, Do has 5/15/30/60, and You has 5/10/15/20/30/60. Shipping without the label.
-- How do I delete my data?
-- Is Next Sober Hour a crisis service? The quote matches the You disclaimer word for word.
-- Email: `mailto:hello@nextsoberhourapp.com` with your exact reminder line.
-
-### Omit, or reword for your review
-
-- **"Set Remind me later and Voice support."** Both are display-only rows in the app (fixed "8:00 PM" and "On"), so there's nothing to set. I'd remove this instruction and keep only "Check your Plan or tap Go Plus."
-- **"Under SHOW ME MORE OF, choose topics you like."** In the app these are links to pages (Game day, Faith, Drink ideas, Plan ahead, Dating & confidence), not topics you pick. Suggested rewording: "Under SHOW ME MORE OF, tap Game day, Faith, Drink ideas, Plan ahead or Dating & confidence." It needs your approval.
-- **"Follow the next screens to get through that time"** (Now) and **"Then follow the idea you get"** (Do): both are flagged in Stage 5. The flows exist, but the wording is general. I'll leave them out unless you approve them.
-- **FAQ "What does Go Plus include?"** It's still marked "Needs confirmation", and prices exist in the app but change. I'll leave it out until you approve the answer.
-- **FAQ "Where is my information kept?"** It's marked "Answer under review". The app also says "Everything you type stays on this phone", which isn't fully accurate with AI, voice and Maps. I'll leave it out.
-
-## 5. Final minimal file list
-
-**Edited by hand (6 files)**
-- `src/components/visual.tsx`: add an optional `help` prop to `TopBar`. Without it, nothing changes.
-- `src/routes/index.tsx`: add a "?" in the Now header and mount the Welcome gate.
-- `src/routes/activities.tsx`, `src/routes/support.tsx`, `src/routes/profile.tsx`: turn on `help` in the header.
-- `src/__tests__/wipe.test.ts`: check that `nsh.welcome.seen` is removed.
-
-**New (6 files)**
-- `src/lib/welcome.ts`: reads and writes the flag, plus a small in-memory reopen signal.
-- `src/components/WelcomeGate.tsx`: the startup check.
-- `src/components/WelcomeDialog.tsx`: the Welcome card.
-- `src/routes/help.tsx`: the Help page.
-- `src/__tests__/welcome.test.tsx` and `src/__tests__/help.test.tsx`: tests.
-
-**Generated automatically:** `src/routeTree.gen.ts` gains `/help`.
-
-**Not touched:** `__root.tsx`, `wipe.ts` (it already removes everything starting with `nsh.`), AI, voice, billing, timers, photos and Support actions. No packages, services, tables or network calls.
-
-## 6. Android Back and Welcome replay
-
-- **What the code shows:** there's no back-button handling in the web code, and no `popstate` listener. Native Back is the default WebView behavior: go back in history, or exit the app if there's no history.
-- **Dialog:** the existing Radix `ui/dialog`, which blocks the background like Stage 5. Focus starts on Skip and returns to the Now heading on close.
-- **Accessibility:** works with TalkBack, has 48px targets, the card scrolls at maximum font size, and the open/close animation turns off with reduced motion.
-- **When it's marked seen:** only on Skip, START EXPLORING, SHOW ME HOW, Go to Support, or Escape. Simply appearing doesn't count, as you asked.
-- **No history entries or search parameters.** SHOW ME HOW and Go to Support close the card, then use normal router navigation (one normal page change).
-- **Replay:** Help's "Show the Welcome Again" sets an in-memory signal, then navigates to `/`. The gate on Now sees the signal and opens the card. Nothing is added to the address bar or saved.
-- **When it shows:** the gate runs only on Now, after the page loads, and only if no other dialog is open. Timers, deep links and inner screens never show it.
-- **Remaining uncertainty (Samsung test needed):**
-  - Pressing Back while the card is open on a fresh launch may exit the app instead of closing it. The card isn't marked seen in that case, so it shows again next time. That's accepted, not a defect.
-  - Browser Back and Android Back may also behave differently from each other.
-
-## 7. Recommendation
-
-**READY FOR LIMITED IMPLEMENTATION**, provided you approve these copy decisions:
-- C1: "NEW · FIRST VISIT" becomes "NEW"
-- C4: "any screen" becomes "the main screens"
-- the omissions and rewording in item 4
-
-None of these block the technical design. Implementing won't publish anything; publishing stays a separate approval.
+## E. Recommendation
+**WORDING CORRECTION RECOMMENDED BEFORE RELEASE.** The data flows are consent-gated where AI is involved and nothing silently transmits typed text, but the YOU screen promise is materially inaccurate. Minimum next action: approve replacement wording for the YOU card (and the small privacy-page additions), then separately review the Play Data Safety form against the table above. Optional decision: whether Autoplay should default off.
