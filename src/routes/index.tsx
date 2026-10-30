@@ -132,11 +132,11 @@ function Index() {
             Right now
           </p>
           <h1 className="mt-1.5 text-[1.75rem] leading-[1.15] font-semibold">
-            I want to drink right now.
+            I need help right now.
           </h1>
           <p className="mt-1.5 text-sm text-muted-foreground">
-            Don't figure out forever. Let's make the next hour worth staying
-            sober for.
+            Feeling tempted or overwhelmed? Choose 15, 30, or 60 minutes and
+            find your next positive step.
           </p>
           <div className="mt-4 flex gap-2">
             {minutes.map((m) => (
