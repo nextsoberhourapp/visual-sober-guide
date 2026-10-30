@@ -41,7 +41,7 @@ const blocks = [
       "Find nearby: your exact location and search term go to Google Maps Platform. We don't store those coordinates in the app database.",
       "Listen: the words being read go to ElevenLabs to make speech. If Autoplay is on, some screens read aloud on their own, so that text goes to ElevenLabs without a tap. You can turn Autoplay off in the You tab.",
       "Google Play purchases: a purchase code goes to Google Play to confirm your Plus subscription.",
-      "Timer: the message, activity, length and how it ended. No name, email or device ID. Deleted after 30 days.",
+      "Timer: the message, activity, length and how it ended. No name, email or device ID. Removed by a daily cleanup after 30 days.",
     ],
   },
   {
@@ -53,7 +53,7 @@ const blocks = [
     icon: Eraser,
     title: "Erase it anytime",
     lines: [
-      "In the You tab, tap Delete everything on this device. It removes the information Next Sober Hour saved on this phone. It doesn't remove other apps' data or anything else on your phone. It also can't reach the short timer records on our server; those are not removed right away, and an automatic daily cleanup deletes them once they are 30 days old.",
+      "In the You tab, tap Delete everything on this device. It removes the information Next Sober Hour saved on this phone. It doesn't remove other apps' data or anything else on your phone. It also can't reach the short timer records on our server. A daily cleanup process removes server timer records after 30 days. Records may remain until the next daily cleanup.",
     ],
   },
 ];

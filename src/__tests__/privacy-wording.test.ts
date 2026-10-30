@@ -15,3 +15,13 @@ describe("privacy wording", () => {
     expect(read("routes/privacy.tsx")).not.toMatch(/It clears this phone\./);
   });
 });
+
+describe("timer retention wording", () => {
+  it("states the approved daily-cleanup retention sentences", () => {
+    const src = read("routes/privacy.tsx");
+    expect(src).toContain(
+      "A daily cleanup process removes server timer records after 30 days. Records may remain until the next daily cleanup.",
+    );
+    expect(src).not.toMatch(/once they are 30 days old/);
+  });
+});
