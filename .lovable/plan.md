@@ -9,21 +9,25 @@ Replace:
 - Body "Nothing is shared unless you tap Call, Text or Share."
 
 With:
-- Title: **"Your details stay on this phone"**
-- Body: **"Your profile, contacts and saved plans stay here. Some features send what they need to work: AI ideas and Guide (only if you turn AI on), Listen, Find nearby and a short timer record. See How we handle your info."**
+- Title: **"Your privacy and choices"**
+- Body: **"Your preferences and trusted contacts are saved on this device. Some features use external services for AI, voice, nearby places, and purchases. Voice Autoplay can send text automatically when enabled, and limited timer activity is sent to our server."**
 
-The "How we handle your info" button stays right below it.
+The "How we handle your info" button stays right below it, unchanged.
 
-## 2. Privacy page additions (`src/routes/privacy.tsx`)
+## 2. Privacy page (`src/routes/privacy.tsx`)
 
-Keep all existing lines. Add or extend only these:
-- Listen line, add: "If Autoplay is on, some screens read aloud on their own, so that text goes to ElevenLabs without a tap. You can turn Autoplay off in the You tab."
-- Delete section, add: "Delete everything clears this phone. It can't reach the short timer records on our server; those are deleted automatically within 30 days."
-- New line under what is sent: "Google Play purchases: a purchase code goes to Google Play to confirm your Plus subscription."
+Keep all existing lines. Change or add only these:
+
+- **Delete section** (replaces "In the You tab, tap Delete everything on this device. It clears this phone." and "Timer records on our server are deleted automatically after 30 days."):
+  "In the You tab, tap Delete everything on this device. It removes the information Next Sober Hour saved on this phone. It doesn't remove other apps' data or anything else on your phone. It also can't reach the short timer records on our server; those are not removed right away, and an automatic daily cleanup deletes them once they are 30 days old."
+- **Listen line**, add: "If Autoplay is on, some screens read aloud on their own, so that text goes to ElevenLabs without a tap. You can turn Autoplay off in the You tab."
+- **New line** under what is sent: "Google Play purchases: a purchase code goes to Google Play to confirm your Plus subscription."
+
+Cleanup check (read-only, done today): the daily cleanup job is switched on, runs every day at 02:00 UTC, and its last run on Oct 29, 2026 succeeded. That supports the 30-day wording. Because it runs once a day, a record can last up to about one extra day past 30 days. The wording says "once they are 30 days old", not "within 30 days", so it stays accurate.
 
 ## 3. Tests (small, wording-free rules only)
 
-- One test that the You page privacy card no longer contains "stays on this phone. Nothing is shared" (guards the false promise from coming back).
+- One test that the You page privacy card no longer contains "stays on this phone" or "Nothing is shared unless you tap" (keeps the false promise from coming back).
 - No snapshot or style tests.
 
 ## 4. Checks and report
@@ -34,5 +38,5 @@ Keep all existing lines. Add or extend only these:
 
 ## Not included (separate decisions)
 - Whether Autoplay should default to off.
-- Play Console Data Safety update (done by you in Play Console; I can give a checklist).
+- Play Console Data Safety update (you do this in Play Console; I can give a checklist).
 - Legal review of the policy.
