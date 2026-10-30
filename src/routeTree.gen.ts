@@ -23,6 +23,7 @@ import { Route as FoundingSupporterRouteImport } from './routes/founding-support
 import { Route as GamePlanRouteImport } from './routes/game-plan'
 import { Route as GamedayRouteImport } from './routes/gameday'
 import { Route as GuideRouteImport } from './routes/guide'
+import { Route as HelpRouteImport } from './routes/help'
 import { Route as HourRouteImport } from './routes/hour'
 import { Route as LeaveRouteImport } from './routes/leave'
 import { Route as MocktailsRouteImport } from './routes/mocktails'
@@ -110,6 +111,11 @@ const GamedayRoute = GamedayRouteImport.update({
 const GuideRoute = GuideRouteImport.update({
   id: '/guide',
   path: '/guide',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HelpRoute = HelpRouteImport.update({
+  id: '/help',
+  path: '/help',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HourRoute = HourRouteImport.update({
@@ -218,6 +224,7 @@ export interface FileRoutesByFullPath {
   '/game-plan': typeof GamePlanRoute
   '/gameday': typeof GamedayRoute
   '/guide': typeof GuideRoute
+  '/help': typeof HelpRoute
   '/hour': typeof HourRoute
   '/leave': typeof LeaveRoute
   '/mocktails': typeof MocktailsRoute
@@ -252,6 +259,7 @@ export interface FileRoutesByTo {
   '/game-plan': typeof GamePlanRoute
   '/gameday': typeof GamedayRoute
   '/guide': typeof GuideRoute
+  '/help': typeof HelpRoute
   '/hour': typeof HourRoute
   '/leave': typeof LeaveRoute
   '/mocktails': typeof MocktailsRoute
@@ -287,6 +295,7 @@ export interface FileRoutesById {
   '/game-plan': typeof GamePlanRoute
   '/gameday': typeof GamedayRoute
   '/guide': typeof GuideRoute
+  '/help': typeof HelpRoute
   '/hour': typeof HourRoute
   '/leave': typeof LeaveRoute
   '/mocktails': typeof MocktailsRoute
@@ -323,6 +332,7 @@ export interface FileRouteTypes {
     | '/game-plan'
     | '/gameday'
     | '/guide'
+    | '/help'
     | '/hour'
     | '/leave'
     | '/mocktails'
@@ -357,6 +367,7 @@ export interface FileRouteTypes {
     | '/game-plan'
     | '/gameday'
     | '/guide'
+    | '/help'
     | '/hour'
     | '/leave'
     | '/mocktails'
@@ -391,6 +402,7 @@ export interface FileRouteTypes {
     | '/game-plan'
     | '/gameday'
     | '/guide'
+    | '/help'
     | '/hour'
     | '/leave'
     | '/mocktails'
@@ -426,6 +438,7 @@ export interface RootRouteChildren {
   GamePlanRoute: typeof GamePlanRoute
   GamedayRoute: typeof GamedayRoute
   GuideRoute: typeof GuideRoute
+  HelpRoute: typeof HelpRoute
   HourRoute: typeof HourRoute
   LeaveRoute: typeof LeaveRoute
   MocktailsRoute: typeof MocktailsRoute
@@ -544,6 +557,13 @@ declare module '@tanstack/react-router' {
       path: '/guide'
       fullPath: '/guide'
       preLoaderRoute: typeof GuideRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/help': {
+      id: '/help'
+      path: '/help'
+      fullPath: '/help'
+      preLoaderRoute: typeof HelpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/hour': {
@@ -690,6 +710,7 @@ const rootRouteChildren: RootRouteChildren = {
   GamePlanRoute: GamePlanRoute,
   GamedayRoute: GamedayRoute,
   GuideRoute: GuideRoute,
+  HelpRoute: HelpRoute,
   HourRoute: HourRoute,
   LeaveRoute: LeaveRoute,
   MocktailsRoute: MocktailsRoute,

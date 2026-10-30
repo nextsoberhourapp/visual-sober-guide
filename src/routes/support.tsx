@@ -66,7 +66,7 @@ function Support() {
 
   return (
     <Screen>
-      <TopBar title="Support" />
+      <TopBar title="Support" help />
 
       <section className="relative mx-5 overflow-hidden rounded-3xl">
         <img

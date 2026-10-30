@@ -20,6 +20,7 @@ import appLogo from "@/assets/logo.png";
 import type { WhyTag } from "@/lib/profile";
 
 import { fileToSmallDataUrl } from "@/lib/photo";
+import { HelpButton } from "@/components/HelpButton";
 
 const whyIcons: Record<WhyTag["kind"], LucideIcon> = {
   time: Clock,
@@ -47,7 +48,15 @@ export function AppLogo({ className }: { className?: string }) {
 }
 
 
-export function TopBar({ title, back = "/" }: { title: string; back?: string }) {
+export function TopBar({
+  title,
+  back = "/",
+  help = false,
+}: {
+  title: string;
+  back?: string;
+  help?: boolean;
+}) {
   const router = useRouter();
 
   return (
@@ -70,6 +79,7 @@ export function TopBar({ title, back = "/" }: { title: string; back?: string }) 
       </Link>
       <AppLogo />
       <h1 className="min-w-0 truncate text-lg font-semibold">{title}</h1>
+      {help ? <HelpButton /> : null}
     </header>
 
   );
