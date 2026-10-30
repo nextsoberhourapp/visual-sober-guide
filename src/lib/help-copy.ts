@@ -84,7 +84,7 @@ export const helpFaqs: { q: string; a: string }[] = [
   { q: "How do I delete my data?", a: "You › Delete everything on this device." },
   {
     q: "Is Next Sober Hour a crisis service?",
-    a: 'No. From the app: "Next Sober Hour is support, not medical advice, therapy, or a crisis service. In an emergency call 911 or 988."',
+    a: "No. Next Sober Hour is support, not medical advice, therapy, or a crisis service. For immediate danger or a medical emergency, call 911. For suicide, mental health, or emotional crisis support, call or text 988 (U.S.).",
   },
 ];
 
