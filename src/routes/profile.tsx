@@ -140,7 +140,7 @@ function Profile() {
 
   return (
     <Screen>
-      <TopBar title="You" />
+      <TopBar title="You" help />
 
 
       <section className="flex items-center gap-4 px-5">

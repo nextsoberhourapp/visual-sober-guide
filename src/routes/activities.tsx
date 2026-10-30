@@ -67,7 +67,7 @@ function Activities() {
 
   return (
     <Screen>
-      <TopBar title="Do this instead" />
+      <TopBar title="Do this instead" help />
 
       <section className="relative mx-5 overflow-hidden rounded-3xl">
         <img

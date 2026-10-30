@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { HelpButton } from "@/components/HelpButton";
 import {
   DoorOpen,
   Trophy,
@@ -76,6 +77,7 @@ function Index() {
       <header className="flex items-center gap-2.5 px-5 pt-4">
         <AppLogo />
         <span className="text-base font-semibold">Next Sober Hour</span>
+        <HelpButton />
       </header>
 
       {/* Zone 1 — Right now */}

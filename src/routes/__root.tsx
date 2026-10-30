@@ -14,6 +14,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { BottomNav } from "@/components/BottomNav";
+import { WelcomeSheet } from "@/components/WelcomeSheet";
 import { revalidateBeta } from "@/lib/beta";
 import { APPEARANCE_INIT_SCRIPT, applyAppearance, watchSystemAppearance } from "@/lib/appearance";
 
@@ -159,6 +160,7 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
       <BottomNav />
+      <WelcomeSheet />
     </QueryClientProvider>
   );
 }
