@@ -523,8 +523,10 @@ export function MedicalDisclaimer({ className }: { className?: string }) {
         </p>
         <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
           Stopping suddenly can be dangerous for people with alcohol dependence. If you
-          drink heavily every day, talk to a doctor first. In an emergency call 911 or
-          988. Next Sober Hour is support, not medical advice, therapy, or a crisis
+          drink heavily every day, talk to a doctor first. For immediate danger or a
+          medical emergency, call 911. For suicide, mental health, or emotional crisis
+          support, call or text 988 (U.S.). Next Sober Hour is support, not medical
+          advice, therapy, or a crisis
           service.
         </p>
       </div>

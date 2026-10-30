@@ -51,3 +51,11 @@ describe("Help emergency wording", () => {
     expect(page).not.toContain("In an emergency call 911 or 988.");
   });
 });
+
+describe("Medical disclaimer emergency wording", () => {
+  it("uses the approved 911/988 sentence", () => {
+    const src = readFileSync("src/components/visual.tsx", "utf8").replace(/\s+/g, " ");
+    expect(src).toContain("talk to a doctor first. For immediate danger or a medical emergency, call 911. For suicide, mental health, or emotional crisis support, call or text 988 (U.S.). Next Sober Hour is support, not medical advice, therapy, or a crisis service.");
+    expect(src).not.toContain("In an emergency call 911 or 988");
+  });
+});
