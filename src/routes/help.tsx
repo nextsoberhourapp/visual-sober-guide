@@ -26,7 +26,7 @@ function Help() {
         <section className="rounded-2xl bg-surface p-4">
           <p className="font-semibold">This page is for app questions.</p>
           <p className="pt-1 text-sm text-muted-foreground">
-            Need a person, a ride or crisis help? Use Support. In an emergency call 911 or 988.
+            Need a person, a ride or crisis help? Use Support. For immediate danger or a medical emergency, call 911. For suicide, mental health, or emotional crisis support, call or text 988 (U.S.).
           </p>
           <Link
             to="/support"
