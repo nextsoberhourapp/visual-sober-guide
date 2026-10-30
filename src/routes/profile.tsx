@@ -428,10 +428,12 @@ function Profile() {
         <div className="rounded-2xl bg-surface p-4">
           <div className="flex items-center gap-2">
             <Lock className="size-4 text-primary" />
-            <p className="text-sm font-semibold">Everything you type stays on this phone</p>
+            <p className="text-sm font-semibold">Your privacy and choices</p>
           </div>
           <p className="mt-1.5 text-xs text-muted-foreground">
-            Nothing is shared unless you tap Call, Text or Share.
+            Your preferences and trusted contacts are saved on this device. Some features use
+            external services for AI, voice, nearby places, and purchases. Voice Autoplay can send
+            text automatically when enabled, and limited timer activity is sent to our server.
           </p>
         </div>
 
