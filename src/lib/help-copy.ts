@@ -27,7 +27,7 @@ export const helpSections: { title: string; steps: string[] }[] = [
     steps: [
       "Now is the first screen you see.",
       "For fast help, use Uber, Lyft, Safe person or 988 at the top.",
-      'Under "I want to drink right now," tap 15, 30 or 60 min.',
+      'Under the "I need help right now" heading, tap 15, 30, or 60 min.',
       "Follow the next screens to get through that time.",
       "Scroll down for IN THE MOMENT ideas.",
     ],
