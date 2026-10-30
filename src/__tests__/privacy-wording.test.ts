@@ -25,3 +25,26 @@ describe("timer retention wording", () => {
     expect(src).not.toMatch(/once they are 30 days old/);
   });
 });
+
+describe("full privacy policy wording", () => {
+  const src = () => read("routes/privacy-policy.tsx");
+  it("uses the daily-cleanup retention sentence and drops exact-30-day promises", () => {
+    expect(src()).toContain("A daily cleanup process removes server timer records after 30 days. Records may remain until the next daily cleanup.");
+    expect(src()).not.toMatch(/deleted automatically after 30 days/);
+  });
+  it("discloses Autoplay sending text to ElevenLabs", () => {
+    expect(src()).toContain("so that text is sent to ElevenLabs without tapping Listen. You can turn Autoplay off in the You tab.");
+  });
+  it("Delete everything is limited to this app's data", () => {
+    expect(src()).toContain("It doesn't remove other apps' data or anything else on your phone.");
+    expect(src()).not.toMatch(/clears all app data on this phone/);
+    expect(src()).toContain("It does not immediately remove server timer records.");
+  });
+  it("last updated is October 29, 2026", () => {
+    expect(src()).toContain('LAST_UPDATED = "October 29, 2026"');
+  });
+  it("short page heading no longer implies sending only on tap", () => {
+    const s = read("routes/privacy.tsx");
+    expect(s).not.toMatch(/Sent only when you use a feature|what is sent when you tap/);
+  });
+});

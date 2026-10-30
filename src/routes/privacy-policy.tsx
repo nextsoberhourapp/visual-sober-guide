@@ -42,7 +42,7 @@ export const Route = createFileRoute("/privacy-policy")({
   component: PrivacyPolicy,
 });
 
-const LAST_UPDATED = "October 18, 2026";
+const LAST_UPDATED = "October 29, 2026";
 
 const sections = [
   {
@@ -70,6 +70,7 @@ const sections = [
     title: "Listen (read aloud)",
     lines: [
       "When you tap Listen, the text being read is sent through our server to ElevenLabs to make speech.",
+      "If Autoplay is on, some screens read text aloud on their own, so that text is sent to ElevenLabs without tapping Listen. You can turn Autoplay off in the You tab.",
       "We send the audio with no-store and no-cache instructions to prevent persistent caching. The app may keep a temporary replay copy in memory while it remains open.",
       "ElevenLabs may keep or log requests under its service settings and terms.",
     ],
@@ -90,7 +91,7 @@ const sections = [
       "When a timer runs, our server records the message shown, the activity name, the timer length, whether it finished and the next step chosen.",
       "These records do not contain a name, email address, account ID or device ID. Each timer gets a new random session ID that is not reused.",
       "Because of what this app is for, these records may be recovery-related by context.",
-      "Timer records are deleted automatically after 30 days.",
+      "A daily cleanup process removes server timer records after 30 days. Records may remain until the next daily cleanup.",
       "Separate hosting and request logs may exist and are handled separately.",
     ],
   },
@@ -124,8 +125,8 @@ const sections = [
     icon: Eraser,
     title: "Erase your data",
     lines: [
-      "In the You tab, tap Delete everything on this device. It clears all app data on this phone, including your AI choice.",
-      "It does not remove server timer records right away. Those are deleted automatically after 30 days.",
+      "In the You tab, tap Delete everything on this device. It removes the information Next Sober Hour saved on this phone, including your AI choice. It doesn't remove other apps' data or anything else on your phone.",
+      "It does not immediately remove server timer records. A daily cleanup process removes server timer records after 30 days. Records may remain until the next daily cleanup.",
     ],
   },
   {

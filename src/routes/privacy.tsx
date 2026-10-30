@@ -10,7 +10,7 @@ export const Route = createFileRoute("/privacy")({
       {
         name: "description",
         content:
-          "The short version: what stays on your phone, what is sent when you tap, and how to erase it.",
+          "The short version: what stays on your phone, what is sent and when, and how to erase it.",
       },
       { property: "og:title", content: "Your Privacy — Next Sober Hour" },
       {
@@ -35,7 +35,7 @@ const blocks = [
   },
   {
     icon: Send,
-    title: "Sent only when you use a feature",
+    title: "What is sent, and when",
     lines: [
       "AI ideas and Guide: off until you choose \"Use AI ideas\". Sends that screen's choices and, for Guide, up to the last 3 messages needed for context: your current message and, when applicable, your previous message and the previous Guide reply. The app tries to hide emails, phone numbers and saved contact names, but this isn't guaranteed.",
       "Find nearby: your exact location and search term go to Google Maps Platform. We don't store those coordinates in the app database.",
