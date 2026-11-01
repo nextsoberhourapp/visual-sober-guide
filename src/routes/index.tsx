@@ -132,7 +132,7 @@ function Index() {
             Right now
           </p>
           <h1 className="mt-1.5 text-[1.75rem] leading-[1.15] font-semibold">
-            I need help right now.
+            I NEED HELP NOW.
           </h1>
           <p className="mt-1.5 text-sm text-muted-foreground">
             Feeling tempted or overwhelmed? Choose 15, 30, or 60 minutes and
