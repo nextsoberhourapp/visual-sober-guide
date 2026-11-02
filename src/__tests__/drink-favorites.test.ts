@@ -10,6 +10,23 @@ import {
   simpleDrinks,
   toggleFavoriteDrink,
 } from "@/lib/drinks";
+import image0 from "@/assets/drinks/shirley-temple.jpg";
+import image1 from "@/assets/drinks/arnold-palmer.jpg";
+import image2 from "@/assets/drinks/cranberry-orange-fizz.jpg";
+import image3 from "@/assets/drinks/cucumber-mint-cooler.jpg";
+import image4 from "@/assets/drinks/rosemary-ginger.jpg";
+import image5 from "@/assets/drinks/pineapple-ginger.jpg";
+import image6 from "@/assets/drinks/grapefruit-rosemary.jpg";
+import image7 from "@/assets/drinks/mint-lime-soda.jpg";
+import image8 from "@/assets/drinks/berry-basil-fizz.jpg";
+import image9 from "@/assets/drinks/iced-tea.jpg";
+import image10 from "@/assets/drinks/lemonade.jpg";
+import image11 from "@/assets/drinks/sparkling-citrus.jpg";
+import image12 from "@/assets/drinks/cranberry-soda.jpg";
+import image13 from "@/assets/drinks/pineapple-soda.jpg";
+import image14 from "@/assets/drinks/coffee.jpg";
+import image15 from "@/assets/drinks/tea.jpg";
+import image16 from "@/assets/drinks/fresh-juice.jpg";
 
 type Store = { getItem(key: string): string | null; setItem(key: string, value: string): void };
 let memory: Map<string, string>;
@@ -38,29 +55,29 @@ const legacy = (id: string, img: string, build = "Original recipe") => ({
 describe("17 drink images", () => {
   it("each builtin drink has the approved dedicated image", () => {
     const expected: Record<string, string> = {
-      shirley: "shirley-temple.jpg",
-      arnold: "arnold-palmer.jpg",
-      "cran-orange": "cranberry-orange-fizz.jpg",
-      "cucumber-mint": "cucumber-mint-cooler.jpg",
-      "rosemary-ginger": "rosemary-ginger.jpg",
-      "pineapple-ginger": "pineapple-ginger.jpg",
-      "grapefruit-rosemary": "grapefruit-rosemary.jpg",
-      "mint-lime": "mint-lime-soda.jpg",
-      "berry-basil": "berry-basil-fizz.jpg",
-      "iced-tea": "iced-tea.jpg",
-      lemonade: "lemonade.jpg",
-      "sparkling-citrus": "sparkling-citrus.jpg",
-      "cran-soda": "cranberry-soda.jpg",
-      "pineapple-soda": "pineapple-soda.jpg",
-      coffee: "coffee.jpg",
-      tea: "tea.jpg",
-      "fresh-juice": "fresh-juice.jpg",
+      "shirley": image0,
+      "arnold": image1,
+      "cran-orange": image2,
+      "cucumber-mint": image3,
+      "rosemary-ginger": image4,
+      "pineapple-ginger": image5,
+      "grapefruit-rosemary": image6,
+      "mint-lime": image7,
+      "berry-basil": image8,
+      "iced-tea": image9,
+      "lemonade": image10,
+      "sparkling-citrus": image11,
+      "cran-soda": image12,
+      "pineapple-soda": image13,
+      "coffee": image14,
+      "tea": image15,
+      "fresh-juice": image16,
     };
     const all = [...drinks, ...simpleDrinks];
     expect(all).toHaveLength(17);
     expect(all.map((d) => d.id).sort()).toEqual(Object.keys(expected).sort());
     for (const d of all) {
-      expect(d.image).toContain(expected[d.id]!);
+      expect(d.image).toBe(expected[d.id]!);
     }
   });
 
