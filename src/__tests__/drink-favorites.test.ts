@@ -1,0 +1,166 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  bases,
+  buildDrink,
+  drinkKey,
+  drinks,
+  finishes,
+  isFavoriteDrink,
+  loadFavoriteDrinks,
+  simpleDrinks,
+  toggleFavoriteDrink,
+} from "@/lib/drinks";
+
+type Store = { getItem(key: string): string | null; setItem(key: string, value: string): void };
+let memory: Map<string, string>;
+let storage: Store;
+
+beforeEach(() => {
+  memory = new Map();
+  storage = {
+    getItem(key) { return memory.get(key) ?? null; },
+    setItem(key, value) { memory.set(key, value); },
+  };
+  vi.stubGlobal("window", { localStorage: storage });
+});
+afterEach(() => vi.unstubAllGlobals());
+
+const saved = (entries: unknown[]) => storage.setItem("nsh.drinkFavorites", JSON.stringify(entries));
+const legacy = (id: string, img: string, build = "Original recipe") => ({
+  id,
+  img,
+  name: "Old title",
+  build,
+  server: "Old directions",
+  drinkLike: false,
+});
+
+describe("17 drink images", () => {
+  it("each builtin drink has the approved dedicated image", () => {
+    const expected: Record<string, string> = {
+      shirley: "shirley-temple.jpg",
+      arnold: "arnold-palmer.jpg",
+      "cran-orange": "cranberry-orange-fizz.jpg",
+      "cucumber-mint": "cucumber-mint-cooler.jpg",
+      "rosemary-ginger": "rosemary-ginger.jpg",
+      "pineapple-ginger": "pineapple-ginger.jpg",
+      "grapefruit-rosemary": "grapefruit-rosemary.jpg",
+      "mint-lime": "mint-lime-soda.jpg",
+      "berry-basil": "berry-basil-fizz.jpg",
+      "iced-tea": "iced-tea.jpg",
+      lemonade: "lemonade.jpg",
+      "sparkling-citrus": "sparkling-citrus.jpg",
+      "cran-soda": "cranberry-soda.jpg",
+      "pineapple-soda": "pineapple-soda.jpg",
+      coffee: "coffee.jpg",
+      tea: "tea.jpg",
+      "fresh-juice": "fresh-juice.jpg",
+    };
+    const all = [...drinks, ...simpleDrinks];
+    expect(all).toHaveLength(17);
+    expect(all.map((d) => d.id).sort()).toEqual(Object.keys(expected).sort());
+    for (const d of all) {
+      expect(d.image).toContain(expected[d.id]!);
+    }
+  });
+
+  it("uses sparkling ginger soda in both recipes and both custom options", () => {
+    for (const id of ["rosemary-ginger", "pineapple-ginger"]) {
+      const d = drinks.find((x) => x.id === id)!;
+      expect(d.build).toContain("sparkling ginger soda");
+      expect(d.server).toContain("sparkling ginger soda");
+      expect(d.build).not.toMatch(/ginger beer/i);
+      expect(d.server).not.toMatch(/ginger beer/i);
+    }
+    expect(bases).toContain("Sparkling ginger soda");
+    expect(finishes).toContain("Sparkling ginger soda");
+    expect(bases).toContain("Ginger ale");
+    expect(finishes).toContain("Ginger ale");
+  });
+});
+
+describe("saved drink compatibility", () => {
+  it("replaces legacy Arnold Palmer image and wording without rewriting storage", () => {
+    saved([legacy("arnold", "hero")]);
+    const before = storage.getItem("nsh.drinkFavorites");
+    const [d] = loadFavoriteDrinks();
+    expect(d).toEqual(drinks.find((x) => x.id === "arnold"));
+    expect(storage.getItem("nsh.drinkFavorites")).toBe(before);
+    expect(isFavoriteDrink(drinks.find((x) => x.id === "arnold")!, [d!])).toBe(true);
+  });
+
+  it("resolves old Rosemary ginger to current image and wording", () => {
+    saved([legacy("rosemary-ginger", "hero", "Rosemary + alcohol-free ginger beer + lime")]);
+    const [d] = loadFavoriteDrinks();
+    expect(d).toEqual(drinks.find((x) => x.id === "rosemary-ginger"));
+    expect(d!.build).not.toMatch(/ginger beer/);
+    expect(d!.server).toContain("sparkling ginger soda");
+  });
+
+  it("keeps Simple Drinks as favorites, in saved order", () => {
+    saved([legacy("coffee", "activities"), legacy("iced-tea", "hero")]);
+    const list = loadFavoriteDrinks();
+    expect(list.map((d) => d.id)).toEqual(["coffee", "iced-tea"]);
+    expect(list[0]!.image).toBe(simpleDrinks.find((x) => x.id === "coffee")!.image);
+    expect(list[1]!.image).toBe(simpleDrinks.find((x) => x.id === "iced-tea")!.image);
+  });
+
+  it("keeps an unrelated custom favorite's full saved recipe, status, and old photo", () => {
+    const custom = buildDrink("Cranberry", "Mint", "Club soda");
+    const favorite = { ...custom, id: drinkKey(custom), img: "activities" };
+    saved([favorite]);
+    const [loaded] = loadFavoriteDrinks();
+    expect(loaded!.id).toBe(favorite.id);
+    expect(loaded!.build).toBe(custom.build);
+    expect(loaded!.server).toBe(custom.server);
+    expect(isFavoriteDrink(custom, [loaded!])).toBe(true);
+  });
+
+  it("shows updated wording for a historical custom ginger drink, preserving storage", () => {
+    const old = buildDrink("Cranberry", "Mint", "Club soda");
+    const oldRecipe = "Alcohol-free ginger beer + mint + Club soda over ice";
+    const oldId = `custom:${oldRecipe.toLowerCase()}`;
+    saved([{ ...old, id: oldId, name: "Alcohol-free ginger beer + mint", build: oldRecipe, server: "Alcohol-free ginger beer, please.", img: "mocktails" }]);
+    const before = storage.getItem("nsh.drinkFavorites");
+    const [loaded] = loadFavoriteDrinks();
+    expect(loaded!.id).toBe(oldId);
+    expect(loaded!.build).toContain("Sparkling ginger soda");
+    expect(loaded!.name).not.toMatch(/ginger beer/i);
+    expect(loaded!.server).not.toMatch(/ginger beer/i);
+    expect(storage.getItem("nsh.drinkFavorites")).toBe(before);
+    const renewed = buildDrink("Sparkling ginger soda", "Mint", "Club soda");
+    expect(isFavoriteDrink(renewed, [loaded!])).toBe(true);
+  });
+
+  it("prevents duplicate historical ginger favorites and allows removal", () => {
+    const updated = buildDrink("Sparkling ginger soda", "Mint", "Club soda");
+    const oldBuild = updated.build.replace("Sparkling ginger soda", "Alcohol-free ginger beer");
+    const oldId = `custom:${oldBuild.toLowerCase()}`;
+    saved([{ ...updated, id: oldId, build: oldBuild, server: "Alcohol-free ginger beer. No alcohol, please.", img: "mocktails" }]);
+    expect(loadFavoriteDrinks()).toHaveLength(1);
+    expect(isFavoriteDrink(updated, loadFavoriteDrinks())).toBe(true);
+    expect(toggleFavoriteDrink(updated)).toHaveLength(0);
+    expect(loadFavoriteDrinks()).toHaveLength(0);
+    expect(toggleFavoriteDrink(updated)).toHaveLength(1);
+    expect(loadFavoriteDrinks()).toHaveLength(1);
+    expect(isFavoriteDrink(updated, loadFavoriteDrinks())).toBe(true);
+  });
+
+  it("does not change unknown legacy entries and handles corrupt saved data", () => {
+    saved([legacy("unknown-old-drink", "missing-photo")]);
+    const [item] = loadFavoriteDrinks();
+    expect(item!.id).toBe("unknown-old-drink");
+    expect(item!.name).toBe("Old title");
+    expect(item!.image).toBeTruthy();
+    storage.setItem("nsh.drinkFavorites", "{broken");
+    expect(loadFavoriteDrinks()).toEqual([]);
+  });
+
+  it("can add, remove and reload regular favorites", () => {
+    const arnold = drinks.find((x) => x.id === "arnold")!;
+    expect(toggleFavoriteDrink(arnold)).toHaveLength(1);
+    expect(loadFavoriteDrinks()[0]!.image).toBe(arnold.image);
+    expect(toggleFavoriteDrink(arnold)).toHaveLength(0);
+    expect(loadFavoriteDrinks()).toEqual([]);
+  });
+});
