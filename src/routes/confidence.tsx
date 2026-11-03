@@ -503,7 +503,7 @@ function Confidence() {
           </div>
         </div>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-          A future Dating &amp; Confidence adventure: follow playful clues, discover new places, and build confidence one real-world experience at a time.
+          Follow the clues. Discover new places. Build confidence—and maybe make a genuine human connection along the way.
         </p>
         <p className="mt-2 text-xs text-muted-foreground">
           More details and a video preview are on the way. This feature is not available yet.
