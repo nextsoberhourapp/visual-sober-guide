@@ -505,6 +505,9 @@ function Confidence() {
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
           Follow the clues. Discover new places. Build confidence—and maybe make a genuine human connection along the way.
         </p>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+          Choose your adventure: explore on your own, or opt in to meeting people. Human connection is always optional—never a surprise.
+        </p>
         <p className="mt-2 text-xs text-muted-foreground">
           More details and a video preview are on the way. This feature is not available yet.
         </p>
