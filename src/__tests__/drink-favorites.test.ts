@@ -9,6 +9,8 @@ import {
   loadFavoriteDrinks,
   simpleDrinks,
   toggleFavoriteDrink,
+  visibleDrinkFavorites,
+  hourSearchForDrink,
 } from "@/lib/drinks";
 import image0 from "@/assets/drinks/shirley-temple.jpg";
 import image1 from "@/assets/drinks/arnold-palmer.jpg";
@@ -179,5 +181,56 @@ describe("saved drink compatibility", () => {
     expect(loadFavoriteDrinks()[0]!.image).toBe(arnold.image);
     expect(toggleFavoriteDrink(arnold)).toHaveLength(0);
     expect(loadFavoriteDrinks()).toEqual([]);
+  });
+});
+
+describe("drink-to-hour navigation", () => {
+  it("passes the selected catalog drink into the timer", () => {
+    const selected = drinks.find((drink) => drink.id === "berry-basil")!;
+    const highlighted = drinks.find((drink) => drink.id === "shirley")!;
+    expect(selected.name).not.toBe(highlighted.name);
+    expect(hourSearchForDrink(selected, 15)).toEqual({ m: 15, a: selected.name });
+  });
+
+  it("passes a custom recipe without substituting a menu drink", () => {
+    const custom = buildDrink("Cranberry", "Basil", "Club soda");
+    expect(hourSearchForDrink(custom, 20)).toEqual({ m: 20, a: "Cranberry + basil" });
+  });
+
+  it("passes the loaded saved drink rather than the currently highlighted drink", () => {
+    saved([legacy("arnold", "hero")]);
+    const [favorite] = loadFavoriteDrinks();
+    expect(hourSearchForDrink(favorite!, 10)).toEqual({ m: 10, a: "Arnold Palmer" });
+  });
+});
+
+describe("trigger-safe favorites visibility", () => {
+  it("hides cocktail-style and custom favorites without deleting them", () => {
+    const simple = simpleDrinks.find((drink) => drink.id === "coffee")!;
+    const cocktail = drinks.find((drink) => drink.id === "shirley")!;
+    const custom = buildDrink("Pineapple", "Mint", "Club soda");
+    toggleFavoriteDrink(simple);
+    toggleFavoriteDrink(cocktail);
+    toggleFavoriteDrink(custom);
+    const original = storage.getItem("nsh.drinkFavorites");
+    const all = loadFavoriteDrinks();
+    expect(all).toHaveLength(3);
+    expect(visibleDrinkFavorites(all, true).map((drink) => drink.id)).toEqual(["coffee"]);
+    expect(storage.getItem("nsh.drinkFavorites")).toBe(original);
+    expect(visibleDrinkFavorites(loadFavoriteDrinks(), false)).toHaveLength(3);
+  });
+
+  it("never exposes an unknown legacy favorite while simple-only mode is enabled", () => {
+    saved([legacy("unknown-old-drink", "hero"), legacy("iced-tea", "activities")]);
+    const original = loadFavoriteDrinks();
+    expect(visibleDrinkFavorites(original, true).map((drink) => drink.id)).toEqual(["iced-tea"]);
+    expect(visibleDrinkFavorites(original, false)).toEqual(original);
+  });
+
+  it("does not mutate the input favorites array", () => {
+    const list = [drinks[0]!, simpleDrinks[0]!];
+    const copy = list.slice();
+    expect(visibleDrinkFavorites(list, true)).toEqual([simpleDrinks[0]!]);
+    expect(list).toEqual(copy);
   });
 });
