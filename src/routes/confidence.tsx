@@ -36,7 +36,7 @@ import outsideImg from "@/assets/outside.jpg";
 import stretchImg from "@/assets/stretch.jpg";
 import artImg from "@/assets/art.jpg";
 import bowlingImg from "@/assets/bowling.jpg";
-import { dcDeck, type DcImage } from "@/lib/library/confidence";
+import { DC_IDEAS, dcDeck, dcIdeaForStep, type DcImage } from "@/lib/library/confidence";
 import {
   ActionButton,
   ImageRow,
@@ -55,7 +55,7 @@ import {
   defaultProfile,
   loadProfile,
   markLiked,
-  markRejected,
+  saveProfile,
   whyTags,
   type Profile,
 } from "@/lib/profile";
@@ -157,10 +157,40 @@ const dcImages: Record<DcImage, string> = {
 /** Built-in deck: works with AI off. Skip and like use the existing profile lists. */
 function BuiltInDeck({ profile, onChange }: { profile: Profile; onChange: () => void }) {
   const navigate = useNavigate();
-  const [i] = useState(0);
+  const [i, setI] = useState(0);
   const deck = dcDeck(profile.minutes, profile.rejected);
-  if (!deck.length) return null;
-  const d = deck[i % deck.length]!;
+  const d = dcIdeaForStep(deck, i);
+
+  // Older releases saved every "Something Different" tap as a permanent rejection.
+  // Give those participants a way to restore only Dating & Confidence ideas.
+  if (!d) {
+    return (
+      <>
+        <SectionTitle>Built-in ideas</SectionTitle>
+        <div className="mx-5 space-y-3 rounded-3xl bg-surface p-4">
+          <p className="text-sm text-muted-foreground">
+            No more ideas available for this time window. You can bring back the ones you previously skipped.
+          </p>
+          <ActionButton
+            tone="quiet"
+            icon={RefreshCw}
+            onClick={() => {
+              const latest = loadProfile();
+              const datingIds = new Set(DC_IDEAS.map((idea) => idea.id));
+              saveProfile({
+                ...latest,
+                rejected: latest.rejected.filter((id) => !datingIds.has(id)),
+              });
+              setI(0);
+              onChange();
+            }}
+          >
+            SHOW MY IDEAS AGAIN
+          </ActionButton>
+        </div>
+      </>
+    );
+  }
   return (
     <>
       <SectionTitle>Built-in ideas</SectionTitle>
@@ -176,6 +206,9 @@ function BuiltInDeck({ profile, onChange }: { profile: Profile; onChange: () => 
           <p className="text-base font-semibold">{d.title}</p>
           <p className="mt-1 text-sm text-muted-foreground">
             {d.minutes} min · {d.firstStep}
+          </p>
+          <p className="mt-2 text-xs text-muted-foreground" aria-live="polite">
+            Idea {(i % deck.length) + 1} of {deck.length}
           </p>
           <div className="mt-3 flex justify-end">
             <SpeakButton text={`${d.title}. ${d.firstStep}`} />
@@ -196,16 +229,19 @@ function BuiltInDeck({ profile, onChange }: { profile: Profile; onChange: () => 
                 TRY THIS
               </ActionButton>
             )}
-            <ActionButton
-              tone="quiet"
-              icon={RefreshCw}
-              onClick={() => {
-                markRejected(d.id);
-                onChange();
-              }}
-            >
-              SOMETHING DIFFERENT
-            </ActionButton>
+            {deck.length > 1 ? (
+              <ActionButton
+                tone="quiet"
+                icon={RefreshCw}
+                onClick={() => setI((current) => current + 1)}
+              >
+                SOMETHING DIFFERENT
+              </ActionButton>
+            ) : (
+              <p className="text-center text-xs text-muted-foreground">
+                This is the only idea available for your selected time.
+              </p>
+            )}
           </div>
         </div>
       </div>
