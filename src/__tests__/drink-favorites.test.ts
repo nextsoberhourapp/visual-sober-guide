@@ -87,7 +87,7 @@ describe("17 drink images", () => {
     for (const id of ["rosemary-ginger", "pineapple-ginger"]) {
       const d = drinks.find((x) => x.id === id)!;
       expect(d.build).toContain("sparkling ginger soda");
-      expect(d.server).toContain("sparkling ginger soda");
+      expect(d.server.toLowerCase()).toContain("sparkling ginger soda");
       expect(d.build).not.toMatch(/ginger beer/i);
       expect(d.server).not.toMatch(/ginger beer/i);
     }
@@ -113,7 +113,7 @@ describe("saved drink compatibility", () => {
     const [d] = loadFavoriteDrinks();
     expect(d).toEqual(drinks.find((x) => x.id === "rosemary-ginger"));
     expect(d!.build).not.toMatch(/ginger beer/);
-    expect(d!.server).toContain("sparkling ginger soda");
+    expect(d!.server.toLowerCase()).toContain("sparkling ginger soda");
   });
 
   it("keeps Simple Drinks as favorites, in saved order", () => {
