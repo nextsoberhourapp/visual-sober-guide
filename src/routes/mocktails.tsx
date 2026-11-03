@@ -22,6 +22,8 @@ import {
   loadDrinkTrigger,
   saveDrinkTrigger,
   simpleDrinks,
+  visibleDrinkFavorites,
+  hourSearchForDrink,
   type Drink,
 } from "@/lib/drinks";
 import { loadProfile } from "@/lib/profile";
@@ -66,11 +68,7 @@ function Mocktails() {
   const toggleFav = (d: Drink) => setFavs(toggleFavoriteDrink(d));
 
   const list = useMemo(() => (trigger ? simpleDrinks : drinks), [trigger]);
-  // Hide cocktail-style and custom favorites while simple-only mode is on.
-  // The saved data is retained and reappears when the user turns off this mode.
-  const visibleFavorites = trigger
-    ? favs.filter((saved) => simpleDrinks.some((simple) => simple.id === saved.id))
-    : favs;
+  const visibleFavorites = visibleDrinkFavorites(favs, trigger);
   const pages = Math.max(1, Math.ceil(list.length / 3));
   const trio = list.slice(page * 3, page * 3 + 3);
   const current = trio[Math.min(sel, trio.length - 1)];
@@ -98,7 +96,7 @@ function Mocktails() {
     if (!drink) return;
     navigate({
       to: "/hour",
-      search: { m: loadProfile().minutes, a: drink.name },
+      search: hourSearchForDrink(drink, loadProfile().minutes),
     });
   };
 
