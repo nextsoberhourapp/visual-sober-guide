@@ -493,6 +493,23 @@ function Confidence() {
 
       <BuiltInDeck profile={profile} onChange={() => setProfile(loadProfile())} />
 
+      {/* Future feature: informational teaser only. No dead link or active matching. */}
+      <section aria-label="Human Treasure Hunt coming soon" className="mx-5 mt-6 overflow-hidden rounded-3xl border border-border bg-surface p-4">
+        <div className="flex items-center gap-3">
+          <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-surface-2 text-2xl">🗺️</span>
+          <div className="min-w-0">
+            <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">Coming soon</p>
+            <h2 className="mt-1 text-lg font-semibold">Human Treasure Hunt</h2>
+          </div>
+        </div>
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+          A future Dating &amp; Confidence adventure: discover new places, try playful clues, and build confidence one real-world experience at a time.
+        </p>
+        <p className="mt-2 text-xs text-muted-foreground">
+          More details and a video preview are on the way. This feature is not available yet.
+        </p>
+      </section>
+
       <SectionTitle>Sober date ideas</SectionTitle>
       <ImageRow
         items={[
