@@ -89,11 +89,13 @@ function Mocktails() {
     navigate({ to: "/" });
   };
 
-  const tryThis = () =>
+  const tryThis = (drink: Drink | null | undefined) => {
+    if (!drink) return;
     navigate({
       to: "/hour",
-      search: { m: loadProfile().minutes, a: current?.name },
+      search: { m: loadProfile().minutes, a: drink.name },
     });
+  };
 
   return (
     <Screen>
@@ -110,7 +112,7 @@ function Mocktails() {
             </p>
           </section>
           <div className="mt-4 grid gap-2.5 px-5">
-            <ActionButton icon={Check} onClick={tryThis}>
+            <ActionButton icon={Check} onClick={() => tryThis(server)}>
               TRY THIS
             </ActionButton>
             <ActionButton
@@ -157,7 +159,7 @@ function Mocktails() {
           <div className="mt-4 grid gap-2.5 px-5">
             {custom && (
               <>
-                <ActionButton icon={Check} onClick={tryThis}>
+                <ActionButton icon={Check} onClick={() => tryThis(custom)}>
                   TRY THIS
                 </ActionButton>
                 <ActionButton
@@ -271,7 +273,7 @@ function Mocktails() {
           )}
 
           <div className="mt-4 grid gap-2.5 px-5">
-            <ActionButton icon={Check} onClick={tryThis}>
+            <ActionButton icon={Check} onClick={() => tryThis(current)}>
               TRY THIS
             </ActionButton>
             <ActionButton
