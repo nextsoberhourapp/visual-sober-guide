@@ -180,6 +180,20 @@ export const simpleDrinks: Drink[] = [
   },
 ];
 
+/** Only show known simple drinks when the user requests the simplified menu.
+ * Never change the saved collection: hidden favorites return when mode is off.
+ */
+export function visibleDrinkFavorites(favorites: Drink[], simpleOnly: boolean): Drink[] {
+  if (!simpleOnly) return favorites;
+  const allowedIds = new Set(simpleDrinks.map((drink) => drink.id));
+  return favorites.filter((drink) => allowedIds.has(drink.id));
+}
+
+/** The selected drink, not the highlighted menu item, goes into the hour timer. */
+export function hourSearchForDrink(drink: Drink, minutes: number) {
+  return { m: minutes, a: drink.name };
+}
+
 /** Canonical menu entries are authoritative for names, recipes and images. */
 const drinkCatalog = new Map<string, Drink>(
   [...drinks, ...simpleDrinks].map((drink) => [drink.id, drink] as const),
