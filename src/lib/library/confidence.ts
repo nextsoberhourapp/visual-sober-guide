@@ -34,3 +34,10 @@ export const DC_IDEAS: DcIdea[] = [
 export function dcDeck(minutes: number, rejected: string[]): DcIdea[] {
   return DC_IDEAS.filter((d) => d.minutes <= minutes && !rejected.includes(d.id));
 }
+
+/** Select each eligible idea before repeating, without saving a rejection. */
+export function dcIdeaForStep(ideas: readonly DcIdea[], step: number): DcIdea | null {
+  if (!ideas.length) return null;
+  const safeStep = Number.isFinite(step) ? Math.max(0, Math.trunc(step)) : 0;
+  return ideas[safeStep % ideas.length] ?? null;
+}
