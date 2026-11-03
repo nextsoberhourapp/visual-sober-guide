@@ -66,6 +66,11 @@ function Mocktails() {
   const toggleFav = (d: Drink) => setFavs(toggleFavoriteDrink(d));
 
   const list = useMemo(() => (trigger ? simpleDrinks : drinks), [trigger]);
+  // Hide cocktail-style and custom favorites while simple-only mode is on.
+  // The saved data is retained and reappears when the user turns off this mode.
+  const visibleFavorites = trigger
+    ? favs.filter((saved) => simpleDrinks.some((simple) => simple.id === saved.id))
+    : favs;
   const pages = Math.max(1, Math.ceil(list.length / 3));
   const trio = list.slice(page * 3, page * 3 + 3);
   const current = trio[Math.min(sel, trio.length - 1)];
@@ -244,11 +249,11 @@ function Mocktails() {
             ))}
           </div>
 
-          {favs.length > 0 && (
+          {visibleFavorites.length > 0 && (
             <>
               <SectionTitle>Saved drinks</SectionTitle>
               <div className="flex gap-3 overflow-x-auto px-5 pb-1">
-                {favs.map((d) => (
+                {visibleFavorites.map((d) => (
                   <button
                     key={drinkKey(d)}
                     type="button"
