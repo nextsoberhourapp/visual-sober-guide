@@ -10,6 +10,26 @@ import {
   finishes,
 } from "@/lib/drinks";
 
+import mocktails from "@/assets/mocktails.jpg";
+import p_shirley_temple from "@/assets/drinks/shirley-temple.jpg";
+import p_arnold_palmer from "@/assets/drinks/arnold-palmer.jpg";
+import p_cranberry_orange_fizz from "@/assets/drinks/cranberry-orange-fizz.jpg";
+import p_cucumber_mint_cooler from "@/assets/drinks/cucumber-mint-cooler.jpg";
+import p_rosemary_ginger from "@/assets/drinks/rosemary-ginger.jpg";
+import p_pineapple_ginger from "@/assets/drinks/pineapple-ginger.jpg";
+import p_grapefruit_rosemary from "@/assets/drinks/grapefruit-rosemary.jpg";
+import p_mint_lime_soda from "@/assets/drinks/mint-lime-soda.jpg";
+import p_berry_basil_fizz from "@/assets/drinks/berry-basil-fizz.jpg";
+import p_iced_tea from "@/assets/drinks/iced-tea.jpg";
+import p_lemonade from "@/assets/drinks/lemonade.jpg";
+import p_sparkling_citrus from "@/assets/drinks/sparkling-citrus.jpg";
+import p_cranberry_soda from "@/assets/drinks/cranberry-soda.jpg";
+import p_pineapple_soda from "@/assets/drinks/pineapple-soda.jpg";
+import p_coffee from "@/assets/drinks/coffee.jpg";
+import p_tea from "@/assets/drinks/tea.jpg";
+import p_fresh_juice from "@/assets/drinks/fresh-juice.jpg";
+const photo: Record<string, string> = {"shirley-temple": p_shirley_temple, "arnold-palmer": p_arnold_palmer, "cranberry-orange-fizz": p_cranberry_orange_fizz, "cucumber-mint-cooler": p_cucumber_mint_cooler, "rosemary-ginger": p_rosemary_ginger, "pineapple-ginger": p_pineapple_ginger, "grapefruit-rosemary": p_grapefruit_rosemary, "mint-lime-soda": p_mint_lime_soda, "berry-basil-fizz": p_berry_basil_fizz, "iced-tea": p_iced_tea, "lemonade": p_lemonade, "sparkling-citrus": p_sparkling_citrus, "cranberry-soda": p_cranberry_soda, "pineapple-soda": p_pineapple_soda, "coffee": p_coffee, "tea": p_tea, "fresh-juice": p_fresh_juice};
+
 const FAV_KEY = "nsh.drinkFavorites";
 let store: Map<string, string>;
 
@@ -31,7 +51,7 @@ describe("saved drink favorites", () => {
   it("old Arnold Palmer favorite shows the new Arnold Palmer photo", () => {
     seed([{ id: "arnold", name: "Arnold Palmer", build: "x", server: "x", drinkLike: false, img: "hero" }]);
     const [d] = loadFavoriteDrinks();
-    expect(d.image).toMatch(/arnold-palmer/);
+    expect(d.image).toBe(photo["arnold-palmer"]);
   });
 
   it("old Rosemary ginger favorite shows the new photo and sparkling ginger soda wording", () => {
@@ -42,7 +62,7 @@ describe("saved drink favorites", () => {
       drinkLike: true, img: "hero",
     }]);
     const [d] = loadFavoriteDrinks();
-    expect(d.image).toMatch(/rosemary-ginger/);
+    expect(d.image).toBe(photo["rosemary-ginger"]);
     expect(d.build).toContain("sparkling ginger soda");
     expect(d.server).toContain("sparkling ginger soda");
     expect(`${d.build} ${d.server}`).not.toMatch(/ginger beer/i);
@@ -64,7 +84,7 @@ describe("saved drink favorites", () => {
     const [d] = loadFavoriteDrinks();
     expect(d.build).toBe(custom.build);
     expect(d.server).toBe(custom.server);
-    expect(d.image).toMatch(/mocktails/);
+    expect(d.image).toBe(mocktails);
     expect(isFavoriteDrink(buildDrink("Orange", "Mint", "No sweetener"), [d])).toBe(true);
   });
 
@@ -72,7 +92,7 @@ describe("saved drink favorites", () => {
     seed([{ id: "retired-drink", name: "Old", build: "b", server: "s", drinkLike: false, img: "nope" }]);
     const [d] = loadFavoriteDrinks();
     expect(d.name).toBe("Old");
-    expect(d.image).toMatch(/mocktails/);
+    expect(d.image).toBe(mocktails);
     store.set(FAV_KEY, "{not json");
     expect(loadFavoriteDrinks()).toEqual([]);
   });
@@ -84,7 +104,7 @@ describe("saved drink favorites", () => {
     toggleFavoriteDrink(byId("tea"));
     const after = loadFavoriteDrinks();
     expect(after.map((d) => d.id)).toEqual(["shirley"]);
-    expect(after[0].image).toMatch(/shirley-temple/);
+    expect(after[0].image).toBe(photo["shirley-temple"]);
   });
 });
 
@@ -101,7 +121,7 @@ describe("drink photos and wording", () => {
   it("all 17 built-in drinks use their assigned photo", () => {
     const all = [...drinks, ...simpleDrinks];
     expect(all).toHaveLength(17);
-    for (const d of all) expect(d.image, d.id).toMatch(new RegExp(`drinks/${expected[d.id]}\\.jpg`));
+    for (const d of all) expect(d.image, d.id).toBe(photo[expected[d.id]]);
   });
 
   it("no ginger beer wording remains; ginger ale is kept", () => {
