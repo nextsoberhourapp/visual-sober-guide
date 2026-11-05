@@ -50,7 +50,7 @@ const byId = (id: string) => [...drinks, ...simpleDrinks].find((d) => d.id === i
 describe("saved drink favorites", () => {
   it("old Arnold Palmer favorite shows the new Arnold Palmer photo", () => {
     seed([{ id: "arnold", name: "Arnold Palmer", build: "x", server: "x", drinkLike: false, img: "hero" }]);
-    const [d] = loadFavoriteDrinks();
+    const d = loadFavoriteDrinks()[0]!;
     expect(d.image).toBe(photo["arnold-palmer"]);
   });
 
@@ -61,7 +61,7 @@ describe("saved drink favorites", () => {
       server: "Alcohol-free ginger beer with lime and a fresh rosemary sprig. No alcohol, please.",
       drinkLike: true, img: "hero",
     }]);
-    const [d] = loadFavoriteDrinks();
+    const d = loadFavoriteDrinks()[0]!;
     expect(d.image).toBe(photo["rosemary-ginger"]);
     expect(d.build).toContain("sparkling ginger soda");
     expect(d.server).toContain("sparkling ginger soda");
@@ -81,7 +81,7 @@ describe("saved drink favorites", () => {
   it("custom drinks keep their own recipe, fallback photo and favorite status", () => {
     const custom = { id: "custom:orange + mint over ice", name: "Orange + mint", build: "Orange + Mint over ice", server: "Orange + Mint over ice. No alcohol, please.", drinkLike: false, img: "mocktails" };
     seed([custom]);
-    const [d] = loadFavoriteDrinks();
+    const d = loadFavoriteDrinks()[0]!;
     expect(d.build).toBe(custom.build);
     expect(d.server).toBe(custom.server);
     expect(d.image).toBe(mocktails);
@@ -90,7 +90,7 @@ describe("saved drink favorites", () => {
 
   it("unknown legacy entries load safely and broken data returns empty", () => {
     seed([{ id: "retired-drink", name: "Old", build: "b", server: "s", drinkLike: false, img: "nope" }]);
-    const [d] = loadFavoriteDrinks();
+    const d = loadFavoriteDrinks()[0]!;
     expect(d.name).toBe("Old");
     expect(d.image).toBe(mocktails);
     store.set(FAV_KEY, "{not json");
@@ -104,7 +104,7 @@ describe("saved drink favorites", () => {
     toggleFavoriteDrink(byId("tea"));
     const after = loadFavoriteDrinks();
     expect(after.map((d) => d.id)).toEqual(["shirley"]);
-    expect(after[0].image).toBe(photo["shirley-temple"]);
+    expect(after[0]!.image).toBe(photo["shirley-temple"]);
   });
 });
 
@@ -121,7 +121,7 @@ describe("drink photos and wording", () => {
   it("all 17 built-in drinks use their assigned photo", () => {
     const all = [...drinks, ...simpleDrinks];
     expect(all).toHaveLength(17);
-    for (const d of all) expect(d.image, d.id).toBe(photo[expected[d.id]]);
+    for (const d of all) expect(d.image, d.id).toBe(photo[expected[d.id]!]);
   });
 
   it("no ginger beer wording remains; ginger ale is kept", () => {
