@@ -25,16 +25,21 @@ jobs:
       - name: Use Node.js 22
         uses: actions/setup-node@v4
         with:
-          node-version: "22.11.0"
+          node-version: "22.16.0"
 
-      - name: Install dependencies
-        run: npm install --legacy-peer-deps --include=optional
+      - name: Install Bun for reproducible dependency resolution
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies from bun.lock
+        run: bun install --frozen-lockfile
 
       - name: Unit and regression tests
-        run: npm test
+        run: bun run test
 
       - name: TypeScript check
-        run: npx tsc --noEmit
+        run: bunx tsc --noEmit
 
       - name: Production build check (no deployment)
-        run: npm run build
+        run: bun run build
