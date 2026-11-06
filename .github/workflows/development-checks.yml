@@ -1,0 +1,40 @@
+name: NSH2 development checks
+
+# Runs only on the isolated development branch. No release or deployment.
+on:
+  push:
+    branches:
+      - fix/drink-menu-nov16
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Test, type-check and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CI: "true"
+    steps:
+      - name: Check out development code
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Use Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.11.0"
+
+      - name: Install dependencies
+        run: npm install --legacy-peer-deps --include=optional
+
+      - name: Unit and regression tests
+        run: npm test
+
+      - name: TypeScript check
+        run: npx tsc --noEmit
+
+      - name: Production build check (no deployment)
+        run: npm run build
