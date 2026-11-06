@@ -3,6 +3,7 @@ import { checkRateLimit } from "./rate-limit.server";
 import { NoObjectGeneratedError, Output, streamText } from "ai";
 import { z } from "zod";
 import { sanitizeAdventuresInput, type AdventuresRequest } from "./ai-payload";
+import { supportToneRule } from "./support-tone";
 
 const cats = [
   "drink",
@@ -169,7 +170,7 @@ export const generateAdventures = createServerFn({ method: "POST" })
       data.alcoholNear
         ? `Alcohol proximity: ${data.alcoholNear}. If it is close or offered, prefer ideas that move them away from it.`
         : "",
-      data.supportTone ? `Tone they asked for: ${data.supportTone}. Match it.` : "",
+      supportToneRule(data.supportTone),
       data.faithIntent
         ? [
             "SPIRITUAL REQUEST. Every idea must be faith, reflection or service based.",
