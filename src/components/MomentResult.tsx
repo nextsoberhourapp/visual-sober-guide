@@ -23,6 +23,7 @@ import {
 import { rankedFor } from "@/lib/activity-images";
 import { photoFor } from "@/lib/activity-photo";
 import { plainTitle, plainLine } from "@/lib/plain-title";
+import { supportToneIntro } from "@/lib/support-tone";
 import {
   CAR_GUARD_STEP,
   SCENIC_GUARD_STEP,
@@ -133,6 +134,7 @@ export default function MomentResult({
     return fromAi.length ? [...fromAi, ...fromList] : fromList;
   }, [ai.data, fallback, profile.rejected, minutes]);
 
+  const toneIntro = supportToneIntro(answers.tone);
   const current = cards.length ? cards[i % cards.length]! : undefined;
   const scenic = !!current && isScenicDrive(current);
   const carGuard =
@@ -241,6 +243,12 @@ export default function MomentResult({
             }}
           />
 
+          {toneIntro && (
+            <p className="mx-5 mt-3 rounded-2xl bg-surface p-4 text-sm">
+              {toneIntro}
+            </p>
+          )}
+
           {firstMove && (
             <p className="mx-5 mt-3 rounded-2xl bg-surface p-4 text-sm">
               <span className="text-xs font-semibold tracking-wide text-primary">
@@ -253,7 +261,7 @@ export default function MomentResult({
 
           <div className="mt-3 flex justify-end px-5">
             <SpeakButton
-              text={[current.title, current.why, firstMove]
+              text={[toneIntro, current.title, current.why, firstMove]
                 .filter(Boolean)
                 .join(". ")}
             />
