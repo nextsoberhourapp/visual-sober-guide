@@ -35,6 +35,9 @@ jobs:
       - name: Install dependencies from bun.lock
         run: bun install --frozen-lockfile
 
+      - name: Install ripgrep required by source-boundary test
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ripgrep
+
       - name: Unit and regression tests
         run: bun run test
 
