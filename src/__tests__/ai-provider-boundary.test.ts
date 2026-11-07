@@ -249,10 +249,23 @@ describe("Guide — final provider body", () => {
 
 describe("Fixed-choice fields per request type — final provider body", () => {
   const T = "SENTINEL_TAMPERED_free_text";
-  const tone = (v: string) => `Tone they asked for: ${v}. Match it.`;
   const place = (v: string) => `Where they are right now: ${v}.`;
   const urge = (v: string) => `How strong the urge is: ${v}.`;
   const near = (v: string) => `Alcohol proximity: ${v}.`;
+  /**
+   * Expected style instructions, written out literally (never generated from the code
+   * under test). Straight Talk must stay byte-for-byte the instruction it always sent.
+   */
+  const STYLE = {
+    gentle: "SUPPORT STYLE — GENTLE",
+    straightTalk: "Tone they asked for: straight talk. Match it.",
+    distracted: "SUPPORT STYLE — KEEP ME DISTRACTED",
+    spiritual: "SUPPORT STYLE — SPIRITUAL",
+    // Quiet's original live instruction, byte-for-byte.
+    quiet: "Tone they asked for: straight. Match it.",
+  } as const;
+  /** Anything that would mean a style instruction reached the provider. */
+  const ANY_STYLE = ["SUPPORT STYLE", "Tone they asked for:", "Match it."];
   async function send(data: Record<string, unknown>): Promise<string> {
     const { generateAdventures_createServerFn_handler: generateAdventures } =
       await import("../lib/adventures.functions.ts?tss-serverfn-split");
@@ -267,6 +280,16 @@ describe("Fixed-choice fields per request type — final provider body", () => {
     expect(body).not.toContain("How strong the urge is:");
     expect(body).not.toContain("Alcohol proximity:");
   }
+  function expectNoStyle(body: string) {
+    for (const m of ANY_STYLE) expect(body).not.toContain(m);
+  }
+  /** Exactly the wanted style instruction is present, and no other style's. */
+  function expectOnlyStyle(body: string, want: string) {
+    expect(body).toContain(want);
+    for (const s of Object.values(STYLE)) if (s !== want) expect(body).not.toContain(s);
+    const headers = body.split("SUPPORT STYLE").length - 1;
+    expect(headers).toBe(want.startsWith("SUPPORT STYLE") ? 1 : 0);
+  }
 
   it("Moment: valid button values pass", async () => {
     const body = await send({
@@ -279,17 +302,48 @@ describe("Fixed-choice fields per request type — final provider body", () => {
     expect(body).toContain(place("with friends who are drinking"));
     expect(body).toContain(urge("very strong"));
     expect(body).toContain(near("someone is offering it to me"));
-    expect(body).toContain(tone("straight talk"));
+    expectOnlyStyle(body, STYLE.straightTalk);
+  });
+
+  it("Moment: each support style sends its own distinct instruction", async () => {
+    const cases: [string, string][] = [
+      ["gentle", STYLE.gentle],
+      ["straight talk", STYLE.straightTalk],
+      ["keep me distracted", STYLE.distracted],
+      ["spiritual", STYLE.spiritual],
+    ];
+    for (const [tone, want] of cases) {
+      expectOnlyStyle(await send({ kind: "ideas", supportTone: tone }), want);
+    }
+  });
+
+  it("Straight Talk is unchanged: the exact original instruction, no new rule text", async () => {
+    const body = await send({ kind: "ideas", supportTone: "straight talk" });
+    expect(body).toContain("Tone they asked for: straight talk. Match it.");
+    expect(body).not.toContain("SUPPORT STYLE");
+  });
+
+  it("Gentle reaches the provider as polite, invitational instructions, not Straight Talk", async () => {
+    const body = await send({ kind: "ideas", supportTone: "gentle" });
+    expectOnlyStyle(body, STYLE.gentle);
+    for (const phrase of ["please", "would you mind", "If you're comfortable", "take your time"]) {
+      expect(body).toContain(phrase);
+    }
+    expect(body).not.toContain("Tone they asked for: straight talk");
   });
 
   it("Moment: tampered values do not reach the provider", async () => {
     const body = await send({ kind: "ideas", place: T, urge: T, alcoholNear: T, supportTone: T });
     expect(body).not.toContain(T);
     expectNoMomentFields(body);
-    expect(body).not.toContain("Tone they asked for:");
+    expectNoStyle(body);
     const near1 = await send({ kind: "ideas", place: " home alone", supportTone: "Gentle" });
     expect(near1).not.toContain("Where they are right now:");
-    expect(near1).not.toContain("Tone they asked for:");
+    expectNoStyle(near1);
+    // Quiet's value and near-miss spellings are not Moment styles.
+    for (const v of ["straight", "Straight Talk", " gentle", "gentle ", "STRAIGHT TALK"]) {
+      expectNoStyle(await send({ kind: "ideas", supportTone: v }));
+    }
   });
 
   it("Game Plan: only its own values pass", async () => {
@@ -303,7 +357,7 @@ describe("Fixed-choice fields per request type — final provider body", () => {
     });
     expect(ok).toContain(place("at a sports bar"));
     expect(ok).toContain(near("a few people are drinking"));
-    expect(ok).toContain(tone("keep me distracted"));
+    expectOnlyStyle(ok, STYLE.distracted);
 
     const bad = await send({
       kind: "ideas",
@@ -316,7 +370,11 @@ describe("Fixed-choice fields per request type — final provider body", () => {
     });
     expect(bad).not.toContain(T);
     expectNoMomentFields(bad);
-    expect(bad).not.toContain("Tone they asked for:");
+    expectNoStyle(bad);
+
+    for (const v of ["straight talk", "spiritual", "straight"]) {
+      expectNoStyle(await send({ kind: "ideas", cat: "gameday", supportTone: v }));
+    }
 
     const tampered = await send({
       kind: "ideas",
@@ -326,27 +384,29 @@ describe("Fixed-choice fields per request type — final provider body", () => {
       supportTone: T,
     });
     expect(tampered).not.toContain(T);
+    expectNoStyle(tampered);
   });
 
   it("Faith: only 'spiritual' passes; place/urge/alcoholNear dropped", async () => {
     const ok = await send({ kind: "faith-reading", supportTone: "spiritual", ...injected });
-    expect(ok).toContain(tone("spiritual"));
+    expectOnlyStyle(ok, STYLE.spiritual);
     expectNoMomentFields(ok);
-    for (const v of ["straight", "straight talk", T]) {
+    for (const v of ["straight", "straight talk", "gentle", "keep me distracted", T]) {
       const b = await send({ kind: "faith-reading", supportTone: v, ...injected });
-      expect(b).not.toContain("Tone they asked for:");
+      expectNoStyle(b);
       expect(b).not.toContain(T);
       expectNoMomentFields(b);
     }
   });
 
-  it("Quiet: only 'straight' passes; place/urge/alcoholNear dropped", async () => {
+  it("Quiet: only 'straight' passes and sends its original live instruction", async () => {
     const ok = await send({ kind: "secular-reading", supportTone: "straight", ...injected });
-    expect(ok).toContain(tone("straight"));
+    expectOnlyStyle(ok, STYLE.quiet);
+    expect(ok).not.toContain("Tone they asked for: straight talk");
     expectNoMomentFields(ok);
-    for (const v of ["spiritual", "straight talk", T]) {
+    for (const v of ["spiritual", "straight talk", "gentle", "keep me distracted", T]) {
       const b = await send({ kind: "secular-reading", supportTone: v, ...injected });
-      expect(b).not.toContain("Tone they asked for:");
+      expectNoStyle(b);
       expect(b).not.toContain(T);
       expectNoMomentFields(b);
     }
@@ -354,15 +414,17 @@ describe("Fixed-choice fields per request type — final provider body", () => {
 
   it("Missing / unknown kind: all four fields dropped, no faith-only fields", async () => {
     for (const k of [undefined, "SENTINEL_unknown_kind"]) {
-      const b = await send({
-        ...(k ? { kind: k } : {}),
-        supportTone: "gentle",
-        ...injected,
-        ...unauthorizedFaith,
-      });
-      expect(b).not.toContain("Tone they asked for:");
-      expectNoMomentFields(b);
-      expectNoFaith(b);
+      for (const tone of ["gentle", "straight talk", "straight", "spiritual"]) {
+        const b = await send({
+          ...(k ? { kind: k } : {}),
+          supportTone: tone,
+          ...injected,
+          ...unauthorizedFaith,
+        });
+        expectNoStyle(b);
+        expectNoMomentFields(b);
+        expectNoFaith(b);
+      }
     }
   });
 });

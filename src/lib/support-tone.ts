@@ -22,6 +22,12 @@ export function supportToneIntro(tone: string | null): string | null {
   }
 }
 
+/** The exact instruction Straight Talk sent before this branch. Do not reword. */
+export const STRAIGHT_TALK_RULE = "Tone they asked for: straight talk. Match it.";
+
+/** The exact instruction Quiet sends in the live app. Do not reword. */
+export const QUIET_RULE = "Tone they asked for: straight. Match it.";
+
 /**
  * Explicit generation rules instead of a generic "match tone" instruction.
  * The server's existing safety, timing, and activity constraints still apply.
@@ -30,18 +36,19 @@ export function supportToneRule(tone: string | null): string {
   switch (tone) {
     case "gentle":
       return [
-        "SUPPORT STYLE — GENTLE: Be soft, respectful, and invitational without sounding clinical.",
-        "Use naturally polite language such as 'Would you like to…', 'If you're comfortable…', and 'please'.",
-        "Suggest just one small, achievable first move at a time. Never use commands, pressure, or cheerleading.",
+        "SUPPORT STYLE — GENTLE: Sound warm, patient, compassionate, polite, reassuring, and invitational, never clinical.",
+        "In the why line and first step, use natural polite phrases such as 'please', 'Would you like to…',",
+        "'would you mind…', 'If you're comfortable…', and 'take your time'.",
+        "Offer one small, achievable first move as an invitation. Never pressure, scold, or cheerlead.",
+        "Titles and steps may stay short and plain.",
         "Keep the activity genuinely interesting; gentle does not mean boring or infantilizing.",
       ].join(" ");
     case "straight talk":
+      // Approved behavior: byte-for-byte the instruction Straight Talk has always sent.
+      return STRAIGHT_TALK_RULE;
     case "straight":
-      return [
-        "SUPPORT STYLE — STRAIGHT TALK: Keep the existing direct, practical, action-first style.",
-        "Use brief, confident everyday wording. No pep talks, filler, scolding, or patronizing language.",
-        "Say what to do next clearly, without making promises or sounding harsh.",
-      ].join(" ");
+      // Quiet (secular-reading) only: its original live instruction, byte-for-byte.
+      return QUIET_RULE;
     case "keep me distracted":
       return [
         "SUPPORT STYLE — KEEP ME DISTRACTED: Be playful, curious, and action-forward.",

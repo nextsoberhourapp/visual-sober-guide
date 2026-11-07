@@ -11,9 +11,42 @@ describe("Moment support tone choices", () => {
     expect(rule).toContain("invitational");
   });
 
-  it("keeps the direct Straight Talk presentation unchanged", () => {
+  it("keeps the approved Straight Talk presentation and AI instruction unchanged", () => {
     expect(supportToneIntro("straight talk")).toBeNull();
-    expect(supportToneRule("straight talk")).toContain("direct");
+    // Exact text Straight Talk sent before this branch; written out, not imported.
+    expect(supportToneRule("straight talk")).toBe("Tone they asked for: straight talk. Match it.");
+  });
+
+  it("gentle is warm and polite, and never sounds like Straight Talk", () => {
+    const rule = supportToneRule("gentle");
+    for (const p of [
+      "warm, patient, compassionate, polite, reassuring, and invitational",
+      "please",
+      "would you mind",
+      "If you're comfortable",
+      "take your time",
+      "Never pressure",
+    ]) {
+      expect(rule).toContain(p);
+    }
+    expect(rule).not.toContain("STRAIGHT TALK");
+    expect(rule).not.toContain("Tone they asked for");
+    expect(rule).not.toBe(supportToneRule("straight talk"));
+  });
+
+  it("the four Moment styles each have a distinct, non-empty instruction", () => {
+    const rules = ["gentle", "straight talk", "keep me distracted", "spiritual"].map((t) =>
+      supportToneRule(t),
+    );
+    expect(new Set(rules).size).toBe(4);
+    for (const r of rules) expect(r.length).toBeGreaterThan(0);
+  });
+
+  it("Quiet ('straight') sends its original live instruction exactly, never Straight Talk", () => {
+    // Exact live text; written out, not imported.
+    expect(supportToneRule("straight")).toBe("Tone they asked for: straight. Match it.");
+    expect(supportToneRule("straight")).not.toBe(supportToneRule("straight talk"));
+    expect(supportToneRule("straight")).not.toContain("SUPPORT STYLE");
   });
 
   it("distracted is energetic and activity-focused", () => {
@@ -32,9 +65,12 @@ describe("Moment support tone choices", () => {
     expect(supportToneIntro(null)).toBeNull();
     expect(supportToneIntro("invalid")).toBeNull();
     expect(supportToneRule(null)).toBe("");
+    for (const v of ["invalid", "Straight Talk", "Gentle", " gentle", "straight "]) {
+      expect(supportToneRule(v)).toBe("");
+    }
   });
 
-  it("AI uses explicit style rules, not generic match instruction", () => {
+  it("the AI request takes all style text from supportToneRule", () => {
     const src = readFileSync("src/lib/adventures.functions.ts", "utf8");
     expect(src).toContain("supportToneRule(data.supportTone)");
     expect(src).not.toContain("Match it.");
