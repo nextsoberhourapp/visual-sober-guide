@@ -22,6 +22,8 @@ import {
   loadDrinkTrigger,
   saveDrinkTrigger,
   simpleDrinks,
+  visibleDrinkFavorites,
+  hourSearchForDrink,
   type Drink,
 } from "@/lib/drinks";
 import { loadProfile } from "@/lib/profile";
@@ -66,6 +68,7 @@ function Mocktails() {
   const toggleFav = (d: Drink) => setFavs(toggleFavoriteDrink(d));
 
   const list = useMemo(() => (trigger ? simpleDrinks : drinks), [trigger]);
+  const visibleFavorites = visibleDrinkFavorites(favs, trigger);
   const pages = Math.max(1, Math.ceil(list.length / 3));
   const trio = list.slice(page * 3, page * 3 + 3);
   const current = trio[Math.min(sel, trio.length - 1)];
@@ -89,11 +92,13 @@ function Mocktails() {
     navigate({ to: "/" });
   };
 
-  const tryThis = () =>
+  const tryThis = (drink: Drink | null | undefined) => {
+    if (!drink) return;
     navigate({
       to: "/hour",
-      search: { m: loadProfile().minutes, a: current?.name },
+      search: hourSearchForDrink(drink, loadProfile().minutes),
     });
+  };
 
   return (
     <Screen>
@@ -110,7 +115,7 @@ function Mocktails() {
             </p>
           </section>
           <div className="mt-4 grid gap-2.5 px-5">
-            <ActionButton icon={Check} onClick={tryThis}>
+            <ActionButton icon={Check} onClick={() => tryThis(server)}>
               TRY THIS
             </ActionButton>
             <ActionButton
@@ -157,7 +162,7 @@ function Mocktails() {
           <div className="mt-4 grid gap-2.5 px-5">
             {custom && (
               <>
-                <ActionButton icon={Check} onClick={tryThis}>
+                <ActionButton icon={Check} onClick={() => tryThis(custom)}>
                   TRY THIS
                 </ActionButton>
                 <ActionButton
@@ -242,11 +247,11 @@ function Mocktails() {
             ))}
           </div>
 
-          {favs.length > 0 && (
+          {visibleFavorites.length > 0 && (
             <>
               <SectionTitle>Saved drinks</SectionTitle>
               <div className="flex gap-3 overflow-x-auto px-5 pb-1">
-                {favs.map((d) => (
+                {visibleFavorites.map((d) => (
                   <button
                     key={drinkKey(d)}
                     type="button"
@@ -271,7 +276,7 @@ function Mocktails() {
           )}
 
           <div className="mt-4 grid gap-2.5 px-5">
-            <ActionButton icon={Check} onClick={tryThis}>
+            <ActionButton icon={Check} onClick={() => tryThis(current)}>
               TRY THIS
             </ActionButton>
             <ActionButton

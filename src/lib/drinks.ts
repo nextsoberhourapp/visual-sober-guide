@@ -1,23 +1,23 @@
 import mocktails from "@/assets/mocktails.jpg";
 import hero from "@/assets/hero.jpg";
 import activities from "@/assets/activities.jpg";
-import img_shirley_temple from "@/assets/drinks/shirley-temple.jpg";
-import img_arnold_palmer from "@/assets/drinks/arnold-palmer.jpg";
-import img_cranberry_orange_fizz from "@/assets/drinks/cranberry-orange-fizz.jpg";
-import img_cucumber_mint_cooler from "@/assets/drinks/cucumber-mint-cooler.jpg";
-import img_rosemary_ginger from "@/assets/drinks/rosemary-ginger.jpg";
-import img_pineapple_ginger from "@/assets/drinks/pineapple-ginger.jpg";
-import img_grapefruit_rosemary from "@/assets/drinks/grapefruit-rosemary.jpg";
-import img_mint_lime_soda from "@/assets/drinks/mint-lime-soda.jpg";
-import img_berry_basil_fizz from "@/assets/drinks/berry-basil-fizz.jpg";
-import img_iced_tea from "@/assets/drinks/iced-tea.jpg";
-import img_lemonade from "@/assets/drinks/lemonade.jpg";
-import img_sparkling_citrus from "@/assets/drinks/sparkling-citrus.jpg";
-import img_cranberry_soda from "@/assets/drinks/cranberry-soda.jpg";
-import img_pineapple_soda from "@/assets/drinks/pineapple-soda.jpg";
-import img_coffee from "@/assets/drinks/coffee.jpg";
-import img_tea from "@/assets/drinks/tea.jpg";
-import img_fresh_juice from "@/assets/drinks/fresh-juice.jpg";
+import drinkShirleyTempleImage from "@/assets/drinks/shirley-temple.jpg";
+import drinkArnoldPalmerImage from "@/assets/drinks/arnold-palmer.jpg";
+import drinkCranberryOrangeImage from "@/assets/drinks/cranberry-orange-fizz.jpg";
+import drinkCucumberMintImage from "@/assets/drinks/cucumber-mint-cooler.jpg";
+import drinkRosemaryGingerImage from "@/assets/drinks/rosemary-ginger.jpg";
+import drinkPineappleGingerImage from "@/assets/drinks/pineapple-ginger.jpg";
+import drinkGrapefruitRosemaryImage from "@/assets/drinks/grapefruit-rosemary.jpg";
+import drinkMintLimeImage from "@/assets/drinks/mint-lime-soda.jpg";
+import drinkBerryBasilImage from "@/assets/drinks/berry-basil-fizz.jpg";
+import drinkIcedTeaImage from "@/assets/drinks/iced-tea.jpg";
+import drinkLemonadeImage from "@/assets/drinks/lemonade.jpg";
+import drinkSparklingCitrusImage from "@/assets/drinks/sparkling-citrus.jpg";
+import drinkCranberrySodaImage from "@/assets/drinks/cranberry-soda.jpg";
+import drinkPineappleSodaImage from "@/assets/drinks/pineapple-soda.jpg";
+import drinkCoffeeImage from "@/assets/drinks/coffee.jpg";
+import drinkTeaImage from "@/assets/drinks/tea.jpg";
+import drinkFreshJuiceImage from "@/assets/drinks/fresh-juice.jpg";
 
 export type Drink = {
   id: string;
@@ -37,7 +37,7 @@ export const drinks: Drink[] = [
     build: "Ginger ale or lemon-lime soda + grenadine + lime",
     server:
       "Ginger ale or lemon-lime soda + a splash of grenadine + fresh lime. No alcohol, please.",
-    image: img_shirley_temple,
+    image: drinkShirleyTempleImage,
     drinkLike: true,
   },
   {
@@ -45,7 +45,7 @@ export const drinks: Drink[] = [
     name: "Arnold Palmer",
     build: "Half iced tea + half lemonade",
     server: "Half iced tea, half lemonade, over ice. No alcohol, please.",
-    image: img_arnold_palmer,
+    image: drinkArnoldPalmerImage,
     drinkLike: false,
   },
   {
@@ -54,7 +54,7 @@ export const drinks: Drink[] = [
     build: "Cranberry juice + orange juice + club soda",
     server:
       "Cranberry juice + orange juice + fresh lime + club soda. No alcohol, please.",
-    image: img_cranberry_orange_fizz,
+    image: drinkCranberryOrangeImage,
     drinkLike: true,
   },
   {
@@ -63,25 +63,25 @@ export const drinks: Drink[] = [
     build: "Cucumber + mint + lime + club soda",
     server:
       "Cucumber, fresh mint, lime and club soda over ice. No alcohol, please.",
-    image: img_cucumber_mint_cooler,
+    image: drinkCucumberMintImage,
     drinkLike: false,
   },
   {
     id: "rosemary-ginger",
     name: "Rosemary ginger",
-    build: "Rosemary + alcohol-free sparkling ginger soda + lime",
+    build: "Rosemary + sparkling ginger soda + lime",
     server:
-      "Alcohol-free sparkling ginger soda with lime and a fresh rosemary sprig. No alcohol, please.",
-    image: img_rosemary_ginger,
+      "Sparkling ginger soda with lime and a fresh rosemary sprig. No alcohol, please.",
+    image: drinkRosemaryGingerImage,
     drinkLike: true,
   },
   {
     id: "pineapple-ginger",
     name: "Pineapple ginger",
-    build: "Pineapple + alcohol-free sparkling ginger soda + lime",
+    build: "Pineapple + sparkling ginger soda + lime",
     server:
-      "Pineapple juice, alcohol-free sparkling ginger soda and lime over ice. No alcohol, please.",
-    image: img_pineapple_ginger,
+      "Pineapple juice, sparkling ginger soda and lime over ice. No alcohol, please.",
+    image: drinkPineappleGingerImage,
     drinkLike: true,
   },
   {
@@ -90,7 +90,7 @@ export const drinks: Drink[] = [
     build: "Grapefruit + rosemary + club soda",
     server:
       "Grapefruit juice, club soda and a fresh rosemary sprig. No alcohol, please.",
-    image: img_grapefruit_rosemary,
+    image: drinkGrapefruitRosemaryImage,
     drinkLike: true,
   },
   {
@@ -98,7 +98,7 @@ export const drinks: Drink[] = [
     name: "Mint lime soda",
     build: "Mint + lime + club soda",
     server: "Fresh mint, lime and club soda over ice. No alcohol, please.",
-    image: img_mint_lime_soda,
+    image: drinkMintLimeImage,
     drinkLike: false,
   },
   {
@@ -107,7 +107,7 @@ export const drinks: Drink[] = [
     build: "Berry juice + basil + lime + club soda",
     server:
       "Berry juice, fresh basil, lime and club soda. No alcohol, please.",
-    image: img_berry_basil_fizz,
+    image: drinkBerryBasilImage,
     drinkLike: true,
   },
 ];
@@ -119,7 +119,7 @@ export const simpleDrinks: Drink[] = [
     name: "Iced tea",
     build: "Fresh brewed, over ice",
     server: "Iced tea, no alcohol, please.",
-    image: img_iced_tea,
+    image: drinkIcedTeaImage,
     drinkLike: false,
   },
   {
@@ -127,7 +127,7 @@ export const simpleDrinks: Drink[] = [
     name: "Lemonade",
     build: "Cold, sharp, simple",
     server: "Lemonade over ice, no alcohol, please.",
-    image: img_lemonade,
+    image: drinkLemonadeImage,
     drinkLike: false,
   },
   {
@@ -135,7 +135,7 @@ export const simpleDrinks: Drink[] = [
     name: "Sparkling water + citrus",
     build: "Club soda + lemon or lime",
     server: "Sparkling water with lemon and lime. No alcohol, please.",
-    image: img_sparkling_citrus,
+    image: drinkSparklingCitrusImage,
     drinkLike: false,
   },
   {
@@ -143,7 +143,7 @@ export const simpleDrinks: Drink[] = [
     name: "Cranberry + soda",
     build: "Cranberry juice + club soda",
     server: "Cranberry juice topped with club soda. No alcohol, please.",
-    image: img_cranberry_soda,
+    image: drinkCranberrySodaImage,
     drinkLike: false,
   },
   {
@@ -151,7 +151,7 @@ export const simpleDrinks: Drink[] = [
     name: "Pineapple + soda",
     build: "Pineapple juice + club soda",
     server: "Pineapple juice topped with club soda. No alcohol, please.",
-    image: img_pineapple_soda,
+    image: drinkPineappleSodaImage,
     drinkLike: false,
   },
   {
@@ -159,7 +159,7 @@ export const simpleDrinks: Drink[] = [
     name: "Coffee",
     build: "Hot or iced",
     server: "A coffee, please.",
-    image: img_coffee,
+    image: drinkCoffeeImage,
     drinkLike: false,
   },
   {
@@ -167,7 +167,7 @@ export const simpleDrinks: Drink[] = [
     name: "Tea",
     build: "Hot, slow sips",
     server: "A hot tea, please.",
-    image: img_tea,
+    image: drinkTeaImage,
     drinkLike: false,
   },
   {
@@ -175,10 +175,29 @@ export const simpleDrinks: Drink[] = [
     name: "Fresh juice",
     build: "Whatever they squeeze today",
     server: "A fresh juice, no alcohol, please.",
-    image: img_fresh_juice,
+    image: drinkFreshJuiceImage,
     drinkLike: false,
   },
 ];
+
+/** Only show known simple drinks when the user requests the simplified menu.
+ * Never change the saved collection: hidden favorites return when mode is off.
+ */
+export function visibleDrinkFavorites(favorites: Drink[], simpleOnly: boolean): Drink[] {
+  if (!simpleOnly) return favorites;
+  const allowedIds = new Set(simpleDrinks.map((drink) => drink.id));
+  return favorites.filter((drink) => allowedIds.has(drink.id));
+}
+
+/** The selected drink, not the highlighted menu item, goes into the hour timer. */
+export function hourSearchForDrink(drink: Drink, minutes: number) {
+  return { m: minutes, a: drink.name };
+}
+
+/** Canonical menu entries are authoritative for names, recipes and images. */
+const drinkCatalog = new Map<string, Drink>(
+  [...drinks, ...simpleDrinks].map((drink) => [drink.id, drink] as const),
+);
 
 export const bases = [
   "Cranberry",
@@ -188,7 +207,7 @@ export const bases = [
   "Lemonade",
   "Iced tea",
   "Ginger ale",
-  "Alcohol-free sparkling ginger soda",
+  "Sparkling ginger soda",
   "Club soda",
 ] as const;
 
@@ -206,7 +225,7 @@ export const freshAdds = [
 export const finishes = [
   "Club soda",
   "Ginger ale",
-  "Alcohol-free sparkling ginger soda",
+  "Sparkling ginger soda",
   "Extra citrus",
   "Small amount of grenadine",
   "Simple syrup",
@@ -273,11 +292,25 @@ function imageKey(src: string) {
   return found ?? "mocktails";
 }
 
-const catalogById = new Map<string, Drink>(
-  [...drinks, ...simpleDrinks].map((d) => [d.id, d]),
-);
-
 type StoredDrink = Omit<Drink, "image"> & { img: string };
+
+/**
+ * Historical custom recipes contain either "alcohol-free ginger beer" or
+ * "alcohol-free sparkling ginger soda". Keep their persisted IDs unchanged,
+ * but treat both as the same recipe as a new "sparkling ginger soda" drink.
+ */
+const LEGACY_GINGER_WORDING = /alcohol-free (?:sparkling ginger soda|ginger beer)/gi;
+
+function currentGingerWording(value: string): string {
+  return value.replace(LEGACY_GINGER_WORDING, (match) =>
+    match[0] === "A" ? "Sparkling ginger soda" : "sparkling ginger soda",
+  );
+}
+
+function customFavoriteKey(recipe: string): string {
+  return `custom:${currentGingerWording(recipe).toLowerCase()}`;
+}
+
 
 export function loadFavoriteDrinks(): Drink[] {
   if (typeof window === "undefined") return [];
@@ -287,10 +320,22 @@ export function loadFavoriteDrinks(): Drink[] {
     const parsed = JSON.parse(raw) as StoredDrink[];
     if (!Array.isArray(parsed)) return [];
     return parsed.map(({ img, ...d }) => {
-      // Built-in drinks resolve by stable ID so old favorites get current wording/photo.
-      const current = catalogById.get(d.id);
-      if (current) return { ...current, id: d.id };
-      return { ...d, image: imageBank[img] ?? mocktails };
+      // Always display the current catalog image and copy for built-in drinks.
+      const current = drinkCatalog.get(d.id);
+      if (current) return current;
+
+      // Legacy custom ginger drinks retain their stored IDs and recipes. Only
+      // their displayed copy is modernized; loading never writes to storage.
+      const custom = d.id === "custom" || d.id.startsWith("custom:");
+      const visible = custom
+        ? {
+            ...d,
+            name: currentGingerWording(d.name),
+            build: currentGingerWording(d.build),
+            server: currentGingerWording(d.server),
+          }
+        : d;
+      return { ...visible, image: imageBank[img] ?? mocktails };
     });
   } catch {
     return [];
@@ -312,7 +357,9 @@ function persist(list: Drink[]) {
 
 /** Stable id so a rebuilt custom drink matches an already saved one. */
 export function drinkKey(d: Drink) {
-  return d.id === "custom" ? `custom:${d.build.toLowerCase()}` : d.id;
+  if (d.id === "custom") return customFavoriteKey(d.build);
+  if (d.id.startsWith("custom:")) return customFavoriteKey(d.id.slice("custom:".length));
+  return d.id;
 }
 
 export function isFavoriteDrink(d: Drink, favs: Drink[]) {
