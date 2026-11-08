@@ -1,10 +1,11 @@
 import coffeeImg from "@/assets/coffee.jpg";
-import leaveImg from "@/assets/leave.jpg";
+import leaveAtTheFourthImg from "@/assets/gameday/leave-at-the-4th.jpg";
 import { createFileRoute } from "@tanstack/react-router";
 import { Trophy, CupSoda, Users, Timer, PartyPopper } from "lucide-react";
 import gameday from "@/assets/gameday.jpg";
 import mocktails from "@/assets/mocktails.jpg";
-import support from "@/assets/support.jpg";
+import stayInTheSeatsImg from "@/assets/gameday/stay-in-the-seats.jpg";
+import textABuddyImg from "@/assets/gameday/text-a-buddy.jpg";
 import {
   ImageRow,
   LinkButton,
@@ -60,10 +61,10 @@ function GameDay() {
 
       <SectionTitle>Pick your spot</SectionTitle>
       <div className="grid grid-cols-2 gap-3 px-5">
-        <PhotoCard to="/pick" search={{ k: "gameday" }} image={gameday} title="Stay in the seats" icon={Timer} />
-        <PhotoCard to="/support" image={support} title="Text a buddy" icon={Users} />
+        <PhotoCard to="/pick" search={{ k: "gameday" }} image={stayInTheSeatsImg} title="Stay in the seats" icon={Timer} />
+        <PhotoCard to="/support" image={textABuddyImg} title="Text a buddy" icon={Users} />
         <PhotoCard to="/mocktails" image={mocktails} title="Drink swap" icon={CupSoda} />
-        <PhotoCard to="/leave" image={leaveImg} title="Leave at the 4th" icon={Trophy} />
+        <PhotoCard to="/leave" image={leaveAtTheFourthImg} title="Leave at the 4th" icon={Trophy} />
       </div>
 
       <div className="grid gap-2.5 px-5 pt-6">
