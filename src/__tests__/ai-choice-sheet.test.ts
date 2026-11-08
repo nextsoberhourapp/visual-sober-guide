@@ -17,7 +17,7 @@ const detailText = Object.values(AI_CHOICE_DETAIL).flat().join(" ");
 describe("AI choice sheet layers", () => {
   it("first layer is the approved short copy", () => {
     expect(AI_CHOICE_SHORT).toEqual([
-      "Some features use AI to personalize suggestions. If you choose AI, information needed for that feature is sent to outside AI services, which may retain it under their own policies. Depending on the feature, this can include your time, interests, feelings or triggers, urge level, faith preferences, or confidence goals, plus anything you type in Guide. Please don't type names or contact details.",
+      "Some features use AI to personalize suggestions. If you choose AI, information needed for that feature is sent to outside AI services, which may retain it under their own policies. Depending on the feature, this can include your time, interests, feelings or triggers, urge level, faith preferences, or confidence goals, plus anything you type in Guide. Saved trusted contacts stay on this device. In Guide, avoid typing names, phone numbers, email addresses, or other identifying details.",
       "We don't intentionally add your saved name, photo, contacts, stories, wins, or GPS location.",
       "Listen and Find Nearby work separately.",
     ]);
