@@ -32,6 +32,7 @@ import {
   SpeakButton,
 } from "@/components/visual";
 import { cn } from "@/lib/utils";
+import { meetingsState } from "@/lib/nav-state";
 import { defaultProfile, loadProfile, saveProfile, type Category } from "@/lib/profile";
 
 export const Route = createFileRoute("/myself")({
@@ -301,7 +302,7 @@ function Myself() {
             <Row to="/support" icon={Phone} label="Text / call someone" />
             <Row
               to="/support"
-              search={{ to: "meetings" }}
+              state={meetingsState()}
               icon={Users}
               label="Find a meeting"
             />
@@ -331,12 +332,15 @@ function Myself() {
 function Row({
   to,
   search,
+  state,
   icon: Icon,
   label,
   quiet,
 }: {
   to: string;
   search?: Record<string, unknown>;
+  /** Router history state: kept out of the web address. */
+  state?: never;
   icon: LucideIcon;
   label: string;
   quiet?: boolean;
@@ -345,6 +349,7 @@ function Row({
     <Link
       to={to as never}
       search={search as never}
+      state={state}
       className={cn(
         "flex min-h-14 items-center gap-3 rounded-2xl px-4 py-3.5 transition-transform duration-200 active:scale-[0.99]",
         quiet ? "bg-surface-2" : "bg-surface",

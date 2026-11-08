@@ -26,6 +26,7 @@ import {
   AltPicks,
 } from "@/components/visual";
 import { alternates, nextDifferentIndex, surpriseIndex } from "@/lib/deck";
+import { URL_EXCLUDED_PICK_CATEGORIES } from "@/lib/nav-state";
 import { generateAdventures } from "@/lib/adventures.functions";
 import {
   categoryLabels,
@@ -67,7 +68,13 @@ const cats: Category[] = [
 export const Route = createFileRoute("/pick")({
   validateSearch: (search: Record<string, unknown>) => {
     const k = String(search["k"] ?? "");
-    return { k: (cats as string[]).includes(k) ? (k as Category) : undefined };
+    // "faith" is never accepted from the web address (it is recorded by logs/analytics).
+    return {
+      k:
+        (cats as string[]).includes(k) && !URL_EXCLUDED_PICK_CATEGORIES.includes(k)
+          ? (k as Category)
+          : undefined,
+    };
   },
   head: () => ({
     meta: [
@@ -137,6 +144,15 @@ function Pick() {
     setProfile(loadProfile());
     setReady(true);
   }, []);
+
+  // An old link may still carry ?k=faith: show the general mix and clean the address.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const raw = new URLSearchParams(window.location.search).get("k");
+    if (raw && URL_EXCLUDED_PICK_CATEGORIES.includes(raw)) {
+      void navigate({ to: "/pick", search: {}, replace: true });
+    }
+  }, [navigate]);
 
   useEffect(() => {
     setI(0);
@@ -210,7 +226,9 @@ function Pick() {
     !!current &&
     !isScenicDrive(current) &&
     ((!!current.ai && isCarDriveStep(current.firstStep)) || !!current.needsDestination);
-  const others = cats.filter((c) => c !== k).slice(0, 3);
+  const others = cats
+    .filter((c) => c !== k && !URL_EXCLUDED_PICK_CATEGORIES.includes(c))
+    .slice(0, 3);
   const alts = useMemo(() => alternates(cards, i), [cards, i]);
 
   /** Jump to a card from a different lane, so each tap feels genuinely new. */

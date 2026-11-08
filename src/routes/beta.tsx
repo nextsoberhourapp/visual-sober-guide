@@ -1,8 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { BadgeCheck, ShieldAlert } from "lucide-react";
 
-import { AppLogo, LinkButton, Screen } from "@/components/visual";
+import { ActionButton, AppLogo, LinkButton, Screen } from "@/components/visual";
 import { redeemTesterCode } from "@/lib/beta.functions";
 import { saveBeta, clearBeta } from "@/lib/beta";
 
@@ -31,26 +31,49 @@ export const Route = createFileRoute("/beta")({
 });
 
 const messages: Record<string, string> = {
-  unknown: "This invite link isn't recognized.",
+  unknown: "This tester code isn't recognized.",
   removed: "This tester access has been turned off.",
   expired: "This tester access has expired.",
   paused: "Tester access is paused right now.",
-  missing: "This link is missing its invite code.",
-  error: "We couldn't check this link. Try again in a moment.",
+  error: "We couldn't check this code. Try again in a moment.",
 };
 
 function Beta() {
-  const { code } = Route.useSearch();
-  const [state, setState] = useState<"checking" | "ok" | "no">("checking");
+  const { code: linkCode } = Route.useSearch();
+  const navigate = useNavigate();
+  const [state, setState] = useState<"enter" | "checking" | "ok" | "no">(
+    linkCode ? "checking" : "enter",
+  );
   const [reason, setReason] = useState<string>("unknown");
+  const [typed, setTyped] = useState("");
+  // The code being checked (held in memory only) and a counter so a retry re-checks.
+  const [pending, setPending] = useState<{
+    code: string;
+    attempt: number;
+    fromLink: boolean;
+  } | null>(null);
 
+  // Older invite links carry ?code=. Keep the code in memory and remove it from the
+  // address right away. (The first page load was already recorded with the full
+  // address by hosting logs; cleaning cannot undo that.)
   useEffect(() => {
+    if (!linkCode) return;
+    setPending((p) => ({ code: linkCode, attempt: (p?.attempt ?? 0) + 1, fromLink: true }));
+    void navigate({ to: "/beta", search: {}, replace: true });
+  }, [linkCode, navigate]);
+
+  const submit = () => {
+    const code = typed.trim();
+    if (!code) return;
+    setPending((p) => ({ code, attempt: (p?.attempt ?? 0) + 1, fromLink: false }));
+  };
+
+  // The code is sent only in the request body, never in a web address.
+  useEffect(() => {
+    if (!pending) return;
     let alive = true;
-    if (!code) {
-      setReason("missing");
-      setState("no");
-      return;
-    }
+    const { code, fromLink } = pending;
+    setState("checking");
     redeemTesterCode({ data: { code } })
       .then((result) => {
         if (!alive) return;
@@ -58,7 +81,8 @@ function Beta() {
           saveBeta({ code: result.code, label: result.label });
           setState("ok");
         } else {
-          clearBeta();
+          // Same as before for invite links; a mistyped code never removes existing access.
+          if (fromLink) clearBeta();
           setReason(result.reason);
           setState("no");
         }
@@ -71,7 +95,30 @@ function Beta() {
     return () => {
       alive = false;
     };
-  }, [code]);
+  }, [pending]);
+
+  const codeForm = (
+    <div className="mt-6 w-full space-y-3 text-left">
+      <label className="block text-sm font-semibold" htmlFor="tester-code">
+        Tester code
+      </label>
+      <input
+        id="tester-code"
+        value={typed}
+        autoComplete="off"
+        autoCapitalize="none"
+        spellCheck={false}
+        onChange={(e) => setTyped(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") submit();
+        }}
+        className="w-full rounded-xl bg-surface px-4 py-3 text-base outline-none"
+      />
+      <ActionButton icon={BadgeCheck} onClick={submit}>
+        CHECK MY CODE
+      </ActionButton>
+    </div>
+  );
 
   return (
     <Screen>
@@ -81,6 +128,15 @@ function Beta() {
         <h1 className="mt-5 font-display text-2xl font-semibold uppercase tracking-wide">
           Next Sober Hour Beta Test
         </h1>
+
+        {state === "enter" ? (
+          <>
+            <p className="mt-4 text-sm text-muted-foreground">
+              Enter the tester code you were given.
+            </p>
+            {codeForm}
+          </>
+        ) : null}
 
         {state === "checking" ? (
           <p className="mt-4 text-sm text-muted-foreground">
@@ -119,6 +175,7 @@ function Beta() {
             <p className="mt-4 text-sm text-muted-foreground">
               {messages[reason] ?? messages["unknown"]}
             </p>
+            {codeForm}
             <div className="mt-8 w-full">
               <LinkButton to="/" tone="quiet">
                 Go to the app

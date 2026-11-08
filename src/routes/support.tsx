@@ -1,8 +1,9 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Car, PhoneCall, MessageSquare, Share2, Users, LifeBuoy, MapPin, Video } from "lucide-react";
 import { defaultProfile, loadProfile, smsHref, telHref, type Contact } from "@/lib/profile";
 import { shareText } from "@/lib/native";
+import { isMeetingsState, meetingsState } from "@/lib/nav-state";
 
 import support from "@/assets/support.jpg";
 import leave from "@/assets/leave.jpg";
@@ -45,12 +46,25 @@ export const Route = createFileRoute("/support")({
 
 function Support() {
   const { to } = Route.useSearch();
+  const navigate = useNavigate();
+  // "meetings" travels in history state, not in the web address.
+  const meetingsInState = useRouterState({ select: (s) => isMeetingsState(s.location.state) });
+  // Read after load: history state is not available to the server render.
+  const [meetingsView, setMeetingsView] = useState(false);
+  useEffect(() => {
+    setMeetingsView(to === "meetings" || meetingsInState);
+  }, [to, meetingsInState]);
+  // An old link may still carry ?to=meetings: keep the view, clean the address.
+  useEffect(() => {
+    if (to !== "meetings") return;
+    void navigate({ to: "/support", search: {}, state: meetingsState(), replace: true });
+  }, [to, navigate]);
   const meetingsRef = useRef<HTMLDivElement | null>(null);
   const [contacts, setContacts] = useState<Contact[]>(defaultProfile.contacts);
   useEffect(() => setContacts(loadProfile().contacts ?? []), []);
 
   useEffect(() => {
-    if (to !== "meetings") return;
+    if (!meetingsView) return;
     let tries = 0;
     const tick = () => {
       const el = meetingsRef.current;
@@ -62,7 +76,7 @@ function Support() {
     };
     const id = window.setTimeout(tick, 400);
     return () => window.clearTimeout(id);
-  }, [to]);
+  }, [meetingsView]);
 
   return (
     <Screen>
@@ -168,13 +182,13 @@ function Support() {
         </ActionButton>
       </div>
 
-      {to === "meetings" ? (
+      {meetingsView ? (
       <div ref={meetingsRef} className="scroll-mt-24">
         <SectionTitle>Meetings near you</SectionTitle>
         <div className="grid gap-2.5 px-5">
           <Link
             to="/nearby"
-            search={{ k: "meetings" }}
+            state={meetingsState()}
             className="flex items-center gap-3 rounded-2xl bg-surface p-3"
           >
             <img

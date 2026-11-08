@@ -45,9 +45,10 @@ export const Route = createFileRoute("/admin")({
   component: Admin,
 });
 
-function inviteLink(code: string) {
-  if (typeof window === "undefined") return `/beta?code=${code}`;
-  return `${window.location.origin}/beta?code=${code}`;
+/** Plain invite link. The tester code is sent separately and typed in, never put in a web address. */
+function inviteLink() {
+  if (typeof window === "undefined") return "/beta";
+  return `${window.location.origin}/beta`;
 }
 
 function Admin() {
@@ -247,13 +248,24 @@ function Admin() {
               <button
                 type="button"
                 onClick={() => {
-                  void navigator.clipboard?.writeText(inviteLink(t.code));
+                  void navigator.clipboard?.writeText(inviteLink());
                   setCopied(t.id);
                 }}
                 className="flex items-center gap-1.5 rounded-full bg-surface-2 px-3.5 py-2 text-xs font-semibold"
               >
                 <Copy className="size-3.5" />
                 {copied === t.id ? "Copied" : "Copy link"}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  void navigator.clipboard?.writeText(t.code);
+                  setCopied(`${t.id}:code`);
+                }}
+                className="flex items-center gap-1.5 rounded-full bg-surface-2 px-3.5 py-2 text-xs font-semibold"
+              >
+                <Copy className="size-3.5" />
+                {copied === `${t.id}:code` ? "Copied" : "Copy code"}
               </button>
               <button
                 type="button"

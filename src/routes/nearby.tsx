@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, useRouter, useRouterState } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -25,6 +25,7 @@ import {
 } from "@/components/visual";
 import { findNearby, getPlaceDetails } from "@/lib/nearby.functions";
 import { getPosition } from "@/lib/native";
+import { isMeetingsState, meetingsState } from "@/lib/nav-state";
 import {
   isSavedSpot,
   loadSavedSpots,
@@ -126,9 +127,20 @@ const meetingQueries = [
 
 function Nearby() {
   const { k } = Route.useSearch();
-  const meetings = k === "meetings";
+  // "meetings" travels in history state, not in the web address.
+  const meetingsInState = useRouterState({ select: (s) => isMeetingsState(s.location.state) });
+  // Read after load: history state is not available to the server render.
+  const [meetings, setMeetings] = useState(false);
+  useEffect(() => {
+    setMeetings(k === "meetings" || meetingsInState);
+  }, [k, meetingsInState]);
   const scenic = k === "scenic";
   const navigate = useNavigate();
+  // An old link may still carry ?k=meetings: keep the view, clean the address.
+  useEffect(() => {
+    if (k !== "meetings") return;
+    void navigate({ to: "/nearby", search: {}, state: meetingsState(), replace: true });
+  }, [k, navigate]);
   const router = useRouter();
   const [profile, setProfile] = useState<Profile>(defaultProfile);
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
