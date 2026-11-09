@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import {
+  BarChart3,
   CreditCard,
   Eraser,
   Globe,
@@ -42,7 +43,7 @@ export const Route = createFileRoute("/privacy-policy")({
   component: PrivacyPolicy,
 });
 
-const LAST_UPDATED = "October 29, 2026";
+const LAST_UPDATED = "November 16, 2026";
 
 const sections = [
   {
@@ -51,7 +52,7 @@ const sections = [
     lines: [
       "Saved copies of your name, photo, setup choices, triggers, interests, faith choices, trusted contacts, saved spots, favorites, wins and your AI choice are kept in the app's storage on your device. We do not hold a copy.",
       "If you turn AI on and use an AI feature, copies of certain selected choices are sent for that one request (see AI ideas and Guide).",
-      "Trusted contacts stay on the phone. They are used there only to hide their names from Guide text before it is sent.",
+      "Trusted contacts stay on the phone. The app uses them there to start a call or text when you tap one, and uses their saved names to try to hide them from Guide text before it is sent. The contact list itself is not sent to AI.",
     ],
   },
   {
@@ -59,7 +60,7 @@ const sections = [
     title: "AI ideas and Guide",
     lines: [
       'AI is off until you choose "Use AI ideas". You can turn it off anytime in You.',
-      "When AI is on, the app sends the button choices for that screen (for example time, energy, budget, place, urge level, whether alcohol is nearby, support tone, triggers and interests), faith details only for Faith readings, the Confidence goal, and for Guide up to the last 3 messages needed for context: your current message and, when applicable, your previous message and the previous Guide reply.",
+      "When AI is on, AI idea requests send the choices that feature needs. These can include choices you make on that screen (for example time, place or urge level), your relevant saved setup choices (such as energy, budget, saved triggers and interests), and whether faith or spirituality matters to you. Specific faith details, such as your tradition, what you want from a reading and your reading style, are sent only for Faith readings. For Guide, the app sends up to the last 3 messages needed for context: your current message and, when applicable, your previous message and the previous Guide reply.",
       "We do not attach your saved name, photo or trusted-contact list to an AI request.",
       "Before Guide text is sent, the app tries to replace standard email addresses, phone numbers and names saved as trusted contacts. This lowers risk but is not a guarantee: other names, nicknames, misspellings or identifying details you type may remain. Avoid typing anything you don't want processed by the AI service.",
       "These requests are processed by Lovable (Lovable AI Gateway) and the AI model provider it uses, under their applicable terms and privacy practices.",
@@ -79,7 +80,7 @@ const sections = [
     icon: MapPin,
     title: "Find nearby",
     lines: [
-      "Only when you tap Find nearby, your exact latitude and longitude and the search term are sent through our server to Google Maps Platform.",
+      "Only after you tap a button to use your location, your exact latitude and longitude and the search term are sent through our server and Lovable's Google Maps connector to Google Maps Platform.",
       "We do not store those coordinates in our database.",
       "Google may process or log requests under its terms.",
     ],
@@ -88,11 +89,11 @@ const sections = [
     icon: Timer,
     title: "Timer records",
     lines: [
-      "When a timer runs, our server records the message shown, the activity name, the timer length, whether it finished and the next step chosen.",
+      "When a timer runs, our server records the message shown, the activity name, the timer length, when the timer record was created (when the message was shown) and, if it was completed, when it finished, whether it finished and the next step chosen.",
       "These records do not contain a name, email address, account ID or device ID. Each timer gets a new random session ID that is not reused.",
       "Because of what this app is for, these records may be recovery-related by context.",
       "A daily cleanup process removes server timer records after 30 days. Records may remain until the next daily cleanup.",
-      "Separate hosting and request logs may exist and are handled separately.",
+      "Hosting request logs are separate from these timer records and are not removed by this cleanup (see Fonts and hosting).",
     ],
   },
   {
@@ -118,7 +119,17 @@ const sections = [
     title: "Fonts and hosting",
     lines: [
       "The app currently loads Sora and Manrope from Google Fonts at runtime. When those font files are requested, Google receives normal network information such as your IP address.",
-      "Our hosting and database provider (Lovable Cloud) also receives normal web requests.",
+      "Our hosting and database provider, Lovable Cloud, keeps a log of each request to the app, including the full web address requested, the request type, the IP address it came from, the result and timing of the request, and an approximate location (country and city) based on that IP address. Lovable says these logs do not capture request bodies or request/response headers. The logs are used to operate and secure the hosting and are not used for advertising or tracking. Lovable does not publish how long it keeps them.",
+    ],
+  },
+  {
+    icon: BarChart3,
+    title: "Visitor analytics",
+    lines: [
+      "To understand how the app is used and improve it, our hosting provider Lovable runs visitor analytics on the published app. It reports visits, page views, where visitors came from, device type (such as mobile or desktop), country, average visit length and how often a visit views only one page.",
+      "It captures the full web address of each page viewed. In this version of the app, some timer page addresses can include the activity name or that timer's random ID.",
+      "Each visit has its own identifier, and visits are not linked to an app account. Lovable describes this data as pseudonymous, not anonymous.",
+      "Visitor analytics is separate from the hosting request logs described above. Lovable does not publish how IP addresses are handled within visitor analytics or how long this data is kept, and it does not provide an individual visitor opt-out.",
     ],
   },
   {
@@ -156,7 +167,7 @@ function PrivacyPolicy() {
 
       <p className="px-5 text-sm leading-relaxed text-muted-foreground">
         Sobriety is private. Most of your details stay on your phone. This page explains what leaves
-        it, where it goes, and how long it is kept.
+        it, where it goes and, where known, how long it is kept.
       </p>
 
       <SectionTitle>What we do with your info</SectionTitle>

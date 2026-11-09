@@ -37,11 +37,12 @@ const blocks = [
     icon: Send,
     title: "What is sent, and when",
     lines: [
-      "AI ideas and Guide: off until you choose \"Use AI ideas\". Sends that screen's choices and, for Guide, up to the last 3 messages needed for context: your current message and, when applicable, your previous message and the previous Guide reply. The app tries to hide emails, phone numbers and saved contact names, but this isn't guaranteed.",
-      "Find nearby: your exact location and search term go to Google Maps Platform. We don't store those coordinates in the app database.",
+      "AI ideas and Guide: off until you choose \"Use AI ideas\". AI ideas send the choices that feature needs, which can include relevant saved setup choices, triggers, interests and whether faith matters to you. For Guide, up to the last 3 messages needed for context: your current message and, when applicable, your previous message and the previous Guide reply. The app tries to hide emails, phone numbers and saved contact names, but this isn't guaranteed.",
+      "Find nearby: your exact location and search term go through our server and Lovable's Google Maps connector to Google Maps Platform. We don't store those coordinates in the app database.",
       "Listen: the words being read go to ElevenLabs to make speech. If Autoplay is on, some screens read aloud on their own, so that text goes to ElevenLabs without a tap. You can turn Autoplay off in the You tab.",
       "Google Play purchases: a purchase code goes to Google Play to confirm your Plus subscription.",
-      "Timer: the message, activity, length and how it ended. No name, email or device ID. Removed by a daily cleanup after 30 days.",
+      "Timer: the message, activity, length, timing information and how it ended. No name, email or device ID. Removed by a daily cleanup after 30 days.",
+      "Visitor analytics: to understand how the app is used and improve it, our host Lovable records visits and app usage such as pages viewed, traffic source, device type, country and visit length. Lovable describes this data as pseudonymous, not anonymous.",
     ],
   },
   {

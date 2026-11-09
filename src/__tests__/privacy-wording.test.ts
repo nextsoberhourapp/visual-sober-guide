@@ -40,8 +40,8 @@ describe("full privacy policy wording", () => {
     expect(src()).not.toMatch(/clears all app data on this phone/);
     expect(src()).toContain("It does not immediately remove server timer records.");
   });
-  it("last updated is October 29, 2026", () => {
-    expect(src()).toContain('LAST_UPDATED = "October 29, 2026"');
+  it("last updated is November 16, 2026", () => {
+    expect(src()).toContain('LAST_UPDATED = "November 16, 2026"');
   });
   it("short page heading no longer implies sending only on tap", () => {
     const s = read("routes/privacy.tsx");
