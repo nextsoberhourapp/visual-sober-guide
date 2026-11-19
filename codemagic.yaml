@@ -10,7 +10,7 @@ workflows:
         #   CM_KEYSTORE_PASSWORD   (secure)
         #   CM_KEY_ALIAS           (secure)
         #   CM_KEY_PASSWORD        (secure)
-        - google_play_signing
+        - nsh_upload_key_2026
       node: v22.11.0
       java: 21
       vars:
