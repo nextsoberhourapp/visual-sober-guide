@@ -332,7 +332,7 @@ function Myself() {
 function Row({
   to,
   search,
-  state,
+  state = undefined as never,
   icon: Icon,
   label,
   quiet,
