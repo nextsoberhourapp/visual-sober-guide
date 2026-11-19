@@ -150,7 +150,7 @@ function Pick() {
     if (typeof window === "undefined") return;
     const raw = new URLSearchParams(window.location.search).get("k");
     if (raw && URL_EXCLUDED_PICK_CATEGORIES.includes(raw)) {
-      void navigate({ to: "/pick", search: {}, replace: true });
+      void navigate({ to: "/pick", search: {} as never, replace: true });
     }
   }, [navigate]);
 
