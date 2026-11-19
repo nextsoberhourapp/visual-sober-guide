@@ -411,6 +411,11 @@ function Profile() {
           </LinkButton>
         </div>
       )}
+      <div className="px-5 pt-3">
+        <LinkButton to="/plans" tone="quiet" icon={Map}>
+          My saved plans
+        </LinkButton>
+      </div>
 
 
       {/* Apple 3.1.1: no outside payment path for digital access inside the iOS app. */}

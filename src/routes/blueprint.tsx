@@ -12,17 +12,13 @@ import {
   MapPin,
 } from "lucide-react";
 import blueprint from "@/assets/blueprint.jpg";
-import gameday from "@/assets/gameday.jpg";
 import mocktails from "@/assets/mocktails.jpg";
 import support from "@/assets/support.jpg";
 import activities from "@/assets/activities.jpg";
-import weddingImg from "@/assets/wedding.jpg";
-import workdinnerImg from "@/assets/workdinner.jpg";
 import rideImg from "@/assets/ride.jpg";
 import exitlineImg from "@/assets/exitline.jpg";
 import {
   DisclaimerButton,
-  ImageRow,
   LinkButton,
   LoadingMessage,
   PhotoCard,
@@ -50,6 +46,9 @@ import { rankedFor } from "@/lib/activity-images";
 import { photoFor } from "@/lib/activity-photo";
 import { drinks, simpleDrinks, loadDrinkTrigger } from "@/lib/drinks";
 import { plainTitle, plainLine } from "@/lib/plain-title";
+import { PlusGate } from "@/components/PlusGate";
+import { usePlusAccess } from "@/lib/access";
+import { cleanName, defaultPlanName, savePlan, type SavePlanInput, type SaveResult } from "@/lib/saved-plans";
 
 export const Route = createFileRoute("/blueprint")({
   head: () => ({
@@ -367,6 +366,15 @@ function Blueprint() {
                 </Link>
               )}
             </div>
+
+            <SavePlanSection
+              input={{
+                windowLabel: win ? windowLabels[win] : "",
+                minutes,
+                ideas: doIdeas.map((d) => ({ title: d.title, caption: d.caption })),
+                drink: drink ? { name: drink.name, build: drink.build } : null,
+              }}
+            />
           </>
         )
       ) : null}
@@ -379,20 +387,90 @@ function Blueprint() {
         <PhotoCard to="/support" image={rideImg} title="My ride" icon={Car} />
       </div>
 
-      <SectionTitle>Coming up</SectionTitle>
-      <ImageRow
-        items={[
-          { image: gameday, title: "Saturday game", caption: "Plan ready", to: "/gameday" },
-          { image: workdinnerImg, title: "Work dinner", caption: "Add a plan", to: "/pick", search: { k: "social" } },
-          { image: weddingImg, title: "Wedding", caption: "Add a plan", to: "/pick", search: { k: "social" } },
-        ]}
-      />
-
       <div className="px-5 pt-6">
-        <LinkButton to="/profile" icon={Map}>
-          Save my blueprint
+        <LinkButton to="/plans" icon={Map}>
+          My saved plans
         </LinkButton>
       </div>
     </Screen>
+  );
+}
+
+export const SAVE_PLAN_PREVIEW = {
+  title: "Save this plan",
+  line: "Keep your plans ready for the moments that test you.",
+};
+
+/** Only this box is Plus; building the plan above stays free. */
+export function SavePlanSection({ input }: { input: SavePlanInput }) {
+  const access = usePlusAccess();
+  return (
+    <div className="mx-5 mt-4">
+      <PlusGate feature="savedPlans" preview={SAVE_PLAN_PREVIEW}>
+        {access.level === "plus" ? <SavePlanBox input={input} /> : null}
+      </PlusGate>
+    </div>
+  );
+}
+
+function SavePlanBox({ input }: { input: SavePlanInput }) {
+  const [name, setName] = useState(() => defaultPlanName(input.windowLabel));
+  const [result, setResult] = useState<SaveResult | null>(null);
+  return (
+    <SavePlanForm
+      name={name}
+      result={result}
+      onName={(v) => {
+        setName(v);
+        setResult(null);
+      }}
+      onSave={() => setResult(savePlan({ ...input, name: cleanName(name, input.windowLabel) }))}
+    />
+  );
+}
+
+export function SavePlanForm({
+  name,
+  result,
+  onName,
+  onSave,
+}: {
+  name: string;
+  result: SaveResult | null;
+  onName: (v: string) => void;
+  onSave: () => void;
+}) {
+  return (
+    <div className="space-y-3 rounded-3xl bg-surface p-5">
+      <h3 className="text-lg font-semibold">Save this plan</h3>
+      <label className="block text-sm text-muted-foreground">
+        Plan name
+        <input
+          value={name}
+          maxLength={40}
+          onChange={(e) => onName(e.target.value)}
+          className="mt-1 block min-h-12 w-full rounded-2xl bg-surface-2 px-4 text-base text-foreground"
+        />
+      </label>
+      <button
+        type="button"
+        onClick={onSave}
+        className="flex min-h-12 w-full items-center justify-center rounded-2xl grad-calm text-base font-semibold text-primary-foreground"
+      >
+        Save
+      </button>
+      {result?.ok ? (
+        <p role="status" className="text-base">
+          Saved to My saved plans.{" "}
+          <Link to="/plans" className="font-semibold text-primary underline">
+            Open My saved plans
+          </Link>
+        </p>
+      ) : result?.reason === "limit" ? (
+        <p role="status" className="text-base">You have 20 saved plans. Delete one to save another.</p>
+      ) : result?.reason === "error" ? (
+        <p role="status" className="text-base">This phone couldn't save the plan. Please try again.</p>
+      ) : null}
+    </div>
   );
 }
