@@ -66,7 +66,7 @@ const cats: Category[] = [
 ];
 
 export const Route = createFileRoute("/pick")({
-  validateSearch: (search: Record<string, unknown>) => {
+  validateSearch: (search: Record<string, unknown>): { k?: Category | undefined } => {
     const k = String(search["k"] ?? "");
     // "faith" is never accepted from the web address (it is recorded by logs/analytics).
     return {
@@ -150,7 +150,7 @@ function Pick() {
     if (typeof window === "undefined") return;
     const raw = new URLSearchParams(window.location.search).get("k");
     if (raw && URL_EXCLUDED_PICK_CATEGORIES.includes(raw)) {
-      void navigate({ to: "/pick", search: {} as never, replace: true });
+      void navigate({ to: "/pick", search: {}, replace: true });
     }
   }, [navigate]);
 

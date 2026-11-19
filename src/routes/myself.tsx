@@ -349,7 +349,7 @@ function Row({
     <Link
       to={to as never}
       search={search as never}
-      {...(state !== undefined ? { state } : {})}
+      state={state}
       className={cn(
         "flex min-h-14 items-center gap-3 rounded-2xl px-4 py-3.5 transition-transform duration-200 active:scale-[0.99]",
         quiet ? "bg-surface-2" : "bg-surface",
