@@ -3,7 +3,9 @@ import leaveAtTheFourthImg from "@/assets/gameday/leave-at-the-4th.jpg";
 import { createFileRoute } from "@tanstack/react-router";
 import { Trophy, CupSoda, Users, Timer, PartyPopper } from "lucide-react";
 import gameday from "@/assets/gameday.jpg";
-import mocktails from "@/assets/mocktails.jpg";
+import mintLimeSodaImg from "@/assets/drinks/mint-lime-soda.jpg";
+import lemonadeImg from "@/assets/drinks/lemonade.jpg";
+import sparklingCitrusImg from "@/assets/drinks/sparkling-citrus.jpg";
 import stayInTheSeatsImg from "@/assets/gameday/stay-in-the-seats.jpg";
 import textABuddyImg from "@/assets/gameday/text-a-buddy.jpg";
 import {
@@ -53,8 +55,8 @@ function GameDay() {
       <SectionTitle>Order this</SectionTitle>
       <ImageRow
         items={[
-          { image: mocktails, title: "Soda + lime", caption: "Looks the same", to: "/mocktails" },
-          { image: mocktails, title: "Frozen lemonade", caption: "Cold, sharp", to: "/mocktails" },
+          { image: mintLimeSodaImg, title: "Soda + lime", caption: "Looks the same", to: "/mocktails" },
+          { image: lemonadeImg, title: "Frozen lemonade", caption: "Cold, sharp", to: "/mocktails" },
           { image: coffeeImg, title: "Coffee run", caption: "Halftime", to: "/pick", search: { k: "gameday" } },
         ]}
       />
@@ -63,7 +65,7 @@ function GameDay() {
       <div className="grid grid-cols-2 gap-3 px-5">
         <PhotoCard to="/pick" search={{ k: "gameday" }} image={stayInTheSeatsImg} title="Stay in the seats" icon={Timer} />
         <PhotoCard to="/support" image={textABuddyImg} title="Text a buddy" icon={Users} />
-        <PhotoCard to="/mocktails" image={mocktails} title="Drink swap" icon={CupSoda} />
+        <PhotoCard to="/mocktails" image={sparklingCitrusImg} title="Drink swap" icon={CupSoda} />
         <PhotoCard to="/leave" image={leaveAtTheFourthImg} title="Leave at the 4th" icon={Trophy} />
       </div>
 

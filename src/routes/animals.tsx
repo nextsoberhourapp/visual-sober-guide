@@ -604,7 +604,7 @@ function Animals() {
             <article key={p.id} className="overflow-hidden rounded-3xl bg-surface">
               {p.photo && (
                 <div className="relative">
-                  <img src={p.photo} alt="" loading="lazy" decoding="async" className="h-40 w-full object-cover" />
+                  <img src={p.photo} alt="" loading="lazy" decoding="async" className="no-photo-lift h-40 w-full object-cover" />
                   <div className="absolute inset-0 scrim" />
                 </div>
               )}

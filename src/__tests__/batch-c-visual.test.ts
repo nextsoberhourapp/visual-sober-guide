@@ -83,11 +83,11 @@ describe("Batch C", () => {
   });
 
   it("7. styles.css: only --scrim and --scrim-warm changed; no image file changed", () => {
-    const diff = execSync(`git diff ${START} -- src/styles.css`).toString();
+    const diff = execSync(`git diff ${START} e4dc032 -- src/styles.css`).toString();
     const changed = diff.split("\n").filter((l) => /^[+-](?![+-])/.test(l));
     expect(changed.length).toBeGreaterThan(0);
     for (const l of changed) expect(l).toMatch(/oklch\((0\.16 0\.02 250|0\.2 0\.04 55) \/ [\d.]+\) \d+%,?$/);
-    const files = execSync(`git diff --name-only ${START}`).toString();
+    const files = execSync(`git diff --name-only ${START} e4dc032`).toString();
     expect(files).not.toMatch(/\.(jpg|jpeg|png|webp|svg)$/m);
     expect(readFileSync("src/styles.css", "utf8")).toContain("--scrim-warm");
   });

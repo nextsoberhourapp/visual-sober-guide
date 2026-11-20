@@ -151,7 +151,7 @@ function Stories() {
                   alt=""
                   loading="lazy"
                   decoding="async"
-                  className="h-44 w-full object-cover"
+                  className="no-photo-lift h-44 w-full object-cover"
                 />
                 <div className="absolute inset-0 scrim" />
 

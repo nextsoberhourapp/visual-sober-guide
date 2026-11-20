@@ -157,7 +157,7 @@ export function ListCard({
         height={52}
         loading="lazy"
         decoding="async"
-        className="size-[3.25rem] shrink-0 rounded-xl object-cover"
+        className="photo-lift size-[3.25rem] shrink-0 rounded-xl object-cover"
       />
       <span className="min-w-0">
         <span className="block truncate text-base font-semibold">{title}</span>

@@ -366,7 +366,7 @@ function Nearby() {
                     src={p.photo}
                     alt=""
                     loading="lazy" decoding="async"
-                    className="h-40 w-full object-cover"
+                    className="no-photo-lift h-40 w-full object-cover"
                   />
                   <div className="absolute inset-0 scrim" />
                 </div>
