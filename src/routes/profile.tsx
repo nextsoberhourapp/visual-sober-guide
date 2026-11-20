@@ -36,8 +36,8 @@ import { AI_QUERY_KEYS, openAiChoice, turnAiOff, useAiConsent } from "@/lib/ai-c
 
 import story from "@/assets/story.jpg";
 import faith from "@/assets/faith.jpg";
-import gameday from "@/assets/gameday.jpg";
-import mocktails from "@/assets/mocktails.jpg";
+import stayInSeats from "@/assets/gameday/stay-in-the-seats.jpg";
+import sparklingCitrus from "@/assets/drinks/sparkling-citrus.jpg";
 import blueprint from "@/assets/blueprint.jpg";
 import dating from "@/assets/dating.jpg";
 import {
@@ -354,9 +354,9 @@ function Profile() {
       <SectionTitle>Show me more of</SectionTitle>
 
       <div className="grid grid-cols-2 gap-3 px-5">
-        <PhotoCard to="/gameday" image={gameday} title="Game day" icon={Trophy} />
+        <PhotoCard to="/gameday" image={stayInSeats} title="Game day" icon={Trophy} />
         <PhotoCard to="/faith" image={faith} title="Faith" icon={Church} />
-        <PhotoCard to="/mocktails" image={mocktails} title="Drink ideas" icon={CupSoda} />
+        <PhotoCard to="/mocktails" image={sparklingCitrus} title="Drink ideas" icon={CupSoda} />
         <PhotoCard to="/blueprint" image={blueprint} title="Plan ahead" icon={Map} />
         <PhotoCard to="/confidence" image={dating} title="Dating & confidence" icon={Heart} />
       </div>

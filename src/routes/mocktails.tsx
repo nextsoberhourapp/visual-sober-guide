@@ -1,13 +1,12 @@
 import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Check, CupSoda, Heart, RefreshCw, Sparkles, Wand2 } from "lucide-react";
-import mocktails from "@/assets/mocktails.jpg";
+import { CALM_CARD } from "@/lib/calm-card";
 import {
   ActionButton,
   Screen,
   SectionTitle,
-  TopBar,
-} from "@/components/visual";
+  TopBar, Pic } from "@/components/visual";
 import {
   bases,
   buildAroma,
@@ -141,12 +140,7 @@ function Mocktails() {
 
           {custom && (
             <section className="mx-5 mt-5 overflow-hidden rounded-3xl bg-surface">
-              <img
-                src={custom.image}
-                alt=""
-                loading="lazy" decoding="async"
-                className="h-36 w-full object-cover"
-              />
+              <Pic src={custom.image} className="h-36 w-full object-cover" />
               <div className="p-4">
                 <p className="text-lg font-semibold">{custom.name}</p>
                 <p className="mt-1 text-sm text-muted-foreground">
@@ -189,12 +183,7 @@ function Mocktails() {
       ) : (
         <>
           <section className="relative mx-5 overflow-hidden rounded-3xl">
-            <img
-              src={current?.image ?? mocktails}
-              alt=""
-              loading="lazy" decoding="async"
-              className="h-56 w-full object-cover"
-            />
+            <Pic src={current?.image ?? CALM_CARD} className="h-56 w-full object-cover" />
             <div className="absolute inset-0 scrim" />
             {current && (
               <button
@@ -232,12 +221,7 @@ function Mocktails() {
                 onClick={() => setSel(n)}
                 className="relative overflow-hidden rounded-2xl text-left"
               >
-                <img
-                  src={d.image}
-                  alt=""
-                  loading="lazy" decoding="async"
-                  className="aspect-square w-full object-cover"
-                />
+                <Pic src={d.image} className="aspect-square w-full object-cover" />
                 <div className="absolute inset-0 scrim" />
                 <span className="absolute inset-x-0 bottom-0 line-clamp-2 p-2 text-sm font-semibold">
                   {d.name}
@@ -258,12 +242,7 @@ function Mocktails() {
                     onClick={() => setServer(d)}
                     className="relative w-32 shrink-0 overflow-hidden rounded-2xl text-left"
                   >
-                    <img
-                      src={d.image}
-                      alt=""
-                      loading="lazy" decoding="async"
-                      className="aspect-square w-full object-cover"
-                    />
+                    <Pic src={d.image} className="aspect-square w-full object-cover" />
                     <div className="absolute inset-0 scrim" />
                     <span className="absolute inset-x-0 bottom-0 line-clamp-2 p-2 text-sm font-semibold">
                       {d.name}

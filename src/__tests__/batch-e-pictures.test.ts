@@ -1,0 +1,74 @@
+import { describe, it, expect } from "vitest";
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { photoFor } from "@/lib/activity-photo";
+import { suggestions } from "@/lib/activity-images";
+import { libraryIdeas } from "@/lib/library/shared";
+import { GP_LIBRARY_PLAYS } from "@/lib/library/game-plan";
+import { dedupePhotos } from "@/lib/dedupe-photos";
+import { CALM_CARD } from "@/lib/calm-card";
+import berry from "@/assets/drinks/berry-basil-fizz.jpg";
+import citrus from "@/assets/drinks/sparkling-citrus.jpg";
+import icedTea from "@/assets/drinks/iced-tea.jpg";
+import lemonade from "@/assets/drinks/lemonade.jpg";
+import golf from "@/assets/golf.jpg";
+import mocktails from "@/assets/mocktails.jpg";
+import gameday from "@/assets/gameday.jpg";
+
+const bad = /(mocktails|gameday|wedding)\.jpg|mocktails-home|gameday-home/;
+const all = [...suggestions, ...libraryIdeas];
+const img = (id: string) => all.find((s) => s.id === id)?.image ?? "missing";
+
+describe("Batch E pictures", () => {
+  it("no built-in idea uses the cocktail, red-cup or wedding photo", () => {
+    for (const s of all) expect([mocktails, gameday]).not.toContain(s.image);
+  });
+  it("swapped drinks get the matching drink photo", () => {
+    expect(img("berry-spritz")).toBe(berry);
+    expect(img("citrus-fizz")).toBe(citrus);
+    expect(img("d-iced-tea")).toBe(icedTea);
+  });
+  it("calm teal card where no photo truly fits", () => {
+    for (const id of ["ginger-mule", "d-smoothie", "d-host-drinks", "s-mini-golf", "o-stargaze", "q-window-sky", "d-sparkling-mix"])
+      expect(img(id)).toBe(CALM_CARD);
+  });
+  it("range goes to golf, mini golf does not", () => {
+    expect(img("driving-range")).toBe(golf);
+    expect(photoFor("Hit a bucket at the range", undefined, "move")).toBe(golf);
+    expect(photoFor("Mini golf", undefined, "social")).toBe(CALM_CARD);
+  });
+  it("AI idea with no real keyword match gets the calm card, never a category photo", () => {
+    expect(photoFor("Try a new hobby", undefined, "move")).toBe(CALM_CARD);
+    expect(photoFor("Root for your team", undefined, "gameday")).toBe(CALM_CARD);
+  });
+  it('"Splash cold water on your face" gets the calm card, not a drink photo', () => {
+    expect(photoFor("Splash cold water on your face", undefined, "quiet")).toBe(CALM_CARD);
+  });
+  it("only clear drink words match a drink photo", () => {
+    expect(photoFor("Pour a sparkling soda", undefined, "drink")).toBe(citrus);
+    expect(photoFor("Make fresh lemonade", undefined, "drink")).toBe(lemonade);
+    expect(photoFor("Have a drink of juice", undefined, "drink")).toBe(CALM_CARD);
+  });
+  it("Game Plan never picks pictures by title length", () => {
+    const src = readFileSync(join(process.cwd(), "src/routes/game-plan.tsx"), "utf8");
+    expect(src).not.toMatch(/title\.length\)?\s*%/);
+    expect(src).not.toMatch(bad);
+    expect(GP_LIBRARY_PLAYS.find((p) => p.id === "gp-water-hand")?.image).toBe("mintLime");
+  });
+  it("repeated photos on one screen become the calm card", () => {
+    const out = dedupePhotos([{ image: "a.jpg" }, { image: "b.jpg" }, { image: "a.jpg" }]);
+    expect(out.map((o) => o.image)).toEqual(["a.jpg", "b.jpg", CALM_CARD]);
+  });
+  it("no screen file imports the same photo twice or uses a flagged photo", () => {
+    const dir = join(process.cwd(), "src/routes");
+    const flagged = /assets\/(mocktails|gameday|wedding)\.jpg|home\/(mocktails|gameday)-home/;
+    for (const f of readdirSync(dir).filter((x) => x.endsWith(".tsx"))) {
+      const src = readFileSync(join(dir, f), "utf8");
+      expect(src, f).not.toMatch(flagged);
+      const paths = [...src.matchAll(/from "(@\/assets\/[^"]+\.jpg)"/g)].map((m) => m[1]);
+      expect(new Set(paths).size, f).toBe(paths.length);
+    }
+    for (const f of ["src/routes/pick.tsx", "src/routes/animals.tsx", "src/routes/game-plan.tsx", "src/components/MomentResult.tsx"])
+      expect(readFileSync(join(process.cwd(), f), "utf8"), f).toMatch(/dedupePhotos\(/);
+  });
+});

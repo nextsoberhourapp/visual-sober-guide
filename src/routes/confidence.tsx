@@ -28,7 +28,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 import dating from "@/assets/dating.jpg";
 import cluesChemistryImg from "@/assets/clues-chemistry.jpg";
-import mocktails from "@/assets/mocktails.jpg";
+import sparklingCitrus from "@/assets/drinks/sparkling-citrus.jpg";
 import myself from "@/assets/myself.jpg";
 import support from "@/assets/support.jpg";
 import exitlineImg from "@/assets/exitline.jpg";
@@ -502,7 +502,7 @@ function Confidence() {
 
       <SectionTitle>Pick one</SectionTitle>
       <div className="grid grid-cols-2 gap-3 px-5">
-        <PhotoCard to="/mocktails" image={mocktails} title="Order first" icon={Sparkles} />
+        <PhotoCard to="/mocktails" image={sparklingCitrus} title="Order first" icon={Sparkles} />
         <PhotoCard to="/leave" image={exitlineImg} title="Exit line" icon={MessageSquare} />
       </div>
 

@@ -7,8 +7,7 @@ import {
   ActionButton,
   AltPicks,
   LoadingMessage,
-  SpeakButton,
-} from "@/components/visual";
+  SpeakButton, Pic } from "@/components/visual";
 import { alternates, nextDifferentIndex, surpriseIndex } from "@/lib/deck";
 import { generateAdventures } from "@/lib/adventures.functions";
 import { AiChoiceHost } from "@/components/AiChoiceSheet";
@@ -22,6 +21,7 @@ import {
 } from "@/lib/profile";
 import { rankedFor } from "@/lib/activity-images";
 import { photoFor } from "@/lib/activity-photo";
+import { dedupePhotos } from "@/lib/dedupe-photos";
 import { plainTitle, plainLine } from "@/lib/plain-title";
 import {
   CAR_GUARD_STEP,
@@ -130,7 +130,8 @@ export default function MomentResult({
       ai: false,
       needsDestination: !!s.needsDestination,
     }));
-    return fromAi.length ? [...fromAi, ...fromList] : fromList;
+    // No photo twice in one deck: repeats become the calm teal card.
+    return dedupePhotos(fromAi.length ? [...fromAi, ...fromList] : fromList);
   }, [ai.data, fallback, profile.rejected, minutes]);
 
   const current = cards.length ? cards[i % cards.length]! : undefined;
@@ -196,13 +197,7 @@ export default function MomentResult({
       {current ? (
         <>
           <section className="relative mx-5 overflow-hidden rounded-3xl">
-            <img
-              src={current.image}
-              alt=""
-              loading="lazy"
-              decoding="async"
-              className="h-64 w-full object-cover"
-            />
+            <Pic src={current.image} className="h-64 w-full object-cover" />
             <div className="absolute inset-0 scrim-warm" />
             {ai.isFetching && (
               <span className="absolute top-3 right-3 flex items-center gap-1.5 rounded-full bg-background/60 px-3 py-1.5 text-[11px] font-semibold backdrop-blur-sm">

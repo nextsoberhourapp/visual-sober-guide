@@ -24,13 +24,17 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { plainTitle, plainLine } from "@/lib/plain-title";
-import { ActionButton, AppLogo, LoadingMessage, Screen, SpeakButton } from "@/components/visual";
+import { ActionButton, AppLogo, LoadingMessage, Screen, SpeakButton, Pic } from "@/components/visual";
 import { generateAdventures } from "@/lib/adventures.functions";
 import { AiChoiceHost } from "@/components/AiChoiceSheet";
 import { aiStaleTime, AI_OFF, useAiConsent, withAiConsent } from "@/lib/ai-consent";
 import { buildAdventuresRequest, filterRepeats } from "@/lib/ai-payload";
-import gamedayImg from "@/assets/gameday.jpg";
-import mocktailsImg from "@/assets/mocktails.jpg";
+import stayInSeatsImg from "@/assets/gameday/stay-in-the-seats.jpg";
+import sparklingCitrusImg from "@/assets/drinks/sparkling-citrus.jpg";
+import mintLimeSodaImg from "@/assets/drinks/mint-lime-soda.jpg";
+import { CALM_CARD } from "@/lib/calm-card";
+import { photoFor } from "@/lib/activity-photo";
+import { dedupePhotos } from "@/lib/dedupe-photos";
 import activitiesImg from "@/assets/activities.jpg";
 import supportImg from "@/assets/support.jpg";
 import bowlingImg from "@/assets/bowling.jpg";
@@ -76,11 +80,11 @@ type Option = {
 };
 
 const places: Option[] = [
-  { value: "at the stadium or arena", label: "Stadium", icon: Trophy, image: gamedayImg },
-  { value: "at a sports bar", label: "Sports bar", icon: Beer, image: bowlingImg },
+  { value: "at the stadium or arena", label: "Stadium", icon: Trophy, image: stayInSeatsImg },
+  { value: "at a sports bar", label: "Sports bar", icon: Beer, image: CALM_CARD },
   { value: "at a watch party", label: "Watch party", icon: UsersRound, image: supportImg },
-  { value: "watching at home", label: "At home", icon: Home, image: activitiesImg },
-  { value: "at a restaurant", label: "Restaurant", icon: Utensils, image: mocktailsImg },
+  { value: "watching at home", label: "At home", icon: Home, image: CALM_CARD },
+  { value: "at a restaurant", label: "Restaurant", icon: Utensils, image: CALM_CARD },
   { value: "tailgating outside", label: "Tailgate", icon: Tv, image: outsideImg },
 ];
 
@@ -126,7 +130,7 @@ const fallbackPlays = [
       "Keep it topped up all game.",
     ],
     minutes: 15,
-    image: mocktailsImg,
+    image: sparklingCitrusImg,
   },
   {
     id: "gp-lap",
@@ -167,8 +171,10 @@ const fallbackPlays = [
 ];
 
 const playImages = {
-  gameday: gamedayImg,
-  mocktails: mocktailsImg,
+  gameday: stayInSeatsImg,
+  mocktails: CALM_CARD,
+  mintLime: mintLimeSodaImg,
+  calm: CALM_CARD,
   support: supportImg,
   outside: outsideImg,
   bowling: bowlingImg,
@@ -245,14 +251,12 @@ function GamePlan() {
       why: plainLine(a.why),
       steps: a.steps.slice(0, 3),
       minutes: a.minutes || minutes,
-      image:
-        [gamedayImg, mocktailsImg, supportImg, outsideImg, bowlingImg][
-          Math.abs(a.title.length) % 5
-        ] ?? gamedayImg,
+      // Real keyword match or the calm teal card; never title length or random.
+      image: photoFor(a.title, a.why, undefined),
     }));
     const list = fromAi.length ? fromAi : fallbackPlaysFor(answers.place, minutes);
     const start = (batch * 3) % list.length;
-    return [0, 1, 2].map((n) => list[(start + n) % list.length]!);
+    return dedupePhotos([0, 1, 2].map((n) => list[(start + n) % list.length]!));
   }, [ai.data, batch, minutes, profile.rejected, answers.place]);
 
   const goBack = () => {
@@ -361,13 +365,7 @@ function GamePlan() {
                     onClick={() => setOpen(isOpen ? null : p.id)}
                     className="relative block w-full text-left"
                   >
-                    <img
-                      src={p.image}
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                      className="h-40 w-full object-cover"
-                    />
+                    <Pic src={p.image} className="h-40 w-full object-cover" />
                     <div className="absolute inset-0 scrim" />
                     <span className="absolute top-3 right-3 rounded-full bg-background/70 px-2.5 py-1 text-[11px] font-semibold backdrop-blur-sm">
                       {p.minutes} min
@@ -467,13 +465,7 @@ function GamePlan() {
                       onClick={() => answer({ place: o.value })}
                       className="relative block aspect-square overflow-hidden rounded-2xl shadow-soft transition-transform duration-200 active:scale-[0.99]"
                     >
-                      <img
-                        src={o.image}
-                        alt=""
-                        loading="lazy"
-                        decoding="async"
-                        className="absolute inset-0 size-full object-cover"
-                      />
+                      <Pic src={o.image} className="absolute inset-0 size-full object-cover" />
                       <span className="absolute inset-0 scrim" />
                       <span className="absolute top-3 left-3 flex size-11 items-center justify-center rounded-full bg-background/55 backdrop-blur-sm">
                         <Icon className="size-5 text-primary" />

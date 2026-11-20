@@ -13,8 +13,8 @@ import {
 } from "lucide-react";
 import activities from "@/assets/activities.jpg";
 import animalsImg from "@/assets/animals.jpg";
-import mocktails from "@/assets/mocktails.jpg";
-import gameday from "@/assets/gameday.jpg";
+import sparklingCitrus from "@/assets/drinks/sparkling-citrus.jpg";
+import stayInSeats from "@/assets/gameday/stay-in-the-seats.jpg";
 import faith from "@/assets/faith.jpg";
 import bowling from "@/assets/bowling.jpg";
 import art from "@/assets/art.jpg";
@@ -113,13 +113,13 @@ function Activities() {
         <PhotoCard
           to="/pick"
           search={{ k: "gameday" }}
-          image={gameday}
+          image={stayInSeats}
           title="Watch"
           icon={Film}
         />
         <PhotoCard
           to="/mocktails"
-          image={mocktails}
+          image={sparklingCitrus}
           title="Eat or drink"
           icon={Utensils}
         />

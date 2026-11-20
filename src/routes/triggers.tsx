@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { CloudLightning, Users, Frown, Clock3, PartyPopper } from "lucide-react";
 import triggers from "@/assets/triggers.jpg";
-import gameday from "@/assets/gameday.jpg";
+import gameday from "@/assets/gameday/stay-in-the-seats.jpg";
 import support from "@/assets/support.jpg";
 import myself from "@/assets/myself.jpg";
 import activities from "@/assets/activities.jpg";

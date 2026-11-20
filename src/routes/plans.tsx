@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Car, CupSoda, MessageSquare, Sparkles, Timer, Trash2, Users } from "lucide-react";
 import support from "@/assets/support.jpg";
-import mocktailsImg from "@/assets/mocktails.jpg";
+import { CALM_CARD } from "@/lib/calm-card";
 import { LinkButton, PhotoCard, Screen, SectionTitle, SpeakButton, TopBar } from "@/components/visual";
 import { PlusGate } from "@/components/PlusGate";
 import { usePlusAccess } from "@/lib/access";
@@ -164,7 +164,7 @@ function lastUsed(ts: number) {
 }
 
 function drinkImage(name: string) {
-  return [...drinks, ...simpleDrinks].find((d) => d.name === name)?.image ?? mocktailsImg;
+  return [...drinks, ...simpleDrinks].find((d) => d.name === name)?.image ?? CALM_CARD;
 }
 
 export function PlanDetail({

@@ -7,7 +7,6 @@ import gym from "@/assets/gym.jpg";
 import drive from "@/assets/drive.jpg";
 import ride from "@/assets/ride.jpg";
 import leave from "@/assets/leave.jpg";
-import mocktails from "@/assets/mocktails.jpg";
 import coffee from "@/assets/coffee.jpg";
 import support from "@/assets/support.jpg";
 import bowling from "@/assets/bowling.jpg";
@@ -15,9 +14,11 @@ import faith from "@/assets/faith.jpg";
 import animals from "@/assets/animals.jpg";
 import dogpark from "@/assets/dogpark.jpg";
 import art from "@/assets/art.jpg";
-import gameday from "@/assets/gameday.jpg";
 import golf from "@/assets/golf.jpg";
-import { categoryImages } from "./activity-images";
+import { CALM_CARD } from "./calm-card";
+import sparklingCitrus from "@/assets/drinks/sparkling-citrus.jpg";
+import lemonadeImg from "@/assets/drinks/lemonade.jpg";
+import icedTea from "@/assets/drinks/iced-tea.jpg";
 import type { Category } from "./profile";
 
 /**
@@ -26,18 +27,21 @@ import type { Category } from "./profile";
  * so every plural or -ing form is listed explicitly.
  */
 const rules: { photo: string; words: string[] }[] = [
-  { photo: golf, words: ["golf", "driving range", "driving ranges", "putting green", "tee time", "mini golf", "minigolf"] },
+  // Mini golf has no fitting photo (golf.jpg shows range balls): calm teal card.
+  { photo: CALM_CARD, words: ["mini golf", "minigolf", "putt putt"] },
+  { photo: golf, words: ["golf", "driving range", "driving ranges", "the range", "putting green", "tee time"] },
   { photo: outside, words: ["kayak", "kayaking", "canoe", "canoeing", "paddleboard", "paddleboarding", "horseback", "zip line", "zip lines", "zip lining", "zipline", "skiing", "ski trip", "ski slope", "snowboard", "snowboarding"] },
   { photo: gym, words: ["batting cage", "batting cages", "rock climbing", "climbing wall"] },
   { photo: dogpark, words: ["dog park", "walk the dog", "leash"] },
   { photo: animals, words: ["dog", "dogs", "cat", "cats", "pet", "pets", "petting", "petting zoo", "puppy", "puppies", "kitten", "kittens", "shelter", "animal", "animals"] },
-  { photo: gameday, words: ["game", "games", "quarter", "halftime", "stadium", "tailgate", "inning", "team", "teams"] },
   { photo: ride, words: ["rideshare", "call a ride", "catch a ride", "ride home", "uber", "lyft", "taxi", "get home safe"] },
   { photo: leave, words: ["leave", "leaving", "exit", "head out", "step away", "excuse"] },
   { photo: drive, words: ["drive", "drives", "driving", "car", "cars", "windows down", "road", "roads"] },
   { photo: outside, words: ["plant care", "water the plants", "water your plants", "repot", "repotting", "tend your plants", "garden", "gardening"] },
+  { photo: icedTea, words: ["iced tea"] },
+  { photo: lemonadeImg, words: ["lemonade"] },
+  { photo: sparklingCitrus, words: ["soda", "sodas", "sparkling", "fizz", "fizzy", "seltzer"] },
   { photo: coffee, words: ["coffee", "espresso", "latte", "tea"] },
-  { photo: mocktails, words: ["drink", "drinks", "mocktail", "mocktails", "spritz", "fizz", "soda", "juice", "juices", "water", "lemon", "cook", "cooks", "cooking", "cookie", "cookies", "bake", "bakes", "baking", "kitchen", "recipe", "recipes"] },
   { photo: steps, words: ["step", "steps", "stepping", "sidewalk", "block", "stroll", "strolling", "pace"] },
   { photo: walk, words: ["walk", "walks", "walked", "walking", "hike", "hikes", "hiking"] },
   { photo: outside, words: ["outside", "outdoor", "outdoors", "fresh air", "porch", "park", "parks", "sun", "sunset", "sunrise", "sunlight", "sunshine", "sunny", "trail", "trails", "sky"] },
@@ -109,5 +113,6 @@ export function photoFor(
   for (const r of rules) {
     if (r.words.some((w) => hasWord(text, w))) return r.photo;
   }
-  return (cat && categoryImages[cat]) || categoryImages.outside;
+  // No real keyword match: calm teal card, never an unrelated category photo.
+  return CALM_CARD;
 }

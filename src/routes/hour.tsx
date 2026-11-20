@@ -6,7 +6,7 @@ import { messageFor } from "@/lib/timer-messages";
 import { logMessageOutcome, logMessageShown } from "@/lib/analytics.functions";
 import companion from "@/assets/companion.jpg";
 import stay from "@/assets/stay.jpg";
-import mocktails from "@/assets/mocktails.jpg";
+import sparklingCitrus from "@/assets/drinks/sparkling-citrus.jpg";
 import activities from "@/assets/activities.jpg";
 import outsideImg from "@/assets/outside.jpg";
 import faith from "@/assets/faith.jpg";
@@ -214,7 +214,7 @@ function Hour() {
       <ImageRow
         items={[
           {
-            image: mocktails,
+            image: sparklingCitrus,
             title: "Cold, fizzy, fast",
             caption: "2 min",
             to: "/pick",

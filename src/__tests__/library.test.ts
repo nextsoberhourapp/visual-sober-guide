@@ -99,7 +99,7 @@ describe("built-in library", () => {
       expect(s.since).toBeTruthy();
       expect(s.title.trim().length).toBeGreaterThan(0);
       expect(s.firstStep?.trim().length).toBeGreaterThan(0);
-      expect(s.image).toBeTruthy();
+      expect(typeof s.image).toBe("string"); // "" = calm teal card (Batch E)
     }
   });
 

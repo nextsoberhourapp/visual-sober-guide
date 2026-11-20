@@ -6,6 +6,7 @@ import {
   Clock,
   Loader2,
   ShieldCheck,
+  Sparkles,
   Square,
   Users,
   Volume2,
@@ -21,6 +22,58 @@ import type { WhyTag } from "@/lib/profile";
 
 import { fileToSmallDataUrl } from "@/lib/photo";
 import { HelpButton } from "@/components/HelpButton";
+import { isCalmCard } from "@/lib/calm-card";
+
+/**
+ * A photo, or the calm NSH teal card (gradient + icon) when no photo truly fits.
+ * Rule: no picture is better than a wrong picture.
+ */
+export function Pic({
+  src,
+  className,
+  icon,
+  alt = "",
+  loading = "lazy",
+  fetchPriority,
+  width,
+  height,
+}: {
+  src: string | undefined;
+  className?: string;
+  icon?: LucideIcon | undefined;
+  alt?: string;
+  loading?: "lazy" | "eager";
+  fetchPriority?: "high" | "auto";
+  width?: number;
+  height?: number;
+}) {
+  const Icon = icon ?? Sparkles;
+  if (isCalmCard(src)) {
+    return (
+      <div
+        role={alt ? "img" : undefined}
+        aria-label={alt || undefined}
+        aria-hidden={alt ? undefined : true}
+        data-calm-card=""
+        className={cn("grad-calm flex items-center justify-center text-primary-foreground", className)}
+      >
+        <Icon className="size-10 opacity-80" />
+      </div>
+    );
+  }
+  return (
+    <img
+      src={src}
+      alt={alt}
+      width={width}
+      height={height}
+      loading={loading}
+      fetchPriority={fetchPriority}
+      decoding="async"
+      className={className}
+    />
+  );
+}
 
 const whyIcons: Record<WhyTag["kind"], LucideIcon> = {
   time: Clock,
@@ -135,12 +188,14 @@ export function ListCard({
   image,
   title,
   caption,
+  icon,
 }: {
   to: string;
   search?: Record<string, unknown>;
   image: string;
   title: string;
   caption?: string;
+  icon?: LucideIcon;
 }) {
   return (
     <Link
@@ -150,13 +205,11 @@ export function ListCard({
       className="flex min-h-[4.5rem] items-center gap-3 rounded-2xl bg-surface p-3 transition-transform duration-200 active:scale-[0.99]"
 
     >
-      <img
+      <Pic
         src={image}
-        alt=""
         width={52}
         height={52}
-        loading="lazy"
-        decoding="async"
+        icon={icon}
         className="photo-lift size-[3.25rem] shrink-0 rounded-xl object-cover"
       />
       <span className="min-w-0">
@@ -207,12 +260,11 @@ export function PhotoCard({
         className,
       )}
     >
-      <img
+      <Pic
         src={image}
-        alt=""
+        icon={Icon}
         loading={priority ? "eager" : "lazy"}
         fetchPriority={priority ? "high" : "auto"}
-        decoding="async"
         className="absolute inset-0 size-full object-cover transition-transform duration-500 group-active:scale-[1.02]"
       />
       <div className={cn("absolute inset-0", scrimClass)} />
@@ -287,15 +339,7 @@ export function ImageRow({
           search={it.search as never}
           className="relative block w-40 shrink-0 snap-start overflow-hidden rounded-2xl shadow-soft"
         >
-          <img
-            src={it.image}
-            alt=""
-            width={160}
-            height={176}
-            loading="lazy"
-            decoding="async"
-            className="h-44 w-full object-cover"
-          />
+          <Pic src={it.image} width={160} height={176} className="h-44 w-full object-cover" />
           <div className="absolute inset-0 scrim" />
           <div className="absolute inset-x-0 bottom-0 p-3">
             <p className="text-sm leading-tight font-semibold">{it.title}</p>
@@ -588,13 +632,7 @@ export function AltPicks({
             onClick={() => onPick(it.id)}
             className="relative h-24 overflow-hidden rounded-2xl text-left"
           >
-            <img
-              src={it.image}
-              alt=""
-              loading="lazy"
-              decoding="async"
-              className="h-full w-full object-cover"
-            />
+            <Pic src={it.image} className="h-full w-full object-cover" />
             <span className="absolute inset-0 scrim" />
             <span className="absolute inset-x-0 bottom-0 p-2.5 text-xs font-semibold leading-tight">
               {it.title}

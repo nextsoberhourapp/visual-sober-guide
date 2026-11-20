@@ -1,6 +1,4 @@
-import mocktails from "@/assets/mocktails.jpg";
-import hero from "@/assets/hero.jpg";
-import activities from "@/assets/activities.jpg";
+import { CALM_CARD } from "./calm-card";
 import drinkShirleyTempleImage from "@/assets/drinks/shirley-temple.jpg";
 import drinkArnoldPalmerImage from "@/assets/drinks/arnold-palmer.jpg";
 import drinkCranberryOrangeImage from "@/assets/drinks/cranberry-orange-fizz.jpg";
@@ -241,7 +239,7 @@ export function buildDrink(base: string, fresh: string, finish: string): Drink {
     name: `${base} + ${fresh.toLowerCase()}`,
     build: parts.join(" + ") + " over ice",
     server: `${parts.join(" + ")} over ice. No alcohol, please.`,
-    image: mocktails,
+    image: CALM_CARD,
     drinkLike: false,
   };
 }
@@ -281,10 +279,11 @@ export function saveDrinkTrigger(v: boolean) {
 
 const FAV_KEY = "nsh.drinkFavorites";
 
+// Old saved keys all resolve to the calm teal card (no unrelated or cocktail-style photo).
 const imageBank: Record<string, string> = {
-  mocktails,
-  hero,
-  activities,
+  mocktails: CALM_CARD,
+  hero: CALM_CARD,
+  activities: CALM_CARD,
 };
 
 function imageKey(src: string) {
@@ -335,7 +334,7 @@ export function loadFavoriteDrinks(): Drink[] {
             server: currentGingerWording(d.server),
           }
         : d;
-      return { ...visible, image: imageBank[img] ?? mocktails };
+      return { ...visible, image: imageBank[img] ?? CALM_CARD };
     });
   } catch {
     return [];

@@ -15,6 +15,9 @@ import {
   Sparkles,
 } from "lucide-react";
 import animalsImg from "@/assets/animals.jpg";
+import { CALM_CARD } from "@/lib/calm-card";
+import { photoFor } from "@/lib/activity-photo";
+import { dedupePhotos } from "@/lib/dedupe-photos";
 import dogpark from "@/assets/dogpark.jpg";
 import catcafe from "@/assets/catcafe.jpg";
 import shelter from "@/assets/shelter.jpg";
@@ -28,8 +31,7 @@ import {
   SectionTitle,
   TopBar,
   WhyChip,
-  AltPicks,
-} from "@/components/visual";
+  AltPicks, Pic } from "@/components/visual";
 import { generateAnimalIdeas } from "@/lib/animals.functions";
 import { AiChoiceHost } from "@/components/AiChoiceSheet";
 import { aiStaleTime, AI_OFF, useAiConsent, withAiConsent } from "@/lib/ai-consent";
@@ -109,7 +111,7 @@ const outIdeas: Card[] = [
   { where: "out", id: "dog-park", title: "Hit the dog park", caption: "30 min · other people's dogs count", image: dogpark },
   { where: "out", id: "cat-cafe", title: "Cat café stop", caption: "45 min · coffee and cats", image: catcafe },
   { where: "out", id: "shelter-visit", title: "Visit a shelter", caption: "30 min · walk a dog that needs it", image: shelter },
-  { where: "out", id: "pet-store", title: "Wander a pet store", caption: "20 min · free entertainment", image: dogpark },
+  { where: "out", id: "pet-store", title: "Wander a pet store", caption: "20 min · free entertainment", image: CALM_CARD },
   { where: "out", id: "trail-walk", title: "Trail walk, leash on", caption: "45 min · fresh air resets it", image: dogpark },
 ];
 
@@ -230,14 +232,15 @@ function Animals() {
   });
 
   const cards: Card[] = useMemo(() => {
-    const fromAi = filterRepeats(ai.data?.adventures ?? [], profile.rejected).map((a, n): Card => {
+    const fromAi = filterRepeats(ai.data?.adventures ?? [], profile.rejected).map((a): Card => {
       const step = aiDisplayStep(a.where, a.firstStep);
       return {
         id: a.title,
         title: a.title,
         caption: a.why,
         ...(step ? { firstStep: step } : {}),
-        image: imageFor(a.where, n),
+        // Real keyword match or the calm teal card; never by position.
+        image: photoFor(`${a.title} ${a.why}`, step, undefined),
         where: a.where,
       };
     });
@@ -245,7 +248,8 @@ function Animals() {
     return fromAi.length ? [...fromAi, ...rest] : rest;
   }, [ai.data, prefs, profile.rejected]);
 
-  const options = cards.slice(page * 3, page * 3 + 3);
+  // No photo twice on screen (header photo included): repeats become the calm teal card.
+  const options = dedupePhotos(cards.slice(page * 3, page * 3 + 3), [animalsImg]);
   const [selected, setSelected] = useState(0);
   const [surprised, setSurprised] = useState(false);
   const current = options[Math.min(selected, options.length - 1)];
@@ -399,12 +403,7 @@ function Animals() {
       {current && (
         <>
           <section className="relative mx-5 mt-7 overflow-hidden rounded-3xl">
-            <img
-              src={current.image}
-              alt=""
-              loading="lazy" decoding="async"
-              className="h-60 w-full object-cover"
-            />
+            <Pic src={current.image} className="h-60 w-full object-cover" />
             <div className="absolute inset-0 scrim" />
             {ai.isFetching && (
               <span className="absolute top-3 right-3 flex items-center gap-1.5 rounded-full bg-background/60 px-3 py-1.5 text-xs font-semibold backdrop-blur-sm">
@@ -509,12 +508,7 @@ function Animals() {
                     onClick={() => setSelected(n)}
                     className="relative overflow-hidden rounded-2xl text-left"
                   >
-                    <img
-                      src={c.image}
-                      alt=""
-                      loading="lazy" decoding="async"
-                      className="aspect-square w-full object-cover"
-                    />
+                    <Pic src={c.image} className="aspect-square w-full object-cover" />
                     <div className="absolute inset-0 scrim" />
                     <span className="absolute inset-x-0 bottom-0 line-clamp-2 p-2 text-sm font-semibold">
                       {c.title}

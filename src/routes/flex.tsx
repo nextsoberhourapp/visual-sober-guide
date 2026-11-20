@@ -3,7 +3,7 @@ import { Share2, Flame, Trophy, Clock } from "lucide-react";
 import { shareText } from "@/lib/native";
 import flex from "@/assets/flex.jpg";
 import progress from "@/assets/progress.jpg";
-import gameday from "@/assets/gameday.jpg";
+import gameday from "@/assets/gameday/stay-in-the-seats.jpg";
 import bowling from "@/assets/bowling.jpg";
 import {
   ActionButton,

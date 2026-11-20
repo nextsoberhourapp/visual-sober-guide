@@ -5,7 +5,7 @@ import { shareText } from "@/lib/native";
 import { Share2, Flame, Clock }  from "lucide-react";
 import progress from "@/assets/progress.jpg";
 import myself from "@/assets/myself.jpg";
-import gameday from "@/assets/gameday.jpg";
+import gameday from "@/assets/gameday/stay-in-the-seats.jpg";
 import faith from "@/assets/faith.jpg";
 import {
   ActionButton,

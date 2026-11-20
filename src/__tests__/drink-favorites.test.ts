@@ -1,3 +1,4 @@
+import { CALM_CARD } from "@/lib/calm-card";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   bases,
@@ -171,7 +172,7 @@ describe("saved drink compatibility", () => {
     const [item] = loadFavoriteDrinks();
     expect(item!.id).toBe("unknown-old-drink");
     expect(item!.name).toBe("Old title");
-    expect(item!.image).toBeTruthy();
+    expect(typeof item!.image).toBe("string");
     storage.setItem("nsh.drinkFavorites", "{broken");
     expect(loadFavoriteDrinks()).toEqual([]);
   });
@@ -275,7 +276,7 @@ describe("saved drink favorites (from main)", () => {
     const d = loadFavoriteDrinks()[0]!;
     expect(d.build).toBe(custom.build);
     expect(d.server).toBe(custom.server);
-    expect(d.image).toBe(mocktails);
+    expect(d.image).toBe(CALM_CARD);
     expect(isFavoriteDrink(buildDrink("Orange", "Mint", "No sweetener"), [d])).toBe(true);
   });
 
@@ -283,7 +284,7 @@ describe("saved drink favorites (from main)", () => {
     saved([{ id: "retired-drink", name: "Old", build: "b", server: "s", drinkLike: false, img: "nope" }]);
     const d = loadFavoriteDrinks()[0]!;
     expect(d.name).toBe("Old");
-    expect(d.image).toBe(mocktails);
+    expect(d.image).toBe(CALM_CARD);
     storage.setItem("nsh.drinkFavorites", "{not json");
     expect(loadFavoriteDrinks()).toEqual([]);
   });
@@ -338,7 +339,7 @@ describe("custom favorites saved with either older ginger wording", () => {
           expect(text).not.toMatch(/alcohol-free/i);
           expect(text).not.toMatch(/ginger beer/i);
         }
-        expect(loaded!.image).toBe(mocktails);
+        expect(loaded!.image).toBe(CALM_CARD);
         expect(storage.getItem(FAV)).toBe(before);
       });
 

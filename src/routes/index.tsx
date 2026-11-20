@@ -20,9 +20,9 @@ import {
 import hero from "@/assets/home/hero-home.jpg";
 import leave from "@/assets/home/leave-home.jpg";
 import myselfHome from "@/assets/home/myself-home.jpg";
-import gameday from "@/assets/home/gameday-home.jpg";
+import gameday from "@/assets/gameday/stay-in-the-seats.jpg";
 import faith from "@/assets/home/faith-home.jpg";
-import mocktails from "@/assets/home/mocktails-home.jpg";
+import mocktails from "@/assets/drinks/berry-basil-fizz.jpg";
 import activities from "@/assets/home/activities-home.jpg";
 import triggers from "@/assets/home/triggers-home.jpg";
 import progress from "@/assets/home/progress-home.jpg";

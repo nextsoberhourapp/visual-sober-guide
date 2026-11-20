@@ -12,7 +12,7 @@ import {
   MapPin,
 } from "lucide-react";
 import blueprint from "@/assets/blueprint.jpg";
-import mocktails from "@/assets/mocktails.jpg";
+import sparklingCitrus from "@/assets/drinks/sparkling-citrus.jpg";
 import support from "@/assets/support.jpg";
 import activities from "@/assets/activities.jpg";
 import rideImg from "@/assets/ride.jpg";
@@ -383,7 +383,7 @@ function Blueprint() {
 
       <SectionTitle>Your four choices</SectionTitle>
       <div className="grid grid-cols-2 gap-3 px-5">
-        <PhotoCard to="/mocktails" image={mocktails} title="My drink" icon={CupSoda} />
+        <PhotoCard to="/mocktails" image={sparklingCitrus} title="My drink" icon={CupSoda} />
         <PhotoCard to="/support" image={support} title="My person" icon={Users} />
         <PhotoCard to="/leave" image={exitlineImg} title="My exit line" icon={MessageSquare} />
         <PhotoCard to="/support" image={rideImg} title="My ride" icon={Car} />
