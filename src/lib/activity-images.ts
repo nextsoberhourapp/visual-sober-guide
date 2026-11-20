@@ -8,7 +8,6 @@ import myself from "@/assets/myself.jpg";
 import art from "@/assets/art.jpg";
 import bowling from "@/assets/bowling.jpg";
 import support from "@/assets/support.jpg";
-import gameday from "@/assets/gameday.jpg";
 import progress from "@/assets/progress.jpg";
 import dating from "@/assets/dating.jpg";
 import steps from "@/assets/steps.jpg";

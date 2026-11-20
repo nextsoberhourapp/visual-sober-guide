@@ -21,7 +21,7 @@ import {
   Sparkles,
   Sunrise,
   Users,
-  Wine,
+  Waves,
   type LucideIcon,
 } from "lucide-react";
 import {
@@ -62,7 +62,7 @@ const feelings: Opt[] = [
   { value: "Anger", label: "Pissed off", icon: Flame, cat: "move" },
   { value: "Stress", label: "Stressed", icon: Cloud, cat: "quiet" },
   { value: "Loneliness", label: "Lonely", icon: Heart, cat: "social" },
-  { value: "Craving", label: "Want a drink", icon: Wine, cat: "drink" },
+  { value: "Craving", label: "Want a drink", icon: Waves, cat: "drink" },
   { value: "Boredom", label: "Bored", icon: Coffee, cat: "creative" },
   { value: "Celebration", label: "Celebrating", icon: PartyPopper, cat: "social" },
   { value: "Not sure", label: "I don't know", icon: HelpCircle, cat: "outside" },

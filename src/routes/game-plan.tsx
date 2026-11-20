@@ -4,7 +4,6 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft,
-  Beer,
   Car,
   Check,
   ChevronRight,
@@ -81,7 +80,7 @@ type Option = {
 
 const places: Option[] = [
   { value: "at the stadium or arena", label: "Stadium", icon: Trophy, image: stayInSeatsImg },
-  { value: "at a sports bar", label: "Sports bar", icon: Beer, image: CALM_CARD },
+  { value: "at a sports bar", label: "Sports bar", icon: Tv, image: CALM_CARD },
   { value: "at a watch party", label: "Watch party", icon: UsersRound, image: supportImg },
   { value: "watching at home", label: "At home", icon: Home, image: CALM_CARD },
   { value: "at a restaurant", label: "Restaurant", icon: Utensils, image: CALM_CARD },
@@ -96,7 +95,7 @@ const crews: Option[] = [
 ];
 
 const nears: Option[] = [
-  { value: "everyone around me is drinking", label: "Everyone is", icon: Beer },
+  { value: "everyone around me is drinking", label: "Everyone is", icon: Users },
   { value: "a few people are drinking", label: "A few are", icon: Users },
   { value: "nobody is really drinking", label: "Nobody", icon: Check },
   {

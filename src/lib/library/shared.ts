@@ -1,9 +1,7 @@
 import { CALM_CARD } from "@/lib/calm-card";
 import icedTea from "@/assets/drinks/iced-tea.jpg";
-import mocktails from "@/assets/mocktails.jpg";
 import art from "@/assets/art.jpg";
 import support from "@/assets/support.jpg";
-import gameday from "@/assets/gameday.jpg";
 import steps from "@/assets/steps.jpg";
 import walk from "@/assets/walk.jpg";
 import outside from "@/assets/outside.jpg";

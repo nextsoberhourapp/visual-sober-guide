@@ -10,7 +10,8 @@ import {
   Home,
   Hotel,
   Users,
-  Wine,
+  Utensils,
+  Hand,
   Briefcase,
   MapPin,
   Sparkles,
@@ -77,7 +78,7 @@ type Option = {
 const places: Option[] = [
   { value: "home alone", label: "Home alone", icon: Home },
   { value: "with friends who are drinking", label: "Friends drinking", icon: Users },
-  { value: "a restaurant or bar", label: "Restaurant or bar", icon: Wine },
+  { value: "a restaurant or bar", label: "Restaurant or bar", icon: Utensils },
   { value: "at work", label: "At work", icon: Briefcase },
   { value: "a hotel or traveling", label: "Hotel or traveling", icon: Hotel },
   { value: "in my car", label: "In my car", icon: Car },
@@ -92,7 +93,7 @@ const urges: Option[] = [
 ];
 
 const nears: Option[] = [
-  { value: "yes, it is right here", label: "Yes", icon: Wine },
+  { value: "yes, it is right here", label: "Yes", icon: Hand },
   { value: "no", label: "No", icon: Check },
   { value: "someone is offering it to me", label: "Someone's offering", icon: Users },
   { value: "I already started drinking", label: "Already started", icon: LifeBuoy, alert: true },
