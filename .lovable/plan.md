@@ -17,28 +17,44 @@ Starting commit d9392cf. Preview only. No publishing, merging or new images. And
 
 No beer bottles, beer icons or drug paraphernalia found in any photo. All 17 drinks/*.jpg photos are plain tumblers in daylight with no cues.
 
-## 2. Proposed swaps (existing photos only)
+## 2. Final photo for every swapped card, by screen
 
-| Item | Screen | Current | Proposed |
+Rule: no photo appears twice on one screen. Checked against every other photo already on each screen.
+
+Visual check of your two Home picks:
+- drinks/berry-basil-fizz.jpg — berries and basil in sparkling water, plain tumbler, bright daylight. No cue. Approved.
+- gameday/stay-in-the-seats.jpg — daytime stadium, fans in caps and hoodies, hands empty, no cups or bottles. No cue. Approved.
+
+| Screen | Card | Current | Final |
 |---|---|---|---|
-| Order your signature drink | Game Plan | mocktails.jpg | drinks/sparkling-citrus.jpg (recommended: plain water, lemon + lime, matches "soda water, lime"). Alternative: drinks/mint-lime-soda.jpg (mint sprigs look a bit like a mojito). BOTH FLAGGED for your review |
-| Berry spritz | built-in drink idea | mocktails.jpg | drinks/berry-basil-fizz.jpg (berries in sparkling water, plain tumbler) |
-| Citrus fizz over ice | built-in drink idea | mocktails.jpg | drinks/sparkling-citrus.jpg |
-| Ginger lime fizz | built-in drink idea | mocktails.jpg | Calm teal card (no ginger photo with lime; mint-lime-soda has no ginger) |
-| Brew a pitcher of iced tea | Pick / Do | mocktails.jpg | drinks/iced-tea.jpg |
-| Sparkling water with fruit | Pick / Do | mocktails.jpg | drinks/sparkling-citrus.jpg |
-| Blend a fruit smoothie | Pick / Do | mocktails.jpg | Calm teal card |
-| Make mocktails for everyone | Pick / Do | mocktails.jpg | Calm teal card (see flag below) |
-| Cold, fizzy, fast | Hour | mocktails.jpg | drinks/sparkling-citrus.jpg |
-| Keep water or soda in hand | Game Plan | mocktails.jpg | drinks/sparkling-citrus.jpg |
-| Make team-color mocktails | Game Plan | mocktails.jpg | Calm teal card |
-| Bring your own drinks and snacks | Game Plan | mocktails.jpg | Calm teal card |
-| My drink | Blueprint | mocktails.jpg | drinks/sparkling-citrus.jpg |
-| Order first | Confidence | mocktails.jpg | drinks/sparkling-citrus.jpg |
-| Drink ideas tile | Profile, Activities | mocktails.jpg | drinks/sparkling-citrus.jpg |
-| Drink menu fallback, custom "build your own" drink, Saved Plans drink fallback | Drink Ideas, Saved Plans | mocktails.jpg | Calm teal card |
-| Hit a bucket at the range | Pick / Do | gym.jpg | golf.jpg (visually: bucket of range balls on turf — fits golf practice) + keyword "the range" |
-| Look for three stars / Watch the sky for five | Pick / Do | outside.jpg (sunny path) | Calm teal card. faith/stars.jpg FLAGGED: it is almost solid black, stars barely visible |
+| Home | Drink ideas tile | home/mocktails-home.jpg | drinks/berry-basil-fizz.jpg |
+| Home | Game day tile | home/gameday-home.jpg | gameday/stay-in-the-seats.jpg |
+| Game Day | Page header | gameday.jpg | Calm teal card (stay-in-the-seats is already a card here) |
+| Game Plan | Order your signature drink | mocktails.jpg | drinks/sparkling-citrus.jpg |
+| Game Plan | Keep water or soda in hand | mocktails.jpg | drinks/mint-lime-soda.jpg (soda with lime; avoids repeating sparkling-citrus) |
+| Game Plan | Restaurant answer | mocktails.jpg | Calm teal card |
+| Game Plan | Make team-color mocktails | mocktails.jpg | Calm teal card |
+| Game Plan | Bring your own drinks and snacks | mocktails.jpg | Calm teal card |
+| Game Plan | AI cards | title-length rotation | Keyword match or calm teal card (section 4) |
+| Hour | Cold, fizzy, fast | mocktails.jpg | drinks/sparkling-citrus.jpg |
+| Blueprint | My drink | mocktails.jpg | drinks/sparkling-citrus.jpg |
+| Confidence | Order first | mocktails.jpg | drinks/sparkling-citrus.jpg |
+| Profile | Drink ideas | mocktails.jpg | drinks/sparkling-citrus.jpg |
+| Profile | Game day | gameday.jpg | gameday/stay-in-the-seats.jpg |
+| Activities | Drink ideas | mocktails.jpg | drinks/sparkling-citrus.jpg |
+| Activities | Game day | gameday.jpg | gameday/stay-in-the-seats.jpg |
+| Triggers | Crowd | gameday.jpg | gameday/stay-in-the-seats.jpg |
+| Flex | Game night | gameday.jpg | gameday/stay-in-the-seats.jpg |
+| Progress | Game night | gameday.jpg | gameday/stay-in-the-seats.jpg |
+| Pick / Do | Berry spritz | mocktails.jpg | drinks/berry-basil-fizz.jpg |
+| Pick / Do | Citrus fizz over ice | mocktails.jpg | drinks/sparkling-citrus.jpg |
+| Pick / Do | Brew a pitcher of iced tea | mocktails.jpg | drinks/iced-tea.jpg |
+| Pick / Do | Sparkling water with fruit | mocktails.jpg | Calm teal card (sparkling-citrus already used on this screen) |
+| Pick / Do | Ginger lime fizz, smoothie, mocktails for everyone | mocktails.jpg | Calm teal card |
+| Pick / Do | Hit a bucket at the range | gym.jpg | golf.jpg (bucket of range balls on turf) + keyword "the range" |
+| Pick / Do | Look for three stars, Watch the sky for five | outside.jpg | Calm teal card (faith/stars.jpg not used) |
+| Drink Ideas / Saved Plans | Drink fallback, custom "build your own" drink | mocktails.jpg | Calm teal card |
+| Everywhere | wedding.jpg | — | Calm teal card. Note: source check shows wedding.jpg is not currently shown on any screen (no code uses it), so nothing changes; the file stays unused |
 
 ## 3. Calm teal card (no existing photo truly fits)
 
@@ -49,6 +65,8 @@ NSH teal gradient + the activity's own icon, same size and text placement as pho
 - Wander a pet store (Animals) — animals.jpg not used
 - Ginger lime fizz, smoothie, mocktails for everyone, team-color mocktails, bring your own drinks
 - Look for three stars, Watch the sky
+- Game Day page header
+- Sparkling water with fruit
 - Drink fallbacks listed above
 - Every Game Plan card from AI (see section 4)
 - Every AI idea with no real keyword match
@@ -64,25 +82,25 @@ Today:
 Change:
 - No keyword match → calm teal card with the category icon. No category fallback photo, no title-length choice.
 - Game Plan AI cards use the same keyword rule.
-- Remove gameday.jpg and mocktails.jpg from keyword results; those words fall through to the calm card ("soda/water/lemon/fizz" → sparkling-citrus.jpg; cook/bake/kitchen/recipe → calm card).
+- Remove gameday.jpg and mocktails.jpg from all keyword results. Game words (game, stadium, tailgate, team...) → calm teal card.
+- Only clear drink words match a drink photo: soda, sparkling, fizz → sparkling-citrus.jpg; lemonade → lemonade.jpg; iced tea → iced-tea.jpg. "water", "juice", "lemon", "drink", cook/bake/kitchen/recipe → calm teal card. Example: "Splash cold water on your face" → calm teal card.
 - Add keyword "the range" to golf. Remove "mini golf"/"minigolf" from golf (calm card).
 - Faith priority and Saved Plans neutral notebook rule stay as they are.
 
-## 5. Flagged for your review
+## 5. Flagged / decided
 
-1. Signature drink: sparkling-citrus (recommended) vs mint-lime-soda.
-2. faith/stars.jpg too dark to read as stars — not used.
-3. home/mocktails-home.jpg (green bottle) and home/gameday-home.jpg (sports-bar patio with glasses) on Home — not changed in this batch; replace with new photos?
-4. workdinner.jpg, rooftop.jpg, leave.jpg — possible bar/glassware cues, not changed.
-5. gameday.jpg stays as the Game Day header and on Triggers/Flex/Progress/Profile/Activities until a new photo exists (no cue-free stadium photo except gameday/stay-in-the-seats.jpg — should I use that one for those cards? Visually it is daytime fans in seats, no cups).
-6. wedding.jpg stays until a new photo exists, or switch to the calm card now?
+All six earlier flags are decided (above). Remaining notes for you:
+- wedding.jpg is not used anywhere today, so the earlier Batch D note was wrong about where it appears.
+- workdinner.jpg, rooftop.jpg, leave.jpg: no change this batch, kept on the new-photo list.
 
 ## 6. New photos needed (list only)
 
 - support.jpg — person smiling on a phone call by a sunny window
 - companion.jpg — daylit person calmly listening on their phone
 - triggers.jpg / triggers-home.jpg — soft daylight sky or quiet path
-- gameday.jpg / gameday-home.jpg — daytime stadium crowd, no cups or bar
+- Game Day header — daytime stadium crowd, no cups (different from stay-in-the-seats)
+- rooftop.jpg — bright daytime rooftop with coffee, no lounge-bar look
+- leave.jpg — person walking out a bright door to the street
 - wedding.jpg — daylight reception table with water glasses and flowers, no stemware
 - mocktails.jpg / mocktails-home.jpg — plain tumblers of fruit water on a bright counter, no bottles or straws
 - workdinner.jpg — bright lunch table with water and coffee
@@ -99,7 +117,8 @@ All features, navigation, drink-trigger preferences, saved plans, favorites, tim
 - src/lib/library/shared.ts — iced tea, smoothie, sparkling, mocktails-for-everyone, mini golf, stars, sky, other mismatches
 - src/lib/library/game-plan.ts — image type allows "calm" and "sparkling"
 - src/routes/game-plan.tsx — signature drink, Restaurant, AI cards without title-length choice
+- src/routes/index.tsx, gameday.tsx, triggers.tsx, flex.tsx, progress.tsx — Home tiles, Game Day header, stay-in-the-seats swaps
 - src/routes/hour.tsx, blueprint.tsx, confidence.tsx, profile.tsx, activities.tsx, animals.tsx — swaps above
 - src/lib/drinks.ts, src/routes/mocktails.tsx, src/routes/plans.tsx, src/lib/saved-plans.ts, src/routes/pick.tsx — calm card when no image
 - src/components/visual.tsx — calm teal card used by PhotoCard/ImageRow/hero when the image is empty
-- src/__tests__/batch-e-pictures.test.ts — no mocktails/gameday/wedding photo for any swapped item; AI no-match gives calm card; title length never decides the picture; "the range" → golf, "mini golf" → calm card
+- src/__tests__/batch-e-pictures.test.ts — no mocktails/gameday/wedding photo for any swapped item; AI no-match gives calm card; title length never decides the picture; "the range" → golf, "mini golf" → calm card; "Splash cold water on your face" → calm card; no screen shows the same photo twice (checked per screen file and per Pick deck)
