@@ -8,10 +8,9 @@ import { PlusGate } from "@/components/PlusGate";
 import { usePlusAccess } from "@/lib/access";
 import { isNativeAndroid, isNativeIOS } from "@/lib/native";
 import { buildPlanText } from "@/lib/plan-text";
-import { photoFor } from "@/lib/activity-photo";
 import { drinks, simpleDrinks } from "@/lib/drinks";
 import { loadProfile, smsHref, type Contact } from "@/lib/profile";
-import { deletePlan, listPlans, markPlanUsed, type SavedPlan } from "@/lib/saved-plans";
+import { deletePlan, listPlans, markPlanUsed, pickPlanImages, type SavedPlan } from "@/lib/saved-plans";
 
 export const Route = createFileRoute("/plans")({
   head: () => ({
@@ -188,15 +187,16 @@ export function PlanDetail({
     drink: plan.drink,
     hasPerson: Boolean(person),
   });
+  const images = pickPlanImages(plan.ideas);
   return (
     <>
       <SectionTitle action={<SpeakButton text={text} label="Read my plan aloud" />}>{plan.name}</SectionTitle>
       <div className="grid grid-cols-2 gap-3 px-5">
-        {plan.ideas.map((i) => (
+        {plan.ideas.map((i, n) => (
           <PhotoCard
             key={i.title}
             to="/pick"
-            image={photoFor(i.title, undefined, undefined)}
+            image={images[n]!}
             title={i.title}
             caption={i.caption}
             icon={Sparkles}

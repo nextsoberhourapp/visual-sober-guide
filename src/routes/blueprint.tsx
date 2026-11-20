@@ -170,6 +170,7 @@ function Blueprint() {
         title: plainTitle(a.title),
         caption: `${a.planAhead ? "Plan this soon · " : ""}${plainLine(a.why)}`,
         image: photoFor(a.title, a.firstStep, a.cat),
+        category: a.cat,
       }));
     if (fromAi.length) return fromAi;
     return fallback.slice(0, 2).map((s) => ({
@@ -177,6 +178,7 @@ function Blueprint() {
       title: s.title,
       caption: s.caption,
       image: s.image,
+      category: s.cat,
     }));
   }, [ai.data, fallback, profile.rejected]);
 
@@ -371,7 +373,7 @@ function Blueprint() {
               input={{
                 windowLabel: win ? windowLabels[win] : "",
                 minutes,
-                ideas: doIdeas.map((d) => ({ title: d.title, caption: d.caption })),
+                ideas: doIdeas.map((d) => ({ title: d.title, caption: d.caption, category: d.category })),
                 drink: drink ? { name: drink.name, build: drink.build } : null,
               }}
             />
