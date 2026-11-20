@@ -1,6 +1,6 @@
 /** Built-in Game Plan plays added in the library pass. Images resolve in the route. */
 export type PlayGroup = "game" | "home" | "tailgate";
-export type PlayImage = "gameday" | "mocktails" | "support" | "outside" | "bowling" | "activities" | "mintLime" | "calm";
+export type PlayImage = "gameday" | "mocktails" | "support" | "outside" | "bowling" | "activities" | "mintLime" | "calm" | "cooler";
 
 export type LibraryPlay = {
   id: string;
@@ -25,7 +25,7 @@ export const GP_LIBRARY_PLAYS: LibraryPlay[] = [
   { id: "gp-call-fan", title: "Call a fellow fan at halftime", firstStep: "Talk the first half", minutes: 15, group: "home", image: "support" },
   { id: "gp-grill-master", title: "Run the grill", firstStep: "Tongs in hand, cook everything through", minutes: 30, group: "tailgate", image: "outside" },
   { id: "gp-lawn-game", title: "Start a lawn game", firstStep: "Cornhole, catch, anything", minutes: 30, group: "tailgate", image: "outside" },
-  { id: "gp-own-cooler", title: "Bring your own drinks and snacks", firstStep: "Pack what you like", minutes: 5, group: "tailgate", image: "calm" },
+  { id: "gp-own-cooler", title: "Bring your own drinks and snacks", firstStep: "Pack what you like", minutes: 5, group: "tailgate", image: "cooler" },
   { id: "gp-arrive-late", title: "Arrive closer to kickoff", firstStep: "Less waiting around", minutes: 5, group: "tailgate", image: "outside" },
 ];
 

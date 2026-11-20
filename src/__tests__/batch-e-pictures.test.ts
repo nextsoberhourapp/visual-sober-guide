@@ -83,4 +83,10 @@ describe("Batch E pictures", () => {
     for (const f of ["src/routes/pick.tsx", "src/routes/animals.tsx", "src/routes/game-plan.tsx", "src/components/MomentResult.tsx"])
       expect(readFileSync(join(process.cwd(), f), "utf8"), f).toMatch(/dedupePhotos\(/);
   });
+  it("cooler photo is used only on 'Bring your own drinks and snacks'", () => {
+    const users = GP_LIBRARY_PLAYS.filter((p) => p.image === "cooler").map((p) => p.id);
+    expect(users).toEqual(["gp-own-cooler"]);
+    for (const t of ["Bring a cooler of drinks", "Pack snacks and sparkling water", "Picnic in the park"])
+      expect(photoFor(t, "", undefined)).not.toContain("bring-your-own-cooler");
+  });
 });

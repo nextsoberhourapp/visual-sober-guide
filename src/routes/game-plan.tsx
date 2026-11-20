@@ -39,6 +39,7 @@ import supportImg from "@/assets/support.jpg";
 import bowlingImg from "@/assets/bowling.jpg";
 import outsideImg from "@/assets/outside.jpg";
 import watchingAtHomeImg from "@/assets/gameday/watching-at-home.jpg.asset.json";
+import coolerImg from "@/assets/gameday/bring-your-own-cooler.png.asset.json";
 import { GP_LIBRARY_PLAYS, playGroupFor } from "@/lib/library/game-plan";
 import { isRetired } from "@/lib/library/retired";
 import {
@@ -175,6 +176,7 @@ const playImages = {
   mocktails: CALM_CARD,
   mintLime: mintLimeSodaImg,
   calm: CALM_CARD,
+  cooler: coolerImg.url,
   support: supportImg,
   outside: outsideImg,
   bowling: bowlingImg,
