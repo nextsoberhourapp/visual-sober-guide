@@ -59,6 +59,18 @@ describe("Batch E pictures", () => {
     const out = dedupePhotos([{ image: "a.jpg" }, { image: "b.jpg" }, { image: "a.jpg" }]);
     expect(out.map((o) => o.image)).toEqual(["a.jpg", "b.jpg", CALM_CARD]);
   });
+  it('"watching at home" on Game Plan shows the approved home-watching photo', () => {
+    const src = readFileSync(join(process.cwd(), "src/routes/game-plan.tsx"), "utf8");
+    const line = src.split("\n").find((l) => l.includes('value: "watching at home"'));
+    expect(line, "watching at home option exists").toBeTruthy();
+    expect(line).toContain("watchingAtHomeImg.url");
+    expect(line).not.toContain("CALM_CARD");
+    const pointer = JSON.parse(
+      readFileSync(join(process.cwd(), "src/assets/gameday/watching-at-home.jpg.asset.json"), "utf8"),
+    ) as { url: string; content_type: string };
+    expect(pointer.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/watching-at-home\.jpg$/);
+    expect(pointer.content_type).toBe("image/jpeg");
+  });
   it("no screen file imports the same photo twice or uses a flagged photo", () => {
     const dir = join(process.cwd(), "src/routes");
     const flagged = /assets\/(mocktails|gameday|wedding)\.jpg|home\/(mocktails|gameday)-home/;

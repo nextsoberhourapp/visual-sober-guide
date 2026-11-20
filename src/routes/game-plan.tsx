@@ -38,6 +38,7 @@ import activitiesImg from "@/assets/activities.jpg";
 import supportImg from "@/assets/support.jpg";
 import bowlingImg from "@/assets/bowling.jpg";
 import outsideImg from "@/assets/outside.jpg";
+import watchingAtHomeImg from "@/assets/gameday/watching-at-home.jpg.asset.json";
 import { GP_LIBRARY_PLAYS, playGroupFor } from "@/lib/library/game-plan";
 import { isRetired } from "@/lib/library/retired";
 import {
@@ -82,7 +83,7 @@ const places: Option[] = [
   { value: "at the stadium or arena", label: "Stadium", icon: Trophy, image: stayInSeatsImg },
   { value: "at a sports bar", label: "Sports bar", icon: Tv, image: CALM_CARD },
   { value: "at a watch party", label: "Watch party", icon: UsersRound, image: supportImg },
-  { value: "watching at home", label: "At home", icon: Home, image: CALM_CARD },
+  { value: "watching at home", label: "At home", icon: Home, image: watchingAtHomeImg.url },
   { value: "at a restaurant", label: "Restaurant", icon: Utensils, image: CALM_CARD },
   { value: "tailgating outside", label: "Tailgate", icon: Tv, image: outsideImg },
 ];
