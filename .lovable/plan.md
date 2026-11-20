@@ -12,7 +12,7 @@ Preview only. No publishing, merging or image changes. fix/android-location-perm
 | Game Plan | Sports bar | Beer | Tv (game on a screen) |
 | Game Plan | Everyone is drinking | Beer | Users |
 | I NEED HELP NOW | Restaurant or bar | Wine | Utensils |
-| I NEED HELP NOW | Yes, it is right here | Wine | TriangleAlert |
+| I NEED HELP NOW | Yes, it is right here | Wine | Hand (calm pause; nothing alarming on crisis screens) |
 | Myself | Want a drink | Wine | Waves (urge) |
 
 No other Beer/Wine/Martini/cigarette/pill/syringe/cannabis icons found. CupSoda (soda cup, used for Drink ideas on Home, Profile, Blueprint, Plans, Game Day, Drink Ideas) is not an alcohol cue — keep, flag for your review.
@@ -42,3 +42,4 @@ I NEED HELP NOW and every choice step, Game Plan, Triggers, Drink Ideas (Drink T
 
 ## Files expected to change
 game-plan.tsx, moment.tsx, myself.tsx, activity-images.ts, library/shared.ts, visual.tsx and any screen found rendering a raw img for a possibly-empty picture, plus new tests.
+- Final report: every changed file, test results, type check, screenshots.
