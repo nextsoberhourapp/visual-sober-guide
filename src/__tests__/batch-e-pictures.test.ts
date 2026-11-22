@@ -83,6 +83,19 @@ describe("Batch E pictures", () => {
     for (const f of ["src/routes/pick.tsx", "src/routes/animals.tsx", "src/routes/game-plan.tsx", "src/components/MomentResult.tsx"])
       expect(readFileSync(join(process.cwd(), f), "utf8"), f).toMatch(/dedupePhotos\(/);
   });
+  it("Restaurant on Game Plan shows the approved restaurant photo", () => {
+    const src = readFileSync(join(process.cwd(), "src/routes/game-plan.tsx"), "utf8");
+    const line = src.split("\n").find((l) => l.includes('value: "at a restaurant"'));
+    expect(line, "restaurant option exists").toBeTruthy();
+    expect(line).toContain("restaurantImg.url");
+    expect(line).not.toContain("CALM_CARD");
+    const pointer = JSON.parse(
+      readFileSync(join(process.cwd(), "src/assets/gameday/restaurant.jpg.asset.json"), "utf8"),
+    ) as { url: string; content_type: string };
+    expect(pointer.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/restaurant\.jpg$/);
+    expect(pointer.content_type).toBe("image/jpeg");
+    expect(photoFor("Try a new restaurant", "", undefined)).toBe(CALM_CARD);
+  });
   it("cooler photo is used only on 'Bring your own drinks and snacks'", () => {
     const users = GP_LIBRARY_PLAYS.filter((p) => p.image === "cooler").map((p) => p.id);
     expect(users).toEqual(["gp-own-cooler"]);
