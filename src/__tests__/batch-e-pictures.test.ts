@@ -32,6 +32,7 @@ import citrus from "@/assets/drinks/sparkling-citrus.jpg";
 import icedTea from "@/assets/drinks/iced-tea.jpg";
 import lemonade from "@/assets/drinks/lemonade.jpg";
 import golf from "@/assets/golf.jpg";
+import boardGameImg from "@/assets/activities/board-game-together.jpg.asset.json";
 import mocktails from "@/assets/mocktails.jpg";
 import gameday from "@/assets/gameday.jpg";
 
@@ -63,10 +64,13 @@ describe("Batch E pictures", () => {
     expect(cookingImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/cooking\.jpg$/);
     expect(photoFor("Cooking something new", undefined, undefined)).toBe(CALM_CARD);
   });
-  it("game night photo is used by exactly game-night; board game keeps the teal card", () => {
+  it("game night photo is used by exactly game-night", () => {
     expect(all.filter((x) => x.image === gameNightImg.url).map((x) => x.id)).toEqual(["game-night"]);
-    expect(img("s-board-game")).toBe(CALM_CARD);
     expect(gameNightImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/game-night\.jpg$/);
+  });
+  it("board game photo is used exactly once, only by s-board-game", () => {
+    expect([...new Set(all.filter((x) => x.image === boardGameImg.url).map((x) => x.id))]).toEqual(["s-board-game"]);
+    expect(boardGameImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/board-game-together\.jpg$/);
   });
   it("puzzle photo is used only by q-puzzle, with the solitaire line", () => {
     expect([...new Set(all.filter((x) => x.image === puzzleImg.url).map((x) => x.id))]).toEqual(["q-puzzle"]);

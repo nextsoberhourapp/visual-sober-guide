@@ -6,6 +6,7 @@ import tidySurfaceImg from "@/assets/activities/tidy-surface.jpg.asset.json";
 import smoothieImg from "@/assets/activities/smoothie.jpg.asset.json";
 import { CALM_CARD } from "@/lib/calm-card";
 import puzzleImg from "@/assets/activities/puzzle.jpg.asset.json";
+import boardGameImg from "@/assets/activities/board-game-together.jpg.asset.json";
 import warmShowerImg from "@/assets/activities/warm-shower.jpg.asset.json";
 import windowSkyImg from "@/assets/activities/window-sky.jpg.asset.json";
 import icedTea from "@/assets/drinks/iced-tea.jpg";
@@ -72,7 +73,7 @@ export const creativeIdeas: Suggestion[] = [
 
 export const socialIdeas: Suggestion[] = [
   idea("social", "s-cake-night", "Celebrate with dessert", "Pick a treat, invite one person", 60, "med", "home", "people", "cheap", cakeNightImg.url),
-  idea("social", "s-board-game", "Play a board or card game", "Text one person, set it up", 60, "low", "home", "people", "free", CALM_CARD),
+  idea("social", "s-board-game", "Play a game or puzzle together", "Text one person, set it up", 60, "low", "home", "people", "free", boardGameImg.url),
   idea("social", "s-cook-together", "Cook dinner with someone", "Pick one dish together", 60, "med", "home", "people", "cheap", CALM_CARD),
   idea("social", "s-video-call", "Video call someone you miss", 'Send "free for 15?"', 15, "low", "home", "people", "free", support),
   idea("social", "s-movie-friend", "Movie night with a friend", "Pick the film before they arrive", 60, "low", "home", "people", "free", CALM_CARD),
