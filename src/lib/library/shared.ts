@@ -7,6 +7,7 @@ import smoothieImg from "@/assets/activities/smoothie.jpg.asset.json";
 import { CALM_CARD } from "@/lib/calm-card";
 import puzzleImg from "@/assets/activities/puzzle.jpg.asset.json";
 import boardGameImg from "@/assets/activities/board-game-together.jpg.asset.json";
+import hostMocktailsImg from "@/assets/activities/host-mocktails.jpg.asset.json";
 import spanishLanguageStudyImg from "@/assets/activities/spanish-language-study.jpg.asset.json";
 import warmShowerImg from "@/assets/activities/warm-shower.jpg.asset.json";
 import windowSkyImg from "@/assets/activities/window-sky.jpg.asset.json";
@@ -109,7 +110,7 @@ export const drinkIdeas: Suggestion[] = [
   idea("drink", "d-sparkling-mix", "Sparkling water with fruit", "Slice whatever's in the fridge", 5, "low", "home", "solo", "free", CALM_CARD),
   idea("drink", "d-new-tea", "Try a tea you've never had", "Steep it, sip it slow", 5, "low", "home", "solo", "cheap", coffee),
   idea("drink", "d-cold-brew", "Make cold brew for tomorrow", "Grounds, water, fridge", 5, "low", "home", "solo", "cheap", coffee),
-  idea("drink", "d-host-drinks", "Make mocktails for everyone", "One recipe, enough for the room", 15, "low", "home", "people", "cheap", CALM_CARD),
+  idea("drink", "d-host-drinks", "Make mocktails for everyone", "One recipe, enough for the room", 15, "low", "home", "people", "cheap", hostMocktailsImg.url),
 ];
 
 export const gamedayIdeas: Suggestion[] = [

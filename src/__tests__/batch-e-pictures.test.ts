@@ -32,6 +32,7 @@ import citrus from "@/assets/drinks/sparkling-citrus.jpg";
 import icedTea from "@/assets/drinks/iced-tea.jpg";
 import lemonade from "@/assets/drinks/lemonade.jpg";
 import golf from "@/assets/golf.jpg";
+import hostMocktailsImg from "@/assets/activities/host-mocktails.jpg.asset.json";
 import spanishLanguageStudyImg from "@/assets/activities/spanish-language-study.jpg.asset.json";
 import boardGameImg from "@/assets/activities/board-game-together.jpg.asset.json";
 import mocktails from "@/assets/mocktails.jpg";
@@ -51,7 +52,7 @@ describe("Batch E pictures", () => {
     expect(img("d-iced-tea")).toBe(icedTea);
   });
   it("calm teal card where no photo truly fits", () => {
-    for (const id of ["ginger-mule", "d-host-drinks", "o-stargaze", "d-sparkling-mix"])
+    for (const id of ["ginger-mule", "o-stargaze", "d-sparkling-mix"])
       expect(img(id)).toBe(CALM_CARD);
   });
   it("range goes to golf, mini golf gets its own photo", () => {
@@ -77,6 +78,10 @@ describe("Batch E pictures", () => {
     expect(suggestions.filter((x) => x.image === spanishLanguageStudyImg.url).map((x) => x.id)).toEqual(["c-learn-words"]);
     expect(libraryIdeas.filter((x) => x.image === spanishLanguageStudyImg.url).map((x) => x.id)).toEqual(["c-learn-words"]);
     expect(spanishLanguageStudyImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/spanish-language-study\.jpg$/);
+  });
+  it("host mocktails photo is used only by d-host-drinks", () => {
+    expect([...new Set(all.filter((x) => x.image === hostMocktailsImg.url).map((x) => x.id))]).toEqual(["d-host-drinks"]);
+    expect(hostMocktailsImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/host-mocktails\.jpg$/);
   });
   it("puzzle photo is used only by q-puzzle, with the solitaire line", () => {
     expect([...new Set(all.filter((x) => x.image === puzzleImg.url).map((x) => x.id))]).toEqual(["q-puzzle"]);
