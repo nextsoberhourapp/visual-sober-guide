@@ -10,15 +10,15 @@ workflows:
         #   CM_KEYSTORE_PASSWORD   (secure)
         #   CM_KEY_ALIAS           (secure)
         #   CM_KEY_PASSWORD        (secure)
-        - google_play_signing
+        - nsh_upload_key_2026
       node: v22.11.0
       java: 21
       vars:
         PACKAGE_NAME: "com.mmlegacyholdings.nextsoberhour"
         # Bump these before each new Google Play upload.
         # A Codemagic environment variable of the same name overrides them.
-        ANDROID_VERSION_CODE: "3"
-        ANDROID_VERSION_NAME: "1.0.2"
+        ANDROID_VERSION_CODE: "5"
+        ANDROID_VERSION_NAME: "1.0.4"
     scripts:
       - name: Install dependencies
         script: |
@@ -39,6 +39,29 @@ workflows:
             npx cap add android
           fi
           npx cap sync android
+
+      - name: Add foreground location permissions
+        script: |
+          set -e
+          # Find Nearby and the "near me" buttons use the web viewer's location
+          # request. Capacitor asks Android for these two permissions, but
+          # Android only grants permissions the app declares. Foreground only:
+          # no background location. Safe to run more than once.
+          python3 - android/app/src/main/AndroidManifest.xml <<'PY'
+          import sys, pathlib
+          p = pathlib.Path(sys.argv[1]); s = p.read_text()
+          lines = [
+              '<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />',
+              '<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />',
+              '<uses-feature android:name="android.hardware.location.gps" android:required="false" />',
+          ]
+          missing = [l for l in lines if l.split('"')[1] not in s]
+          if missing:
+              s = s.replace("<application", "\n    ".join(missing) + "\n    <application", 1)
+              p.write_text(s)
+          print("added:" if missing else "already present:", lines if not missing else missing)
+          PY
+          grep -n "LOCATION\|location.gps" android/app/src/main/AndroidManifest.xml
 
       - name: Verify target SDK
         script: |
@@ -169,6 +192,20 @@ workflows:
           [ -n "$M" ] && grep -q "com.android.vending.BILLING" "$M" \
             || { echo "BILLING permission NOT found in merged release manifest"; exit 1; }
           echo "BILLING permission present in merged release manifest: $M"
+
+      - name: Verify foreground location permissions
+        script: |
+          set -e
+          cd android
+          M=$(find app/build/intermediates/merged_manifests/release -name AndroidManifest.xml 2>/dev/null | head -n 1)
+          [ -n "$M" ] || { echo "Merged release manifest not found"; exit 1; }
+          for P in ACCESS_COARSE_LOCATION ACCESS_FINE_LOCATION; do
+            grep -q "android.permission.$P" "$M" || { echo "$P NOT found in merged release manifest"; exit 1; }
+          done
+          if grep -q "ACCESS_BACKGROUND_LOCATION" "$M"; then
+            echo "ACCESS_BACKGROUND_LOCATION found - this app must not request background location"; exit 1
+          fi
+          echo "Foreground location permissions present, no background location: $M"
 
 
       - name: Verify the bundle is signed
