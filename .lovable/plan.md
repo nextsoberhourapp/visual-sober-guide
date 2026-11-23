@@ -26,3 +26,6 @@
 - Report: start commit (ef4101e) and end commit, files changed, photo size, tests passed/failed/skipped, the type check result, any duplicate-photo teal card, and anything NOT VERIFIED.
 
 Preview only. No publishing or merging, and the Android location branch stays untouched. I'll stop when done and wait for your review.
+
+## Puzzle photo (on hold)
+- Your "Do a puzzle" instructions came through, but the photo didn't. Nothing for "Do a puzzle" will change until you attach it. Once it arrives, I'll check it and add it as its own plan.
