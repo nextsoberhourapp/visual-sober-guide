@@ -1,3 +1,4 @@
+import shadowboxImg from "@/assets/activities/shadowbox.jpg.asset.json";
 import danceThreeSongsImg from "@/assets/activities/dance-three-songs.jpg.asset.json";
 import coldWaterImg from "@/assets/activities/cold-water.jpg.asset.json";
 import karaokeHomeImg from "@/assets/activities/karaoke-home.jpg.asset.json";
@@ -100,7 +101,7 @@ export const moveIdeas: Suggestion[] = [
   idea("move", "m-walk-hour", "Long walk with music", "One ear free, volume low enough to hear traffic", 60, "med", "out", "solo", "free", walk),
   idea("move", "m-skate", "Skate or scooter loop", "Helmet on, smooth path, easy pace", 30, "high", "out", "solo", "free", steps, A),
   idea("move", "m-yoga-gentle", "Gentle or chair yoga", 'Search "gentle yoga" or "chair yoga"', 15, "low", "home", "solo", "free", stretch),
-  idea("move", "m-shadowbox", "Shadowbox to music", "Fists loose, light and quick", 15, "high", "home", "solo", "free", CALM_CARD),
+  idea("move", "m-shadowbox", "Shadowbox to music", "Fists loose, light and quick", 15, "high", "home", "solo", "free", shadowboxImg.url),
   idea("move", "m-swim-out", "Swim at a staffed pool", "Pick a pool with a lifeguard first, then go", 60, "med", "out", "solo", "cheap", CALM_CARD, DA),
   idea("move", "m-pickup-game", "Join a pickup game", "Pick the court first, then go", 60, "high", "out", "people", "free", CALM_CARD, DA),
 ];
