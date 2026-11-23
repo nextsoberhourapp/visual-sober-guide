@@ -1,3 +1,4 @@
+import comedySpecialImg from "@/assets/activities/comedy-special.jpg.asset.json";
 import jazzRecordImg from "@/assets/activities/jazz-record.jpg.asset.json";
 import movieNightImg from "@/assets/activities/movie-night.jpg.asset.json";
 import pickleballImg from "@/assets/activities/pickleball-court.jpg.asset.json";
@@ -321,7 +322,7 @@ export const suggestions: Suggestion[] = [
     id: "comedy-special",
     title: "Watch a stand-up special",
     caption: "45 min · laughing helps",
-    image: CALM_CARD,
+    image: comedySpecialImg.url,
     cat: "quiet",
     minutes: 60,
     energy: "low",
