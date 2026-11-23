@@ -1,3 +1,4 @@
+import cakeNightImg from "@/assets/activities/cake-night.jpg.asset.json";
 import sayGoodThingImg from "@/assets/activities/say-one-good-thing.jpg.asset.json";
 import tidySurfaceImg from "@/assets/activities/tidy-surface.jpg.asset.json";
 import smoothieImg from "@/assets/activities/smoothie.jpg.asset.json";
@@ -66,7 +67,7 @@ export const creativeIdeas: Suggestion[] = [
 ];
 
 export const socialIdeas: Suggestion[] = [
-  idea("social", "s-cake-night", "Celebrate with dessert", "Pick a treat, invite one person", 60, "med", "home", "people", "cheap", CALM_CARD),
+  idea("social", "s-cake-night", "Celebrate with dessert", "Pick a treat, invite one person", 60, "med", "home", "people", "cheap", cakeNightImg.url),
   idea("social", "s-board-game", "Play a board or card game", "Text one person, set it up", 60, "low", "home", "people", "free", CALM_CARD),
   idea("social", "s-cook-together", "Cook dinner with someone", "Pick one dish together", 60, "med", "home", "people", "cheap", CALM_CARD),
   idea("social", "s-video-call", "Video call someone you miss", 'Send "free for 15?"', 15, "low", "home", "people", "free", support),
