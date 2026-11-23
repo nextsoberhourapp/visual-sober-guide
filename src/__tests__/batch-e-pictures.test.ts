@@ -39,6 +39,7 @@ import shadowboxImg from "@/assets/activities/shadowbox.jpg.asset.json";
 import movieNightImg from "@/assets/activities/movie-night.jpg.asset.json";
 import jazzRecordImg from "@/assets/activities/jazz-record.jpg.asset.json";
 import comedySpecialImg from "@/assets/activities/comedy-special.jpg.asset.json";
+import feetUpImg from "@/assets/activities/feet-up.jpg.asset.json";
 import pickupGameImg from "@/assets/activities/pickup-game.jpg.asset.json";
 import staffedPoolImg from "@/assets/activities/staffed-pool.jpg.asset.json";
 import danceThreeSongsImg from "@/assets/activities/dance-three-songs.jpg.asset.json";
@@ -106,6 +107,12 @@ describe("Batch E pictures", () => {
     expect(libraryIdeas.filter((x) => x.image === pickupGameImg.url).map((x) => x.id)).toEqual(["m-pickup-game"]);
     expect(pickupGameImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/pickup-game\.jpg$/);
   });
+  it("feet up photo is used by exactly q-floor-stretch", () => {
+    expect(suggestions.filter((x) => x.image === feetUpImg.url).map((x) => x.id)).toEqual(["q-floor-stretch"]);
+    expect(libraryIdeas.filter((x) => x.image === feetUpImg.url).map((x) => x.id)).toEqual(["q-floor-stretch"]);
+    expect(feetUpImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/feet-up\.jpg$/);
+  });
+
   it("comedy special photo is used by exactly comedy-special", () => {
     expect(suggestions.filter((x) => x.image === comedySpecialImg.url).map((x) => x.id)).toEqual(["comedy-special"]);
     expect(libraryIdeas.filter((x) => x.image === comedySpecialImg.url).map((x) => x.id)).toEqual([]);

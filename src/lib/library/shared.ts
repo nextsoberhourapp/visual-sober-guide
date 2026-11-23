@@ -16,6 +16,7 @@ import hostMocktailsImg from "@/assets/activities/host-mocktails.jpg.asset.json"
 import spanishLanguageStudyImg from "@/assets/activities/spanish-language-study.jpg.asset.json";
 import warmShowerImg from "@/assets/activities/warm-shower.jpg.asset.json";
 import windowSkyImg from "@/assets/activities/window-sky.jpg.asset.json";
+import feetUpImg from "@/assets/activities/feet-up.jpg.asset.json";
 import icedTea from "@/assets/drinks/iced-tea.jpg";
 import art from "@/assets/art.jpg";
 import support from "@/assets/support.jpg";
@@ -41,7 +42,7 @@ export const quietIdeas: Suggestion[] = [
   idea("quiet", "q-cold-water", "Splash cool water on your face", "Run the tap cool, splash gently, pat dry", 5, "low", "home", "solo", "free", coldWaterImg.url),
   idea("quiet", "q-shower-reset", "Warm shower", "Phone in another room, water warm, not hot", 15, "low", "home", "solo", "free", warmShowerImg.url),
   idea("quiet", "q-window-sky", "Watch the sky for five", "Find a window, count clouds or lights", 5, "low", "home", "solo", "free", windowSkyImg.url),
-  idea("quiet", "q-floor-stretch", "Put your feet up", "Recline with your feet on a cushion or couch arm", 15, "low", "home", "solo", "free", CALM_CARD),
+  idea("quiet", "q-floor-stretch", "Put your feet up", "Recline with your feet on a cushion or couch arm", 15, "low", "home", "solo", "free", feetUpImg.url),
   idea("quiet", "q-tea-ritual", "Make tea and drink it slowly", "Kettle on, no screen until the cup's empty", 15, "low", "home", "solo", "free", coffee),
   idea("quiet", "q-audiobook", "Start an audiobook chapter", "Pick one, lie back, just listen", 30, "low", "home", "solo", "free", breathe),
   idea("quiet", "q-tidy-one", "Tidy one small surface", "Clear one table, nothing else", 15, "low", "home", "solo", "free", tidySurfaceImg.url),
