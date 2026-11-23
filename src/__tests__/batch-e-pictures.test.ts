@@ -103,3 +103,15 @@ describe("Batch E pictures", () => {
       expect(photoFor(t, "", undefined)).not.toContain("bring-your-own-cooler");
   });
 });
+
+describe("Hot cocoa photo", () => {
+  it("only the Hot cocoa idea uses the approved photo", async () => {
+    const lib = await import("@/lib/library/shared");
+    const all = Object.values(lib).filter(Array.isArray).flat() as { id: string; image: string }[];
+    const users = [...new Set(all.filter((s) => String(s.image).includes("hot-cocoa")).map((s) => s.id))];
+    expect(users).toEqual(["d-hot-cocoa"]);
+    const ptr = JSON.parse(readFileSync(join(process.cwd(), "src/assets/drinks/hot-cocoa.png.asset.json"), "utf8"));
+    expect(ptr.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/hot-cocoa\.png$/);
+    expect(photoFor("Hot cocoa", "", undefined)).not.toContain("hot-cocoa");
+  });
+});

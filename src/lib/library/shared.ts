@@ -10,6 +10,7 @@ import stretch from "@/assets/stretch.jpg";
 import drive from "@/assets/drive.jpg";
 import gym from "@/assets/gym.jpg";
 import coffee from "@/assets/coffee.jpg";
+import hotCocoaImg from "@/assets/drinks/hot-cocoa.png.asset.json";
 import type { Suggestion } from "@/lib/profile";
 import { idea } from "./define";
 
@@ -91,7 +92,7 @@ export const moveIdeas: Suggestion[] = [
 
 export const drinkIdeas: Suggestion[] = [
   idea("drink", "d-iced-tea", "Brew a pitcher of iced tea", "Kettle on, ice ready", 15, "low", "home", "solo", "cheap", icedTea),
-  idea("drink", "d-hot-cocoa", "Hot cocoa, done properly", "Any milk, slow heat", 5, "low", "home", "solo", "cheap", CALM_CARD),
+  idea("drink", "d-hot-cocoa", "Hot cocoa, done properly", "Any milk, slow heat", 5, "low", "home", "solo", "cheap", hotCocoaImg.url),
   idea("drink", "d-smoothie", "Blend a fruit smoothie", "Frozen fruit, splash of juice", 5, "low", "home", "solo", "cheap", CALM_CARD),
   idea("drink", "d-sparkling-mix", "Sparkling water with fruit", "Slice whatever's in the fridge", 5, "low", "home", "solo", "free", CALM_CARD),
   idea("drink", "d-new-tea", "Try a tea you've never had", "Steep it, sip it slow", 5, "low", "home", "solo", "cheap", coffee),
