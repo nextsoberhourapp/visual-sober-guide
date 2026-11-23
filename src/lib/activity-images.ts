@@ -1,4 +1,5 @@
 import pickleballImg from "@/assets/activities/pickleball-court.jpg.asset.json";
+import triviaNightImg from "@/assets/activities/trivia-night-red-planet.jpg.asset.json";
 import escapeRoomPuzzleImg from "@/assets/activities/escape-room-puzzle-box.jpg.asset.json";
 import volunteerSignUpImg from "@/assets/activities/volunteer-sign-up.jpg.asset.json";
 import thriftRunImg from "@/assets/activities/thrift-run.jpg.asset.json";
@@ -448,7 +449,7 @@ export const suggestions: Suggestion[] = [
     id: "trivia-night",
     title: "Join a trivia night",
     caption: "60 min · pick a coffee spot",
-    image: CALM_CARD,
+    image: triviaNightImg.url,
     cat: "social",
     minutes: 60,
     energy: "med",
