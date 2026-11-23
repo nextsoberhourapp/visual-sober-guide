@@ -17,11 +17,9 @@
 - `src/lib/activity-images.ts`, id `bowling` ("Go bowling"): swap only `CALM_CARD` for the new photo.
 - The caption ("60 min · loud, easy, alcohol-optional"), minutes, category, ID and behavior stay the same. The `CALM_CARD` import stays.
 
-## Large card (proposed, bowling only)
-- Today the large card in `src/routes/pick.tsx` (line 296) is about 380×256 on the phone. Filling that box cuts roughly 8% off each side, which clips the ball.
-- Proposed one-line change: when the card's ID is `bowling`, show the whole photo inside the same box ("contain" instead of "fill"), with the card's own background color behind it.
-- The result: the full photo with no cropping or stretching, plus thin bands of about 40 px above and below. The card size, title and style stay the same. Every other activity keeps the current look.
-- This means one more file changes (`src/routes/pick.tsx`). Please approve or reject this part on its own.
+## Large card
+- No display change. `src/routes/pick.tsx` is not edited. Every card, including bowling, keeps the current look. The normal side trim on the large card is accepted.
+- The report will describe how much of the ball shows on the large card.
 
 ## Small "Or try" tile
 - The tile is about 180×96, close to the photo's shape, so cropping is minimal (only a little off the top and bottom).
@@ -40,6 +38,6 @@
 ## Verify and report
 - Full test suite and type check.
 - 412×915 Light and Dark, set to 60 minutes in the test browser so the card appears.
-- Check the large card and the "Or try" tile, with screenshots.
+- Check the large card (describe how much of the ball shows) and confirm the "Or try" tile, with screenshots.
 - Report start and end commits, files changed, image size, test totals and anything NOT VERIFIED.
 - Preview only. No publishing or merging. Stop if anything unexpected comes up.
