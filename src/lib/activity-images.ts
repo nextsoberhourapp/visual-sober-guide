@@ -1,4 +1,5 @@
 import pickleballImg from "@/assets/activities/pickleball-court.jpg.asset.json";
+import escapeRoomPuzzleImg from "@/assets/activities/escape-room-puzzle-box.jpg.asset.json";
 import volunteerSignUpImg from "@/assets/activities/volunteer-sign-up.jpg.asset.json";
 import thriftRunImg from "@/assets/activities/thrift-run.jpg.asset.json";
 import skatingSessionImg from "@/assets/activities/skating-session.jpg.asset.json";
@@ -435,7 +436,7 @@ export const suggestions: Suggestion[] = [
     id: "escape-room",
     title: "Book an escape room",
     caption: "60 min · brains and teamwork",
-    image: CALM_CARD,
+    image: escapeRoomPuzzleImg.url,
     cat: "social",
     minutes: 60,
     energy: "med",
