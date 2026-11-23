@@ -1,3 +1,4 @@
+import playlistImg from "@/assets/activities/playlist.jpg.asset.json";
 import comedySpecialImg from "@/assets/activities/comedy-special.jpg.asset.json";
 import jazzRecordImg from "@/assets/activities/jazz-record.jpg.asset.json";
 import movieNightImg from "@/assets/activities/movie-night.jpg.asset.json";
@@ -189,7 +190,7 @@ export const suggestions: Suggestion[] = [
     id: "play-music",
     title: "Play or make a playlist",
     caption: "15 min · loud helps",
-    image: CALM_CARD,
+    image: playlistImg.url,
     cat: "creative",
     minutes: 15,
     energy: "low",
