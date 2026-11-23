@@ -19,6 +19,7 @@ import drive from "@/assets/drive.jpg";
 import gym from "@/assets/gym.jpg";
 import coffee from "@/assets/coffee.jpg";
 import cookingImg from "@/assets/activities/cooking.jpg.asset.json";
+import liveMusicImg from "@/assets/activities/live-music.jpg.asset.json";
 import gameNightImg from "@/assets/activities/game-night.jpg.asset.json";
 import type { Category, Profile, Suggestion } from "./profile";
 import { libraryIdeas } from "./library/shared";
@@ -475,7 +476,7 @@ export const suggestions: Suggestion[] = [
     id: "live-music",
     title: "Find live music tonight",
     caption: "60 min · music is the main event",
-    image: CALM_CARD,
+    image: liveMusicImg.url,
     cat: "social",
     minutes: 60,
     energy: "med",
