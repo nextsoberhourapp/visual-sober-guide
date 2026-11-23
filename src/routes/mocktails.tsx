@@ -182,6 +182,32 @@ function Mocktails() {
         </>
       ) : (
         <>
+          <div className="px-5 pb-4" data-testid="trigger-toggle">
+            <button
+              type="button"
+              onClick={() => {
+                const v = !trigger;
+                setTrigger(v);
+                saveDrinkTrigger(v);
+                setPage(0);
+                setSel(0);
+              }}
+              className={
+                trigger
+                  ? "flex min-h-12 w-full items-center justify-center gap-2 rounded-full grad-calm px-5 py-3.5 text-base font-semibold text-primary-foreground"
+                  : "flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-trigger px-5 py-3.5 text-base font-semibold text-trigger-foreground"
+              }
+            >
+              <CupSoda className="size-5" />
+              {trigger ? "TRIGGER-SAFE MODE ON" : "DRINK-LIKE OPTIONS TRIGGER ME"}
+            </button>
+            <p className="mt-2 text-xs text-muted-foreground">
+              {trigger
+                ? "Showing simple options only. Saved for next time."
+                : "Switch to simple options like tea, lemonade, juice or coffee."}
+            </p>
+
+          </div>
           <section className="relative mx-5 overflow-hidden rounded-3xl">
             <Pic src={current?.image ?? CALM_CARD} className="h-56 w-full object-cover" />
             <div className="absolute inset-0 scrim" />
@@ -282,32 +308,6 @@ function Mocktails() {
             </ActionButton>
           </div>
 
-          <div className="px-5 pt-5">
-            <button
-              type="button"
-              onClick={() => {
-                const v = !trigger;
-                setTrigger(v);
-                saveDrinkTrigger(v);
-                setPage(0);
-                setSel(0);
-              }}
-              className={
-                trigger
-                  ? "flex w-full items-center gap-2 rounded-2xl grad-calm px-4 py-3 text-xs font-semibold text-primary-foreground"
-                  : "flex w-full items-center gap-2 rounded-2xl bg-surface-2 px-4 py-3 text-xs font-semibold text-foreground"
-              }
-            >
-              <CupSoda className="size-4" />
-              {trigger ? "TRIGGER-SAFE MODE ON" : "DRINK-LIKE OPTIONS TRIGGER ME"}
-            </button>
-            <p className="mt-2 text-xs text-muted-foreground">
-              {trigger
-                ? "Showing simple options only. Saved for next time."
-                : "Switch to simple options like tea, lemonade, juice or coffee."}
-            </p>
-
-          </div>
         </>
       )}
     </Screen>

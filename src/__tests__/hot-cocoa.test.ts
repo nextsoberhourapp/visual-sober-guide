@@ -13,9 +13,9 @@ describe("Hot cocoa discoverability", () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
-  it("drink heading reads 'Something to sip' in both places; category stays 'drink'", () => {
-    expect(categoryLabels["drink"]).toBe("Something to sip");
-    expect(src("src/routes/hour.tsx")).toContain('title: "Something to sip"');
+  it("drink heading reads 'Drink ideas' in both places; category stays 'drink'", () => {
+    expect(categoryLabels["drink"]).toBe("Drink ideas");
+    expect(src("src/routes/hour.tsx")).toContain('title: "Drink ideas"');
     expect(src("src/routes/hour.tsx")).toContain('search: { k: "drink" }');
     expect(src("src/lib/profile.ts")).not.toContain("Cold, fizzy, fast");
     expect(src("src/routes/hour.tsx")).not.toContain("Cold, fizzy, fast");

@@ -157,7 +157,7 @@ export function markRejected(id: string) {
 }
 
 export const categoryLabels: Record<Category, string> = {
-  drink: "Something to sip",
+  drink: "Drink ideas",
   outside: "Step outside",
   quiet: "Sit quiet",
   creative: "Make something",
