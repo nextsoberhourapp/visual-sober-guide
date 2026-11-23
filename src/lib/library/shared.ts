@@ -1,3 +1,4 @@
+import sayGoodThingImg from "@/assets/activities/say-one-good-thing.jpg.asset.json";
 import tidySurfaceImg from "@/assets/activities/tidy-surface.jpg.asset.json";
 import smoothieImg from "@/assets/activities/smoothie.jpg.asset.json";
 import { CALM_CARD } from "@/lib/calm-card";
@@ -74,7 +75,7 @@ export const socialIdeas: Suggestion[] = [
   idea("social", "s-mini-golf", "Mini golf", "Pick the place first, then go", 60, "med", "out", "people", "cheap", miniGolfImg.url, D),
   idea("social", "s-class", "Try a beginner class", "Pick the class first: dance, art or cooking", 60, "med", "out", "people", "cheap", CALM_CARD, D),
   idea("social", "s-group-walk", "Join a group walk or run", "Look one up, show up", 60, "med", "out", "people", "free", walk, D),
-  idea("social", "s-toast-alt", "Say one good thing out loud", "At home, with whoever's there", 5, "low", "home", "people", "free", CALM_CARD),
+  idea("social", "s-toast-alt", "Say one good thing out loud", "At home, with whoever's there", 5, "low", "home", "people", "free", sayGoodThingImg.url),
   idea("social", "s-voice-note", "Send someone a voice note", "Thirty seconds, say how you're doing", 5, "low", "home", "people", "free", support),
   idea("social", "s-share-win", "Text someone one good thing", "One line about your day", 5, "low", "home", "people", "free", support),
 ];

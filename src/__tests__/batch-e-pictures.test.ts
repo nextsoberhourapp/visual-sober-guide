@@ -1,3 +1,4 @@
+import sayGoodThingImg from "@/assets/activities/say-one-good-thing.jpg.asset.json";
 import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
@@ -76,6 +77,9 @@ describe("Batch E pictures", () => {
   });
   it("tidy photo is used only by q-tidy-one", () => {
     expect([...new Set(all.filter((x) => x.image === tidySurfaceImg.url).map((x) => x.id))]).toEqual(["q-tidy-one"]);
+  });
+  it("affirmation photo is used only by s-toast-alt", () => {
+    expect([...new Set(all.filter((x) => x.image === sayGoodThingImg.url).map((x) => x.id))]).toEqual(["s-toast-alt"]);
   });
   it("live music photo is used only by live-music", () => {
     expect([...new Set(all.filter((x) => x.image === liveMusicImg.url).map((x) => x.id))]).toEqual(["live-music"]);
