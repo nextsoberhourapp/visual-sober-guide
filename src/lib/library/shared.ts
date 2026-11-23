@@ -1,3 +1,4 @@
+import pickupGameImg from "@/assets/activities/pickup-game.jpg.asset.json";
 import staffedPoolImg from "@/assets/activities/staffed-pool.jpg.asset.json";
 import shadowboxImg from "@/assets/activities/shadowbox.jpg.asset.json";
 import danceThreeSongsImg from "@/assets/activities/dance-three-songs.jpg.asset.json";
@@ -104,7 +105,7 @@ export const moveIdeas: Suggestion[] = [
   idea("move", "m-yoga-gentle", "Gentle or chair yoga", 'Search "gentle yoga" or "chair yoga"', 15, "low", "home", "solo", "free", stretch),
   idea("move", "m-shadowbox", "Shadowbox to music", "Fists loose, light and quick", 15, "high", "home", "solo", "free", shadowboxImg.url),
   idea("move", "m-swim-out", "Swim at a staffed pool", "Pick a pool with a lifeguard first, then go", 60, "med", "out", "solo", "cheap", staffedPoolImg.url, DA),
-  idea("move", "m-pickup-game", "Join a pickup game", "Pick the court first, then go", 60, "high", "out", "people", "free", CALM_CARD, DA),
+  idea("move", "m-pickup-game", "Join a pickup game", "Pick the court first, then go", 60, "high", "out", "people", "free", pickupGameImg.url, DA),
 ];
 
 export const drinkIdeas: Suggestion[] = [
