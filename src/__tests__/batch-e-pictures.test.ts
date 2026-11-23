@@ -6,6 +6,7 @@ import cookingImg from "@/assets/activities/cooking.jpg.asset.json";
 import gameNightImg from "@/assets/activities/game-night.jpg.asset.json";
 import puzzleImg from "@/assets/activities/puzzle.jpg.asset.json";
 import meAtTheGameImg from "@/assets/gameday/me-at-the-game.jpg.asset.json";
+import smoothieImg from "@/assets/activities/smoothie.jpg.asset.json";
 import liveMusicImg from "@/assets/activities/live-music.jpg.asset.json";
 import miniGolfImg from "@/assets/activities/mini-golf.jpg.asset.json";
 import { suggestions } from "@/lib/activity-images";
@@ -35,7 +36,7 @@ describe("Batch E pictures", () => {
     expect(img("d-iced-tea")).toBe(icedTea);
   });
   it("calm teal card where no photo truly fits", () => {
-    for (const id of ["ginger-mule", "d-smoothie", "d-host-drinks", "o-stargaze", "q-window-sky", "d-sparkling-mix"])
+    for (const id of ["ginger-mule", "d-host-drinks", "o-stargaze", "q-window-sky", "d-sparkling-mix"])
       expect(img(id)).toBe(CALM_CARD);
   });
   it("range goes to golf, mini golf gets its own photo", () => {
@@ -68,6 +69,9 @@ describe("Batch E pictures", () => {
       const walk = (d: string): string[] => readdirSync(join(process.cwd(), d), { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]);
       for (const f of walk(dir)) if (!f.endsWith("gameday.tsx")) expect(readFileSync(join(process.cwd(), f), "utf8")).not.toContain("me-at-the-game");
     }
+  });
+  it("smoothie photo is used only by d-smoothie", () => {
+    expect([...new Set(all.filter((x) => x.image === smoothieImg.url).map((x) => x.id))]).toEqual(["d-smoothie"]);
   });
   it("live music photo is used only by live-music", () => {
     expect([...new Set(all.filter((x) => x.image === liveMusicImg.url).map((x) => x.id))]).toEqual(["live-music"]);

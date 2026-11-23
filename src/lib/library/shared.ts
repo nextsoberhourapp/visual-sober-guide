@@ -1,3 +1,4 @@
+import smoothieImg from "@/assets/activities/smoothie.jpg.asset.json";
 import { CALM_CARD } from "@/lib/calm-card";
 import puzzleImg from "@/assets/activities/puzzle.jpg.asset.json";
 import icedTea from "@/assets/drinks/iced-tea.jpg";
@@ -95,7 +96,7 @@ export const moveIdeas: Suggestion[] = [
 export const drinkIdeas: Suggestion[] = [
   idea("drink", "d-iced-tea", "Brew a pitcher of iced tea", "Kettle on, ice ready", 15, "low", "home", "solo", "cheap", icedTea),
   idea("drink", "d-hot-cocoa", "Hot cocoa, done properly", "Any milk, slow heat", 5, "low", "home", "solo", "cheap", hotCocoaImg.url),
-  idea("drink", "d-smoothie", "Blend a fruit smoothie", "Frozen fruit, splash of juice", 5, "low", "home", "solo", "cheap", CALM_CARD),
+  idea("drink", "d-smoothie", "Blend a fruit smoothie", "Frozen fruit, splash of juice", 5, "low", "home", "solo", "cheap", smoothieImg.url),
   idea("drink", "d-sparkling-mix", "Sparkling water with fruit", "Slice whatever's in the fridge", 5, "low", "home", "solo", "free", CALM_CARD),
   idea("drink", "d-new-tea", "Try a tea you've never had", "Steep it, sip it slow", 5, "low", "home", "solo", "cheap", coffee),
   idea("drink", "d-cold-brew", "Make cold brew for tomorrow", "Grounds, water, fridge", 5, "low", "home", "solo", "cheap", coffee),
