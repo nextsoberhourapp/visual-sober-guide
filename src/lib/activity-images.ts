@@ -1,3 +1,4 @@
+import movieNightImg from "@/assets/activities/movie-night.jpg.asset.json";
 import pickleballImg from "@/assets/activities/pickleball-court.jpg.asset.json";
 import hitTheBagImg from "@/assets/activities/hit-the-bag.jpg.asset.json";
 import swimLapsImg from "@/assets/activities/swim-laps.jpg.asset.json";
@@ -295,7 +296,7 @@ export const suggestions: Suggestion[] = [
     id: "movie-night",
     title: "Start a film you've never seen",
     caption: "60 min · pick something weird",
-    image: CALM_CARD,
+    image: movieNightImg.url,
     cat: "quiet",
     minutes: 60,
     energy: "low",
