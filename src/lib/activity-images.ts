@@ -1,3 +1,4 @@
+import bikeRideImg from "@/assets/activities/bike-ride.jpg.asset.json";
 import { CALM_CARD } from "./calm-card";
 import berryBasil from "@/assets/drinks/berry-basil-fizz.jpg";
 import sparklingCitrus from "@/assets/drinks/sparkling-citrus.jpg";
@@ -548,7 +549,7 @@ export const suggestions: Suggestion[] = [
     id: "bike-ride",
     title: "Ride your bike somewhere",
     caption: "40 min · pick a far coffee",
-    image: CALM_CARD,
+    image: bikeRideImg.url,
     cat: "move",
     minutes: 60,
     energy: "high",
