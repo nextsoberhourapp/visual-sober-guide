@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { cn } from "@/lib/utils";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
@@ -293,7 +294,10 @@ function Pick() {
             key={`${current.id}-${i}-${batch}`}
             className="relative mx-5 animate-card-swap overflow-hidden rounded-3xl"
           >
-            <Pic src={current.image} className="h-64 w-full object-cover" />
+            <Pic
+              src={current.image}
+              className={cn("h-64 w-full object-cover", current.id === "trivia-night" && "object-[80%_50%]")}
+            />
             <div className="absolute inset-0 scrim" />
             {ai.isFetching && (
               <>
