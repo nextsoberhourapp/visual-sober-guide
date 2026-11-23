@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { photoFor } from "@/lib/activity-photo";
 import cookingImg from "@/assets/activities/cooking.jpg.asset.json";
 import gameNightImg from "@/assets/activities/game-night.jpg.asset.json";
+import puzzleImg from "@/assets/activities/puzzle.jpg.asset.json";
 import miniGolfImg from "@/assets/activities/mini-golf.jpg.asset.json";
 import { suggestions } from "@/lib/activity-images";
 import { libraryIdeas } from "@/lib/library/shared";
@@ -50,6 +51,12 @@ describe("Batch E pictures", () => {
     expect(all.filter((x) => x.image === gameNightImg.url).map((x) => x.id)).toEqual(["game-night"]);
     expect(img("s-board-game")).toBe(CALM_CARD);
     expect(gameNightImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/game-night\.jpg$/);
+  });
+  it("puzzle photo is used only by q-puzzle, with the solitaire line", () => {
+    expect([...new Set(all.filter((x) => x.image === puzzleImg.url).map((x) => x.id))]).toEqual(["q-puzzle"]);
+    expect(all.find((x) => x.id === "q-puzzle")?.caption).toBe("30 min · crossword, sudoku or solitaire");
+    expect(readFileSync(join(process.cwd(), "src/lib/library/shared.ts"), "utf8")).toContain('"Crossword, sudoku or solitaire"');
+    expect(puzzleImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/puzzle\.jpg$/);
   });
   it("Mini golf built-in and AI match use the approved photo; tee time stays golf", () => {
     expect(img("s-mini-golf")).toBe(miniGolfImg.url);
