@@ -326,7 +326,7 @@ function Pick() {
                 {current.title}
               </p>
               <p
-                className="mt-0.5 animate-rise-in text-xs text-muted-foreground"
+                className="mt-0.5 animate-rise-in text-xs"
                 style={{ animationDelay: "70ms" }}
               >
                 {current.caption}
