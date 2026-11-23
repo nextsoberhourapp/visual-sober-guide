@@ -15,7 +15,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import animalsImg from "@/assets/animals.jpg";
-import { CALM_CARD } from "@/lib/calm-card";
+import petStoreImg from "@/assets/activities/pet-store.jpg.asset.json";
 import { photoFor } from "@/lib/activity-photo";
 import { dedupePhotos } from "@/lib/dedupe-photos";
 import dogpark from "@/assets/dogpark.jpg";
@@ -111,7 +111,7 @@ const outIdeas: Card[] = [
   { where: "out", id: "dog-park", title: "Hit the dog park", caption: "30 min · other people's dogs count", image: dogpark },
   { where: "out", id: "cat-cafe", title: "Cat café stop", caption: "45 min · coffee and cats", image: catcafe },
   { where: "out", id: "shelter-visit", title: "Visit a shelter", caption: "30 min · walk a dog that needs it", image: shelter },
-  { where: "out", id: "pet-store", title: "Wander a pet store", caption: "20 min · free entertainment", image: CALM_CARD },
+  { where: "out", id: "pet-store", title: "Wander a pet store", caption: "20 min · free entertainment", image: petStoreImg.url },
   { where: "out", id: "trail-walk", title: "Trail walk, leash on", caption: "45 min · fresh air resets it", image: dogpark },
 ];
 

@@ -138,3 +138,14 @@ describe("AI outing START HERE text", () => {
     expect(route.match(/aiDisplayStep\(/g)?.length).toBe(1);
   });
 });
+
+describe("Wander a pet store photo", () => {
+  it("pet-store uses the approved photo and no other animal idea does", () => {
+    expect(route).toContain('import petStoreImg from "@/assets/activities/pet-store.jpg.asset.json";');
+    expect(route).toMatch(/id: "pet-store", title: "Wander a pet store", caption: "20 min · free entertainment", image: petStoreImg\.url \}/);
+    expect(route.split("petStoreImg.url").length - 1).toBe(1);
+    const ptr = JSON.parse(readFileSync("src/assets/activities/pet-store.jpg.asset.json", "utf8"));
+    expect(ptr.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/pet-store\.jpg$/);
+    expect(ptr.content_type).toBe("image/jpeg");
+  });
+});
