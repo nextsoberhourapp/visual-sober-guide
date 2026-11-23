@@ -2,7 +2,7 @@
 
 Two source files, used exactly as they are (only trimmed of empty transparent space and resized where stated, never redrawn, recolored or cropped):
 - FULL LOGO: "Glossy_NSH_Sober_Hour_Google.png" — 1254×1254 PNG, transparent background (received).
-- ICON MARK: "nsh-icon-foreground-1024.png" — clock and arrow only, no words. Not received yet: it did not come through with your message. Please attach it before I build. Building stops if it is missing, not 1024×1024, or not transparent.
+- ICON MARK: "Glossy_Clockwork_only_Google.png" — clock and arrow only, no words, 1254×1254 PNG, transparent background (received).
 
 The FULL LOGO is never used for the tab icon or any Android launcher icon file.
 
@@ -11,11 +11,11 @@ The FULL LOGO is never used for the tab icon or any Android launcher icon file.
 - Shown at the top of Home, Myself, In the moment, Game Plan and the Beta page. The size and position on screen stay the same. Only the picture changes.
 
 ## 2. Browser tab icon — ICON MARK
-- Trim only its empty transparent margin, then center it on a 64×64 transparent square with a small even margin.
+- Trim only its empty transparent margin (ignoring the nearly invisible faint haze near the edges), then center it on a 64×64 transparent square with a small even margin.
 
 ## 3. Android launcher icon files — ICON MARK
-- Foreground layer: the ICON MARK exactly as attached, 1024×1024, transparent. No trimming, padding or resizing.
-- Master icon: the ICON MARK exactly as attached, placed on a solid white 1024×1024 background.
+- Foreground layer: the ICON MARK shrunk evenly from 1254×1254 to 1024×1024, transparent. No trimming, padding or cropping.
+- Master icon: the same 1024×1024 ICON MARK, placed on a solid white 1024×1024 background.
 - Background layer: unchanged (plain white).
 - Important: the icon on people's phones only changes after a new Android build is uploaded to Google Play. Per your rule, I will not make or upload any Android build. The new files just sit ready for whenever you decide.
 
@@ -37,7 +37,7 @@ Preview only. No publishing, no merging, no Android build. Stop and wait for you
 ## Technical details
 - `src/assets/logo.png` replaced (FULL LOGO, trimmed, 256×256, transparent); `AppLogo` in `src/components/visual.tsx` unchanged.
 - `public/favicon.png` replaced (ICON MARK, trimmed, centered on 64×64 transparent); `__root.tsx` link already points to it.
-- `resources/icon-foreground.png` = ICON MARK copied byte-for-byte.
+- `resources/icon-foreground.png` = ICON MARK resized evenly 1254→1024 (high-quality resampling), transparent.
 - `resources/icon.png` = ICON MARK composited on solid white 1024×1024.
 - `resources/icon-background.png` unchanged.
 - Play listing icon: `/mnt/documents/next-sober-hour-play-icon-512-v3.png` (FULL LOGO on white).
