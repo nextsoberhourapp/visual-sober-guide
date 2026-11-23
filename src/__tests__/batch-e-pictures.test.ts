@@ -233,3 +233,11 @@ describe("Go bowling caption", () => {
     expect(suggestions.filter((s) => /alcohol/i.test(s.caption ?? "")).map((s) => s.id)).toEqual([]);
   });
 });
+
+describe("Pickleball photo", () => {
+  it("only 'pickleball' uses the approved photo", async () => {
+    const { suggestions } = await import("@/lib/activity-images");
+    const ptr = JSON.parse(readFileSync(join(process.cwd(), "src/assets/activities/pickleball.jpg.asset.json"), "utf8"));
+    expect([...new Set(suggestions.filter((s) => s.image === ptr.url).map((s) => s.id))]).toEqual(["pickleball"]);
+  });
+});

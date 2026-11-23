@@ -1,3 +1,4 @@
+import pickleballImg from "@/assets/activities/pickleball.jpg.asset.json";
 import thriftRunImg from "@/assets/activities/thrift-run.jpg.asset.json";
 import skatingSessionImg from "@/assets/activities/skating-session.jpg.asset.json";
 import arcadeRunImg from "@/assets/activities/arcade-run.jpg.asset.json";
@@ -505,7 +506,7 @@ export const suggestions: Suggestion[] = [
     id: "pickleball",
     title: "Play pickleball or tennis",
     caption: "60 min · easy to pick up",
-    image: CALM_CARD,
+    image: pickleballImg.url,
     cat: "move",
     minutes: 60,
     energy: "high",
