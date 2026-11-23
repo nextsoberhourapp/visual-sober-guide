@@ -17,6 +17,7 @@ import spanishLanguageStudyImg from "@/assets/activities/spanish-language-study.
 import warmShowerImg from "@/assets/activities/warm-shower.jpg.asset.json";
 import windowSkyImg from "@/assets/activities/window-sky.jpg.asset.json";
 import feetUpImg from "@/assets/activities/feet-up.jpg.asset.json";
+import threeStarsImg from "@/assets/activities/three-stars.jpg.asset.json";
 import icedTea from "@/assets/drinks/iced-tea.jpg";
 import art from "@/assets/art.jpg";
 import support from "@/assets/support.jpg";
@@ -57,7 +58,7 @@ export const outsideIdeas: Suggestion[] = [
   idea("outside", "o-porch-sunset", "Watch the light change outside", "Step out, stay until it shifts", 15, "low", "out", "solo", "free", outside),
   idea("outside", "o-new-street", "Walk a new block nearby", "Stay on a familiar, well-lit, busy route", 30, "med", "out", "solo", "free", steps),
   idea("outside", "o-bench-sit", "Sit on a bench and people-watch", "Find the nearest bench, phone away", 15, "low", "out", "solo", "free", outside),
-  idea("outside", "o-stargaze", "Look for three stars", "Step outside after dark, look up", 15, "low", "out", "solo", "free", CALM_CARD),
+  idea("outside", "o-stargaze", "Look for three stars", "Step outside after dark, look up", 15, "low", "out", "solo", "free", threeStarsImg.url),
   idea("outside", "o-garden", "Tend your plants", "Water them or trim dead leaves, seated is fine", 15, "low", "home", "solo", "free", outside),
   idea("outside", "o-park-loop", "Walk a loop in a park", "Pick the park first, then go", 30, "med", "out", "solo", "free", walk, D),
   idea("outside", "o-walk-friend", "Walk and talk with someone", 'Text one person: "walk?"', 30, "med", "out", "people", "free", CALM_CARD),
