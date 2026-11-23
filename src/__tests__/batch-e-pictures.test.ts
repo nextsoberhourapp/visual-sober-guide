@@ -20,6 +20,7 @@ import smoothieImg from "@/assets/activities/smoothie.jpg.asset.json";
 import tidySurfaceImg from "@/assets/activities/tidy-surface.jpg.asset.json";
 import liveMusicImg from "@/assets/activities/live-music.jpg.asset.json";
 import warmShowerImg from "@/assets/activities/warm-shower.jpg.asset.json";
+import windowSkyImg from "@/assets/activities/window-sky.jpg.asset.json";
 import miniGolfImg from "@/assets/activities/mini-golf.jpg.asset.json";
 import { suggestions } from "@/lib/activity-images";
 import { libraryIdeas } from "@/lib/library/shared";
@@ -48,7 +49,7 @@ describe("Batch E pictures", () => {
     expect(img("d-iced-tea")).toBe(icedTea);
   });
   it("calm teal card where no photo truly fits", () => {
-    for (const id of ["ginger-mule", "d-host-drinks", "o-stargaze", "q-window-sky", "d-sparkling-mix"])
+    for (const id of ["ginger-mule", "d-host-drinks", "o-stargaze", "d-sparkling-mix"])
       expect(img(id)).toBe(CALM_CARD);
   });
   it("range goes to golf, mini golf gets its own photo", () => {
@@ -93,6 +94,9 @@ describe("Batch E pictures", () => {
   });
   it("warm shower photo is used only by q-shower-reset", () => {
     expect([...new Set(all.filter((x) => x.image === warmShowerImg.url).map((x) => x.id))]).toEqual(["q-shower-reset"]);
+  });
+  it("sky photo is used only by q-window-sky", () => {
+    expect([...new Set(all.filter((x) => x.image === windowSkyImg.url).map((x) => x.id))]).toEqual(["q-window-sky"]);
   });
 
   it("thrift photo is used only by thrift-run", () => {
