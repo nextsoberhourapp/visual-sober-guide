@@ -36,6 +36,7 @@ import cookingTogetherImg from "@/assets/activities/cooking-together.jpg.asset.j
 import volunteerSignUpImg from "@/assets/activities/volunteer-sign-up.jpg.asset.json";
 import escapeRoomPuzzleImg from "@/assets/activities/escape-room-puzzle-box.jpg.asset.json";
 import shadowboxImg from "@/assets/activities/shadowbox.jpg.asset.json";
+import staffedPoolImg from "@/assets/activities/staffed-pool.jpg.asset.json";
 import danceThreeSongsImg from "@/assets/activities/dance-three-songs.jpg.asset.json";
 import hitTheBagImg from "@/assets/activities/hit-the-bag.jpg.asset.json";
 import swimLapsImg from "@/assets/activities/swim-laps.jpg.asset.json";
@@ -90,6 +91,11 @@ describe("Batch E pictures", () => {
   it("host mocktails photo is used only by d-host-drinks", () => {
     expect([...new Set(all.filter((x) => x.image === hostMocktailsImg.url).map((x) => x.id))]).toEqual(["d-host-drinks"]);
     expect(hostMocktailsImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/host-mocktails\.jpg$/);
+  });
+  it("staffed pool photo is used by exactly m-swim-out", () => {
+    expect(suggestions.filter((x) => x.image === staffedPoolImg.url).map((x) => x.id)).toEqual(["m-swim-out"]);
+    expect(libraryIdeas.filter((x) => x.image === staffedPoolImg.url).map((x) => x.id)).toEqual(["m-swim-out"]);
+    expect(staffedPoolImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/staffed-pool\.jpg$/);
   });
   it("shadowbox photo is used by exactly m-shadowbox", () => {
     expect(suggestions.filter((x) => x.image === shadowboxImg.url).map((x) => x.id)).toEqual(["m-shadowbox"]);
