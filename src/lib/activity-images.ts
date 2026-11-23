@@ -1,4 +1,4 @@
-import pickleballImg from "@/assets/activities/pickleball.jpg.asset.json";
+import pickleballImg from "@/assets/activities/pickleball-court.jpg.asset.json";
 import thriftRunImg from "@/assets/activities/thrift-run.jpg.asset.json";
 import skatingSessionImg from "@/assets/activities/skating-session.jpg.asset.json";
 import arcadeRunImg from "@/assets/activities/arcade-run.jpg.asset.json";
