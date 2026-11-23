@@ -16,6 +16,7 @@ import drinkPineappleSodaImage from "@/assets/drinks/pineapple-soda.jpg";
 import drinkCoffeeImage from "@/assets/drinks/coffee.jpg";
 import drinkTeaImage from "@/assets/drinks/tea.jpg";
 import drinkFreshJuiceImage from "@/assets/drinks/fresh-juice.jpg";
+import hotCocoaImg from "@/assets/drinks/hot-cocoa.png.asset.json";
 
 export type Drink = {
   id: string;
@@ -26,6 +27,16 @@ export type Drink = {
   image: string;
   /** True when it looks/feels like a traditional alcoholic drink. */
   drinkLike: boolean;
+};
+
+/** One shared entry so both menus and saved favorites use the same id. */
+const hotCocoa: Drink = {
+  id: "hot-cocoa",
+  name: "Hot cocoa",
+  build: "Any milk, slow heat",
+  server: "A hot cocoa, please.",
+  image: hotCocoaImg.url,
+  drinkLike: false,
 };
 
 export const drinks: Drink[] = [
@@ -108,6 +119,7 @@ export const drinks: Drink[] = [
     image: drinkBerryBasilImage,
     drinkLike: true,
   },
+  hotCocoa,
 ];
 
 /** Simple, non drink-like options for people triggered by cocktail lookalikes. */
@@ -168,6 +180,7 @@ export const simpleDrinks: Drink[] = [
     image: drinkTeaImage,
     drinkLike: false,
   },
+  hotCocoa,
   {
     id: "fresh-juice",
     name: "Fresh juice",

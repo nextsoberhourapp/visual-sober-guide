@@ -215,7 +215,7 @@ function Hour() {
         items={[
           {
             image: sparklingCitrus,
-            title: "Cold, fizzy, fast",
+            title: "Something to sip",
             caption: "2 min",
             to: "/pick",
             search: { k: "drink" },

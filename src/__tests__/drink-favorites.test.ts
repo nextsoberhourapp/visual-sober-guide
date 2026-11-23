@@ -77,7 +77,8 @@ describe("17 drink images", () => {
       "tea": image15,
       "fresh-juice": image16,
     };
-    const all = [...drinks, ...simpleDrinks];
+    // Hot cocoa (approved CDN photo) is shared by both menus; checked in hot-cocoa.test.ts.
+    const all = [...drinks, ...simpleDrinks].filter((d) => d.id !== "hot-cocoa");
     expect(all).toHaveLength(17);
     expect(all.map((d) => d.id).sort()).toEqual(Object.keys(expected).sort());
     for (const d of all) {

@@ -110,6 +110,9 @@ describe("Hot cocoa photo", () => {
     const all = Object.values(lib).filter(Array.isArray).flat() as { id: string; image: string }[];
     const users = [...new Set(all.filter((s) => String(s.image).includes("hot-cocoa")).map((s) => s.id))];
     expect(users).toEqual(["d-hot-cocoa"]);
+    const { drinks, simpleDrinks } = await import("@/lib/drinks");
+    const drinkUsers = [...new Set([...drinks, ...simpleDrinks].filter((d) => d.image.includes("hot-cocoa")).map((d) => d.id))];
+    expect(drinkUsers).toEqual(["hot-cocoa"]);
     const ptr = JSON.parse(readFileSync(join(process.cwd(), "src/assets/drinks/hot-cocoa.png.asset.json"), "utf8"));
     expect(ptr.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/hot-cocoa\.png$/);
     expect(photoFor("Hot cocoa", "", undefined)).not.toContain("hot-cocoa");
