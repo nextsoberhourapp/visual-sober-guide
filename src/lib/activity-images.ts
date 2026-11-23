@@ -1,4 +1,5 @@
 import pickleballImg from "@/assets/activities/pickleball-court.jpg.asset.json";
+import swimLapsImg from "@/assets/activities/swim-laps.jpg.asset.json";
 import triviaNightImg from "@/assets/activities/trivia-night-red-planet.jpg.asset.json";
 import escapeRoomPuzzleImg from "@/assets/activities/escape-room-puzzle-box.jpg.asset.json";
 import volunteerSignUpImg from "@/assets/activities/volunteer-sign-up.jpg.asset.json";
@@ -521,7 +522,7 @@ export const suggestions: Suggestion[] = [
     id: "swim-laps",
     title: "Swim easy laps",
     caption: "30 min · quiet under water",
-    image: CALM_CARD,
+    image: swimLapsImg.url,
     cat: "move",
     minutes: 30,
     energy: "med",
