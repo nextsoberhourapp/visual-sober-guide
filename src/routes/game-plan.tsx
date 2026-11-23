@@ -39,7 +39,7 @@ import supportImg from "@/assets/support.jpg";
 import bowlingImg from "@/assets/bowling.jpg";
 import outsideImg from "@/assets/outside.jpg";
 import watchingAtHomeImg from "@/assets/gameday/watching-at-home.jpg.asset.json";
-import coolerImg from "@/assets/gameday/bring-your-own-cooler.png.asset.json";
+import coolerImg from "@/assets/gameday/bring-your-own-cooler.jpg.asset.json";
 import restaurantImg from "@/assets/gameday/restaurant.jpg.asset.json";
 import sportsBarImg from "@/assets/gameday/sports-bar.jpg.asset.json";
 import { GP_LIBRARY_PLAYS, playGroupFor } from "@/lib/library/game-plan";

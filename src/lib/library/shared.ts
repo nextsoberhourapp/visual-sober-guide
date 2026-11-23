@@ -17,7 +17,7 @@ import stretch from "@/assets/stretch.jpg";
 import drive from "@/assets/drive.jpg";
 import gym from "@/assets/gym.jpg";
 import coffee from "@/assets/coffee.jpg";
-import hotCocoaImg from "@/assets/drinks/hot-cocoa.png.asset.json";
+import hotCocoaImg from "@/assets/drinks/hot-cocoa.jpg.asset.json";
 import miniGolfImg from "@/assets/activities/mini-golf.jpg.asset.json";
 import type { Suggestion } from "@/lib/profile";
 import { idea } from "./define";

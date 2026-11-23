@@ -220,8 +220,8 @@ describe("Hot cocoa photo", () => {
     const { drinks, simpleDrinks } = await import("@/lib/drinks");
     const drinkUsers = [...new Set([...drinks, ...simpleDrinks].filter((d) => d.image.includes("hot-cocoa")).map((d) => d.id))];
     expect(drinkUsers).toEqual(["hot-cocoa"]);
-    const ptr = JSON.parse(readFileSync(join(process.cwd(), "src/assets/drinks/hot-cocoa.png.asset.json"), "utf8"));
-    expect(ptr.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/hot-cocoa\.png$/);
+    const ptr = JSON.parse(readFileSync(join(process.cwd(), "src/assets/drinks/hot-cocoa.jpg.asset.json"), "utf8"));
+    expect(ptr.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/hot-cocoa\.jpg$/);
     expect(photoFor("Hot cocoa", "", undefined)).not.toContain("hot-cocoa");
   });
 });

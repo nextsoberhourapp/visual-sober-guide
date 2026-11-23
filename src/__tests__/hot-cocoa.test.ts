@@ -27,7 +27,7 @@ describe("Hot cocoa discoverability", () => {
     expect(a).toHaveLength(1);
     expect(b).toHaveLength(1);
     expect(a[0]).toBe(b[0]);
-    expect(a[0]?.image).toMatch(/hot-cocoa\.png$/);
+    expect(a[0]?.image).toMatch(/hot-cocoa\.jpg$/);
     expect(a[0]?.drinkLike).toBe(false);
     expect(simpleDrinks.findIndex((d) => d.id === "hot-cocoa")).toBe(simpleDrinks.findIndex((d) => d.id === "tea") + 1);
     expect(drinks[drinks.length - 1]?.id).toBe("hot-cocoa");

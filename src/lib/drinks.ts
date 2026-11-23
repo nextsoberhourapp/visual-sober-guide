@@ -16,7 +16,7 @@ import drinkPineappleSodaImage from "@/assets/drinks/pineapple-soda.jpg";
 import drinkCoffeeImage from "@/assets/drinks/coffee.jpg";
 import drinkTeaImage from "@/assets/drinks/tea.jpg";
 import drinkFreshJuiceImage from "@/assets/drinks/fresh-juice.jpg";
-import hotCocoaImg from "@/assets/drinks/hot-cocoa.png.asset.json";
+import hotCocoaImg from "@/assets/drinks/hot-cocoa.jpg.asset.json";
 
 export type Drink = {
   id: string;
