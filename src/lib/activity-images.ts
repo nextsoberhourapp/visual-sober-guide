@@ -18,6 +18,7 @@ import stretchImg from "@/assets/stretch.jpg";
 import drive from "@/assets/drive.jpg";
 import gym from "@/assets/gym.jpg";
 import coffee from "@/assets/coffee.jpg";
+import cookingImg from "@/assets/activities/cooking.jpg.asset.json";
 import type { Category, Profile, Suggestion } from "./profile";
 import { libraryIdeas } from "./library/shared";
 import { isRetired } from "./library/retired";
@@ -184,7 +185,7 @@ export const suggestions: Suggestion[] = [
     id: "cook-something",
     title: "Cook something real",
     caption: "40 min · hands busy",
-    image: CALM_CARD,
+    image: cookingImg.url,
     cat: "creative",
     minutes: 60,
     energy: "med",
@@ -377,7 +378,7 @@ export const suggestions: Suggestion[] = [
     id: "kitchen-new-dish",
     title: "Cook a dish you've never made",
     caption: "45 min · hands and heat",
-    image: CALM_CARD,
+    image: cookingImg.url,
     cat: "creative",
     minutes: 60,
     energy: "med",

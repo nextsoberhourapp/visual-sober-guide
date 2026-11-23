@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { photoFor } from "@/lib/activity-photo";
+import cookingImg from "@/assets/activities/cooking.jpg.asset.json";
 import miniGolfImg from "@/assets/activities/mini-golf.jpg.asset.json";
 import { suggestions } from "@/lib/activity-images";
 import { libraryIdeas } from "@/lib/library/shared";
@@ -37,6 +38,12 @@ describe("Batch E pictures", () => {
     expect(img("driving-range")).toBe(golf);
     expect(photoFor("Hit a bucket at the range", undefined, "move")).toBe(golf);
     expect(photoFor("Mini golf", undefined, "social")).toBe(miniGolfImg.url);
+  });
+  it("cooking photo is used by exactly cook-something and kitchen-new-dish; no cooking keyword", () => {
+    const ids = suggestions.filter((x) => x.image === cookingImg.url).map((x) => x.id).sort();
+    expect(ids).toEqual(["cook-something", "kitchen-new-dish"]);
+    expect(cookingImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/cooking\.jpg$/);
+    expect(photoFor("Cooking something new", undefined, undefined)).toBe(CALM_CARD);
   });
   it("Mini golf built-in and AI match use the approved photo; tee time stays golf", () => {
     expect(img("s-mini-golf")).toBe(miniGolfImg.url);
