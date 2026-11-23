@@ -1,6 +1,6 @@
 # Add Spanish classroom photo to "Learn ten words in a new language" (c-learn-words)
 
-Start HEAD: 86f4eae. This is newer than b7749eb because the board game photo commit came after it. I'll check HEAD again before building.
+Start HEAD: 4f4d320 (checked just now). I'll check HEAD again before building.
 
 Photo check: a woman writing in a notebook, with two classmates, a whiteboard of 10 Spanish words, a Spanish textbook, a laptop and a paper coffee cup. No alcohol, no drugs, and no brand logos visible. The whiteboard and book text stay as you asked. The source is 1448x1086 (4:3).
 
@@ -11,11 +11,14 @@ Photo check: a woman writing in a notebook, with two classmates, a whiteboard of
 ## 2. One card in `src/lib/library/shared.ts`
 - Add the `spanishLanguageStudyImg` import.
 - On `c-learn-words`, change `CALM_CARD` to `spanishLanguageStudyImg.url`. Nothing else changes: the title, "Pick a free app or a video", 15 min, creative and all other values stay.
-- Keep the `CALM_CARD` import. `s-board-game` stays untouched.
+- Keep the `CALM_CARD` import. The finished board game card (`s-board-game`) stays untouched.
 
 ## 3. One test in `src/__tests__/batch-e-pictures.test.ts`
 - Add one import line.
-- Add one test: after removing duplicates across suggestions and library ideas, the photo's card list is exactly `["c-learn-words"]`, and the URL matches `/^\/__l5e\/assets-v1\/[0-9a-f-]+\/spanish-language-study\.jpg$/`.
+- Add one test with no duplicate removal. Library ideas are also copied into suggestions, so one combined list would list the card twice. The test checks each list on its own:
+  - The raw `suggestions` list has exactly one matching entry, with id `c-learn-words`.
+  - The raw `libraryIdeas` list has exactly one matching entry, with id `c-learn-words`.
+  - The URL matches `/^\/__l5e\/assets-v1\/[0-9a-f-]+\/spanish-language-study\.jpg$/`.
 - No existing test is removed, renamed or weakened. The counts stay at suggestions = 118 and libraryIdeas = 67.
 
 ## Stop rule
