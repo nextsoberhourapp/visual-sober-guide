@@ -1,4 +1,5 @@
 import pickleballImg from "@/assets/activities/pickleball-court.jpg.asset.json";
+import volunteerSignUpImg from "@/assets/activities/volunteer-sign-up.jpg.asset.json";
 import thriftRunImg from "@/assets/activities/thrift-run.jpg.asset.json";
 import skatingSessionImg from "@/assets/activities/skating-session.jpg.asset.json";
 import arcadeRunImg from "@/assets/activities/arcade-run.jpg.asset.json";
@@ -639,7 +640,7 @@ export const suggestions: Suggestion[] = [
     id: "volunteer-shift",
     title: "Sign up for a volunteer shift",
     caption: "20 min · find one, book it",
-    image: CALM_CARD,
+    image: volunteerSignUpImg.url,
     cat: "social",
     minutes: 30,
     energy: "low",
