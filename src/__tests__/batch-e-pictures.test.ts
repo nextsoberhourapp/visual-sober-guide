@@ -225,3 +225,11 @@ describe("Hot cocoa photo", () => {
     expect(photoFor("Hot cocoa", "", undefined)).not.toContain("hot-cocoa");
   });
 });
+
+describe("Go bowling caption", () => {
+  it("reads 'fun with friends' and no built-in caption mentions alcohol", async () => {
+    const { suggestions } = await import("@/lib/activity-images");
+    expect(suggestions.find((s) => s.id === "bowling")?.caption).toBe("60 min · loud, easy, fun with friends");
+    expect(suggestions.filter((s) => /alcohol/i.test(s.caption ?? "")).map((s) => s.id)).toEqual([]);
+  });
+});

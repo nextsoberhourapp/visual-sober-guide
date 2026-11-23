@@ -215,7 +215,7 @@ export const suggestions: Suggestion[] = [
   {
     id: "bowling",
     title: "Go bowling",
-    caption: "60 min · loud, easy, alcohol-optional",
+    caption: "60 min · loud, easy, fun with friends",
     image: bowlingNightImg.url,
     cat: "social",
     minutes: 60,
