@@ -1,3 +1,4 @@
+import bowlingNightImg from "@/assets/activities/bowling-night.jpg.asset.json";
 import bikeRideImg from "@/assets/activities/bike-ride.jpg.asset.json";
 import { CALM_CARD } from "./calm-card";
 import berryBasil from "@/assets/drinks/berry-basil-fizz.jpg";
@@ -212,7 +213,7 @@ export const suggestions: Suggestion[] = [
     id: "bowling",
     title: "Go bowling",
     caption: "60 min · loud, easy, alcohol-optional",
-    image: CALM_CARD,
+    image: bowlingNightImg.url,
     cat: "social",
     minutes: 60,
     energy: "high",
