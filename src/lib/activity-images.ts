@@ -1,3 +1,4 @@
+import skatingSessionImg from "@/assets/activities/skating-session.jpg.asset.json";
 import arcadeRunImg from "@/assets/activities/arcade-run.jpg.asset.json";
 import bowlingNightImg from "@/assets/activities/bowling-night.jpg.asset.json";
 import bikeRideImg from "@/assets/activities/bike-ride.jpg.asset.json";
@@ -455,7 +456,7 @@ export const suggestions: Suggestion[] = [
     id: "skating-session",
     title: "Go roller or ice skating",
     caption: "60 min · nobody's good at it",
-    image: CALM_CARD,
+    image: skatingSessionImg.url,
     cat: "social",
     minutes: 60,
     energy: "high",
