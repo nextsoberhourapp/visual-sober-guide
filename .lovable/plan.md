@@ -14,8 +14,8 @@ The FULL LOGO is never used for the tab icon or any Android launcher icon file.
 - Trim only its empty transparent margin (ignoring the nearly invisible faint haze near the edges), then center it on a 64×64 transparent square with a small even margin.
 
 ## 3. Android launcher icon files — ICON MARK
-- Foreground layer: the ICON MARK shrunk evenly from 1254×1254 to 1024×1024, transparent. No trimming, padding or cropping.
-- Master icon: the same 1024×1024 ICON MARK, placed on a solid white 1024×1024 background.
+- Foreground layer: trim the ICON MARK's empty transparent margin (ignoring the faint haze), resize it evenly so its longest side is 573 pixels (about 56% of 1024), and center it on a 1024×1024 transparent square. This keeps the sparkles and swirl edges inside Android's circle mask.
+- Master icon: that same 1024×1024 image on a solid white background.
 - Background layer: unchanged (plain white).
 - Important: the icon on people's phones only changes after a new Android build is uploaded to Google Play. Per your rule, I will not make or upload any Android build. The new files just sit ready for whenever you decide.
 
@@ -37,7 +37,7 @@ Preview only. No publishing, no merging, no Android build. Stop and wait for you
 ## Technical details
 - `src/assets/logo.png` replaced (FULL LOGO, trimmed, 256×256, transparent); `AppLogo` in `src/components/visual.tsx` unchanged.
 - `public/favicon.png` replaced (ICON MARK, trimmed, centered on 64×64 transparent); `__root.tsx` link already points to it.
-- `resources/icon-foreground.png` = ICON MARK resized evenly 1254→1024 (high-quality resampling), transparent.
-- `resources/icon.png` = ICON MARK composited on solid white 1024×1024.
+- `resources/icon-foreground.png` = ICON MARK trimmed, resized evenly to a 573 px longest side, centered on 1024×1024 transparent.
+- `resources/icon.png` = that foreground image composited on solid white 1024×1024.
 - `resources/icon-background.png` unchanged.
 - Play listing icon: `/mnt/documents/next-sober-hour-play-icon-512-v3.png` (FULL LOGO on white).
