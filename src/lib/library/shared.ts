@@ -1,3 +1,4 @@
+import coldWaterImg from "@/assets/activities/cold-water.jpg.asset.json";
 import karaokeHomeImg from "@/assets/activities/karaoke-home.jpg.asset.json";
 import cakeNightImg from "@/assets/activities/cake-night.jpg.asset.json";
 import sayGoodThingImg from "@/assets/activities/say-one-good-thing.jpg.asset.json";
@@ -27,7 +28,7 @@ const DA = { dest: true, activeOnly: true } as const;
 
 export const quietIdeas: Suggestion[] = [
   idea("quiet", "q-body-scan", "Slow body scan", "Lie down, notice your feet, work up", 15, "low", "home", "solo", "free", breathe),
-  idea("quiet", "q-cold-water", "Splash cool water on your face", "Run the tap cool, splash gently, pat dry", 5, "low", "home", "solo", "free", CALM_CARD),
+  idea("quiet", "q-cold-water", "Splash cool water on your face", "Run the tap cool, splash gently, pat dry", 5, "low", "home", "solo", "free", coldWaterImg.url),
   idea("quiet", "q-shower-reset", "Warm shower", "Phone in another room, water warm, not hot", 15, "low", "home", "solo", "free", CALM_CARD),
   idea("quiet", "q-window-sky", "Watch the sky for five", "Find a window, count clouds or lights", 5, "low", "home", "solo", "free", CALM_CARD),
   idea("quiet", "q-floor-stretch", "Put your feet up", "Recline with your feet on a cushion or couch arm", 15, "low", "home", "solo", "free", CALM_CARD),

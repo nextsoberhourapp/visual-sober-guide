@@ -1,3 +1,4 @@
+import coldWaterImg from "@/assets/activities/cold-water.jpg.asset.json";
 import thriftRunImg from "@/assets/activities/thrift-run.jpg.asset.json";
 import skatingSessionImg from "@/assets/activities/skating-session.jpg.asset.json";
 import arcadeRunImg from "@/assets/activities/arcade-run.jpg.asset.json";
@@ -86,6 +87,10 @@ describe("Batch E pictures", () => {
   it("tidy photo is used only by q-tidy-one", () => {
     expect([...new Set(all.filter((x) => x.image === tidySurfaceImg.url).map((x) => x.id))]).toEqual(["q-tidy-one"]);
   });
+  it("cool water photo is used only by q-cold-water", () => {
+    expect([...new Set(all.filter((x) => x.image === coldWaterImg.url).map((x) => x.id))]).toEqual(["q-cold-water"]);
+  });
+
   it("thrift photo is used only by thrift-run", () => {
     expect([...new Set(all.filter((x) => x.image === thriftRunImg.url).map((x) => x.id))]).toEqual(["thrift-run"]);
   });
