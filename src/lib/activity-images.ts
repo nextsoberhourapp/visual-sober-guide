@@ -1,3 +1,4 @@
+import arcadeRunImg from "@/assets/activities/arcade-run.jpg.asset.json";
 import bowlingNightImg from "@/assets/activities/bowling-night.jpg.asset.json";
 import bikeRideImg from "@/assets/activities/bike-ride.jpg.asset.json";
 import { CALM_CARD } from "./calm-card";
@@ -418,7 +419,7 @@ export const suggestions: Suggestion[] = [
     id: "arcade-run",
     title: "Hit an arcade",
     caption: "45 min · loud and easy",
-    image: CALM_CARD,
+    image: arcadeRunImg.url,
     cat: "social",
     minutes: 60,
     energy: "high",
