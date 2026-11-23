@@ -7,6 +7,7 @@ import smoothieImg from "@/assets/activities/smoothie.jpg.asset.json";
 import { CALM_CARD } from "@/lib/calm-card";
 import puzzleImg from "@/assets/activities/puzzle.jpg.asset.json";
 import boardGameImg from "@/assets/activities/board-game-together.jpg.asset.json";
+import spanishLanguageStudyImg from "@/assets/activities/spanish-language-study.jpg.asset.json";
 import warmShowerImg from "@/assets/activities/warm-shower.jpg.asset.json";
 import windowSkyImg from "@/assets/activities/window-sky.jpg.asset.json";
 import icedTea from "@/assets/drinks/iced-tea.jpg";
@@ -68,7 +69,7 @@ export const creativeIdeas: Suggestion[] = [
   idea("creative", "c-fix-thing", "Fix one broken thing", "That drawer, that button, that hinge", 30, "med", "home", "solo", "free", CALM_CARD),
   idea("creative", "c-lego", "Build something with your hands", "Blocks, a model, or a kit", 60, "low", "home", "solo", "cheap", art),
   idea("creative", "c-phone-photos", "Look through old photos", "No deleting today; save favorites to an album", 15, "low", "home", "solo", "free", art),
-  idea("creative", "c-learn-words", "Learn ten words in a new language", "Pick a free app or a video", 15, "low", "home", "solo", "free", CALM_CARD),
+  idea("creative", "c-learn-words", "Learn ten words in a new language", "Pick a free app or a video", 15, "low", "home", "solo", "free", spanishLanguageStudyImg.url),
 ];
 
 export const socialIdeas: Suggestion[] = [
