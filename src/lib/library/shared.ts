@@ -1,3 +1,4 @@
+import tidySurfaceImg from "@/assets/activities/tidy-surface.jpg.asset.json";
 import smoothieImg from "@/assets/activities/smoothie.jpg.asset.json";
 import { CALM_CARD } from "@/lib/calm-card";
 import puzzleImg from "@/assets/activities/puzzle.jpg.asset.json";
@@ -29,7 +30,7 @@ export const quietIdeas: Suggestion[] = [
   idea("quiet", "q-floor-stretch", "Put your feet up", "Recline with your feet on a cushion or couch arm", 15, "low", "home", "solo", "free", CALM_CARD),
   idea("quiet", "q-tea-ritual", "Make tea and drink it slowly", "Kettle on, no screen until the cup's empty", 15, "low", "home", "solo", "free", coffee),
   idea("quiet", "q-audiobook", "Start an audiobook chapter", "Pick one, lie back, just listen", 30, "low", "home", "solo", "free", breathe),
-  idea("quiet", "q-tidy-one", "Tidy one small surface", "Clear one table, nothing else", 15, "low", "home", "solo", "free", CALM_CARD),
+  idea("quiet", "q-tidy-one", "Tidy one small surface", "Clear one table, nothing else", 15, "low", "home", "solo", "free", tidySurfaceImg.url),
   idea("quiet", "q-puzzle", "Do a puzzle", "Crossword, sudoku or solitaire", 30, "low", "home", "solo", "free", puzzleImg.url),
   idea("quiet", "q-brain-dump", "Write down what's loud in your head", "One page, then close the notebook", 15, "low", "home", "solo", "free", art),
   idea("quiet", "q-nap-reset", "Lie down for twenty minutes", "Timer on, lights low", 30, "low", "home", "solo", "free", breathe),

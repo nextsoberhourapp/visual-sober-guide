@@ -7,6 +7,7 @@ import gameNightImg from "@/assets/activities/game-night.jpg.asset.json";
 import puzzleImg from "@/assets/activities/puzzle.jpg.asset.json";
 import meAtTheGameImg from "@/assets/gameday/me-at-the-game.jpg.asset.json";
 import smoothieImg from "@/assets/activities/smoothie.jpg.asset.json";
+import tidySurfaceImg from "@/assets/activities/tidy-surface.jpg.asset.json";
 import liveMusicImg from "@/assets/activities/live-music.jpg.asset.json";
 import miniGolfImg from "@/assets/activities/mini-golf.jpg.asset.json";
 import { suggestions } from "@/lib/activity-images";
@@ -72,6 +73,9 @@ describe("Batch E pictures", () => {
   });
   it("smoothie photo is used only by d-smoothie", () => {
     expect([...new Set(all.filter((x) => x.image === smoothieImg.url).map((x) => x.id))]).toEqual(["d-smoothie"]);
+  });
+  it("tidy photo is used only by q-tidy-one", () => {
+    expect([...new Set(all.filter((x) => x.image === tidySurfaceImg.url).map((x) => x.id))]).toEqual(["q-tidy-one"]);
   });
   it("live music photo is used only by live-music", () => {
     expect([...new Set(all.filter((x) => x.image === liveMusicImg.url).map((x) => x.id))]).toEqual(["live-music"]);
