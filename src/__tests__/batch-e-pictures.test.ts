@@ -19,6 +19,7 @@ import meAtTheGameImg from "@/assets/gameday/me-at-the-game.jpg.asset.json";
 import smoothieImg from "@/assets/activities/smoothie.jpg.asset.json";
 import tidySurfaceImg from "@/assets/activities/tidy-surface.jpg.asset.json";
 import liveMusicImg from "@/assets/activities/live-music.jpg.asset.json";
+import warmShowerImg from "@/assets/activities/warm-shower.jpg.asset.json";
 import miniGolfImg from "@/assets/activities/mini-golf.jpg.asset.json";
 import { suggestions } from "@/lib/activity-images";
 import { libraryIdeas } from "@/lib/library/shared";
@@ -89,6 +90,9 @@ describe("Batch E pictures", () => {
   });
   it("cool water photo is used only by q-cold-water", () => {
     expect([...new Set(all.filter((x) => x.image === coldWaterImg.url).map((x) => x.id))]).toEqual(["q-cold-water"]);
+  });
+  it("warm shower photo is used only by q-shower-reset", () => {
+    expect([...new Set(all.filter((x) => x.image === warmShowerImg.url).map((x) => x.id))]).toEqual(["q-shower-reset"]);
   });
 
   it("thrift photo is used only by thrift-run", () => {

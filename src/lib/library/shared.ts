@@ -6,6 +6,7 @@ import tidySurfaceImg from "@/assets/activities/tidy-surface.jpg.asset.json";
 import smoothieImg from "@/assets/activities/smoothie.jpg.asset.json";
 import { CALM_CARD } from "@/lib/calm-card";
 import puzzleImg from "@/assets/activities/puzzle.jpg.asset.json";
+import warmShowerImg from "@/assets/activities/warm-shower.jpg.asset.json";
 import icedTea from "@/assets/drinks/iced-tea.jpg";
 import art from "@/assets/art.jpg";
 import support from "@/assets/support.jpg";
@@ -29,7 +30,7 @@ const DA = { dest: true, activeOnly: true } as const;
 export const quietIdeas: Suggestion[] = [
   idea("quiet", "q-body-scan", "Slow body scan", "Lie down, notice your feet, work up", 15, "low", "home", "solo", "free", breathe),
   idea("quiet", "q-cold-water", "Splash cool water on your face", "Run the tap cool, splash gently, pat dry", 5, "low", "home", "solo", "free", coldWaterImg.url),
-  idea("quiet", "q-shower-reset", "Warm shower", "Phone in another room, water warm, not hot", 15, "low", "home", "solo", "free", CALM_CARD),
+  idea("quiet", "q-shower-reset", "Warm shower", "Phone in another room, water warm, not hot", 15, "low", "home", "solo", "free", warmShowerImg.url),
   idea("quiet", "q-window-sky", "Watch the sky for five", "Find a window, count clouds or lights", 5, "low", "home", "solo", "free", CALM_CARD),
   idea("quiet", "q-floor-stretch", "Put your feet up", "Recline with your feet on a cushion or couch arm", 15, "low", "home", "solo", "free", CALM_CARD),
   idea("quiet", "q-tea-ritual", "Make tea and drink it slowly", "Kettle on, no screen until the cup's empty", 15, "low", "home", "solo", "free", coffee),
