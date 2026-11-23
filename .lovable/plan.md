@@ -26,7 +26,8 @@
   - `src/__tests__/batch-e-pictures.test.ts` line 224: `hot-cocoa\.png$` changes to `hot-cocoa\.jpg$`.
   - `src/__tests__/hot-cocoa.test.ts` line 30: `hot-cocoa\.png$` changes to `hot-cocoa\.jpg$`.
 - The cooler test checks by name, not by ".png", so it stays unchanged.
-- Once nothing refers to them, delete the two old `.png` link files using the asset tool's delete command.
+- Once nothing refers to them, delete ONLY the two old `.png.asset.json` link files from the code.
+- Do NOT use the asset tool's delete command. The stored PNG images stay in storage, so earlier versions still work after a rollback.
 
 ## Must not change
 - Which cards use these photos: "Hot cocoa, done properly", Hot cocoa on Drink ideas (both modes), and "Bring your own drinks and snacks" on Game Plan.
