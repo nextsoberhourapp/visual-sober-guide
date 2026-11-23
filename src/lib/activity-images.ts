@@ -1,3 +1,4 @@
+import thriftRunImg from "@/assets/activities/thrift-run.jpg.asset.json";
 import skatingSessionImg from "@/assets/activities/skating-session.jpg.asset.json";
 import arcadeRunImg from "@/assets/activities/arcade-run.jpg.asset.json";
 import bowlingNightImg from "@/assets/activities/bowling-night.jpg.asset.json";
@@ -408,7 +409,7 @@ export const suggestions: Suggestion[] = [
     id: "thrift-run",
     title: "Thrift store hunt",
     caption: "40 min · find one good thing",
-    image: CALM_CARD,
+    image: thriftRunImg.url,
     cat: "social",
     minutes: 60,
     energy: "med",
