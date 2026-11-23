@@ -1,3 +1,4 @@
+import karaokeHomeImg from "@/assets/activities/karaoke-home.jpg.asset.json";
 import cakeNightImg from "@/assets/activities/cake-night.jpg.asset.json";
 import bikeRideImg from "@/assets/activities/bike-ride.jpg.asset.json";
 import sayGoodThingImg from "@/assets/activities/say-one-good-thing.jpg.asset.json";
@@ -80,6 +81,10 @@ describe("Batch E pictures", () => {
   it("tidy photo is used only by q-tidy-one", () => {
     expect([...new Set(all.filter((x) => x.image === tidySurfaceImg.url).map((x) => x.id))]).toEqual(["q-tidy-one"]);
   });
+  it("karaoke photo is used only by s-karaoke-home", () => {
+    expect([...new Set(all.filter((x) => x.image === karaokeHomeImg.url).map((x) => x.id))]).toEqual(["s-karaoke-home"]);
+  });
+
   it("dessert photo is used only by s-cake-night", () => {
     expect([...new Set(all.filter((x) => x.image === cakeNightImg.url).map((x) => x.id))]).toEqual(["s-cake-night"]);
   });

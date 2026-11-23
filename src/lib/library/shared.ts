@@ -1,3 +1,4 @@
+import karaokeHomeImg from "@/assets/activities/karaoke-home.jpg.asset.json";
 import cakeNightImg from "@/assets/activities/cake-night.jpg.asset.json";
 import sayGoodThingImg from "@/assets/activities/say-one-good-thing.jpg.asset.json";
 import tidySurfaceImg from "@/assets/activities/tidy-surface.jpg.asset.json";
@@ -72,7 +73,7 @@ export const socialIdeas: Suggestion[] = [
   idea("social", "s-cook-together", "Cook dinner with someone", "Pick one dish together", 60, "med", "home", "people", "cheap", CALM_CARD),
   idea("social", "s-video-call", "Video call someone you miss", 'Send "free for 15?"', 15, "low", "home", "people", "free", support),
   idea("social", "s-movie-friend", "Movie night with a friend", "Pick the film before they arrive", 60, "low", "home", "people", "free", CALM_CARD),
-  idea("social", "s-karaoke-home", "Karaoke in the living room", 'Search "karaoke" plus any song', 30, "med", "home", "people", "free", CALM_CARD),
+  idea("social", "s-karaoke-home", "Karaoke in the living room", 'Search "karaoke" plus any song', 30, "med", "home", "people", "free", karaokeHomeImg.url),
   idea("social", "s-mini-golf", "Mini golf", "Pick the place first, then go", 60, "med", "out", "people", "cheap", miniGolfImg.url, D),
   idea("social", "s-class", "Try a beginner class", "Pick the class first: dance, art or cooking", 60, "med", "out", "people", "cheap", CALM_CARD, D),
   idea("social", "s-group-walk", "Join a group walk or run", "Look one up, show up", 60, "med", "out", "people", "free", walk, D),
