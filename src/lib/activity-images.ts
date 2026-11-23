@@ -1,3 +1,4 @@
+import jazzRecordImg from "@/assets/activities/jazz-record.jpg.asset.json";
 import movieNightImg from "@/assets/activities/movie-night.jpg.asset.json";
 import pickleballImg from "@/assets/activities/pickleball-court.jpg.asset.json";
 import hitTheBagImg from "@/assets/activities/hit-the-bag.jpg.asset.json";
@@ -308,7 +309,7 @@ export const suggestions: Suggestion[] = [
     id: "jazz-record",
     title: "Play a jazz record end to end",
     caption: "40 min · lights low, phone away",
-    image: CALM_CARD,
+    image: jazzRecordImg.url,
     cat: "quiet",
     minutes: 60,
     energy: "low",

@@ -37,6 +37,7 @@ import volunteerSignUpImg from "@/assets/activities/volunteer-sign-up.jpg.asset.
 import escapeRoomPuzzleImg from "@/assets/activities/escape-room-puzzle-box.jpg.asset.json";
 import shadowboxImg from "@/assets/activities/shadowbox.jpg.asset.json";
 import movieNightImg from "@/assets/activities/movie-night.jpg.asset.json";
+import jazzRecordImg from "@/assets/activities/jazz-record.jpg.asset.json";
 import pickupGameImg from "@/assets/activities/pickup-game.jpg.asset.json";
 import staffedPoolImg from "@/assets/activities/staffed-pool.jpg.asset.json";
 import danceThreeSongsImg from "@/assets/activities/dance-three-songs.jpg.asset.json";
@@ -104,6 +105,12 @@ describe("Batch E pictures", () => {
     expect(libraryIdeas.filter((x) => x.image === pickupGameImg.url).map((x) => x.id)).toEqual(["m-pickup-game"]);
     expect(pickupGameImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/pickup-game\.jpg$/);
   });
+  it("jazz record photo is used by exactly jazz-record", () => {
+    expect(suggestions.filter((x) => x.image === jazzRecordImg.url).map((x) => x.id)).toEqual(["jazz-record"]);
+    expect(libraryIdeas.filter((x) => x.image === jazzRecordImg.url).map((x) => x.id)).toEqual([]);
+    expect(jazzRecordImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/jazz-record\.jpg$/);
+  });
+
   it("movie night photo is used by exactly movie-night", () => {
     expect(suggestions.filter((x) => x.image === movieNightImg.url).map((x) => x.id)).toEqual(["movie-night"]);
     expect(libraryIdeas.filter((x) => x.image === movieNightImg.url).map((x) => x.id)).toEqual([]);
