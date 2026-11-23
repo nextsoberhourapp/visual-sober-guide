@@ -41,6 +41,7 @@ import outsideImg from "@/assets/outside.jpg";
 import watchingAtHomeImg from "@/assets/gameday/watching-at-home.jpg.asset.json";
 import coolerImg from "@/assets/gameday/bring-your-own-cooler.png.asset.json";
 import restaurantImg from "@/assets/gameday/restaurant.jpg.asset.json";
+import sportsBarImg from "@/assets/gameday/sports-bar.jpg.asset.json";
 import { GP_LIBRARY_PLAYS, playGroupFor } from "@/lib/library/game-plan";
 import { isRetired } from "@/lib/library/retired";
 import {
@@ -83,7 +84,7 @@ type Option = {
 
 const places: Option[] = [
   { value: "at the stadium or arena", label: "Stadium", icon: Trophy, image: stayInSeatsImg },
-  { value: "at a sports bar", label: "Sports bar", icon: Tv, image: CALM_CARD },
+  { value: "at a sports bar", label: "Sports bar", icon: Tv, image: sportsBarImg.url },
   { value: "at a watch party", label: "Watch party", icon: UsersRound, image: supportImg },
   { value: "watching at home", label: "At home", icon: Home, image: watchingAtHomeImg.url },
   { value: "at a restaurant", label: "Restaurant", icon: Utensils, image: restaurantImg.url },

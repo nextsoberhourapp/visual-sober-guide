@@ -1,3 +1,4 @@
+import sportsBarImg from "@/assets/gameday/sports-bar.jpg.asset.json";
 import karaokeHomeImg from "@/assets/activities/karaoke-home.jpg.asset.json";
 import cakeNightImg from "@/assets/activities/cake-night.jpg.asset.json";
 import bikeRideImg from "@/assets/activities/bike-ride.jpg.asset.json";
@@ -149,6 +150,20 @@ describe("Batch E pictures", () => {
     }
     for (const f of ["src/routes/pick.tsx", "src/routes/animals.tsx", "src/routes/game-plan.tsx", "src/components/MomentResult.tsx"])
       expect(readFileSync(join(process.cwd(), f), "utf8"), f).toMatch(/dedupePhotos\(/);
+  });
+  it("sports bar photo is used only by the 'at a sports bar' choice", () => {
+    const src = readFileSync(join(process.cwd(), "src/routes/game-plan.tsx"), "utf8");
+    const users = src.split("\n").filter((l) => l.includes("sportsBarImg.url"));
+    expect(users).toHaveLength(1);
+    expect(users[0]).toContain('value: "at a sports bar"');
+    expect(users[0]).toContain('label: "Sports bar"');
+    expect(users[0]).toContain("icon: Tv");
+    const ideas = new Set<string>();
+    for (const s of [...suggestions, ...libraryIdeas] as Array<{ id: string; image?: string }>)
+      if (s.image === sportsBarImg.url) ideas.add(s.id);
+    for (const p of GP_LIBRARY_PLAYS as Array<{ id: string; image?: string }>)
+      if (p.image === sportsBarImg.url) ideas.add(p.id);
+    expect([...ideas]).toEqual([]);
   });
   it("Restaurant on Game Plan shows the approved restaurant photo", () => {
     const src = readFileSync(join(process.cwd(), "src/routes/game-plan.tsx"), "utf8");
