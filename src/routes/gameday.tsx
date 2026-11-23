@@ -2,7 +2,7 @@ import coffeeImg from "@/assets/coffee.jpg";
 import leaveAtTheFourthImg from "@/assets/gameday/leave-at-the-4th.jpg";
 import { createFileRoute } from "@tanstack/react-router";
 import { Trophy, CupSoda, Users, Timer, PartyPopper } from "lucide-react";
-import { CALM_CARD } from "@/lib/calm-card";
+import meAtTheGameImg from "@/assets/gameday/me-at-the-game.jpg.asset.json";
 import mintLimeSodaImg from "@/assets/drinks/mint-lime-soda.jpg";
 import lemonadeImg from "@/assets/drinks/lemonade.jpg";
 import sparklingCitrusImg from "@/assets/drinks/sparkling-citrus.jpg";
@@ -40,7 +40,7 @@ function GameDay() {
       <TopBar title="Game day" />
 
       <section className="relative mx-5 overflow-hidden rounded-3xl">
-        <Pic src={CALM_CARD} icon={Trophy} className="h-56 w-full object-cover" />
+        <Pic src={meAtTheGameImg.url} icon={Trophy} className="h-56 w-full object-cover" />
         <div className="absolute inset-0 scrim" />
         <div className="absolute inset-x-0 bottom-0 flex items-center gap-2 p-4">
           <Trophy className="size-5 text-accent" />

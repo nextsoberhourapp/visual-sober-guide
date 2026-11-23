@@ -5,6 +5,7 @@ import { photoFor } from "@/lib/activity-photo";
 import cookingImg from "@/assets/activities/cooking.jpg.asset.json";
 import gameNightImg from "@/assets/activities/game-night.jpg.asset.json";
 import puzzleImg from "@/assets/activities/puzzle.jpg.asset.json";
+import meAtTheGameImg from "@/assets/gameday/me-at-the-game.jpg.asset.json";
 import liveMusicImg from "@/assets/activities/live-music.jpg.asset.json";
 import miniGolfImg from "@/assets/activities/mini-golf.jpg.asset.json";
 import { suggestions } from "@/lib/activity-images";
@@ -58,6 +59,15 @@ describe("Batch E pictures", () => {
     expect(all.find((x) => x.id === "q-puzzle")?.caption).toBe("30 min · crossword, sudoku or solitaire");
     expect(readFileSync(join(process.cwd(), "src/lib/library/shared.ts"), "utf8")).toContain('"Crossword, sudoku or solitaire"');
     expect(puzzleImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/puzzle\.jpg$/);
+  });
+  it("Game Day header uses the me-at-the-game photo and nothing else does", () => {
+    const src = readFileSync(join(process.cwd(), "src/routes/gameday.tsx"), "utf8");
+    expect(src).toContain("<Pic src={meAtTheGameImg.url} icon={Trophy}");
+    expect(all.some((x) => x.image === meAtTheGameImg.url)).toBe(false);
+    for (const dir of ["src/routes", "src/lib", "src/components"]) {
+      const walk = (d: string): string[] => readdirSync(join(process.cwd(), d), { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]);
+      for (const f of walk(dir)) if (!f.endsWith("gameday.tsx")) expect(readFileSync(join(process.cwd(), f), "utf8")).not.toContain("me-at-the-game");
+    }
   });
   it("live music photo is used only by live-music", () => {
     expect([...new Set(all.filter((x) => x.image === liveMusicImg.url).map((x) => x.id))]).toEqual(["live-music"]);
