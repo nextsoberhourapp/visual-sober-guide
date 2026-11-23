@@ -1,6 +1,6 @@
 # Add puzzle-box photo to "Book an escape room" (escape-room)
 
-Start HEAD: 3749e9a (checked just now, not bc88405, because the volunteer photo and a plan-note commit came after it). I'll check it again before building.
+Start HEAD: a669d7c (checked just now). I will check it again before building.
 
 Photo check: a man works a brass combination lock on an antique wooden box while holding a symbol card. The room has books, a globe, a map and a clock. No alcohol, drugs, bottles, logos or brands. The clock face may have a tiny maker mark, but it isn't readable at card size. The light is warm and indoor rather than bright daylight. Size is 1448x1086 (4:3).
 
@@ -31,7 +31,9 @@ If another file needs a change, or an existing test fails, I'll stop and ask.
 - Run the full test suite and the type check.
 - Check the photo's size in pixels and KB, and that only `escape-room` uses it.
 - At 412x915, check the big card in Light and Dark mode.
-- Try to reach the small tile. The small tiles only show ideas from a different group than the big card, so if this card doesn't appear there, I'll mark it NOT VERIFIED and show an exact copy of the tile's crop instead.
+- Try to reach the small tile. The small tiles only show ideas from a different group than the big card, so if this card doesn't appear there, I'll mark it NOT VERIFIED. I may show a simulated crop, labeled clearly as a MOCKUP and not a verified app screenshot.
+- Show the big card in Light and Dark mode.
 - Report start and end HEAD, every changed file and the test totals.
+- Stop for your review.
 
 Preview only. No publishing, merging, Android build or location-branch changes.
