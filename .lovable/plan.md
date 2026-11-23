@@ -1,6 +1,6 @@
 # Add trivia photo to "Join a trivia night" (trivia-night)
 
-Start HEAD: 428cdcf (checked just now). I'll check it again before building.
+Start HEAD: 3368030 (your latest). I'll check it again before building.
 
 ## Photo check
 A smiling woman in glasses points at a trivia screen asking "Which planet is known as the Red Planet?", with people seated at tables. Size is 1672x941 (about 16:9).
@@ -12,7 +12,7 @@ Two things for your review, flagged rather than blocking:
 There are no bottles, wine or cocktail glasses, drugs or brand logos.
 
 ## Expected crop (estimate, to confirm in Preview)
-The big card is narrower than this photo, so it will trim about 9% from each side. That may cut the edge of "Round 3" and the "?" bubble. The woman's face and the question should stay visible. The small tile is almost the same shape as the photo, so very little should be trimmed. If the face or the question is cut off, I'll stop and show you before changing anything.
+The big card is narrower than this photo, so it will trim about 9% from each side. That may cut the edge of "Round 3" and the "?" bubble. The woman's face and the question should stay visible. I'll check the real small tile in Preview rather than assume how much it trims. If the face or the question is cut off, I'll stop and show you before changing anything.
 
 ## 1. Photo
 - From the original only, resize to 1024x576 JPG, keeping the same shape. High-quality resizing, quality about 85, under 300 KB. No cropping, stretching or edits.
@@ -40,7 +40,9 @@ If another file needs a change, or an existing test fails, I'll stop and ask.
 ## 4. Verify and report
 - Run the full test suite and the type check.
 - Check the photo's size in pixels and KB, and that only `trivia-night` uses it.
-- At 412x915, check the real big card in Light and Dark mode, plus the real small tile if it can be reached.
+- At 412x915 (phone), check the real big card in Light and Dark mode, plus the real small tile if it can be reached. The woman's face and the trivia question must stay visible.
+- At 1280x800 (website), check the same big card and small tile, Light and Dark.
+- If important content is cut off on either size, I'll stop and show you before changing anything.
 - Anything I can't reach is marked NOT VERIFIED. Any simulated crop is labeled MOCKUP.
 - Report start and end HEAD, every changed file and the test totals, then stop for your review.
 
