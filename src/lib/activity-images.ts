@@ -19,6 +19,7 @@ import drive from "@/assets/drive.jpg";
 import gym from "@/assets/gym.jpg";
 import coffee from "@/assets/coffee.jpg";
 import cookingImg from "@/assets/activities/cooking.jpg.asset.json";
+import gameNightImg from "@/assets/activities/game-night.jpg.asset.json";
 import type { Category, Profile, Suggestion } from "./profile";
 import { libraryIdeas } from "./library/shared";
 import { isRetired } from "./library/retired";
@@ -462,7 +463,7 @@ export const suggestions: Suggestion[] = [
     id: "game-night",
     title: "Set up a game night",
     caption: "60 min · text two people",
-    image: CALM_CARD,
+    image: gameNightImg.url,
     cat: "social",
     minutes: 60,
     energy: "med",

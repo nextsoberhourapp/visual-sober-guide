@@ -3,6 +3,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { photoFor } from "@/lib/activity-photo";
 import cookingImg from "@/assets/activities/cooking.jpg.asset.json";
+import gameNightImg from "@/assets/activities/game-night.jpg.asset.json";
 import miniGolfImg from "@/assets/activities/mini-golf.jpg.asset.json";
 import { suggestions } from "@/lib/activity-images";
 import { libraryIdeas } from "@/lib/library/shared";
@@ -44,6 +45,11 @@ describe("Batch E pictures", () => {
     expect(ids).toEqual(["cook-something", "kitchen-new-dish"]);
     expect(cookingImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/cooking\.jpg$/);
     expect(photoFor("Cooking something new", undefined, undefined)).toBe(CALM_CARD);
+  });
+  it("game night photo is used by exactly game-night; board game keeps the teal card", () => {
+    expect(all.filter((x) => x.image === gameNightImg.url).map((x) => x.id)).toEqual(["game-night"]);
+    expect(img("s-board-game")).toBe(CALM_CARD);
+    expect(gameNightImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/game-night\.jpg$/);
   });
   it("Mini golf built-in and AI match use the approved photo; tee time stays golf", () => {
     expect(img("s-mini-golf")).toBe(miniGolfImg.url);
