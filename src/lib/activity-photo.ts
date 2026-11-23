@@ -15,6 +15,7 @@ import animals from "@/assets/animals.jpg";
 import dogpark from "@/assets/dogpark.jpg";
 import art from "@/assets/art.jpg";
 import golf from "@/assets/golf.jpg";
+import miniGolfImg from "@/assets/activities/mini-golf.jpg.asset.json";
 import { CALM_CARD } from "./calm-card";
 import sparklingCitrus from "@/assets/drinks/sparkling-citrus.jpg";
 import lemonadeImg from "@/assets/drinks/lemonade.jpg";
@@ -27,8 +28,8 @@ import type { Category } from "./profile";
  * so every plural or -ing form is listed explicitly.
  */
 const rules: { photo: string; words: string[] }[] = [
-  // Mini golf has no fitting photo (golf.jpg shows range balls): calm teal card.
-  { photo: CALM_CARD, words: ["mini golf", "minigolf", "putt putt"] },
+  // Mini golf has its own approved photo; stays before the golf rule (golf.jpg shows range balls).
+  { photo: miniGolfImg.url, words: ["mini golf", "minigolf", "putt putt"] },
   { photo: golf, words: ["golf", "driving range", "driving ranges", "the range", "putting green", "tee time"] },
   { photo: outside, words: ["kayak", "kayaking", "canoe", "canoeing", "paddleboard", "paddleboarding", "horseback", "zip line", "zip lines", "zip lining", "zipline", "skiing", "ski trip", "ski slope", "snowboard", "snowboarding"] },
   { photo: gym, words: ["batting cage", "batting cages", "rock climbing", "climbing wall"] },
