@@ -1,4 +1,5 @@
 import pickleballImg from "@/assets/activities/pickleball-court.jpg.asset.json";
+import hitTheBagImg from "@/assets/activities/hit-the-bag.jpg.asset.json";
 import swimLapsImg from "@/assets/activities/swim-laps.jpg.asset.json";
 import triviaNightImg from "@/assets/activities/trivia-night-red-planet.jpg.asset.json";
 import escapeRoomPuzzleImg from "@/assets/activities/escape-room-puzzle-box.jpg.asset.json";
@@ -534,7 +535,7 @@ export const suggestions: Suggestion[] = [
     id: "boxing-bag",
     title: "Hit the bag",
     caption: "30 min · get it out",
-    image: CALM_CARD,
+    image: hitTheBagImg.url,
     cat: "move",
     minutes: 30,
     energy: "high",
