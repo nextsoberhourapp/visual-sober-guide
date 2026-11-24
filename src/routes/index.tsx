@@ -19,8 +19,6 @@ import {
   Crown,
   type LucideIcon,
 } from "lucide-react";
-import { useEffect, useState } from "react";
-import { usePlusAccess, type AccessState } from "@/lib/access";
 import hero from "@/assets/home/hero-home.jpg";
 import leave from "@/assets/home/leave-home.jpg";
 import myselfHome from "@/assets/home/myself-home.jpg";
@@ -76,13 +74,6 @@ export const Route = createFileRoute("/")({
 
 const minutes = [15, 30, 60] as const;
 
-/** Home Plus label: never "Go Plus" until the shared check has settled after mount. */
-export function homePlusLabel(access: AccessState, mounted: boolean): string {
-  if (access.level === "plus") return "My Plus";
-  if (!mounted || access.checking) return "Sober Hour Plus: see what's included";
-  return "Go Plus: see what's included";
-}
-
 function ExploreTile({
   to,
   image,
@@ -109,10 +100,6 @@ function ExploreTile({
 }
 
 function Index() {
-  const access = usePlusAccess();
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
-  const plusLabel = homePlusLabel(access, mounted);
   return (
     <Screen>
       <header className="flex items-center gap-2.5 px-5 pt-4">
@@ -275,14 +262,14 @@ function Index() {
         <ExploreTile to="/activities" image={activitiesTile} label="Activities" icon={Sparkles} />
       </div>
 
-      {/* Go Plus bar — display only, reads the shared Plus check */}
+      {/* Plus bar — fixed wording, no Plus status */}
       <div className="px-4 pt-6">
         <Link
           to="/plus"
           className="flex min-h-12 items-center gap-2.5 rounded-2xl bg-surface px-4 py-3"
         >
           <Crown className="size-4 shrink-0 text-primary" />
-          <span className="text-sm font-semibold">{plusLabel}</span>
+          <span className="text-sm font-semibold">Sober Hour Plus: see what's included</span>
         </Link>
       </div>
 

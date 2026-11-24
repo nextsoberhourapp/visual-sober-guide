@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
-import { homePlusLabel } from "@/routes/index";
 
 const home = readFileSync("src/routes/index.tsx", "utf8");
 const body = home.slice(home.indexOf("function Index()"));
@@ -34,19 +33,16 @@ describe("Batch F1 Home cleanup", () => {
     expect(home).not.toMatch(/\bLock\b|\$\d|trial|Cancel anytime/i);
   });
 
-  it("Home never says Go Plus while the Plus check is still running or before mount", () => {
-    const free = { level: "free", source: null } as const;
-    expect(homePlusLabel({ ...free, checking: true }, true)).not.toContain("Go Plus");
-    expect(homePlusLabel({ ...free, checking: false }, false)).not.toContain("Go Plus");
-    expect(homePlusLabel({ ...free, checking: false }, true)).toBe("Go Plus: see what's included");
-    expect(homePlusLabel({ level: "plus", source: "tester", checking: false }, false)).toBe("My Plus");
+  it("Home's Plus bar always reads the same words and links to /plus", () => {
+    const i = body.indexOf('to="/plus"');
+    expect(i).toBeGreaterThan(-1);
+    expect(body.slice(i, i + 400)).toContain("Sober Hour Plus: see what's included");
+    expect(body).not.toMatch(/My Plus|Go Plus/);
   });
 
-  it("Home and You both use the shared Plus check", () => {
-    expect(home).toContain("usePlusAccess()");
+  it("Home and You never read the shared Plus check", () => {
     const you = readFileSync("src/routes/profile.tsx", "utf8");
-    expect(you).toContain("usePlusAccess()");
-    expect(you).not.toContain("androidPlus");
+    for (const f of [home, you]) expect(f).not.toMatch(/usePlusAccess|lib\/access/);
   });
 
   it("/myself still links to Find a meeting with the meetings state", () => {

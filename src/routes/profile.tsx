@@ -1,5 +1,5 @@
-import { isNativeIOS } from "@/lib/native";
-import { usePlusAccess } from "@/lib/access";
+import { isNativeAndroid, isNativeIOS } from "@/lib/native";
+import { cachedAndroidPlus, checkAndroidEntitlement } from "@/lib/iap-android";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -118,12 +118,17 @@ function Profile() {
     setP(loadProfile());
   }, []);
 
-  // Shared Plus check (read-only), same answer Home uses.
-  const access = usePlusAccess();
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
-  const isPlus = access.level === "plus";
-  const settled = mounted && !access.checking;
+  // Android only: cached Plus first, then the server-verified entitlement.
+  const [androidPlus, setAndroidPlus] = useState(false);
+  useEffect(() => {
+    if (isNativeIOS() || !isNativeAndroid()) return;
+    let alive = true;
+    setAndroidPlus(cachedAndroidPlus());
+    void checkAndroidEntitlement().then((active) => alive && setAndroidPlus(active));
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const update = (patch: Partial<ProfileData>) => {
     const next = { ...p, ...patch };
@@ -136,13 +141,13 @@ function Profile() {
   return (
     <Screen>
       <TopBar title="You" help />
-      {!isPlus && settled ? (
+      {androidPlus ? null : (
         <div className="px-5 pb-4">
           <LinkButton to="/plus" tone="warm" icon={Crown}>
             Go Plus
           </LinkButton>
         </div>
-      ) : null}
+      )}
 
 
       <section className="flex items-center gap-4 px-5">
@@ -372,7 +377,7 @@ function Profile() {
         {[
           { icon: Bell, label: "Remind me later", value: "8:00 PM" },
           { icon: Mic, label: "Voice support", value: "On" },
-          { icon: Crown, label: "Plan", value: isPlus ? "Plus" : settled ? "Free" : "Checking" },
+          { icon: Crown, label: "Plan", value: androidPlus ? "Plus" : "Free" },
         ].map(({ icon: Icon, label, value }) => (
           <div
             key={label}
