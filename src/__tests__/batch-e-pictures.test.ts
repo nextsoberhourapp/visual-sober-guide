@@ -44,6 +44,7 @@ import threeStarsImg from "@/assets/activities/three-stars.jpg.asset.json";
 import playlistImg from "@/assets/activities/playlist.jpg.asset.json";
 import makeABeatImg from "@/assets/activities/make-a-beat.jpg.asset.json";
 import learnASongImg from "@/assets/activities/learn-a-song.jpg.asset.json";
+import rearrangeShelfImg from "@/assets/activities/rearrange-shelf.jpg.asset.json";
 import pickupGameImg from "@/assets/activities/pickup-game.jpg.asset.json";
 import staffedPoolImg from "@/assets/activities/staffed-pool.jpg.asset.json";
 import danceThreeSongsImg from "@/assets/activities/dance-three-songs.jpg.asset.json";
@@ -115,6 +116,11 @@ describe("Batch E pictures", () => {
     expect(suggestions.filter((x) => x.image === learnASongImg.url).map((x) => x.id)).toEqual(["c-learn-song"]);
     expect(libraryIdeas.filter((x) => x.image === learnASongImg.url).map((x) => x.id)).toEqual(["c-learn-song"]);
     expect(learnASongImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/learn-a-song\.jpg$/);
+  });
+  it("rearrange shelf photo is used by exactly c-rearrange", () => {
+    expect(suggestions.filter((x) => x.image === rearrangeShelfImg.url).map((x) => x.id)).toEqual(["c-rearrange"]);
+    expect(libraryIdeas.filter((x) => x.image === rearrangeShelfImg.url).map((x) => x.id)).toEqual(["c-rearrange"]);
+    expect(rearrangeShelfImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/rearrange-shelf\.jpg$/);
   });
 
   it("make a beat photo is used by exactly make-a-beat", () => {
