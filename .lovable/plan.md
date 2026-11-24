@@ -1,34 +1,70 @@
-# /pick blank screen: what your recording shows, and the fix
+# /pick speed fix — revised plan (Preview only)
 
-## What the recording shows (8.5 s, Samsung, Chrome, Dark mode, live website)
+Start version: b2fc55c / 8e1588a (report notes only). F1b and F2 are not touched.
+
+## What the Samsung recording shows (8.5 s, Chrome, Dark mode, live website)
 
 ```text
-0.0–1.0 s  Home. You tap "Find me something to do".
-1.0 s      Page opens, but the big card is an empty dark box (no photo yet).
-1.5–3.5 s  "AI ideas & Guide" panel slides up and dims the whole page.
-~3.5 s     You tap a choice; the panel closes. Photo now showing.
-3.5–6.0 s  "Finding your adventure" badge still on the card.
-6.0 s+     Page settled.
+0.0–1.0 s  Home; tap "Find me something to do".
+1.0 s      Page open, big card is an empty dark box (photo not shown yet).
+1.5–3.5 s  "AI ideas & Guide" panel slides up and dims the page.
+~3.5 s     Choice tapped; panel closes; photo visible.
+3.5–6.0 s  "Finding your adventure" badge on the card.
 ```
 
-So the "blank screen" is really two things back to back: the photo is late (empty dark card), then the AI panel darkens everything. The page itself arrives fast (about 1 s, matching my earlier test). The live website is an older version than Preview (it still shows "More options" and "Start voice guide").
+## 1. First card photo: eager, high priority, no first fade
 
-## Fix (Preview only)
+- In the /pick page only, the first big card's `Pic` gets `loading="eager"` and `fetchPriority="high"` (Pic already supports both, so Pic doesn't change for this).
+- The fade (`animate-card-swap`) is skipped only for the very first card shown when the page opens. A one-time flag turns off after the first change of card, batch or category. After that, every card change animates as today, **including coming back to card 1**.
 
-1. **First card photo shows right away.** On /pick, the first big card's photo loads first (high priority, not lazy), and the very first card skips its fade-in. Swapping to a new card still animates as today.
-2. **AI panel code only loads when the panel opens.** Follows the existing project rule; about 20 KB less on the first open.
-3. **AI panel waits until the first card is fully on screen** (photo loaded, or at most 1.5 s), then slides up as today. Same wording, same two buttons, same rules, and no AI request is sent before the person chooses. Only *when* it appears changes. This one needs your OK.
+## 2. AI panel code: already lazy — nothing to change
 
-Not changed: which ideas show, their order, the AI choice rules and wording, crisis buttons, any other page.
+Checked: `AiChoiceDrawer` is loaded with `React.lazy` only in `AiChoiceSheet.tsx`, and only after the panel first opens. The only other drawer user, `DisclaimerSheet`, is also lazy (in `visual.tsx`, opened only by tapping "Read the disclaimer"). No other file imports the drawer or vaul. The ~20 KB I saw is the panel loading because it opens ~0.5 s after the page for first-time users. **No change here.** My earlier "fix 3" is dropped.
 
-## Checks
+## 3. Show the first AI choice panel after the first photo (max 1.5 s)
 
-- Tests: first card photo loads first; panel code isn't loaded until it opens; no AI request is sent before a choice (existing consent tests must still pass).
-- Full test run + type check.
-- Re-measure on a slowed phone and at 1280x800, Light and Dark, with screenshots at 0.1 s / 0.5 s / 1 s / 2 s.
+**What opens it today:** /pick's AI query starts as soon as the profile is read. Its `queryFn` calls `withAiConsent` → `ensureAiConsent`. With no stored choice, that sets the shared `sheetOpen` flag, and `AiChoiceHost` (via `useAiSheetHost`) shows the panel.
 
-## Technical details
+**What changes (pick.tsx only):** the AI query waits for a new `firstCardShown` flag before it starts (`enabled: ready && firstCardShown`). The flag turns on at whichever comes first:
+- the first card's photo finished loading;
+- the photo failed to load (treated as shown, so a broken photo never blocks anything);
+- the first card is the calm teal card (no photo) → on immediately;
+- 1.5 s have passed (hard cap);
+- **returning users who already chose** "Use AI ideas" or "Use built-in ideas" → on immediately, no delay at all. Their AI request starts exactly as fast as today.
 
-- `src/routes/pick.tsx`: pass `priority`/`fetchPriority="high"` + `loading="eager"` to the first card's `Pic`; drop `animate-card-swap` when `i === 0 && batch === 0` on first mount only.
-- `AiChoiceHost` / `AiChoiceSheet`: confirm the vaul drawer is behind `React.lazy` and only imported when `sheetOpen` is true; fix whatever import pulls it in early.
-- Panel delay: in `pick.tsx`, keep the AI query `enabled` gated until the first photo `onLoad` fires or a 1.5 s timer passes; `withAiConsent` and `ai-consent.ts` stay untouched.
+**What does not change:** `ai-consent.ts`, `withAiConsent`, `ensureAiConsent`, `AiChoiceSheet`/`AiChoiceHost`, the wording, both buttons, "dismiss" behavior, the abort behavior (leaving the page still closes the panel and sends nothing), the late-reply drop, the AI-off rules. No AI request is ever sent before a choice. Built-in ideas show immediately, exactly as now, in the same order.
+
+## 4. Files that would change
+
+- `src/routes/pick.tsx` — first-card `loading`/`fetchPriority`, one-time no-fade flag, `firstCardShown` flag + `enabled` gate.
+- `src/__tests__/pick-speed.test.ts` — new tests.
+
+**No change to Pic.** Instead of adding an `onLoad` callback to Pic, pick.tsx watches the same photo with a small in-memory image check (`new Image()` with the same address; the browser reuses the single download). It sets the flag on load or error, with the 1.5 s timer as backup, and cleans up when leaving the page.
+
+## 5. Targets, tests, rollback
+
+**Targets** (slowed phone test as before, plus Light/Dark at 412x915 and 1280x800):
+
+| Measure | Before | Target after |
+|---|---|---|
+| Big photo visible after tap (phone) | ~200 ms median, gray box first | ≤ 200 ms, no gray/empty box frame |
+| AI panel appears (first-time user) | ~500 ms, over an empty card | after photo is on screen, never later than 1.5 s |
+| AI request start (returning "yes" user) | immediate | immediate (unchanged) |
+| Built-in ideas shown | immediate | immediate (unchanged) |
+
+**Tests:**
+- First card photo is eager + high priority.
+- No fade on the first card only; fade returns after a card change, including back to card 1.
+- With no stored choice, the AI query doesn't start before the photo loads or 1.5 s, then starts and the panel appears.
+- Photo error, calm teal card, and stored "yes"/"no" → no wait.
+- No AI request before a choice; leaving the page during the wait sends nothing.
+- All existing consent tests (`ai-consent`, `ai-consent-host`, `ai-choice-sheet`) and the full suite pass; type check clean.
+
+**Roll back (restore pick.tsx to the start version) if:**
+- any consent test fails;
+- an AI request is seen before a choice;
+- the panel fails to appear for a first-time user within 2 s;
+- a returning user's AI ideas arrive later than before;
+- the ideas shown or their order differ from before.
+
+Not done: no publish, merge or Android build.
