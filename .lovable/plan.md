@@ -1,18 +1,23 @@
 # Speed check: "Find me something to do" (/pick) — findings (read-only)
 
-Measured on the live app (www.nextsoberhourapp.com) and the Preview, at app version 108bebf. No files changed.
+Measured on the live app (www.nextsoberhourapp.com) and the Preview, Current Git HEAD: b2fc55ce2426716cb6529c16560a2f79a665f824. No files changed.
+
+**How measured:** headless Chromium, phone 412x915 with touch, CDP network throttle (150 ms latency, 9 Mbps down / 1.5 Mbps up, a Fast-4G-like profile), CPU slowed 4x as a mid-range phone stand-in. Timer starts at the Home link tap and stops when the big photo is loaded and on screen. 3 runs each. A real Samsung was NOT VERIFIED.
 
 ## 1. Tap to first visible content (phone 412x915, Fast 4G, CPU slowed 4x)
 
-| Page | From Home tap | Words on screen | Big photo shown |
-|---|---|---|---|
-| /pick | about 0.1 s | about 0.1 s | about 0.1–0.3 s (fades in) |
-| /mocktails | about 0.1 s | about 0.1 s | about 0.1 s |
-| /activities | about 0.1 s | about 0.1 s | about 0.1 s |
+| Page | First visit, median (range) | Second visit, median (range) |
+|---|---|---|
+| /pick phone | 203 ms (172–257) | 420 ms (408–444) |
+| /mocktails phone | 202 ms (174–212) | 332 ms (319–350) |
+| /activities phone | 158 ms (144–166) | 428 ms (423–433) |
+| /pick website 1280x800, no throttle | 51 ms (51–56) | 126 ms (118–132) |
+
+Second visits measured slightly slower for all three pages, likely a side effect of going Back first in the test; /pick is not slower than the others.
 
 Opening /pick directly by web address (cold, nothing cached): blank for about 0.1–0.3 s, then the full page.
 
-## 2. Download size when opening /pick from Home
+## 2. Download size (deployed transfer bytes from the browser network log; source size not separately measured) when opening /pick from Home
 
 - Total new download: about 70–120 KB.
 - Biggest pieces: the AI choice panel code (about 20 KB, loads right away even though the panel is meant to load only when it opens), two photos (about 15 KB and 12 KB), the page itself (about 3 KB), AI request helpers (about 3 KB).
@@ -26,7 +31,7 @@ Opening /pick directly by web address (cold, nothing cached): blank for about 0.
 
 ## 4. Website 1280x800 and second visit
 
-- Website: content in about 0.05 s; second visit about 0.1 s. No blank screen seen.
+- Website: see the table above. No blank screen seen.
 - Second visit on the phone: about 0.25 s. No blank screen seen.
 
 ## I could not reproduce a long blank screen
