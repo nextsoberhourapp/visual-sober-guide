@@ -632,7 +632,7 @@ export function AltPicks({
             onClick={() => onPick(it.id)}
             className="relative h-24 overflow-hidden rounded-2xl text-left"
           >
-            <Pic src={it.image} className={it.id === "m-walk-hour" ? "h-full w-full object-cover object-[50%_15%]" : "h-full w-full object-cover"} />
+            <Pic src={it.image} className={it.id === "m-walk-hour" || it.id === "o-jog-easy" ? "h-full w-full object-cover object-[50%_15%]" : "h-full w-full object-cover"} />
             <span className="absolute inset-0 scrim" />
             <span className="absolute inset-x-0 bottom-0 p-2.5 text-xs font-semibold leading-tight">
               {it.title}

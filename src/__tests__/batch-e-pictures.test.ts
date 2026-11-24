@@ -1,3 +1,4 @@
+import easyJogImg from "@/assets/activities/easy-jog.jpg.asset.json";
 import privateLetterImg from "@/assets/activities/private-letter.jpg.asset.json";
 import longWalkMusicImg from "@/assets/activities/long-walk-music.jpg.asset.json";
 import walkTheStairsImg from "@/assets/activities/walk-the-stairs.jpg.asset.json";
@@ -434,7 +435,7 @@ describe("Long walk with music photo", () => {
 describe("Long walk with music small tile", () => {
   it("shifts the photo so his face shows", () => {
     const src = readFileSync(join(process.cwd(), "src/components/visual.tsx"), "utf8");
-    expect(src).toContain('it.id === "m-walk-hour" ? "h-full w-full object-cover object-[50%_15%]"');
+    expect(src).toContain('it.id === "m-walk-hour" || it.id === "o-jog-easy" ? "h-full w-full object-cover object-[50%_15%]"');
   });
 });
 
@@ -443,6 +444,14 @@ describe("Private letter photo", () => {
     expect(suggestions.filter((x) => x.image === privateLetterImg.url).map((x) => x.id)).toEqual(["c-letter"]);
     expect(libraryIdeas.filter((x) => x.image === privateLetterImg.url).map((x) => x.id)).toEqual(["c-letter"]);
     expect(privateLetterImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/private-letter\.jpg$/);
+  });
+});
+
+describe("Easy jog photo", () => {
+  it("is used by exactly o-jog-easy", () => {
+    expect(suggestions.filter((x) => x.image === easyJogImg.url).map((x) => x.id)).toEqual(["o-jog-easy"]);
+    expect(libraryIdeas.filter((x) => x.image === easyJogImg.url).map((x) => x.id)).toEqual(["o-jog-easy"]);
+    expect(easyJogImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/easy-jog\.jpg$/);
   });
 });
 
