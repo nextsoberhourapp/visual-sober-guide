@@ -1,3 +1,4 @@
+import gameHighlightsImg from "@/assets/activities/game-highlights.jpg.asset.json";
 import easyJogImg from "@/assets/activities/easy-jog.jpg.asset.json";
 import privateLetterImg from "@/assets/activities/private-letter.jpg.asset.json";
 import longWalkMusicImg from "@/assets/activities/long-walk-music.jpg.asset.json";
@@ -452,6 +453,13 @@ describe("Easy jog photo", () => {
     expect(suggestions.filter((x) => x.image === easyJogImg.url).map((x) => x.id)).toEqual(["o-jog-easy"]);
     expect(libraryIdeas.filter((x) => x.image === easyJogImg.url).map((x) => x.id)).toEqual(["o-jog-easy"]);
     expect(easyJogImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/easy-jog\.jpg$/);
+  });
+});
+
+describe("Game highlights photo", () => {
+  it("is used only by gd-highlights", () => {
+    expect(libraryIdeas.filter((x) => x.image === gameHighlightsImg.url).map((x) => x.id)).toEqual(["gd-highlights"]);
+    expect(gameHighlightsImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/game-highlights\.jpg$/);
   });
 });
 

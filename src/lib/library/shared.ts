@@ -3,6 +3,7 @@ import privateLetterImg from "@/assets/activities/private-letter.jpg.asset.json"
 import longWalkMusicImg from "@/assets/activities/long-walk-music.jpg.asset.json";
 import walkTheStairsImg from "@/assets/activities/walk-the-stairs.jpg.asset.json";
 import walkAndTalkImg from "@/assets/activities/walk-and-talk.jpg.asset.json";
+import gameHighlightsImg from "@/assets/activities/game-highlights.jpg.asset.json";
 import halftimeLapImg from "@/assets/activities/halftime-lap.jpg.asset.json";
 import pickupGameImg from "@/assets/activities/pickup-game.jpg.asset.json";
 import staffedPoolImg from "@/assets/activities/staffed-pool.jpg.asset.json";
@@ -138,6 +139,7 @@ export const gamedayIdeas: Suggestion[] = [
   idea("gameday", "gd-snack-duty", "Run snack duty", "You own the food table", 15, "med", "home", "people", "cheap", CALM_CARD),
   idea("gameday", "gd-predict", "Write your score prediction", "Paper on the fridge, winner picks the next game", 5, "low", "home", "people", "free", CALM_CARD),
   idea("gameday", "gd-walk-break", "Walk at halftime", "Back by the second half", 15, "med", "out", "solo", "free", halftimeLapImg.url),
+  idea("gameday", "gd-highlights", "Watch game highlights", "One recap, then decide what's next", 15, "low", "home", "solo", "free", gameHighlightsImg.url),
 ];
 
 /** Every new shared-pool idea from the library pass. */
