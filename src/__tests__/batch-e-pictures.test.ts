@@ -1,3 +1,4 @@
+import seatedStretchesImg from "@/assets/activities/seated-stretches.jpg.asset.json";
 import audiobookImg from "@/assets/activities/audiobook.jpg.asset.json";
 import textGoodThingImg from "@/assets/activities/text-good-thing.jpg.asset.json";
 import skateLoopImg from "@/assets/activities/skate-loop.jpg.asset.json";
@@ -500,6 +501,13 @@ describe("Audiobook photo", () => {
   it("is used only by q-audiobook", () => {
     expect(libraryIdeas.filter((x) => x.image === audiobookImg.url).map((x) => x.id)).toEqual(["q-audiobook"]);
     expect(audiobookImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/audiobook\.jpg$/);
+  });
+});
+
+describe("Seated stretches photo", () => {
+  it("is used only by m-chair-moves", () => {
+    expect(libraryIdeas.filter((x) => x.image === seatedStretchesImg.url).map((x) => x.id)).toEqual(["m-chair-moves"]);
+    expect(seatedStretchesImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/seated-stretches\.jpg$/);
   });
 });
 
