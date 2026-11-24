@@ -1,106 +1,143 @@
-# Batch F1: Home screen cleanup (plan only)
+# Batch F1: Home screen cleanup (revised plan, not built yet)
 
 Start commit (actual HEAD): **bc37699**. No files changed.
 
-## Step 1: Home today, top to bottom
+## 1. Corrected counts (from `src/routes/index.tsx`)
 
-| # | Item | Goes to | Note |
-|---|------|---------|------|
-| 1 | Help (?) | Help | |
-| 2-5 | Uber, Lyft, Safe person, 988 | Uber, Lyft, /support, call 988 | Safe person = /support (A) |
-| 6 | Disclaimer button | opens note | |
-| 7-9 | I NEED HELP NOW 15 / 30 / 60 | /moment | |
-| 10-11 | Before I go in, I need to leave | /blueprint (B), /leave | |
-| 12 | More options #1 | hides: I can handle this (/myself) | |
-| 13-16 | Game day, Triggers, Faith & quiet, Drink ideas | /gameday, /triggers, /faith, /mocktails | |
-| 17 | More options #2 | hides: Dating & confidence (/confidence, C), Animal lovers | |
-| 18-20 | Talk me through this moment, Find me something to do, Start voice guide | /companion (D), /pick, /companion (D dup) | |
-| 21-24 | Activities, Near me, Safe ride, My people | /activities, /nearby, /support (A dup), /support (A dup) | |
-| 25 | More options #3 | hides: My tempting hour blueprint (/blueprint, B dup) | |
-| 26-29 | My profile, My hours won, Sober flex, Real sober stories | | |
-| 30 | More options #4 | hides: Find a meeting (/support, A dup), Start free 7-day trial (/plus), Dating & intimacy (/confidence, C dup) | |
-| 31-33 | Guide, Privacy, Terms | | |
+Today, visible tappable items:
+- Help (1)
+- Uber, Lyft, Safe person, 988, disclaimer (5). Running total: 6
+- 15 / 30 / 60 (3). Total: 9
+- Before I go in, I need to leave (2). Total: 11
+- More options #1 (1). Total: 12
+- Game day, Triggers, Faith & quiet, Drink ideas (4). Total: 16
+- More options #2 (1). Total: 17
+- Talk me through this moment, Find me something to do, Start voice guide (3). Total: 20
+- Activities, Near me, Safe ride, My people (4). Total: 24
+- More options #3 (1). Total: 25
+- My profile, My hours won, Sober flex, Real sober stories (4). Total: 29
+- More options #4 (1). Total: 30
+- Guide, Privacy, Terms (3). Total: **33 visible**
+- The logo is not tappable.
 
-Logo is not tappable. **Count: 33 visible tappable items + 6 hidden = 39.** 4 toggles. **Duplicates: 7 extra links** (/support x4, /companion x2, /blueprint x2, /confidence x2).
+Hidden behind the toggles: 1 + 2 + 1 + 3 = **7**. **Today's total is 40.** Your numbers are right. My first plan said 6 hidden, which was wrong.
 
-## Step 2: New Home, top to bottom
+Duplicate links (extra links to a page already linked, with 15/30/60 exempt):
+- /support appears 4 times (Safe person, Safe ride, My people, Find a meeting), so 3 extra
+- /companion: 1 extra
+- /blueprint: 1 extra
+- /confidence: 1 extra
+- **Total: 6 extra.** Your number is right. My first plan said 7, which was wrong.
 
-1. **Right now** (no change): Help, Uber, Lyft, Safe person, 988, disclaimer, I NEED HELP NOW 15/30/60. (9)
-2. **I can handle this** card, visible, right under it (/myself). (1)
-3. **In the moment**: Before I go in, I need to leave, Triggers (photo cards; Triggers moves here). (3)
-4. **Support**: Talk me through this moment, Find me something to do (big photo cards, unchanged), Near me (/nearby, as a list card). (3)
-5. **Explore**: Game day, Faith & quiet, Drink ideas, Dating & confidence, Animal lovers, Activities. Small plain tiles with their existing photos, no tags, locks or prices. (6)
-6. **Go Plus bar**: "Go Plus: see what's included" (/plus); says "My Plus" when Plus is on. No price or trial words. (1)
-7. **Me**: My hours won, My profile, Sober flex, Real sober stories, unchanged. (4)
-8. **Footer** unchanged: Guide, medical disclaimer, Privacy, Terms. (3)
+After: 9 + 1 + 3 + 3 + 6 + 1 + 4 + 3 = **30, all visible. 0 toggles, 0 duplicates.** The only page with more than one link is /moment, which is the exempt 15/30/60 set.
 
-## Success measures
+## 2. Home before and after
 
-| Measure | Before | After |
-|---|---|---|
-| Tappable items | 33 visible (+6 hidden) | 30, all visible |
-| More options toggles | 4 | 0 |
-| Duplicate links | 7 | 0 |
-| Crisis help first, unchanged | yes | yes |
-| Every page still reachable | | yes (below) |
+Before: see the count above.
 
-## Where removed items still live
+After, top to bottom:
+1. **Right now** (no change): Help, Uber, Lyft, Safe person, 988, disclaimer, I NEED HELP NOW with 15/30/60, all exactly as they are today.
+2. **I can handle this** (/myself): the existing list card, now always visible.
+3. **In the moment**: Before I go in, I need to leave, Triggers. These are the existing photo cards in a 2-across grid, with Triggers on its own row.
+4. **Support**: Talk me through this moment and Find me something to do (the wide photo cards, unchanged), plus Near me (/nearby) as a list card.
+5. **Explore**: a 3 x 2 grid of small photo tiles: Game day, Faith & quiet, Drink ideas / Dating & confidence, Animal lovers, Activities. Activities uses the existing activities photo. There's no sideways scrolling, and no tags, locks or prices.
+6. **Plus bar**: one slim bar linking to /plus (wording in section 3).
+7. **Me**: My hours won, My profile, Sober flex, Real sober stories. These are unchanged.
+8. **Footer**: unchanged.
 
-- Start voice guide: Talk me through this moment (same page).
-- Safe ride, My people, Find a meeting: Safe person chip and the Support tab.
-- My tempting hour blueprint: Before I go in (same page).
-- Dating & intimacy: Dating & confidence (same page).
-- Start free 7-day trial: the new Go Plus bar, and the You tab.
+Explore tile size on a 412-wide phone: each tile is about 120 x 120 px with a one-line label at the bottom. Today's smallest Home tile is the icon tile, about 87 x 104 px. The new tiles are bigger in both directions. Labels use the same text size as today's photo cards.
 
-## You tab
+## 3. Plus status: the same on Home and You, with no flashing
 
-Move the existing "Go Plus" button (and its "hide when Plus" check) from the bottom of the You page to right under the page header. Nothing else moves.
+Both screens read the existing shared Plus check. They only read it and never change it. Each screen picks its label like this:
+- **Plus is on**: "My Plus". You page: the Go Plus button is hidden, and the Plan row says "Plus".
+- **Not Plus and still checking, or the screen hasn't finished opening**: a neutral label, "Sober Hour Plus: see what's included". You page: the Go Plus button stays hidden, and the Plan row says "Checking".
+- **Not Plus and the check is done**: "Go Plus: see what's included". You page: Go Plus button shown, Plan row "Free".
 
-## Files that would change
+How flashing is avoided:
+- The shared check already shows the last saved Plus answer right away, so returning Plus users see "My Plus" immediately.
+- The screen shows "Go Plus" only after it has fully opened and the check reports it is finished.
+- So the label never switches from "Go Plus" to "My Plus". It can only go from neutral to the final answer.
+- On the website for regular visitors there's nothing to check, so neutral switches to "Go Plus" almost at once.
+
+On the You page this replaces its current Android-only Plus check with the shared one. That covers only the Go Plus button's hide rule and the Plan row value, plus removing the now-unused Android-only lines that fed them. The Go Plus button moves to just under the page header. Nothing else on that page changes, and purchase, restore, verification and access-check code is untouched.
+
+## 4. Every page Home links to today, and where it is after
+
+| Page | After |
+|---|---|
+| Uber, Lyft, 988, disclaimer, Help, /moment (15/30/60) | Home, unchanged |
+| /myself | Home: I can handle this |
+| /blueprint | Home: Before I go in. This also replaces My tempting hour blueprint, which goes to the same page. |
+| /leave, /triggers | Home: In the moment |
+| /companion | Home: Talk me through this moment. This also replaces Start voice guide, which goes to the same page. |
+| /pick, /nearby | Home: Support |
+| /gameday, /faith, /mocktails, /animals, /activities | Home: Explore |
+| /confidence | Home: Explore, Dating & confidence. This also replaces Dating & intimacy, which goes to the same page. |
+| /plus | Home: Plus bar, and You: Go Plus. These replace Start free 7-day trial. |
+| /profile, /progress, /flex, /stories | Home: Me |
+| /support | Home: Safe person chip, and the Support tab in the bottom bar |
+| /guide, /privacy, /terms | Home footer |
+
+On the Support page (reached from the Safe person chip or the Support tab):
+- **My people**: the "Your people" section, with your saved contacts and their Text and Call buttons, plus the Call and Text tiles at the top.
+- **Find a meeting**: the "Meetings near you" section, with meetings on the map, "Online right now" and "Phone meeting".
+- **Safe ride**: the Ride tile at the top, and the "Get home safe" section with its Rideshare card. The Uber and Lyft chips also stay on Home.
+
+## 5. Is 30 still too crowded?
+
+First screen on a 412 x 915 phone (estimated from the current sizes, to be confirmed by screenshot):
+- The logo, name and Help button
+- The crisis chips: Uber, Lyft, Safe person, 988, disclaimer
+- The I NEED HELP NOW photo with 15/30/60, about 416 px tall
+- The I can handle this card
+- The "In the moment" title and the top of Before I go in and I need to leave
+- The bottom bar
+
+So about 11 tappable items before scrolling, and the crisis help fills most of the screen.
+
+Why this is easier than today:
+- The first screen is two choices: get help now, or "I can handle this."
+- Every section has a clear name.
+- Nothing is hidden, so there are no "did I miss something?" toggles.
+- Every place appears once.
+- The busy row of four icons is gone.
+
+Honest view: 30 is still a long page, but most of it sits below the fold, in named groups. What could still be cut or grouped, **not** in this plan unless you approve it:
+- Move Sober flex and Real sober stories off Home to the You tab (they're reflective, not in-the-moment). That would leave 28.
+- Merge Activities into Find me something to do, since both are about picking something to do. That would leave 29.
+
+## 6. Files that would change
 
 - `src/routes/index.tsx`
-- `src/routes/profile.tsx` (move one block)
+- `src/routes/profile.tsx`: only the Go Plus move, its hide rule, and the Plan row value
 - `src/__tests__/home-cleanup.test.ts` (new)
 
-No photos, other pages, prices, purchase, restore or verification code, or `codemagic.yaml`. Bottom bar untouched.
+The bottom bar, photos, other pages, prices, product IDs, purchase, restore and verification code, and `codemagic.yaml` all stay as they are.
 
-## How it would look
+## 7. Planned tests (new file)
 
-- **Phone 412x915**: crisis chips and the red-ringed hero fill the first screen as today; "I can handle this" peeks just below. Then a 2-across photo grid for In the moment (Triggers spans full width as the third), the two wide Support cards plus a Near me list card, Explore as a 3-across grid of smaller square tiles (two rows), a slim Go Plus bar, Me, footer.
-- **Website 1280x800**: the app stays in its centered phone-width column, so layout is the same as the phone, with more space around it.
-- **Light and Dark**: only existing colors and card styles, so both themes behave as today. I'll screenshot all four.
-
-## Planned tests (new file)
-
-- Crisis chips and I NEED HELP NOW 15/30/60 appear before any other card.
-- No "More options" on Home.
-- No two Home links share a page.
+- Crisis chips and I NEED HELP NOW 15/30/60 come before any other card.
+- Home has no "More options".
+- No two Home links go to the same page, with the 15/30/60 /moment set exempt.
 - Every page Home linked before is still on Home or in the bottom bar.
-- No lock icon, price, "trial" or "Cancel anytime" text on Home.
+- Home has no lock icon, price, "trial" or "Cancel anytime".
+- Home and You both use the shared Plus check, and Home never shows "Go Plus" while the check is still running.
 
-All existing tests stay, including the I NEED HELP NOW and Help button tests.
+All existing tests stay, unchanged.
 
-## Self-check
+## 8. Self-check
 
-**3 weakest assumptions**
-1. "One row" of 6 Explore tiles: on a 412-wide phone, 6 in one row makes each tile about 60 px with unreadable labels. I'm assuming a 3x2 grid of smaller tiles is OK (or a sideways-scrolling row).
-2. The Plus check: Home would use the shared Plus check (counts web testers and owner access), but the You page today hides Go Plus using an Android-only check. They could disagree (Home says "My Plus" while You still shows "Go Plus"). I'm assuming leaving the You page check as-is is right, since you said change nothing else there.
-3. Removing the "Find a meeting" shortcut is fine because Support tab is one tap away.
+Three weakest assumptions:
+1. My first-screen description is estimated from the current sizes. Real phones with browser bars may show less, so "I can handle this" might sit just below the fold.
+2. Showing the neutral label for regular website visitors means one quick label change on open. I'm assuming that's fine, since it never shows the wrong answer.
+3. Tiles about 120 px square are big enough for shaky hands. That's bigger than today's smallest tile, but smaller than the photo cards.
 
-**Confidence**
-- Remove toggles and duplicates: High, pure removal of repeats.
-- Move I can handle this and Triggers: High, existing cards, just relocated.
-- Explore tiles: Medium, needs a smaller tile style built from the existing card; layout question above.
-- Go Plus bar: Medium, the Plus check briefly shows "free" while it loads, so the bar may flash "Go Plus" then switch to "My Plus".
-- You tab move: High, one block moved.
+Confidence:
+- Remove toggles and repeats: **High**. It only removes copies.
+- Show I can handle this and move Triggers: **High**. These are existing cards, moved.
+- Explore 3 x 2 tiles: **Medium**. It's a new smaller size of the existing photo card, and label fit needs a screenshot check.
+- Plus bar and no-flash labels: **Medium**. It depends on timing in the shared check, which I'll cover with a test.
+- You page Plus status and Go Plus move: **High**. It's one block moved and two values switched to the shared check.
 
-**Not yet considered / might matter**
-- Other pages linking into Home only link to "/", so nothing breaks. No saved settings depend on Home layout (the More options open/closed state is not saved).
-- Website and Android app use the same Home, so both change together once published.
-- Welcome panel and Help center text describe Home; I'll check they don't mention "More options" and will report if they do (wording lives in help-copy, outside scope, so I'd ask first).
-
-**Strongest argument against**: moving "I can handle this" up and adding Explore makes the page longer, and showing six Explore tiles at once could feel just as busy as the toggles did.
-
-**Questions for you**
-1. Explore on a phone: 3x2 grid of small tiles, or one sideways-scrolling row?
-2. If Home says "My Plus" for a web tester, should the You page's Go Plus button also hide for them (that changes its check, a small extra change)?
+Still to check before building: whether the Welcome or Help wording mentions "More options". That wording is outside scope, so if it does, I'll stop and ask you.
