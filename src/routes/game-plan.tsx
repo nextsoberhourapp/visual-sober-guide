@@ -1,3 +1,4 @@
+import halftimeLapImg from "@/assets/activities/halftime-lap.jpg.asset.json";
 import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
@@ -145,7 +146,7 @@ const fallbackPlays = [
       "Come back with something cold.",
     ],
     minutes: 15,
-    image: outsideImg,
+    image: halftimeLapImg.url,
   },
   {
     id: "gp-text",

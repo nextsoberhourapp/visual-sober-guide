@@ -1,3 +1,4 @@
+import halftimeLapImg from "@/assets/activities/halftime-lap.jpg.asset.json";
 import pickupGameImg from "@/assets/activities/pickup-game.jpg.asset.json";
 import staffedPoolImg from "@/assets/activities/staffed-pool.jpg.asset.json";
 import shadowboxImg from "@/assets/activities/shadowbox.jpg.asset.json";
@@ -131,7 +132,7 @@ export const drinkIdeas: Suggestion[] = [
 export const gamedayIdeas: Suggestion[] = [
   idea("gameday", "gd-snack-duty", "Run snack duty", "You own the food table", 15, "med", "home", "people", "cheap", CALM_CARD),
   idea("gameday", "gd-predict", "Write your score prediction", "Paper on the fridge, winner picks the next game", 5, "low", "home", "people", "free", CALM_CARD),
-  idea("gameday", "gd-walk-break", "Walk at halftime", "Back by the second half", 15, "med", "out", "solo", "free", steps),
+  idea("gameday", "gd-walk-break", "Walk at halftime", "Back by the second half", 15, "med", "out", "solo", "free", halftimeLapImg.url),
 ];
 
 /** Every new shared-pool idea from the library pass. */

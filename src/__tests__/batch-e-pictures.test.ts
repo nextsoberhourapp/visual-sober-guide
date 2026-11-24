@@ -1,3 +1,4 @@
+import halftimeLapImg from "@/assets/activities/halftime-lap.jpg.asset.json";
 import gingerLimeFizzImg from "@/assets/activities/ginger-lime-fizz.jpg.asset.json";
 import coldWaterImg from "@/assets/activities/cold-water.jpg.asset.json";
 import thriftRunImg from "@/assets/activities/thrift-run.jpg.asset.json";
@@ -390,6 +391,15 @@ describe("Batch E pictures", () => {
     expect(users).toEqual(["gp-own-cooler"]);
     for (const t of ["Bring a cooler of drinks", "Pack snacks and sparkling water", "Picnic in the park"])
       expect(photoFor(t, "", undefined)).not.toContain("bring-your-own-cooler");
+  });
+});
+
+describe("Halftime lap photo", () => {
+  it("is used by gd-walk-break and the Game Plan halftime lap card", () => {
+    expect(libraryIdeas.filter((x) => x.image === halftimeLapImg.url).map((x) => x.id)).toEqual(["gd-walk-break"]);
+    const src = readFileSync(join(process.cwd(), "src/routes/game-plan.tsx"), "utf8");
+    expect(src).toMatch(/id: "gp-lap",[\s\S]*?image: halftimeLapImg\.url,/);
+    expect(halftimeLapImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/halftime-lap\.jpg$/);
   });
 });
 
