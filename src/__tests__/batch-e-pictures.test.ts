@@ -1,3 +1,4 @@
+import privateLetterImg from "@/assets/activities/private-letter.jpg.asset.json";
 import longWalkMusicImg from "@/assets/activities/long-walk-music.jpg.asset.json";
 import walkTheStairsImg from "@/assets/activities/walk-the-stairs.jpg.asset.json";
 import walkAndTalkImg from "@/assets/activities/walk-and-talk.jpg.asset.json";
@@ -434,6 +435,14 @@ describe("Long walk with music small tile", () => {
   it("shifts the photo so his face shows", () => {
     const src = readFileSync(join(process.cwd(), "src/components/visual.tsx"), "utf8");
     expect(src).toContain('it.id === "m-walk-hour" ? "h-full w-full object-cover object-[50%_15%]"');
+  });
+});
+
+describe("Private letter photo", () => {
+  it("is used by exactly c-letter", () => {
+    expect(suggestions.filter((x) => x.image === privateLetterImg.url).map((x) => x.id)).toEqual(["c-letter"]);
+    expect(libraryIdeas.filter((x) => x.image === privateLetterImg.url).map((x) => x.id)).toEqual(["c-letter"]);
+    expect(privateLetterImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/private-letter\.jpg$/);
   });
 });
 

@@ -1,3 +1,4 @@
+import privateLetterImg from "@/assets/activities/private-letter.jpg.asset.json";
 import longWalkMusicImg from "@/assets/activities/long-walk-music.jpg.asset.json";
 import walkTheStairsImg from "@/assets/activities/walk-the-stairs.jpg.asset.json";
 import walkAndTalkImg from "@/assets/activities/walk-and-talk.jpg.asset.json";
@@ -84,7 +85,7 @@ export const creativeIdeas: Suggestion[] = [
   idea("creative", "c-learn-song", "Learn one song", "Play it, sing it, or follow an app or tutorial", 30, "med", "home", "solo", "free", learnASongImg.url),
   idea("creative", "c-rearrange", "Rearrange one shelf or corner", "Small, light things only", 30, "low", "home", "solo", "free", rearrangeShelfImg.url),
   idea("creative", "c-collage", "Make a collage", "Old magazines, scissors, glue", 30, "low", "home", "solo", "cheap", art),
-  idea("creative", "c-letter", "Write a private letter", 'Start with "Here\'s what I want to say"', 15, "low", "home", "solo", "free", art),
+  idea("creative", "c-letter", "Write a private letter", 'Start with "Here\'s what I want to say"', 15, "low", "home", "solo", "free", privateLetterImg.url),
   idea("creative", "c-bake", "Bake something simple", "Pick a recipe with five ingredients", 60, "med", "home", "solo", "cheap", bakeCookiesImg.url),
   idea("creative", "c-fix-thing", "Fix one broken thing", "That drawer, that button, that hinge", 30, "med", "home", "solo", "free", fixOneThingImg.url),
   idea("creative", "c-lego", "Build something with your hands", "Blocks, a model, or a kit", 60, "low", "home", "solo", "cheap", art),
