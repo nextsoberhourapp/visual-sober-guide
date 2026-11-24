@@ -10,13 +10,17 @@ import {
   CloudLightning,
   Map,
   Car,
-  Mic,
   Phone,
   MessageSquare,
   BookOpen,
   User,
-  Users,
+  Heart,
+  PawPrint,
+  Crown,
+  type LucideIcon,
 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { usePlusAccess, type AccessState } from "@/lib/access";
 import hero from "@/assets/home/hero-home.jpg";
 import leave from "@/assets/home/leave-home.jpg";
 import myselfHome from "@/assets/home/myself-home.jpg";
@@ -31,19 +35,20 @@ import companionImg from "@/assets/companion.jpg";
 import blueprintImg from "@/assets/blueprint.jpg";
 
 import myselfImg from "@/assets/myself.jpg";
-import supportImg from "@/assets/support.jpg";
-import artImg from "@/assets/art.jpg";
 import dating from "@/assets/dating.jpg";
 import flexImg from "@/assets/flex.jpg";
 import animalsImg from "@/assets/animals.jpg";
+import activitiesTile from "@/assets/activities.jpg";
+import { CALM_CARD } from "@/lib/calm-card";
+
+const nearbyImg = CALM_CARD;
 import {
   AppLogo,
   DisclaimerButton,
   MedicalDisclaimer,
   PhotoCard,
   ListCard,
-  IconTile,
-  MoreOptions,
+  Pic,
   Screen,
   SectionTitle,
 } from "@/components/visual";
@@ -71,7 +76,43 @@ export const Route = createFileRoute("/")({
 
 const minutes = [15, 30, 60] as const;
 
+/** Home Plus label: never "Go Plus" until the shared check has settled after mount. */
+export function homePlusLabel(access: AccessState, mounted: boolean): string {
+  if (access.level === "plus") return "My Plus";
+  if (!mounted || access.checking) return "Sober Hour Plus: see what's included";
+  return "Go Plus: see what's included";
+}
+
+function ExploreTile({
+  to,
+  image,
+  label,
+  icon,
+}: {
+  to: string;
+  image: string;
+  label: string;
+  icon: LucideIcon;
+}) {
+  return (
+    <Link
+      preload="intent"
+      to={to as never}
+      className="flex flex-col overflow-hidden rounded-2xl bg-surface transition-transform duration-200 active:scale-[0.99]"
+    >
+      <Pic src={image} icon={icon} className="photo-lift aspect-[4/3] w-full object-cover" />
+      <span className="flex min-h-11 items-center justify-center px-1.5 py-1.5 text-center text-sm leading-tight font-semibold break-words">
+        {label}
+      </span>
+    </Link>
+  );
+}
+
 function Index() {
+  const access = usePlusAccess();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const plusLabel = homePlusLabel(access, mounted);
   return (
     <Screen>
       <header className="flex items-center gap-2.5 px-5 pt-4">
@@ -167,6 +208,11 @@ function Index() {
         </div>
       </section>
 
+      {/* I can handle this — always visible */}
+      <div className="grid gap-2.5 px-4 pt-3">
+        <ListCard to="/myself" image={myselfHome} title="I can handle this" />
+      </div>
+
       {/* Zone 2 — In the moment */}
       <SectionTitle>In the moment</SectionTitle>
       <div className="grid grid-cols-2 gap-2.5 px-4">
@@ -184,30 +230,18 @@ function Index() {
           icon={DoorOpen}
           scrimClass="scrim-warm"
         />
+        <PhotoCard
+          to="/triggers"
+          image={triggers}
+          title="Triggers"
+          icon={CloudLightning}
+          className="col-span-2 aspect-[16/9]"
+          scrimClass="scrim-warm"
+        />
       </div>
-      <MoreOptions>
-        <div className="grid gap-2.5">
-          <ListCard to="/myself" image={myselfHome} title="I can handle this" />
-        </div>
-      </MoreOptions>
 
-      {/* Zone 3 — Scenarios */}
-      <SectionTitle>Scenarios</SectionTitle>
-      <div className="grid grid-cols-2 gap-2.5 px-4">
-        <PhotoCard to="/gameday" image={gameday} title="Game day" icon={Trophy} scrimClass="scrim-warm" />
-        <PhotoCard to="/triggers" image={triggers} title="Triggers" icon={CloudLightning} scrimClass="scrim-warm" />
-        <PhotoCard to="/faith" image={faith} title="Faith & quiet" icon={Church} scrimClass="scrim-warm" />
-        <PhotoCard to="/mocktails" image={mocktails} title="Drink ideas" icon={CupSoda} scrimClass="scrim-warm" />
-      </div>
-      <MoreOptions>
-        <div className="grid gap-2.5">
-          <ListCard to="/confidence" image={dating} title="Dating & confidence" />
-          <ListCard to="/animals" image={animalsImg} title="Animal lovers" />
-        </div>
-      </MoreOptions>
-
-      {/* Zone 4 — Support & activity */}
-      <SectionTitle>Support & activity</SectionTitle>
+      {/* Zone 3 — Support */}
+      <SectionTitle>Support</SectionTitle>
       <div className="grid gap-2.5 px-4">
         <PhotoCard
           to="/companion"
@@ -227,47 +261,41 @@ function Index() {
           className="aspect-[16/9]"
           scrimClass="scrim-warm"
         />
-        <ListCard
-          to="/companion"
-          image={supportImg}
-          title="Start voice guide"
-          caption="You control every move"
-        />
+        <ListCard to="/nearby" image={nearbyImg} title="Near me" icon={Map} />
       </div>
-      <div className="grid grid-cols-4 gap-2.5 px-4 pt-2.5">
-        <IconTile to="/activities" icon={Sparkles} label="Activities" />
-        <IconTile to="/nearby" icon={Map} label="Near me" tone="plain" />
-        <IconTile to="/support" icon={Car} label="Safe ride" tone="plain" />
-        <IconTile to="/support" icon={Users} label="My people" tone="plain" />
+
+      {/* Zone 4 — Explore */}
+      <SectionTitle>Explore</SectionTitle>
+      <div className="grid grid-cols-3 gap-2.5 px-4" data-explore-grid="">
+        <ExploreTile to="/gameday" image={gameday} label="Game day" icon={Trophy} />
+        <ExploreTile to="/faith" image={faith} label="Faith & quiet" icon={Church} />
+        <ExploreTile to="/mocktails" image={mocktails} label="Drink ideas" icon={CupSoda} />
+        <ExploreTile to="/confidence" image={dating} label="Dating & confidence" icon={Heart} />
+        <ExploreTile to="/animals" image={animalsImg} label="Animal lovers" icon={PawPrint} />
+        <ExploreTile to="/activities" image={activitiesTile} label="Activities" icon={Sparkles} />
       </div>
-      <MoreOptions>
-        <div className="grid gap-2.5">
-          <ListCard
-            to="/blueprint"
-            image={blueprintImg}
-            title="My tempting hour blueprint"
-            caption="Give this moment somewhere better to go"
-          />
-        </div>
-      </MoreOptions>
+
+      {/* Go Plus bar — display only, reads the shared Plus check */}
+      <div className="px-4 pt-6">
+        <Link
+          to="/plus"
+          className="flex min-h-12 items-center gap-2.5 rounded-2xl bg-surface px-4 py-3"
+        >
+          <Crown className="size-4 shrink-0 text-primary" />
+          <span className="text-sm font-semibold">{plusLabel}</span>
+        </Link>
+      </div>
 
       {/* Zone 5 — Me */}
       <SectionTitle>Me</SectionTitle>
       <div className="grid grid-cols-2 gap-2.5 px-4">
-        <PhotoCard to="/profile" image={myselfImg} title="My profile" icon={User} scrimClass="scrim-warm" />
         <PhotoCard to="/progress" image={progress} title="My hours won" icon={Clock} scrimClass="scrim-warm" />
+        <PhotoCard to="/profile" image={myselfImg} title="My profile" icon={User} scrimClass="scrim-warm" />
       </div>
       <div className="grid gap-2.5 px-4 pt-2.5">
         <ListCard to="/flex" image={flexImg} title="Sober flex" caption="Share my story" />
         <ListCard to="/stories" image={story} title="Real sober stories" caption="90 seconds each" />
       </div>
-      <MoreOptions>
-        <div className="grid gap-2.5">
-          <ListCard to="/support" image={supportImg} title="Find a meeting" caption="One hour with people who get it" />
-          <ListCard to="/plus" image={artImg} title="Start free 7-day trial" caption="Cancel anytime" />
-          <ListCard to="/confidence" image={dating} title="Dating & intimacy" caption="Optional · 18+" />
-        </div>
-      </MoreOptions>
 
       {/* Footer — guide + disclaimer */}
       <div className="px-4 pt-8">
