@@ -44,6 +44,7 @@ import threeStarsImg from "@/assets/activities/three-stars.jpg.asset.json";
 import playlistImg from "@/assets/activities/playlist.jpg.asset.json";
 import makeABeatImg from "@/assets/activities/make-a-beat.jpg.asset.json";
 import learnASongImg from "@/assets/activities/learn-a-song.jpg.asset.json";
+import fixOneThingImg from "@/assets/activities/fix-one-thing.jpg.asset.json";
 import bakeCookiesImg from "@/assets/activities/bake-cookies.jpg.asset.json";
 import rearrangeShelfImg from "@/assets/activities/rearrange-shelf.jpg.asset.json";
 import pickupGameImg from "@/assets/activities/pickup-game.jpg.asset.json";
@@ -127,6 +128,11 @@ describe("Batch E pictures", () => {
     expect(suggestions.filter((x) => x.image === bakeCookiesImg.url).map((x) => x.id)).toEqual(["c-bake"]);
     expect(libraryIdeas.filter((x) => x.image === bakeCookiesImg.url).map((x) => x.id)).toEqual(["c-bake"]);
     expect(bakeCookiesImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/bake-cookies\.jpg$/);
+  });
+  it("fix one thing photo is used by exactly c-fix-thing", () => {
+    expect(suggestions.filter((x) => x.image === fixOneThingImg.url).map((x) => x.id)).toEqual(["c-fix-thing"]);
+    expect(libraryIdeas.filter((x) => x.image === fixOneThingImg.url).map((x) => x.id)).toEqual(["c-fix-thing"]);
+    expect(fixOneThingImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/fix-one-thing\.jpg$/);
   });
 
   it("make a beat photo is used by exactly make-a-beat", () => {
