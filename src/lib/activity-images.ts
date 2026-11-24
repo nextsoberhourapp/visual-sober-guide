@@ -1,3 +1,4 @@
+import coffeeMeetImg from "@/assets/activities/coffee-meet.jpg.asset.json";
 import photoWalkImg from "@/assets/activities/photo-walk.jpg.asset.json";
 import gingerLimeFizzImg from "@/assets/activities/ginger-lime-fizz.jpg.asset.json";
 import makeABeatImg from "@/assets/activities/make-a-beat.jpg.asset.json";
@@ -242,7 +243,7 @@ export const suggestions: Suggestion[] = [
     id: "coffee-meet",
     title: "Meet for coffee instead",
     caption: "30 min · same seat, better drink",
-    image: coffee,
+    image: coffeeMeetImg.url,
     cat: "social",
     minutes: 30,
     energy: "med",
