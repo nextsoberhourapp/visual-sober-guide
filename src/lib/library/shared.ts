@@ -1,3 +1,4 @@
+import longWalkMusicImg from "@/assets/activities/long-walk-music.jpg.asset.json";
 import walkTheStairsImg from "@/assets/activities/walk-the-stairs.jpg.asset.json";
 import walkAndTalkImg from "@/assets/activities/walk-and-talk.jpg.asset.json";
 import halftimeLapImg from "@/assets/activities/halftime-lap.jpg.asset.json";
@@ -113,7 +114,7 @@ export const moveIdeas: Suggestion[] = [
   idea("move", "m-jump-rope", "March in place", "Lift your knees to music; jump rope if you like", 15, "med", "home", "solo", "free", gym),
   idea("move", "m-bodyweight", "Chair and wall moves", "Sit-to-stand from a chair, push-ups against the wall", 15, "med", "home", "solo", "free", gym),
   idea("move", "m-hula", "Toss a frisbee or ball with someone", "Grab whatever's around", 15, "med", "out", "people", "free", outside),
-  idea("move", "m-walk-hour", "Long walk with music", "One ear free, volume low enough to hear traffic", 60, "med", "out", "solo", "free", walk),
+  idea("move", "m-walk-hour", "Long walk with music", "One ear free, volume low enough to hear traffic", 60, "med", "out", "solo", "free", longWalkMusicImg.url),
   idea("move", "m-skate", "Skate or scooter loop", "Helmet on, smooth path, easy pace", 30, "high", "out", "solo", "free", steps, A),
   idea("move", "m-yoga-gentle", "Gentle or chair yoga", 'Search "gentle yoga" or "chair yoga"', 15, "low", "home", "solo", "free", stretch),
   idea("move", "m-shadowbox", "Shadowbox to music", "Fists loose, light and quick", 15, "high", "home", "solo", "free", shadowboxImg.url),

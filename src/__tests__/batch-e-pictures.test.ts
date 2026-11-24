@@ -1,3 +1,4 @@
+import longWalkMusicImg from "@/assets/activities/long-walk-music.jpg.asset.json";
 import walkTheStairsImg from "@/assets/activities/walk-the-stairs.jpg.asset.json";
 import walkAndTalkImg from "@/assets/activities/walk-and-talk.jpg.asset.json";
 import halftimeLapImg from "@/assets/activities/halftime-lap.jpg.asset.json";
@@ -418,6 +419,14 @@ describe("Walk the stairs photo", () => {
     expect(suggestions.filter((x) => x.image === walkTheStairsImg.url).map((x) => x.id)).toEqual(["m-stairs"]);
     expect(libraryIdeas.filter((x) => x.image === walkTheStairsImg.url).map((x) => x.id)).toEqual(["m-stairs"]);
     expect(walkTheStairsImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/walk-the-stairs\.jpg$/);
+  });
+});
+
+describe("Long walk with music photo", () => {
+  it("is used by exactly m-walk-hour", () => {
+    expect(suggestions.filter((x) => x.image === longWalkMusicImg.url).map((x) => x.id)).toEqual(["m-walk-hour"]);
+    expect(libraryIdeas.filter((x) => x.image === longWalkMusicImg.url).map((x) => x.id)).toEqual(["m-walk-hour"]);
+    expect(longWalkMusicImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/long-walk-music\.jpg$/);
   });
 });
 
