@@ -1,3 +1,4 @@
+import textGoodThingImg from "@/assets/activities/text-good-thing.jpg.asset.json";
 import skateLoopImg from "@/assets/activities/skate-loop.jpg.asset.json";
 import easyJogImg from "@/assets/activities/easy-jog.jpg.asset.json";
 import privateLetterImg from "@/assets/activities/private-letter.jpg.asset.json";
@@ -108,7 +109,7 @@ export const socialIdeas: Suggestion[] = [
   idea("social", "s-group-walk", "Join a group walk or run", "Look one up, show up", 60, "med", "out", "people", "free", walk, D),
   idea("social", "s-toast-alt", "Say one good thing out loud", "At home, with whoever's there", 5, "low", "home", "people", "free", sayGoodThingImg.url),
   idea("social", "s-voice-note", "Send someone a voice note", "Thirty seconds, say how you're doing", 5, "low", "home", "people", "free", support),
-  idea("social", "s-share-win", "Text someone one good thing", "One line about your day", 5, "low", "home", "people", "free", support),
+  idea("social", "s-share-win", "Text someone one good thing", "One line about your day", 5, "low", "home", "people", "free", textGoodThingImg.url),
 ];
 
 export const moveIdeas: Suggestion[] = [
