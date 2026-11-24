@@ -1,19 +1,16 @@
-# Make one new "movie night with a friend" photo
+# Remove the two drink glasses from the movie night photo
 
-## Why a new one
-The attached photo can't be used. The TV shows the words "movie night with a friend", and the two drinks are short glasses of amber liquid over ice, which look like alcohol. It also shows the friends from behind, not their faces.
+## What changes
+- From your photo, remove only the two short glasses of amber drink with ice, plus their coasters. The coffee table wood fills in where they were.
+- Everything else stays the same: the two friends, the couch, the TV, the popcorn bowl, the plants and the lighting.
 
-## What I'll make
-One photo, landscape 4:3, following your rules exactly:
-- Two adult friends, relaxed and smiling, side by side on a couch, seen a little from the side so both faces show in profile. Each has a different look (skin tone, hair).
-- The TV shows only soft, blurry blue and orange light, with no words or picture.
-- On the coffee table: a white bowl of popcorn and two tall clear glasses of plain water, each with a lemon slice and a straw.
-- Warm, bright, cozy room light. No bottles, cans, labels, logos, text, borders or watermarks.
-- Both faces in the middle, with empty space above their heads.
+## Heads-up
+The TV still shows the words "movie night with a friend". You asked me to change only the glasses, so I'll leave the words alone unless you say otherwise.
 
 ## Steps
-1. Create the photo and check it at full size against every rule. If anything breaks a rule (stray text, an amber drink, a short glass), make it again.
-2. Save it to your Files and show it in the chat.
+1. Edit the photo to take out the two glasses and coasters, keeping the same size (1448×1086).
+2. Check it at full size: no leftover glass edges, ice or amber color, and nothing else changed.
+3. Save it to your Files and show it in the chat.
 
 ## Not changed
-Nothing in the app. The photo is not put on any card until you approve it in a separate step.
+Nothing in the app. The photo won't be put on any card until you ask.
