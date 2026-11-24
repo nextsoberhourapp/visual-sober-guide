@@ -1,3 +1,4 @@
+import makeABeatImg from "@/assets/activities/make-a-beat.jpg.asset.json";
 import playlistImg from "@/assets/activities/playlist.jpg.asset.json";
 import comedySpecialImg from "@/assets/activities/comedy-special.jpg.asset.json";
 import jazzRecordImg from "@/assets/activities/jazz-record.jpg.asset.json";
@@ -383,7 +384,7 @@ export const suggestions: Suggestion[] = [
     id: "make-a-beat",
     title: "Make a beat or a mix",
     caption: "45 min · headphones, loud",
-    image: CALM_CARD,
+    image: makeABeatImg.url,
     cat: "creative",
     minutes: 60,
     energy: "med",

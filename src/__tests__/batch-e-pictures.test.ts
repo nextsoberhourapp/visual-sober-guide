@@ -42,6 +42,7 @@ import comedySpecialImg from "@/assets/activities/comedy-special.jpg.asset.json"
 import feetUpImg from "@/assets/activities/feet-up.jpg.asset.json";
 import threeStarsImg from "@/assets/activities/three-stars.jpg.asset.json";
 import playlistImg from "@/assets/activities/playlist.jpg.asset.json";
+import makeABeatImg from "@/assets/activities/make-a-beat.jpg.asset.json";
 import pickupGameImg from "@/assets/activities/pickup-game.jpg.asset.json";
 import staffedPoolImg from "@/assets/activities/staffed-pool.jpg.asset.json";
 import danceThreeSongsImg from "@/assets/activities/dance-three-songs.jpg.asset.json";
@@ -109,6 +110,12 @@ describe("Batch E pictures", () => {
     expect(libraryIdeas.filter((x) => x.image === pickupGameImg.url).map((x) => x.id)).toEqual(["m-pickup-game"]);
     expect(pickupGameImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/pickup-game\.jpg$/);
   });
+  it("make a beat photo is used by exactly make-a-beat", () => {
+    expect(suggestions.filter((x) => x.image === makeABeatImg.url).map((x) => x.id)).toEqual(["make-a-beat"]);
+    expect(libraryIdeas.filter((x) => x.image === makeABeatImg.url).map((x) => x.id)).toEqual([]);
+    expect(makeABeatImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/make-a-beat\.jpg$/);
+  });
+
   it("playlist photo is used by exactly play-music", () => {
     expect(suggestions.filter((x) => x.image === playlistImg.url).map((x) => x.id)).toEqual(["play-music"]);
     expect(libraryIdeas.filter((x) => x.image === playlistImg.url).map((x) => x.id)).toEqual([]);
