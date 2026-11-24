@@ -18,6 +18,7 @@ import warmShowerImg from "@/assets/activities/warm-shower.jpg.asset.json";
 import windowSkyImg from "@/assets/activities/window-sky.jpg.asset.json";
 import feetUpImg from "@/assets/activities/feet-up.jpg.asset.json";
 import threeStarsImg from "@/assets/activities/three-stars.jpg.asset.json";
+import learnASongImg from "@/assets/activities/learn-a-song.jpg.asset.json";
 import icedTea from "@/assets/drinks/iced-tea.jpg";
 import art from "@/assets/art.jpg";
 import support from "@/assets/support.jpg";
@@ -69,7 +70,7 @@ export const outsideIdeas: Suggestion[] = [
 
 export const creativeIdeas: Suggestion[] = [
   idea("creative", "c-doodle", "Fill a page with doodles", "Any pen, any paper", 15, "low", "home", "solo", "free", art),
-  idea("creative", "c-learn-song", "Learn one song", "Play it, sing it, or follow an app or tutorial", 30, "med", "home", "solo", "free", CALM_CARD),
+  idea("creative", "c-learn-song", "Learn one song", "Play it, sing it, or follow an app or tutorial", 30, "med", "home", "solo", "free", learnASongImg.url),
   idea("creative", "c-rearrange", "Rearrange one shelf or corner", "Small, light things only", 30, "low", "home", "solo", "free", CALM_CARD),
   idea("creative", "c-collage", "Make a collage", "Old magazines, scissors, glue", 30, "low", "home", "solo", "cheap", art),
   idea("creative", "c-letter", "Write a private letter", 'Start with "Here\'s what I want to say"', 15, "low", "home", "solo", "free", art),
