@@ -1,3 +1,4 @@
+import audiobookImg from "@/assets/activities/audiobook.jpg.asset.json";
 import textGoodThingImg from "@/assets/activities/text-good-thing.jpg.asset.json";
 import skateLoopImg from "@/assets/activities/skate-loop.jpg.asset.json";
 import coffeeMeetImg from "@/assets/activities/coffee-meet.jpg.asset.json";
@@ -492,6 +493,13 @@ describe("Text good thing photo", () => {
   it("is used only by s-share-win", () => {
     expect(libraryIdeas.filter((x) => x.image === textGoodThingImg.url).map((x) => x.id)).toEqual(["s-share-win"]);
     expect(textGoodThingImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/text-good-thing\.jpg$/);
+  });
+});
+
+describe("Audiobook photo", () => {
+  it("is used only by q-audiobook", () => {
+    expect(libraryIdeas.filter((x) => x.image === audiobookImg.url).map((x) => x.id)).toEqual(["q-audiobook"]);
+    expect(audiobookImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/audiobook\.jpg$/);
   });
 });
 

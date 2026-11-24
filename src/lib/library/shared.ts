@@ -1,3 +1,4 @@
+import audiobookImg from "@/assets/activities/audiobook.jpg.asset.json";
 import textGoodThingImg from "@/assets/activities/text-good-thing.jpg.asset.json";
 import skateLoopImg from "@/assets/activities/skate-loop.jpg.asset.json";
 import easyJogImg from "@/assets/activities/easy-jog.jpg.asset.json";
@@ -61,7 +62,7 @@ export const quietIdeas: Suggestion[] = [
   idea("quiet", "q-window-sky", "Watch the sky for five", "Find a window, count clouds or lights", 5, "low", "home", "solo", "free", windowSkyImg.url),
   idea("quiet", "q-floor-stretch", "Put your feet up", "Recline with your feet on a cushion or couch arm", 15, "low", "home", "solo", "free", feetUpImg.url),
   idea("quiet", "q-tea-ritual", "Make tea and drink it slowly", "Kettle on, no screen until the cup's empty", 15, "low", "home", "solo", "free", coffee),
-  idea("quiet", "q-audiobook", "Start an audiobook chapter", "Pick one, lie back, just listen", 30, "low", "home", "solo", "free", breathe),
+  idea("quiet", "q-audiobook", "Start an audiobook chapter", "Pick one, lie back, just listen", 30, "low", "home", "solo", "free", audiobookImg.url),
   idea("quiet", "q-tidy-one", "Tidy one small surface", "Clear one table, nothing else", 15, "low", "home", "solo", "free", tidySurfaceImg.url),
   idea("quiet", "q-puzzle", "Do a puzzle", "Crossword, sudoku or solitaire", 30, "low", "home", "solo", "free", puzzleImg.url),
   idea("quiet", "q-brain-dump", "Write down what's loud in your head", "One page, then close the notebook", 15, "low", "home", "solo", "free", art),
