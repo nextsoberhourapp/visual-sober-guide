@@ -1,90 +1,70 @@
-# Batch F2: Move "Me" from Home to You (plan only)
+# Batch F1b: Crisis row and hero text (plan only)
 
-Start commit (current HEAD): **70e74ad**. F1 stays as built, unpublished, awaiting your visual review. Nothing in F2 is built until you approve it separately.
+Start commit (current HEAD): **70e74ad**. The Batch F2 plan is also written and will be shown again after this one.
 
-## 3. Real data: what is saved where (nothing changes)
-- **Saved wins:** stored on the phone under `nsh.wins` in `src/lib/profile.ts`. `loadWins()` reads them, `logWin()` adds one (keeps the latest 500), and `winTotals()` adds them up (count, total minutes and hours, this-week minutes and hours). They never leave the device.
-- **Profile (name, photo, settings):** `nsh.profile`, same file.
-- **Sober Stories, including their photos:** `nsh.stories` in `src/lib/stories.ts` (`loadStories` / `saveStories`). Each story holds its photo, so there is no separate photo storage.
-- F2 only **reads** wins with the existing `loadWins` / `winTotals`. No storage key, storage code, saved win, story, story photo, saved plan or setting is changed, moved, renamed or deleted. `src/lib/profile.ts`, `src/lib/stories.ts` and `src/routes/stories.tsx` are not touched.
+## 1. Crisis row: 988 visible without swiping
+**Change:** the chip row stops scrolling sideways and wraps instead. 988 moves to first place. Every chip keeps its link, label, red or plain style, and 48 px height.
 
-## 4. Sober flex and Sober Stories (preferred approach: linked sections)
-- Both stay as their own pages. Add, edit, delete and photos in Sober Stories work exactly as today.
-- At the bottom of My hours won, add a section titled **"More from you"** with two labeled rows: **Sober flex** ("Share my story") opening /flex and **Real sober stories** ("90 seconds each") opening /stories. They use the same small row style and the same existing pictures as on Home today.
-- My hours won already has a "Show my flex" button that opens /flex. I keep it, so /flex can be reached twice from that page. Say if you'd rather I remove the button.
-- Behavior change: only *where* you reach these pages from. Sober flex's back arrow already goes to My hours won.
-- I don't recommend merging either page. That would change how Stories works.
+**Measured in Preview** (sizes as they are today; wrapping doesn't change them):
 
-## 5. Made-up progress: each one fixed with real numbers or removed
-| Where | Now | After F2 |
+| Chip | Width | Height |
 |---|---|---|
-| You page, under your name | "20 hours protected" (always) | Your real total from saved wins, e.g. "3.5 hours protected". With no wins: "Your first hour starts here." |
-| Sober flex, big photo | "20 hours protected" | Same real total, or the same kind message with no wins |
-| Sober flex, Share button | Shares "20 hours sober, one hour at a time." | Shares your real total, e.g. "3.5 hours sober, one hour at a time." With no wins: "One hour at a time." (no number) |
-| Sober flex, "Recent wins" (Game night, Bowling, Sunrise pictures) | 3 made-up wins | Removed. In its place, your latest 3 real wins as plain text rows (activity name or "Sober hour", minutes, date). With no wins: "Your wins will show here after your first finished hour." No pictures are added. |
-| My hours won, "Hours you got through" (Game night, Sunday, After work pictures) | 3 made-up wins | Same as above: your latest 3 real wins as text, or the same kind message |
+| 988 | 72 px | 48 px |
+| Uber | 86 px | 48 px |
+| Lyft | 80 px | 48 px |
+| Safe person | 134 px | 48 px |
+| Read the disclaimer | 187 px | 48 px |
 
-Stays exactly as today: the My hours won big number, its "this week / total" line, the 7-day chart, and its Share button (all already read real saved wins).
+**Phone 412×915:** there is 380 px of usable width (16 px side margins) and 8 px gaps.
+- Row 1: 988, Uber, Lyft. That's 72 + 86 + 80 + 2 gaps = 254 px. Adding Safe person would make 396 px, which is over 380.
+- Row 2: Safe person and Read the disclaimer. That's 134 + 187 + 1 gap = 329 px.
+- So all five fit in two rows, with nothing shrunk or renamed.
 
-No-wins wording above is my draft. Say if you'd like other words.
+**Website 1280×800:** the app column is 448 px wide, leaving 416 px usable.
+- Row 1: 988, Uber, Lyft, Safe person (396 px).
+- Row 2: Read the disclaimer.
 
-## 6. Home after F2
-Home ends: … Explore → Sober Hour Plus bar → footer (Guide, medical disclaimer, Privacy, Terms). Everything above the Plus bar, crisis help included, stays exactly as in F1.
+## 2. I NEED HELP NOW stays prominent
+Adding a second chip row moves the card down by **56 px** (48 px row plus 8 px gap), on both phone and website.
 
-**Count:** F1 has 30 tappable items. The Me section has 4 (My hours won, My profile, Sober flex, Real sober stories). 30 − 4 = **26**.
+| Screen | Card today (top–bottom) | Card after | Screen height |
+|---|---|---|---|
+| Phone | 144–560 px | ~200–616 px | 915 px |
+| Website | 144–512 px | ~200–568 px | 800 px |
 
-## Before / after lists
-**Home Me section** — before: My hours won, My profile, Sober flex, Real sober stories. After: none.
-**You page** — before: Go Plus (free users only) → photo, name, "20 hours protected" → rest of the page. After: Go Plus (unchanged, same Android-only check) → **My hours won card** (the same picture and title as on Home today, opens /progress) → photo, name, real total → rest of the page, unchanged.
-**My hours won** — after: same top, chart and buttons as today; "Hours you got through" shows real wins; new "More from you" section with Sober flex and Real sober stories.
+The card, including 15/30/60, stays fully on the first screen in both. Its size, color and place in the page order don't change.
 
-## 7. Tests
-`src/__tests__/home-cleanup.test.ts`: in the "every page Home linked before" test, only the list changes:
-```text
-before: [... "/companion", "/pick", "/activities", "/nearby", "/profile",
-         "/progress", "/flex", "/stories", "/plus", "/guide", "/privacy", "/terms"]
-after:  [... "/companion", "/pick", "/activities", "/nearby",
-         "/plus", "/guide", "/privacy", "/terms"]
-```
-**Needs your OK:** `/profile` must also come off this list. Home only links to it through the My profile card, which F2 removes. The test only reads Home's file, not the bottom bar, so it would fail. The You tab in the bottom bar still opens /profile. The new test file checks that /progress, /flex and /stories are still reachable. Nothing else in the file changes.
+## 3. Hero description readability
+"Feeling tempted or overwhelmed?..." changes from gray to near-white with a soft text shadow. The photo, wording, darkening, card size and 15/30/60 buttons don't change.
 
-New file `src/__tests__/f2-me-to-you.test.ts`:
-1. Home has no "Me" section title and no links to /progress, /flex, /stories or /profile.
-2. The You page links to /progress; My hours won links to /flex and /stories.
-3. The You page, My hours won and Sober flex contain no hard-coded totals (no "20 hours", no `\d+ hours protected` or `\d+ hours sober` text). Only these three files are checked, so 15/30/60, 988, prices and times elsewhere aren't flagged. The "20 min" setting choice on You isn't matched.
-4. All three pages read progress from `loadWins` / `winTotals`, and `stories.tsx` still uses `loadStories` / `saveStories`.
-5. A small check of the total wording using real saved wins: 0 wins gives the kind message, and 210 minutes gives "3.5 hours protected".
+Note: commit 246f13b only removed the gray color from the Pick caption. It didn't add a shadow. Here I'd do the same and add a small soft shadow, written into this one line as `[text-shadow:0_1px_3px_rgb(0_0_0/0.6)]`, so no other file changes.
 
-`always-free.test.ts` and every other test stay unchanged.
+## Files that would change
+- `src/routes/index.tsx`: the chip row, chip order, and the description line color
+- `src/__tests__/home-cleanup.test.ts`: new tests only
 
-## 8. Files that would change
-- `src/routes/index.tsx`: remove the Me section, plus any imports left unused
-- `src/routes/profile.tsx`: My hours won card below Go Plus, and the real total
-- `src/routes/progress.tsx`: real recent wins, plus the "More from you" section
-- `src/routes/flex.tsx`: real total, real share text, real recent wins
-- `src/__tests__/home-cleanup.test.ts`: the list only
-- `src/__tests__/f2-me-to-you.test.ts`: new
+## Planned tests (added to home-cleanup.test.ts)
+1. The crisis row has no `overflow-x-auto` or `no-scrollbar`, and has `flex-wrap`.
+2. `tel:988` is the first chip, and all five are still present with the same links and wording (Uber, Lyft, Safe person, 988, the disclaimer button).
+3. The hero description doesn't use `text-muted-foreground`.
 
-The total wording is written in each page, with no new helper file. Not changed: `stories.tsx`, all storage code, the bottom bar, Plus, purchase and restore code, `codemagic.yaml`, all images.
+The existing "crisis chips before any card" test still passes as written: it checks that each chip appears before the first card, not their order. Every other test stays unchanged.
 
-## 9. Must stay true
-Nothing is locked. Crisis help stays first on Home. The bottom bar is unchanged. Go Plus and the Android-only check stay as in F1. No new photos. Every existing test still passes.
+## Checks after building
+At 412×915 and 1280×800, in Light and Dark, I'd confirm:
+- All five chips show without swiping, with 988 first.
+- I NEED HELP NOW and 15/30/60 are fully on screen.
+- The description is clearly readable.
+- I'd take four screenshots of the top of Home.
+- I'd measure the chips again after the change.
 
-## 10. Self-check
+## Self-check
 **Weakest assumptions**
-1. That you want real recent wins shown as text rows rather than the section removed. Removing it is simpler; tell me if you prefer that.
-2. That changing `/profile` in the F1 list counts as "the list only". It is the same line, but a 4th item.
-3. That a win without an activity name should read "Sober hour".
+1. That the widths stay the same once the chips wrap. Chips aren't stretched or shrunk when they wrap, and I'll measure again to confirm.
+2. That the gap between the two chip rows is 8 px. That depends on the same gap setting the row uses now.
+3. That near-white reads well in Light mode too. The card always has a dark overlay, but I'll check in the screenshots.
 
 **Confidence**
-- Remove Me from Home: High (a self-contained block).
-- My hours won card on You: High (it reuses the existing card).
-- Real totals: High (they reuse `winTotals`, which My hours won already uses).
-- Real recent wins: Medium (new display wording; older wins may have no title).
-- Test updates: High.
-
-**Might matter**
-- Real totals show only after the page opens in the browser, so there could be a split-second blank, the same as My hours won today.
-- The total isn't hidden by the You page's "hide my details" button today. I'd blur it with the name, since hours are personal. Say if you'd rather not.
-
-**Questions:** (a) OK to remove `/profile` from the F1 list? (b) Text rows or remove the recent-wins sections? (c) Is the no-wins wording fine?
+- Wrap and reorder the chips: High. It's a small change to one row, and the measurements leave room.
+- The card stays on the first screen: High. There's about 300 px to spare on the phone.
+- The readable description: High. It uses the same approach as 246f13b.
