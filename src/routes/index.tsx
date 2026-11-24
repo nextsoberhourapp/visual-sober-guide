@@ -139,7 +139,7 @@ function Index() {
         >
           <Phone className="size-4 text-muted-foreground" /> Safe person
         </Link>
-        <DisclaimerButton className="shrink-0" />
+        <DisclaimerButton className="shrink-0 min-h-12" />
       </div>
 
 

@@ -77,4 +77,15 @@ describe("Batch F1 Home cleanup", () => {
     const cls = body.slice(body.lastIndexOf("<p className=", at), at);
     expect(cls).not.toContain("text-muted-foreground");
   });
+
+  it("F1b: every crisis chip, including the disclaimer, asks for at least 48px", () => {
+    const at = body.indexOf('href="tel:988"');
+    const open = body.lastIndexOf("<div className=", at);
+    const row = body.slice(open, body.indexOf("</div>", at));
+    for (const chip of ["tel:988", "m.uber.com", "ride.lyft.com", 'to="/support"', "<DisclaimerButton"]) {
+      const i = row.indexOf(chip);
+      expect(i).toBeGreaterThan(-1);
+      expect(row.slice(i, row.indexOf(">", i))).toContain("min-h-12");
+    }
+  });
 });
