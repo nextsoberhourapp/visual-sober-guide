@@ -1,3 +1,4 @@
+import walkAndTalkImg from "@/assets/activities/walk-and-talk.jpg.asset.json";
 import halftimeLapImg from "@/assets/activities/halftime-lap.jpg.asset.json";
 import gingerLimeFizzImg from "@/assets/activities/ginger-lime-fizz.jpg.asset.json";
 import coldWaterImg from "@/assets/activities/cold-water.jpg.asset.json";
@@ -400,6 +401,14 @@ describe("Halftime lap photo", () => {
     const src = readFileSync(join(process.cwd(), "src/routes/game-plan.tsx"), "utf8");
     expect(src).toMatch(/id: "gp-lap",[\s\S]*?image: halftimeLapImg\.url,/);
     expect(halftimeLapImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/halftime-lap\.jpg$/);
+  });
+});
+
+describe("Walk and talk photo", () => {
+  it("is used by exactly o-walk-friend", () => {
+    expect(suggestions.filter((x) => x.image === walkAndTalkImg.url).map((x) => x.id)).toEqual(["o-walk-friend"]);
+    expect(libraryIdeas.filter((x) => x.image === walkAndTalkImg.url).map((x) => x.id)).toEqual(["o-walk-friend"]);
+    expect(walkAndTalkImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/walk-and-talk\.jpg$/);
   });
 });
 

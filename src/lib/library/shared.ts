@@ -1,3 +1,4 @@
+import walkAndTalkImg from "@/assets/activities/walk-and-talk.jpg.asset.json";
 import halftimeLapImg from "@/assets/activities/halftime-lap.jpg.asset.json";
 import pickupGameImg from "@/assets/activities/pickup-game.jpg.asset.json";
 import staffedPoolImg from "@/assets/activities/staffed-pool.jpg.asset.json";
@@ -70,7 +71,7 @@ export const outsideIdeas: Suggestion[] = [
   idea("outside", "o-stargaze", "Look for three stars", "Step outside after dark, look up", 15, "low", "out", "solo", "free", threeStarsImg.url),
   idea("outside", "o-garden", "Tend your plants", "Water them or trim dead leaves, seated is fine", 15, "low", "home", "solo", "free", tendPlantsImg.url),
   idea("outside", "o-park-loop", "Walk a loop in a park", "Pick the park first, then go", 30, "med", "out", "solo", "free", walk, D),
-  idea("outside", "o-walk-friend", "Walk and talk with someone", 'Text one person: "walk?"', 30, "med", "out", "people", "free", CALM_CARD),
+  idea("outside", "o-walk-friend", "Walk and talk with someone", 'Text one person: "walk?"', 30, "med", "out", "people", "free", walkAndTalkImg.url),
   idea("outside", "o-jog-easy", "Easy jog, walk when you need", "Shoes on, out the door", 15, "high", "out", "solo", "free", steps, A),
   idea("outside", "o-scenic-spot", "Sit somewhere with a view", "Pick the spot first, then go", 60, "low", "out", "solo", "free", drive, D),
   idea("outside", "o-sunrise-walk", "Early morning walk", "Head out once it's light", 30, "med", "out", "solo", "free", walk),
