@@ -81,7 +81,7 @@ On the You page this replaces its current Android-only Plus check with the share
 
 On the Support page (reached from the Safe person chip or the Support tab):
 - **My people**: the "Your people" section, with your saved contacts and their Text and Call buttons, plus the Call and Text tiles at the top.
-- **Find a meeting**: the "Meetings near you" section, with meetings on the map, "Online right now" and "Phone meeting".
+- **Find a meeting** (correction): the "Meetings near you" section only appears when you arrive with the meetings state, so the Safe person chip and the Support tab don't show it. To get there: Home → I can handle this → Find a meeting. That option is always visible on Home now. /support and /myself are not changed.
 - **Safe ride**: the Ride tile at the top, and the "Get home safe" section with its Rideshare card. The Uber and Lyft chips also stay on Home.
 
 ## 5. Is 30 still too crowded?
@@ -140,4 +140,12 @@ Confidence:
 - Plus bar and no-flash labels: **Medium**. It depends on timing in the shared check, which I'll cover with a test.
 - You page Plus status and Go Plus move: **High**. It's one block moved and two values switched to the shared check.
 
-Still to check before building: whether the Welcome or Help wording mentions "More options". That wording is outside scope, so if it does, I'll stop and ask you.
+## 9. Approved build conditions
+
+- **Optional cuts**: neither is added.
+- **Welcome and Help wording**: not checked, as you said. It doesn't mention "More options".
+- **Explore labels**: may wrap onto a second line and are never cut off.
+- **New test**: /myself still links to Find a meeting with the meetings state.
+- **Checks**: Home and You at 412x915 and 1280x800, Light and Dark. 15/30/60, Help, every Home link, Plus status and every moved item are verified. Anything I can't check is marked NOT VERIFIED.
+- **Report**: before and after counts, test totals, type check, screenshots, files changed, and start and end commit.
+- **Not done**: no publish or merge, and fix/android-location-permission-launch3 is not touched.
