@@ -35,16 +35,14 @@ Adding a second chip row moves the card down by **56 px** (48 px row plus 8 px g
 The card, including 15/30/60, stays fully on the first screen in both. Its size, color and place in the page order don't change.
 
 ## 3. Hero description readability
-"Feeling tempted or overwhelmed?..." changes from gray to near-white with a soft text shadow. The photo, wording, darkening, card size and 15/30/60 buttons don't change.
-
-Note: commit 246f13b only removed the gray color from the Pick caption. It didn't add a shadow. Here I'd do the same and add a small soft shadow, written into this one line as `[text-shadow:0_1px_3px_rgb(0_0_0/0.6)]`, so no other file changes.
+Remove only `text-muted-foreground` from the line "Feeling tempted or overwhelmed?...". No shadow class is added. The line then picks up the near-white color and the two-layer soft shadow that `src/styles.css` already gives text on photo cards, which matches commit 246f13b exactly. The photo, wording, darkening, card size and 15/30/60 buttons don't change.
 
 ## Files that would change
 - `src/routes/index.tsx`: the chip row, chip order, and the description line color
 - `src/__tests__/home-cleanup.test.ts`: new tests only
 
 ## Planned tests (added to home-cleanup.test.ts)
-1. The crisis row has no `overflow-x-auto` or `no-scrollbar`, and has `flex-wrap`.
+1. The test finds the specific container that holds the `tel:988` chip and checks only that row: it has `flex-wrap`, and no `overflow-x-auto` or `no-scrollbar`.
 2. `tel:988` is the first chip, and all five are still present with the same links and wording (Uber, Lyft, Safe person, 988, the disclaimer button).
 3. The hero description doesn't use `text-muted-foreground`.
 
@@ -54,7 +52,7 @@ The existing "crisis chips before any card" test still passes as written: it che
 At 412×915 and 1280×800, in Light and Dark, I'd confirm:
 - All five chips show without swiping, with 988 first.
 - I NEED HELP NOW and 15/30/60 are fully on screen.
-- The description is clearly readable.
+- The description is clearly readable, and it picks up the near-white color and the existing shadow in both Light and Dark (checked by reading the line's color and shadow on screen).
 - I'd take four screenshots of the top of Home.
 - I'd measure the chips again after the change.
 
@@ -62,9 +60,9 @@ At 412×915 and 1280×800, in Light and Dark, I'd confirm:
 **Weakest assumptions**
 1. That the widths stay the same once the chips wrap. Chips aren't stretched or shrunk when they wrap, and I'll measure again to confirm.
 2. That the gap between the two chip rows is 8 px. That depends on the same gap setting the row uses now.
-3. That near-white reads well in Light mode too. The card always has a dark overlay, but I'll check in the screenshots.
+3. That the photo-card text style reaches this line in both themes. I'll confirm it in the on-screen check.
 
 **Confidence**
 - Wrap and reorder the chips: High. It's a small change to one row, and the measurements leave room.
 - The card stays on the first screen: High. There's about 300 px to spare on the phone.
-- The readable description: High. It uses the same approach as 246f13b.
+- The readable description: High. It removes one class, exactly as 246f13b did.
