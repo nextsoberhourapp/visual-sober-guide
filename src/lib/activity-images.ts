@@ -37,6 +37,7 @@ import coffee from "@/assets/coffee.jpg";
 import cookingImg from "@/assets/activities/cooking.jpg.asset.json";
 import liveMusicImg from "@/assets/activities/live-music.jpg.asset.json";
 import gameNightImg from "@/assets/activities/game-night.jpg.asset.json";
+import halftimeCoffeeImg from "@/assets/activities/halftime-coffee.jpg.asset.json";
 import type { Category, Profile, Suggestion } from "./profile";
 import { libraryIdeas } from "./library/shared";
 import { isRetired } from "./library/retired";
@@ -287,7 +288,7 @@ export const suggestions: Suggestion[] = [
     id: "halftime-coffee",
     title: "Halftime coffee run",
     caption: "10 min · move at the break",
-    image: CALM_CARD,
+    image: halftimeCoffeeImg.url,
     cat: "gameday",
     minutes: 15,
     energy: "med",
