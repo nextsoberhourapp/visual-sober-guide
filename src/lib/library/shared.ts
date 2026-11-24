@@ -20,6 +20,7 @@ import feetUpImg from "@/assets/activities/feet-up.jpg.asset.json";
 import threeStarsImg from "@/assets/activities/three-stars.jpg.asset.json";
 import learnASongImg from "@/assets/activities/learn-a-song.jpg.asset.json";
 import sparklingFruitImg from "@/assets/activities/sparkling-fruit.jpg.asset.json";
+import moviesAloneImg from "@/assets/activities/movies-alone.jpg.asset.json";
 import fixOneThingImg from "@/assets/activities/fix-one-thing.jpg.asset.json";
 import bakeCookiesImg from "@/assets/activities/bake-cookies.jpg.asset.json";
 import rearrangeShelfImg from "@/assets/activities/rearrange-shelf.jpg.asset.json";
@@ -57,6 +58,7 @@ export const quietIdeas: Suggestion[] = [
   idea("quiet", "q-nap-reset", "Lie down for twenty minutes", "Timer on, lights low", 30, "low", "home", "solo", "free", breathe),
   idea("quiet", "q-sound-bath", "Rain or ocean sounds, eyes closed", "Headphones on, volume low", 15, "low", "home", "solo", "free", CALM_CARD),
   idea("quiet", "q-five-senses", "Name five things you can see", "Then four you can hear, three you can touch", 5, "low", "home", "solo", "free", breathe),
+  idea("quiet", "q-movies-alone", "Go to the movies alone", "Pick the showtime first, then go", 60, "low", "out", "solo", "cheap", moviesAloneImg.url),
 ];
 
 export const outsideIdeas: Suggestion[] = [

@@ -59,8 +59,8 @@ const allIds = [
 
 describe("built-in library", () => {
   it("counts: shared pool 118, Dating & Confidence 15, Game Plan 19, Animals 20", () => {
-    expect(suggestions).toHaveLength(118);
-    expect(libraryIdeas).toHaveLength(67);
+    expect(suggestions).toHaveLength(119);
+    expect(libraryIdeas).toHaveLength(68);
     expect(DC_IDEAS).toHaveLength(15);
     expect(GAME_PLAN_BUILTIN_IDS).toHaveLength(19);
     expect(ANIMAL_BUILTIN_IDS).toHaveLength(20);
