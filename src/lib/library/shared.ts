@@ -1,3 +1,4 @@
+import walkTheStairsImg from "@/assets/activities/walk-the-stairs.jpg.asset.json";
 import walkAndTalkImg from "@/assets/activities/walk-and-talk.jpg.asset.json";
 import halftimeLapImg from "@/assets/activities/halftime-lap.jpg.asset.json";
 import pickupGameImg from "@/assets/activities/pickup-game.jpg.asset.json";
@@ -107,7 +108,7 @@ export const socialIdeas: Suggestion[] = [
 
 export const moveIdeas: Suggestion[] = [
   idea("move", "m-dance", "Dance to three songs", "Volume up, door closed", 15, "high", "home", "solo", "free", danceThreeSongsImg.url),
-  idea("move", "m-stairs", "Walk the stairs slowly", "Hold the rail, stop whenever you need", 15, "med", "home", "solo", "free", steps, A),
+  idea("move", "m-stairs", "Walk the stairs slowly", "Hold the rail, stop whenever you need", 15, "med", "home", "solo", "free", walkTheStairsImg.url, A),
   idea("move", "m-chair-moves", "Seated stretches", "Roll shoulders, reach up, twist", 5, "low", "home", "solo", "free", stretch),
   idea("move", "m-jump-rope", "March in place", "Lift your knees to music; jump rope if you like", 15, "med", "home", "solo", "free", gym),
   idea("move", "m-bodyweight", "Chair and wall moves", "Sit-to-stand from a chair, push-ups against the wall", 15, "med", "home", "solo", "free", gym),

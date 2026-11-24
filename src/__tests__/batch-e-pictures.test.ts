@@ -1,3 +1,4 @@
+import walkTheStairsImg from "@/assets/activities/walk-the-stairs.jpg.asset.json";
 import walkAndTalkImg from "@/assets/activities/walk-and-talk.jpg.asset.json";
 import halftimeLapImg from "@/assets/activities/halftime-lap.jpg.asset.json";
 import gingerLimeFizzImg from "@/assets/activities/ginger-lime-fizz.jpg.asset.json";
@@ -409,6 +410,14 @@ describe("Walk and talk photo", () => {
     expect(suggestions.filter((x) => x.image === walkAndTalkImg.url).map((x) => x.id)).toEqual(["o-walk-friend"]);
     expect(libraryIdeas.filter((x) => x.image === walkAndTalkImg.url).map((x) => x.id)).toEqual(["o-walk-friend"]);
     expect(walkAndTalkImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/walk-and-talk\.jpg$/);
+  });
+});
+
+describe("Walk the stairs photo", () => {
+  it("is used by exactly m-stairs", () => {
+    expect(suggestions.filter((x) => x.image === walkTheStairsImg.url).map((x) => x.id)).toEqual(["m-stairs"]);
+    expect(libraryIdeas.filter((x) => x.image === walkTheStairsImg.url).map((x) => x.id)).toEqual(["m-stairs"]);
+    expect(walkTheStairsImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/walk-the-stairs\.jpg$/);
   });
 });
 
