@@ -1,3 +1,4 @@
+import gingerLimeFizzImg from "@/assets/activities/ginger-lime-fizz.jpg.asset.json";
 import makeABeatImg from "@/assets/activities/make-a-beat.jpg.asset.json";
 import playlistImg from "@/assets/activities/playlist.jpg.asset.json";
 import comedySpecialImg from "@/assets/activities/comedy-special.jpg.asset.json";
@@ -71,7 +72,7 @@ export const suggestions: Suggestion[] = [
     id: "ginger-mule",
     title: "Ginger lime fizz",
     caption: "3 min · copper mug optional",
-    image: CALM_CARD,
+    image: gingerLimeFizzImg.url,
     cat: "drink",
     minutes: 5,
     energy: "low",

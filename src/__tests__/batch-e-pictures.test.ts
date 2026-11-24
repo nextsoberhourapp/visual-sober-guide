@@ -1,3 +1,4 @@
+import gingerLimeFizzImg from "@/assets/activities/ginger-lime-fizz.jpg.asset.json";
 import coldWaterImg from "@/assets/activities/cold-water.jpg.asset.json";
 import thriftRunImg from "@/assets/activities/thrift-run.jpg.asset.json";
 import skatingSessionImg from "@/assets/activities/skating-session.jpg.asset.json";
@@ -76,9 +77,10 @@ describe("Batch E pictures", () => {
     expect(img("citrus-fizz")).toBe(citrus);
     expect(img("d-iced-tea")).toBe(icedTea);
   });
-  it("calm teal card where no photo truly fits", () => {
-    for (const id of ["ginger-mule"])
-      expect(img(id)).toBe(CALM_CARD);
+  it("ginger lime fizz photo is used by exactly ginger-mule", () => {
+    expect(suggestions.filter((x) => x.image === gingerLimeFizzImg.url).map((x) => x.id)).toEqual(["ginger-mule"]);
+    expect(libraryIdeas.filter((x) => x.image === gingerLimeFizzImg.url).map((x) => x.id)).toEqual([]);
+    expect(gingerLimeFizzImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/ginger-lime-fizz\.jpg$/);
   });
   it("range goes to golf, mini golf gets its own photo", () => {
     expect(img("driving-range")).toBe(golf);
