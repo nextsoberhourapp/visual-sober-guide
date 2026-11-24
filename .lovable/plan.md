@@ -143,7 +143,8 @@ Confidence:
 ## 9. Approved build conditions
 
 - **Optional cuts**: neither is added.
-- **Welcome and Help wording**: not checked, as you said. It doesn't mention "More options".
+- **Welcome and Help wording**: I'll read it without editing and report anything that no longer matches the new Home, such as "More options", "Start voice guide", the icon row or the trial card. If I don't inspect it, I'll mark it NOT VERIFIED.
+- **Meetings path**: I'll walk through Home → I can handle this → the 60-second check-in → the final "Your call" screen → Find a meeting, and confirm /support opens with "Meetings near you" showing.
 - **Explore labels**: may wrap onto a second line and are never cut off.
 - **New test**: /myself still links to Find a meeting with the meetings state.
 - **Checks**: Home and You at 412x915 and 1280x800, Light and Dark. 15/30/60, Help, every Home link, Plus status and every moved item are verified. Anything I can't check is marked NOT VERIFIED.
