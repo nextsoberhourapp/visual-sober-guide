@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { cn } from "@/lib/utils";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Check,
   Shuffle,
@@ -45,7 +45,8 @@ import { photoFor } from "@/lib/activity-photo";
 import { dedupePhotos } from "@/lib/dedupe-photos";
 import { plainTitle, plainLine } from "@/lib/plain-title";
 import { AiChoiceHost } from "@/components/AiChoiceSheet";
-import { aiStaleTime, AI_OFF, useAiConsent, withAiConsent } from "@/lib/ai-consent";
+import { aiStaleTime, AI_OFF, readAiConsent, useAiConsent, withAiConsent } from "@/lib/ai-consent";
+import { isCalmCard } from "@/lib/calm-card";
 import { buildAdventuresRequest, filterRepeats } from "@/lib/ai-payload";
 import {
   CAR_GUARD_STEP,
@@ -140,6 +141,10 @@ function Pick() {
   const [batch, setBatch] = useState(0);
   const [seen, setSeen] = useState<Set<string>>(new Set());
   const [surprised, setSurprised] = useState(false);
+  // Speed: the unanswered AI choice waits until the first photo is on screen (max 1.5 s).
+  const [firstCardShown, setFirstCardShown] = useState(false);
+  // Speed: only the very first card skips its fade; every later change animates.
+  const [firstPaint, setFirstPaint] = useState(true);
 
   useEffect(() => {
     setProfile(loadProfile());
@@ -163,7 +168,7 @@ function Pick() {
   const { aiKey } = useAiConsent();
 
   const ai = useQuery({
-    enabled: ready,
+    enabled: ready && firstCardShown,
     queryKey: [
       "adventures",
       aiKey,
@@ -224,6 +229,39 @@ function Pick() {
   }, [ai.data, fallback, profile.rejected, profile.minutes]);
 
   const current = cards.length ? cards[i % cards.length]! : undefined;
+
+  const firstKey = useRef(`${i}-${batch}-${k ?? ""}`);
+  useEffect(() => {
+    if (`${i}-${batch}-${k ?? ""}` !== firstKey.current) setFirstPaint(false);
+  }, [i, batch, k]);
+
+  const firstSrc = cards[0]?.image;
+  useEffect(() => {
+    if (!ready || firstCardShown) return;
+    // Already answered, or no photo (calm teal card): no wait at all.
+    if (readAiConsent() !== null || isCalmCard(firstSrc)) {
+      setFirstCardShown(true);
+      return;
+    }
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      setFirstCardShown(true);
+    };
+    const img = new Image();
+    img.onload = finish;
+    img.onerror = finish; // a broken photo never blocks anything
+    img.src = firstSrc!;
+    if (img.complete) finish();
+    const t = setTimeout(finish, 1500);
+    return () => {
+      done = true;
+      clearTimeout(t);
+      img.onload = null;
+      img.onerror = null;
+    };
+  }, [ready, firstSrc, firstCardShown]);
   const carGuard =
     !!current &&
     !isScenicDrive(current) &&
@@ -292,10 +330,16 @@ function Pick() {
         <>
           <section
             key={`${current.id}-${i}-${batch}`}
-            className="relative mx-5 animate-card-swap overflow-hidden rounded-3xl"
+            className={cn(
+              "relative mx-5 overflow-hidden rounded-3xl",
+              !(firstPaint && i === 0 && batch === 0) && "animate-card-swap",
+            )}
           >
             <Pic
               src={current.image}
+              {...(i === 0 && batch === 0
+                ? { loading: "eager" as const, fetchPriority: "high" as const }
+                : {})}
               className={cn("h-64 w-full object-cover", current.id === "trivia-night" && "object-[80%_50%]")}
             />
             <div className="absolute inset-0 scrim" />
