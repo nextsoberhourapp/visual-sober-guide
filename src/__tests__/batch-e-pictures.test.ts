@@ -1,3 +1,4 @@
+import photoWalkImg from "@/assets/activities/photo-walk.jpg.asset.json";
 import gameHighlightsImg from "@/assets/activities/game-highlights.jpg.asset.json";
 import easyJogImg from "@/assets/activities/easy-jog.jpg.asset.json";
 import privateLetterImg from "@/assets/activities/private-letter.jpg.asset.json";
@@ -460,6 +461,13 @@ describe("Game highlights photo", () => {
   it("is used only by gd-highlights", () => {
     expect(libraryIdeas.filter((x) => x.image === gameHighlightsImg.url).map((x) => x.id)).toEqual(["gd-highlights"]);
     expect(gameHighlightsImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/game-highlights\.jpg$/);
+  });
+});
+
+describe("Photo walk photo", () => {
+  it("is used only by photo-walk", () => {
+    expect(suggestions.filter((x) => x.image === photoWalkImg.url).map((x) => x.id)).toEqual(["photo-walk"]);
+    expect(photoWalkImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/photo-walk\.jpg$/);
   });
 });
 

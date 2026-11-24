@@ -1,3 +1,4 @@
+import photoWalkImg from "@/assets/activities/photo-walk.jpg.asset.json";
 import gingerLimeFizzImg from "@/assets/activities/ginger-lime-fizz.jpg.asset.json";
 import makeABeatImg from "@/assets/activities/make-a-beat.jpg.asset.json";
 import playlistImg from "@/assets/activities/playlist.jpg.asset.json";
@@ -362,7 +363,7 @@ export const suggestions: Suggestion[] = [
     id: "photo-walk",
     title: "Photo walk, ten photos",
     caption: "30 min · phone camera is fine",
-    image: walk,
+    image: photoWalkImg.url,
     cat: "creative",
     minutes: 30,
     energy: "med",
