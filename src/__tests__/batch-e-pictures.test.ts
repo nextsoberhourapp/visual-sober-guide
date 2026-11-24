@@ -430,6 +430,13 @@ describe("Long walk with music photo", () => {
   });
 });
 
+describe("Long walk with music small tile", () => {
+  it("shifts the photo so his face shows", () => {
+    const src = readFileSync(join(process.cwd(), "src/components/visual.tsx"), "utf8");
+    expect(src).toContain('it.id === "m-walk-hour" ? "h-full w-full object-cover object-[50%_15%]"');
+  });
+});
+
 describe("Hot cocoa photo", () => {
   it("only the Hot cocoa idea uses the approved photo", async () => {
     const lib = await import("@/lib/library/shared");
