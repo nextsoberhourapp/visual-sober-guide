@@ -45,6 +45,7 @@ import playlistImg from "@/assets/activities/playlist.jpg.asset.json";
 import makeABeatImg from "@/assets/activities/make-a-beat.jpg.asset.json";
 import learnASongImg from "@/assets/activities/learn-a-song.jpg.asset.json";
 import halftimeCoffeeImg from "@/assets/activities/halftime-coffee.jpg.asset.json";
+import sparklingFruitImg from "@/assets/activities/sparkling-fruit.jpg.asset.json";
 import fixOneThingImg from "@/assets/activities/fix-one-thing.jpg.asset.json";
 import bakeCookiesImg from "@/assets/activities/bake-cookies.jpg.asset.json";
 import rearrangeShelfImg from "@/assets/activities/rearrange-shelf.jpg.asset.json";
@@ -74,7 +75,7 @@ describe("Batch E pictures", () => {
     expect(img("d-iced-tea")).toBe(icedTea);
   });
   it("calm teal card where no photo truly fits", () => {
-    for (const id of ["ginger-mule", "d-sparkling-mix"])
+    for (const id of ["ginger-mule"])
       expect(img(id)).toBe(CALM_CARD);
   });
   it("range goes to golf, mini golf gets its own photo", () => {
@@ -129,6 +130,11 @@ describe("Batch E pictures", () => {
     expect(suggestions.filter((x) => x.image === bakeCookiesImg.url).map((x) => x.id)).toEqual(["c-bake"]);
     expect(libraryIdeas.filter((x) => x.image === bakeCookiesImg.url).map((x) => x.id)).toEqual(["c-bake"]);
     expect(bakeCookiesImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/bake-cookies\.jpg$/);
+  });
+  it("sparkling fruit photo is used by exactly d-sparkling-mix", () => {
+    expect(suggestions.filter((x) => x.image === sparklingFruitImg.url).map((x) => x.id)).toEqual(["d-sparkling-mix"]);
+    expect(libraryIdeas.filter((x) => x.image === sparklingFruitImg.url).map((x) => x.id)).toEqual(["d-sparkling-mix"]);
+    expect(sparklingFruitImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/sparkling-fruit\.jpg$/);
   });
   it("fix one thing photo is used by exactly c-fix-thing", () => {
     expect(suggestions.filter((x) => x.image === fixOneThingImg.url).map((x) => x.id)).toEqual(["c-fix-thing"]);

@@ -19,6 +19,7 @@ import windowSkyImg from "@/assets/activities/window-sky.jpg.asset.json";
 import feetUpImg from "@/assets/activities/feet-up.jpg.asset.json";
 import threeStarsImg from "@/assets/activities/three-stars.jpg.asset.json";
 import learnASongImg from "@/assets/activities/learn-a-song.jpg.asset.json";
+import sparklingFruitImg from "@/assets/activities/sparkling-fruit.jpg.asset.json";
 import fixOneThingImg from "@/assets/activities/fix-one-thing.jpg.asset.json";
 import bakeCookiesImg from "@/assets/activities/bake-cookies.jpg.asset.json";
 import rearrangeShelfImg from "@/assets/activities/rearrange-shelf.jpg.asset.json";
@@ -118,7 +119,7 @@ export const drinkIdeas: Suggestion[] = [
   idea("drink", "d-iced-tea", "Brew a pitcher of iced tea", "Kettle on, ice ready", 15, "low", "home", "solo", "cheap", icedTea),
   idea("drink", "d-hot-cocoa", "Hot cocoa, done properly", "Any milk, slow heat", 5, "low", "home", "solo", "cheap", hotCocoaImg.url),
   idea("drink", "d-smoothie", "Blend a fruit smoothie", "Frozen fruit, splash of juice", 5, "low", "home", "solo", "cheap", smoothieImg.url),
-  idea("drink", "d-sparkling-mix", "Sparkling water with fruit", "Slice whatever's in the fridge", 5, "low", "home", "solo", "free", CALM_CARD),
+  idea("drink", "d-sparkling-mix", "Sparkling water with fruit", "Slice whatever's in the fridge", 5, "low", "home", "solo", "free", sparklingFruitImg.url),
   idea("drink", "d-new-tea", "Try a tea you've never had", "Steep it, sip it slow", 5, "low", "home", "solo", "cheap", coffee),
   idea("drink", "d-cold-brew", "Make cold brew for tomorrow", "Grounds, water, fridge", 5, "low", "home", "solo", "cheap", coffee),
   idea("drink", "d-host-drinks", "Make mocktails for everyone", "One recipe, enough for the room", 15, "low", "home", "people", "cheap", hostMocktailsImg.url),
