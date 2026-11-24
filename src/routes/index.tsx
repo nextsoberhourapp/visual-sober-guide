@@ -110,7 +110,13 @@ function Index() {
 
       {/* Zone 1 — Right now */}
 
-      <div className="no-scrollbar flex gap-2 overflow-x-auto px-4 pt-4 pb-1">
+      <div className="flex flex-wrap gap-2 px-4 pt-4 pb-1">
+        <a
+          href="tel:988"
+          className="flex shrink-0 items-center gap-1.5 min-h-12 rounded-full bg-destructive/15 px-4 py-2.5 text-sm font-semibold text-destructive"
+        >
+          <span className="size-2 rounded-full bg-destructive" /> 988
+        </a>
         <a
           href="https://m.uber.com/ul/"
           target="_blank"
@@ -133,12 +139,6 @@ function Index() {
         >
           <Phone className="size-4 text-muted-foreground" /> Safe person
         </Link>
-        <a
-          href="tel:988"
-          className="flex shrink-0 items-center gap-1.5 min-h-12 rounded-full bg-destructive/15 px-4 py-2.5 text-sm font-semibold text-destructive"
-        >
-          <span className="size-2 rounded-full bg-destructive" /> 988
-        </a>
         <DisclaimerButton className="shrink-0" />
       </div>
 
@@ -162,7 +162,7 @@ function Index() {
           <h1 className="mt-1.5 text-[1.75rem] leading-[1.15] font-semibold">
             I NEED HELP NOW.
           </h1>
-          <p className="mt-1.5 text-sm text-muted-foreground">
+          <p className="mt-1.5 text-sm">
             Feeling tempted or overwhelmed? Choose 15, 30, or 60 minutes and
             find your next positive step.
           </p>

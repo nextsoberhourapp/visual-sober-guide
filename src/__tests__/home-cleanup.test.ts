@@ -51,4 +51,30 @@ describe("Batch F1 Home cleanup", () => {
     expect(i).toBeGreaterThan(-1);
     expect(m.slice(i - 200, i)).toContain("state={meetingsState()}");
   });
+
+  it("F1b: the crisis row holding tel:988 wraps and does not scroll sideways", () => {
+    const at = body.indexOf('href="tel:988"');
+    const open = body.lastIndexOf("<div className=", at);
+    const cls = body.slice(open, body.indexOf(">", open));
+    expect(cls).toContain("flex-wrap");
+    expect(cls).not.toContain("overflow-x-auto");
+    expect(cls).not.toContain("no-scrollbar");
+  });
+
+  it("F1b: 988 is the first crisis chip and all five chips are still there", () => {
+    const at = body.indexOf('href="tel:988"');
+    const open = body.lastIndexOf("<div className=", at);
+    const row = body.slice(open, body.indexOf("</div>", at));
+    const order = ['href="tel:988"', 'href="https://m.uber.com/ul/"', 'href="https://ride.lyft.com/"', 'to="/support"', "<DisclaimerButton"];
+    const pos = order.map((t) => row.indexOf(t));
+    for (const p of pos) expect(p).toBeGreaterThan(-1);
+    expect([...pos].sort((a, b) => a - b)).toEqual(pos);
+    for (const w of ["> 988", "> Uber", "> Lyft", "> Safe person"]) expect(row).toContain(w);
+  });
+
+  it("F1b: the I NEED HELP NOW description is not gray", () => {
+    const at = body.indexOf("Feeling tempted or overwhelmed?");
+    const cls = body.slice(body.lastIndexOf("<p className=", at), at);
+    expect(cls).not.toContain("text-muted-foreground");
+  });
 });
