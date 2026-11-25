@@ -2,7 +2,7 @@ import { Suspense, lazy, useMemo, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
-import { Check, MapPin, Shuffle, Sparkles } from "lucide-react";
+import { Check, Clock, Heart, MapPin, Phone, RotateCcw, Shuffle, Sparkles, Wind } from "lucide-react";
 import {
   ActionButton,
   AltPicks,
@@ -43,14 +43,26 @@ export type MomentAnswers = {
   tone: string | null;
 };
 
+/** Deck order: AI first, then built-in. With skipped ideas opted back in, built-in only, so a late AI answer can't replace the card being read. */
+export function buildMomentDeck<T>(fromAi: T[], fromList: T[], showSkipped: boolean): T[] {
+  if (showSkipped) return fromList;
+  return fromAi.length ? [...fromAi, ...fromList] : fromList;
+}
+
+export const FALLBACK_HEADING = "Let's try another way.";
+export const FALLBACK_LINE = "No activity ideas fit right now. You still have options.";
+export const BREATHING_ACTIVITY = "Box breathing";
+
 export default function MomentResult({
   answers,
   profile: initialProfile,
   minutes,
+  onChangeTime,
 }: {
   answers: MomentAnswers;
   profile: Profile;
   minutes: number;
+  onChangeTime?: () => void;
 }) {
   const navigate = useNavigate();
   const [profile, setProfile] = useState<Profile>(initialProfile);
@@ -58,6 +70,8 @@ export default function MomentResult({
   const [i, setI] = useState(0);
   const [seen, setSeen] = useState<Set<string>>(new Set());
   const [surprised, setSurprised] = useState(false);
+  // This visit only; the saved skip list is never changed.
+  const [showSkipped, setShowSkipped] = useState(false);
 
   const askAi = useServerFn(generateAdventures);
   const { aiKey } = useAiConsent();
@@ -102,6 +116,11 @@ export default function MomentResult({
     () => rankedFor(profile).filter((s) => fitsBuiltIn(s, minutes)),
     [profile, minutes],
   );
+  // Same rules (time, seated, retired) — only the skip list is ignored.
+  const skippedBack = useMemo(
+    () => rankedFor({ ...profile, rejected: [] }).filter((s) => fitsBuiltIn(s, minutes)),
+    [profile, minutes],
+  );
 
   const cards = useMemo(() => {
     const fromAi = filterRepeats(ai.data?.adventures ?? [], profile.rejected)
@@ -118,7 +137,7 @@ export default function MomentResult({
       ai: true,
       needsDestination: false,
     }));
-    const fromList = fallback.map((s) => ({
+    const fromList = (showSkipped ? skippedBack : fallback).map((s) => ({
       id: s.id,
       title: s.title,
       why: s.caption,
@@ -131,8 +150,9 @@ export default function MomentResult({
       needsDestination: !!s.needsDestination,
     }));
     // No photo twice in one deck: repeats become the calm teal card.
-    return dedupePhotos(fromAi.length ? [...fromAi, ...fromList] : fromList);
-  }, [ai.data, fallback, profile.rejected, minutes]);
+    return dedupePhotos(buildMomentDeck(fromAi, fromList, showSkipped));
+  }, [ai.data, fallback, skippedBack, showSkipped, profile.rejected, minutes]);
+  const canShowSkipped = !showSkipped && skippedBack.length > fallback.length;
 
   const current = cards.length ? cards[i % cards.length]! : undefined;
   const scenic = !!current && isScenicDrive(current);
@@ -292,12 +312,52 @@ export default function MomentResult({
             </ActionButton>
           </div>
         </>
-      ) : ai.isLoading ? (
-        <LoadingMessage />
       ) : (
-        <p className="px-5 text-sm text-muted-foreground">
-          Finding something for right now…
-        </p>
+        <section className="mx-5 rounded-3xl bg-surface p-5" data-testid="moment-fallback">
+          {ai.isFetching && (
+            <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-background/60 px-3 py-1.5 text-[11px] font-semibold">
+              <Sparkles className="size-3.5 text-primary" />
+              Building your adventure
+            </span>
+          )}
+          <h1 className="text-2xl leading-tight font-semibold">{FALLBACK_HEADING}</h1>
+          <p className="mt-1 text-sm">{FALLBACK_LINE}</p>
+          <div className="mt-4 grid gap-2.5">
+            <ActionButton
+              icon={Wind}
+              onClick={() => navigate({ to: "/hour", search: { m: minutes, a: BREATHING_ACTIVITY } })}
+            >
+              Start a breathing timer · {minutes} min
+            </ActionButton>
+            <ActionButton tone="warm" icon={Heart} onClick={() => navigate({ to: "/support" })}>
+              Talk to someone
+            </ActionButton>
+            <a
+              href="tel:988"
+              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-surface-2 px-5 py-3.5 text-base font-semibold text-foreground"
+            >
+              <Phone className="size-5" />
+              Call 988
+            </a>
+            {onChangeTime && (
+              <ActionButton tone="quiet" icon={Clock} onClick={onChangeTime}>
+                Change time
+              </ActionButton>
+            )}
+            {canShowSkipped && (
+              <ActionButton
+                tone="quiet"
+                icon={RotateCcw}
+                onClick={() => {
+                  setI(0);
+                  setShowSkipped(true);
+                }}
+              >
+                Show ideas I skipped before
+              </ActionButton>
+            )}
+          </div>
+        </section>
       )}
     </div>
   );

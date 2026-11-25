@@ -257,7 +257,7 @@ function Moment() {
         </div>
       ) : done && ready ? (
         <Suspense fallback={<LoadingMessage />}>
-          <MomentResult answers={answers} profile={profile} minutes={minutes} />
+          <MomentResult answers={answers} profile={profile} minutes={minutes} onChangeTime={() => setStep(0)} />
         </Suspense>
       ) : done ? (
         <LoadingMessage />
