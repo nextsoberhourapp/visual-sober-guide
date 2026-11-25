@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Check, Crown, Mic, Sparkles, Map, RotateCcw } from "lucide-react";
+import { Check, Crown, Map, RotateCcw } from "lucide-react";
+import { PLUS_FEATURES } from "@/lib/plus-features";
+import { PLAY_STORE_URL } from "@/lib/store-links";
 
 import { isNativeAndroid, isNativeIOS } from "@/lib/native";
 import {
@@ -29,14 +31,9 @@ import {
 } from "@/lib/iap-android";
 
 import hero from "@/assets/hero.jpg";
-import companion from "@/assets/companion.jpg";
-import activities from "@/assets/activities.jpg";
-import blueprint from "@/assets/blueprint.jpg";
 import {
   ActionButton,
   DisclaimerButton,
-  ImageRow,
-  LinkButton,
   MedicalDisclaimer,
   Screen,
   SectionTitle,
@@ -50,43 +47,51 @@ export const Route = createFileRoute("/plus")({
       {
         name: "description",
         content:
-          "Voice support any hour, picks made for you, and plans you can keep — for the next hour and the one after.",
+          "Save and reuse your plans. Crisis help and core tools stay free.",
       },
       { property: "og:title", content: "Sober Hour Plus" },
-      { property: "og:description", content: "More hours worth staying sober for. 7 days free." },
+      { property: "og:description", content: "Save and reuse your plans. Crisis help and core tools stay free." },
     ],
   }),
   component: Plus,
 });
 
-const plans = [
+export const plans = [
   {
     name: "Monthly",
     productId: MONTHLY_ID,
     price: "$7.99",
     period: "/month",
     note: "billed monthly",
-    terms: "$7.99/month. Auto-renews until canceled.",
+    webTerms:
+      "$7.99/month, no free trial. Auto-renews until canceled. Google Play shows your actual offer at checkout.",
+    appTerms:
+      "$7.99/month, no free trial. Auto-renews until canceled. The store shows your actual offer at checkout.",
   },
   {
     name: "Yearly",
     productId: YEARLY_ID,
-    price: "$49",
+    price: "$48.99",
     period: "/year",
     note: "save 48%",
     best: true,
-    terms: "7 days free, then $49/year. Auto-renews until canceled.",
+    webTerms:
+      "$48.99/year. Auto-renews until canceled. Eligible new subscribers may get 7 days free. Google Play shows your actual offer at checkout.",
+    appTerms:
+      "$48.99/year. Auto-renews until canceled. Eligible new subscribers may get 7 days free. The store shows your actual offer at checkout.",
   },
 ];
 
 type PlanDef = (typeof plans)[number];
 
 /**
- * Terms line. On native iOS the trial claim is shown only when Apple actually
- * reports an introductory offer on that product.
+ * Terms line. Website text names Google Play; app fallback text is store-neutral.
+ * In either store app the trial claim is shown only when the store (Apple or
+ * Google Play) actually reports an introductory offer on that product.
  */
-function planTerms(plan: PlanDef, sp: StorePlan | undefined, native: boolean) {
-  if (!native || !sp) return plan.terms;
+export function planTerms(plan: PlanDef, sp: StorePlan | undefined, native: boolean) {
+  if (!native) return plan.webTerms;
+  if (!sp) return plan.appTerms;
   const billed = `${sp.priceString}${plan.period}. Auto-renews until canceled.`;
   return sp.hasIntroOffer ? `7 days free, then ${billed}` : billed;
 }
@@ -351,27 +356,18 @@ function Plus() {
       </section>
 
       <SectionTitle>What you get</SectionTitle>
-      <ImageRow
-        items={[
-          { image: companion, title: "Unlimited AI" },
-          { image: activities, title: "Personal picks" },
-          { image: blueprint, title: "Saved plans" },
-        ]}
-      />
-
-      <div className="mt-4 grid gap-2.5 px-5">
-        {[
-          { icon: Mic, t: "Voice support, any hour" },
-          { icon: Sparkles, t: "Activities picked for you" },
-          { icon: Map, t: "Unlimited blueprints" },
-        ].map(({ icon: Icon, t }) => (
-          <div key={t} className="flex items-center gap-3 rounded-2xl bg-surface p-3.5">
-            <Icon className="size-5 text-primary" />
-            <span className="flex-1 text-sm">{t}</span>
+      <div className="grid gap-2.5 px-5">
+        {PLUS_FEATURES.map(({ id, label }) => (
+          <div key={id} className="flex items-center gap-3 rounded-2xl bg-surface p-3.5">
+            <Map className="size-5 text-primary" />
+            <span className="flex-1 text-sm">{label}</span>
             <Check className="size-4 text-accent" />
           </div>
         ))}
       </div>
+      <p className="px-5 pt-3 text-xs text-muted-foreground">
+        Crisis help and every core tool stay free. Plus adds saved plans on top.
+      </p>
 
       <SectionTitle>Pick a plan</SectionTitle>
       <div className="grid grid-cols-2 gap-3 px-5">
@@ -449,17 +445,38 @@ function Plus() {
             ) : null}
           </>
         ) : (
-          <LinkButton to="/profile" icon={Crown}>
-            Continue
-          </LinkButton>
+          <>
+            <p className="pb-3 text-center text-sm">
+              Sober Hour Plus is available in the Next Sober Hour Android app
+            </p>
+            <a
+              href={PLAY_STORE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl grad-warm px-5 py-3 font-semibold text-accent-foreground"
+            >
+              <Crown className="size-5" />
+              Get it on Google Play
+            </a>
+          </>
         )}
-        <p className="pt-3 text-center text-[11px] text-muted-foreground">
-          {planTerms(selectedPlan, selectedStore, isNative)} By continuing you agree to the{" "}
-          <Link to="/terms" className="underline">
-            Terms of use
-          </Link>
-          .
-        </p>
+        {native === null || isNative ? (
+          // Until the platform is known, show the store-neutral app wording.
+          <p className="pt-3 text-center text-[11px] text-muted-foreground">
+            {planTerms(selectedPlan, selectedStore, true)} By continuing you agree to the{" "}
+            <Link to="/terms" className="underline">
+              Terms of use
+            </Link>
+            .
+          </p>
+        ) : (
+          <p className="pt-3 text-center text-[11px] text-muted-foreground">
+            {planTerms(selectedPlan, selectedStore, isNative)}{" "}
+            <Link to="/terms" className="underline">
+              Terms of use
+            </Link>
+          </p>
+        )}
       </div>
 
       <MedicalDisclaimer className="px-5 pt-6" />

@@ -5,8 +5,8 @@ import { usePlusAccess } from "@/lib/access";
 import { isNativeAndroid, isNativeIOS } from "@/lib/native";
 import type { PlusFeatureId } from "@/lib/plus-features";
 
-export const PLAY_STORE_URL =
-  "https://play.google.com/store/apps/details?id=com.mmlegacyholdings.nextsoberhour";
+import { PLAY_STORE_URL } from "@/lib/store-links";
+export { PLAY_STORE_URL };
 
 export function PlusGate({
   feature,
