@@ -10,10 +10,10 @@ When there is no idea to show, a card appears right away. This happens whether A
 
 Exact wording:
 - Heading: "Let's try another way."
-- Line under it: "You've skipped the ideas that fit right now. Pick one of these."
-- Button 1: "Breathe for a few minutes". Breathing choice (b): it opens the existing timer as /hour with your chosen minutes and the activity "Box breathing", the same way START THIS opens it. No new page.
+- Line under it: "No activity ideas fit right now. You still have options."
+- Button 1: "Start a breathing timer · {N} min" (N = the chosen minutes). Breathing choice (b): it opens the existing timer as /hour with your chosen minutes and the activity "Box breathing", the same way START THIS opens it. No new page.
 - Button 2: "Talk to someone". It opens the existing Support page.
-- Button 3: "Call or text 988". It uses the existing tel:988 link, unchanged.
+- Button 3: "Call 988". It uses the existing tel:988 link, unchanged.
 - Button 4: "Change time". It goes back to the minutes question. Your other answers stay as they are.
 - Button 5 (Option 2): "Show ideas I skipped before".
 - While AI is still loading, the small "Building your adventure" label also shows on the card.
@@ -24,11 +24,12 @@ If AI ideas arrive later, the fallback card is replaced by the first AI idea, th
 - This visit only, and only after the tap. Skipped ideas never come back on their own.
 - The saved skip list is never changed or erased. Leaving the screen ends it.
 - The usual rules still apply: the time limit, seated and mobility rules, retired ideas, and the car and scenic safety guards (FIND A PLACE / FIND A VIEW).
+- Protected from late AI: once "Show ideas I skipped before" is tapped, a late AI answer is NOT placed in front of the idea being read. In that mode the deck is built from built-in ideas only, so the card stays put. This is a small change inside the deck builder in MomentResult.tsx, not a broader reorder. If it turns out to need more than that, I stop and report.
 - If even that leaves nothing, for example at 5 minutes, the same fallback card shows without this button.
 
 ## Files
 - src/components/MomentResult.tsx: the fallback card, the button that brings skipped ideas back for this visit, and one optional "change time" prop.
-- src/routes/moment.tsx: ONE line, which passes `onChangeTime={() => setStep(0)}`. Today the results screen has no way to send someone back to the minutes question, and a same-page link won't reset the questions. If you'd rather not touch this file, the button could use the existing back button behavior instead (back one step at a time), but that is weaker. Please confirm.
+- src/routes/moment.tsx: one line, `onChangeTime={() => setStep(0)}` (approved).
 - src/__tests__/moment-empty.test.tsx (new).
 
 ## Regression tests
@@ -40,6 +41,7 @@ If AI ideas arrive later, the fallback card is replaced by the first AI idea, th
 6. "Show ideas I skipped before": skipped ideas appear, and the saved profile (skip list) is exactly the same before and after.
 7. Seated user: active-only ideas stay hidden even after "Show ideas I skipped before".
 8. 5-minute and 15-minute limits still apply after bringing skipped ideas back.
+8b. Late AI answer after "Show ideas I skipped before": the visible card does not change.
 9. Car and scenic guards still show FIND A PLACE / FIND A VIEW on brought-back ideas.
 10. Buttons: breathing opens /hour with the minutes and "Box breathing"; Support opens /support; 988 is tel:988; Change time returns to the minutes question.
 11. Unchanged: the 988 and crisis chips, consent (no AI request without consent), the Spiritual flow, START THIS. Plus the full existing test suite and a type check.
@@ -55,4 +57,4 @@ In Preview only.
 ## Self-check
 - Fix correctness: High.
 - That it matches the Samsung failure: Medium-High. The tester's saved skip list hasn't been seen.
-- The one-line change in the I NEED HELP NOW page file is outside the stated scope, and needs your OK.
+- Report will include start/end commits, exact files, test totals, screenshots, unresolved risks. Preview only: no publish, merge or Android build.
