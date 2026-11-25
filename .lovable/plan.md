@@ -23,7 +23,7 @@ A card, same as I NEED HELP NOW:
 
 ## Files
 - `src/routes/pick.tsx` — fallback card, `showSkipped` state (reset when group changes), hide empty "Try one of these instead".
-- Reuse wording constants exported from `src/components/MomentResult.tsx` (import only, no change there).
+- Wording defined directly in `pick.tsx` (no import from `MomentResult.tsx`, which stays unchanged).
 - New `src/__tests__/pick-empty.test.tsx`.
 
 ## Tests
@@ -34,7 +34,9 @@ A card, same as I NEED HELP NOW:
 5. "Show ideas I skipped before" shows an idea; saved `rejected` list identical after.
 6. Brought-back ideas respect 5-min limit and seated rule.
 7. Late AI answer doesn't replace the card in skipped mode.
-8. Normal (not exhausted) path unchanged; existing pick-speed tests still pass.
+8. /pick wording matches I NEED HELP NOW wording exactly.
+9. Normal (not exhausted) path unchanged; existing pick-speed tests still pass.
+Measure /pick initial JavaScript size (production build, before vs after) and report the actual difference.
 Then full suite, type check, screenshots phone 412x915 and website 1280x800, Light/Dark.
 
 ## Samsung test steps (after you publish)
