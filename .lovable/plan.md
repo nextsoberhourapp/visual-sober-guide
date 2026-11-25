@@ -1,65 +1,58 @@
-# URGENT: I NEED HELP NOW gets stuck on "Finding something for right now…" (PLAN ONLY)
+# Release 3: I NEED HELP NOW empty state, final plan (PLAN ONLY)
 
-Git HEAD recorded: 4e5351c. No app files changed. The /moment photo-speed fix is on hold, as you asked. Its measurements are kept at the bottom of this plan for later.
+Git HEAD recorded: 22eedf1. Scope: the I NEED HELP NOW results screen only. "Find me something to do", skip expiry, AI consent, billing and the Android location branch are not touched.
 
-## Root cause (reproduced)
-With AI OFF, the results screen gets its ideas only from the built-in list. That list drops every idea the person has ever skipped. Once every idea that fits the chosen time has been skipped, the list is empty. The screen then shows "Finding something for right now…" with no card and no button, and it stays that way.
+## Root cause (reproduced earlier in Preview)
+With AI OFF, the screen shows only built-in ideas, and every idea the person ever skipped is removed. When every idea that fits the chosen time has been skipped, the screen shows only "Finding something for right now…", with no button. At 15 minutes that happens after 52–54 skips, and at 5 minutes after 19.
 
-Evidence:
-- Code (MomentResult.tsx): no cards and no AI loading → the plain line "Finding something for right now…", with no buttons.
-- Code: AI OFF → `withAiConsent` returns no AI ideas right away, so only built-in ideas are left.
-- Code: `rankedFor` drops every ID in `profile.rejected`, retired ideas, and active-only ideas when the body setting is "seated". `fitsBuiltIn` drops ideas longer than the chosen minutes.
-- Code: `markRejected` adds an idea on every SOMETHING DIFFERENT / NOT THIS tap. Nothing ever removes them, apart from the single "un-skip" path in profile.ts.
-- Code: when SOMETHING DIFFERENT reaches the end of the list, it starts a new batch. With AI OFF, a new batch brings no new ideas, so each tap moves closer to empty.
-- Reproduced in Preview: AI OFF, every built-in idea marked as skipped, 15 min → Home alone → Mild → No → Boredom → Keep me distracted. The screen showed only "Read the disclaimer" and "Finding something for right now…". There was no card, no START THIS and no way forward except the back button. With a fresh profile and the same answers, the card showed normally ("Walk at halftime" at about 0.5 s).
-- Not verified: the Samsung tester's actual saved skip list. That would need a check on their phone: Settings → site data, or a short debug readout (not planned).
+## What people will see
+When there is no idea to show, a card appears right away. This happens whether AI is off, still loading, or has failed.
 
-## How fast the list can run out (live built-in ideas: 120)
-| Minutes | Ideas that fit | Fit when "seated" |
-|---|---|---|
-| 5 | 19 | 19 |
-| 15 | 54 | 52 |
-| 30 | 81 | 78 |
-| 60 | 120 | 115 |
+Exact wording:
+- Heading: "Let's try another way."
+- Line under it: "You've skipped the ideas that fit right now. Pick one of these."
+- Button 1: "Breathe for a few minutes". Breathing choice (b): it opens the existing timer as /hour with your chosen minutes and the activity "Box breathing", the same way START THIS opens it. No new page.
+- Button 2: "Talk to someone". It opens the existing Support page.
+- Button 3: "Call or text 988". It uses the existing tel:988 link, unchanged.
+- Button 4: "Change time". It goes back to the minutes question. Your other answers stay as they are.
+- Button 5 (Option 2): "Show ideas I skipped before".
+- While AI is still loading, the small "Building your adventure" label also shows on the card.
 
-At 15 minutes, about 52–54 skips empty the list for good. At 5 minutes, it takes only 19. Skips from other screens count too, because they share the same list.
+If AI ideas arrive later, the fallback card is replaced by the first AI idea, the same way a card appears today. Skipped ideas stay hidden. If the person has already opened something, nothing interrupts them.
 
-## Other screens with the same pattern
-- Find me something to do (/pick): uses the same skip list. When it's empty, it shows "Pick a different kind of thing for this hour." with no button under it. Its time and category controls may still be on screen; not verified when the list is empty.
-- Game day plan: filters AI ideas by the skip list. Its empty state isn't verified yet; it will be checked during the build.
-- Other screens that use rankedFor (companion, confidence, blueprint, animals, nearby): checked by reading the code only.
+## "Show ideas I skipped before" (only when tapped)
+- This visit only, and only after the tap. Skipped ideas never come back on their own.
+- The saved skip list is never changed or erased. Leaving the screen ends it.
+- The usual rules still apply: the time limit, seated and mobility rules, retired ideas, and the car and scenic safety guards (FIND A PLACE / FIND A VIEW).
+- If even that leaves nothing, for example at 5 minutes, the same fallback card shows without this button.
 
-## Fix options (separate, pick any)
-1. DEFAULT, smallest and safest: a steady fallback that never runs out. When the deck is empty and AI isn't loading, replace the dead line with a short "You've skipped a lot of ideas" card offering:
-   - Breathe for 2 minutes (the existing breathing screen)
-   - Call or text someone (the existing Support page)
-   - 988 (the existing tel:988 link, unchanged)
-   - Change the time (back to the minutes choice)
-   Skipped ideas stay skipped. No saved data is touched. Files: MomentResult.tsx, plus the same empty state in pick.tsx.
-2. Ask before bringing skipped ideas back: add a button to the same card, "Show ideas I skipped before". It shows skipped ideas for this visit only and does not erase the saved skip list. Files: MomentResult.tsx, pick.tsx.
-3. NEEDS YOUR APPROVAL (it changes stored behavior): make skips expire, for example after 30 days, or cap the list. Not part of the default fix.
+## Files
+- src/components/MomentResult.tsx: the fallback card, the button that brings skipped ideas back for this visit, and one optional "change time" prop.
+- src/routes/moment.tsx: ONE line, which passes `onChangeTime={() => setStep(0)}`. Today the results screen has no way to send someone back to the minutes question, and a same-page link won't reset the questions. If you'd rather not touch this file, the button could use the existing back button behavior instead (back one step at a time), but that is weaker. Please confirm.
+- src/__tests__/moment-empty.test.tsx (new).
 
-Nothing else changes: 988 and all crisis contacts, the questions and answers, AI consent, the Spiritual flow, START THIS / FIND A PLACE / FIND A VIEW / SOMETHING DIFFERENT / SURPRISE ME, car and scenic safety guards, existing data.
+## Regression tests
+1. AI OFF, every fitting idea skipped: the fallback shows with all five buttons, and "Finding something for right now…" never appears alone.
+2. AI loading slowly (the request hangs): the fallback shows right away, then the AI idea replaces it when it arrives.
+3. AI fails: the fallback shows.
+4. Returning user whose saved skip list is exhausted: the fallback shows.
+5. Repeated SOMETHING DIFFERENT taps until nothing is left: the screen ends on the fallback, not on an empty screen.
+6. "Show ideas I skipped before": skipped ideas appear, and the saved profile (skip list) is exactly the same before and after.
+7. Seated user: active-only ideas stay hidden even after "Show ideas I skipped before".
+8. 5-minute and 15-minute limits still apply after bringing skipped ideas back.
+9. Car and scenic guards still show FIND A PLACE / FIND A VIEW on brought-back ideas.
+10. Buttons: breathing opens /hour with the minutes and "Box breathing"; Support opens /support; 988 is tel:988; Change time returns to the minutes question.
+11. Unchanged: the 988 and crisis chips, consent (no AI request without consent), the Spiritual flow, START THIS. Plus the full existing test suite and a type check.
 
-## Regression tests (new src/__tests__/moment-empty.test.tsx)
-- AI OFF, fresh profile: a card and START THIS appear.
-- AI fails (error result): built-in card still appears.
-- First-time user (no consent answer yet): built-in card appears; consent rules unchanged.
-- Returning user with some skips: the skipped ideas aren't shown, and others are.
-- Every fitting idea skipped (5 and 15 min): the steady fallback shows breathing, Support, 988 and change-time; nothing gets stuck; the skip list is unchanged afterwards.
-- Same exhausted case on /pick.
-- Plus the full existing suite and type check, and phone/website Light/Dark screenshots of the fallback card.
+## Screenshot plan
+Phone 412x915 and website 1280x800, each in Light and Dark:
+- the fallback card
+- after tapping "Show ideas I skipped before"
+- after "Change time", back at the minutes question
+- the breathing timer opened from the card
+In Preview only.
 
 ## Self-check
-Root cause: High (reproduced in Preview). Real Samsung cause: Medium-High. It matches the tester's symptoms, but their saved skip list hasn't been seen.
-
----
-## On hold: /moment photo-speed measurements (Preview, emulated, one run each)
-Phone 412x915, slowed network (150 ms delay, 9/1.5 Mbps), CPU 4x slower.
-| Case | Title + START THIS | Photo | AI answer | Card swaps by itself |
-|---|---|---|---|---|
-| AI OFF 1st | 528 ms | 881 ms | — | No |
-| AI OFF 2nd | 495 ms | 495 ms | — | No |
-| AI ON 1st | 588 ms | 765 ms | ~8,990 ms | Yes, at ~9.07 s ("Walk at halftime" → "Brew cold brew coffee") |
-| AI ON 2nd | 466 ms | 466 ms | none in 15 s (unexplained) | No |
-First photo: halftime-lap.jpg, 114 KB, lazy loading, normal priority, downloaded once. The title and button never waited for the photo. Not verified: real Samsung, the live site, repeat runs.
+- Fix correctness: High.
+- That it matches the Samsung failure: Medium-High. The tester's saved skip list hasn't been seen.
+- The one-line change in the I NEED HELP NOW page file is outside the stated scope, and needs your OK.
