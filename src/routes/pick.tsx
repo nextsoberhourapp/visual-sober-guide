@@ -17,7 +17,6 @@ import { useRouter } from "@tanstack/react-router";
 import {
   ActionButton,
   DisclaimerButton,
-  LoadingMessage,
   PhotoCard,
   Screen,
   SectionTitle,
@@ -275,21 +274,32 @@ function Pick() {
     !!current &&
     !isScenicDrive(current) &&
     ((!!current.ai && isCarDriveStep(current.firstStep)) || !!current.needsDestination);
-  const others = cats
-    .filter((c) => c !== k && !URL_EXCLUDED_PICK_CATEGORIES.includes(c))
-    .slice(0, 3);
   const alts = useMemo(() => alternates(cards, i), [cards, i]);
-  const otherTops = others.flatMap((c) => {
-    const top = rankedFor(profile, c).filter((s) => fitsBuiltIn(s, profile.minutes))[0];
-    return top ? [{ c, top }] : [];
-  });
+  // Only groups that still have a fitting idea, THEN limit to three.
+  const otherTops = otherGroupTops(cats, k, (c) =>
+    rankedFor(profile, c).filter((s) => fitsBuiltIn(s, profile.minutes))[0],
+  );
+
+  // After a skip the deck is rebuilt; land on the card we chose, by ID.
+  const pendingId = useRef<string | null>(null);
+  useEffect(() => {
+    if (pendingId.current === null) return;
+    const idx = cards.findIndex((c) => c.id === pendingId.current);
+    pendingId.current = null;
+    setI(idx >= 0 ? idx : 0);
+  }, [cards]);
 
   /** Jump to a card from a different lane, so each tap feels genuinely new. */
   const somethingDifferent = () => {
     if (!cards.length) return;
-    if (current) markRejected(current.id);
     setSurprised(false);
     const next = nextDifferentIndex(cards, i);
+    if (current) {
+      markRejected(current.id);
+      // Refresh right away so skipped ideas leave this deck without a reload.
+      pendingId.current = next >= 0 ? cards[next]!.id : null;
+      setProfile(loadProfile());
+    }
     if (next < 0) {
       setI(0);
       setBatch((b) => b + 1);
@@ -547,8 +557,6 @@ function Pick() {
             )}
           </div>
         </>
-      ) : ai.isLoading ? (
-        <LoadingMessage />
       ) : (
         <PickFallback
           minutes={profile.minutes}
@@ -560,7 +568,7 @@ function Pick() {
         />
       )}
 
-      {!current && !ai.isLoading && otherTops.length > 0 && (
+      {!current && otherTops.length > 0 && (
         <>
           <SectionTitle>Try one of these instead</SectionTitle>
           <div className="grid grid-cols-3 gap-3 px-5">
@@ -633,4 +641,19 @@ function PickFallback({
       )}
     </section>
   );
+}
+
+/** Groups other than `k` that still have a fitting idea — filtered first, then capped at three. */
+export function otherGroupTops<T>(
+  all: Category[],
+  k: Category | undefined,
+  topFor: (c: Category) => T | undefined,
+): { c: Category; top: T }[] {
+  return all
+    .filter((c) => c !== k && !URL_EXCLUDED_PICK_CATEGORIES.includes(c))
+    .flatMap((c) => {
+      const top = topFor(c);
+      return top ? [{ c, top }] : [];
+    })
+    .slice(0, 3);
 }

@@ -9,6 +9,7 @@ import {
   PICK_FALLBACK_HEADING,
   PICK_FALLBACK_LINE,
   buildPickDeck,
+  otherGroupTops,
 } from "@/routes/pick";
 
 const src = readFileSync("src/routes/pick.tsx", "utf8");
@@ -38,7 +39,25 @@ describe("/pick empty state", () => {
   });
 
   it("never shows an empty 'Try one of these instead' section", () => {
-    expect(src).toContain("!ai.isLoading && otherTops.length > 0 &&");
+    expect(src).toContain("{!current && otherTops.length > 0 && (");
+  });
+
+  it("empty deck shows the fallback even while AI is loading", () => {
+    expect(src).not.toMatch(/\) : ai\.isLoading \?/);
+    expect(src).not.toContain("<LoadingMessage");
+  });
+
+  it("filters groups with ideas BEFORE taking three", () => {
+    const all: Category[] = ["drink", "outside", "move", "social", "quiet"];
+    const has = new Set<Category>(["move", "social", "quiet"]);
+    const r = otherGroupTops(all, undefined, (c) => (has.has(c) ? c : undefined));
+    expect(r.map((x) => x.c)).toEqual(["move", "social", "quiet"]);
+    expect(otherGroupTops(all, "move", () => 1)).toHaveLength(3);
+    expect(otherGroupTops(all, undefined, () => undefined)).toHaveLength(0);
+  });
+
+  it("SOMETHING DIFFERENT refreshes the profile right after saving the skip", () => {
+    expect(src).toMatch(/markRejected\(current\.id\);[\s\S]{0,200}setProfile\(loadProfile\(\)\)/);
   });
 
   it("buttons go to the right places", () => {
