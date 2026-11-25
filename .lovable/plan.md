@@ -20,11 +20,22 @@ The feature row reads its wording from the existing Plus feature list, so it can
 | Where | Before | After |
 |---|---|---|
 | Yearly price | $49/year | $48.99/year |
-| Yearly terms | 7 days free, then $49/year. Auto-renews until canceled. | $48.99/year. Auto-renews until canceled. Eligible new subscribers may get 7 days free. Google Play shows your actual offer at checkout. |
-| Monthly terms | $7.99/month. Auto-renews until canceled. | $7.99/month, no free trial. Auto-renews until canceled. Google Play shows your actual offer at checkout. |
+| Yearly terms (website) | 7 days free, then $49/year. Auto-renews until canceled. | $48.99/year. Auto-renews until canceled. Eligible new subscribers may get 7 days free. Google Play shows your actual offer at checkout. |
+| Monthly terms (website) | $7.99/month. Auto-renews until canceled. | $7.99/month, no free trial. Auto-renews until canceled. Google Play shows your actual offer at checkout. |
 | "save 48%" badge | save 48% | unchanged — 12 × $7.99 = $95.88; $48.99 is 48.9% less, so "48%" stays true (rounded down) |
 
-In the apps, prices and the iOS trial line still come from Google Play / Apple exactly as today. The terms above are only the fallback text.
+How each version appears:
+
+| Where | Yearly line | Monthly line |
+|---|---|---|
+| Website | $48.99/year. Auto-renews until canceled. Eligible new subscribers may get 7 days free. Google Play shows your actual offer at checkout. | $7.99/month, no free trial. Auto-renews until canceled. Google Play shows your actual offer at checkout. |
+| Android app, store price loaded | [Play price]/year. Auto-renews until canceled. (unchanged) | [Play price]/month. Auto-renews until canceled. (unchanged) |
+| Android app, before price loads (fallback) | $48.99/year. Auto-renews until canceled. Eligible new subscribers may get 7 days free. The store shows your actual offer at checkout. | $7.99/month, no free trial. Auto-renews until canceled. The store shows your actual offer at checkout. |
+| iOS app, Apple reports intro offer | 7 days free, then [Apple price]/year. Auto-renews until canceled. (unchanged) | — |
+| iOS app, no intro offer | [Apple price]/year. Auto-renews until canceled. (unchanged) | [Apple price]/month. Auto-renews until canceled. (unchanged) |
+| iOS app, before price loads (fallback) | same as Android fallback (store-neutral) | same as Android fallback |
+
+Each plan keeps two fallback texts: a website one (names Google Play) and an app one (store-neutral). planTerms picks the website text only when not native; the native, store-loaded and Apple-intro-offer branches are unchanged.
 
 ## 3. Website Continue loop (website only)
 
@@ -44,7 +55,9 @@ Android and iOS apps: Continue, Restore, and "By continuing you agree to the Ter
 
 - No "Unlimited AI", "Personal picks", "Voice support", "picked for you", "Unlimited blueprints" in plus.tsx.
 - Shows "Save and reuse your plans".
-- No "7 days free" promise without "Eligible"; monthly says no free trial.
+- Website and app fallback texts: no unconditional trial ("7 days free" only after "Eligible new subscribers may get"); monthly says no free trial.
+- App fallback texts never contain "Google Play"; website texts do.
+- The Apple-only line `7 days free, then ${billed}` behind `sp.hasIntroOffer` is still present and unchanged (allowed by the test).
 - Shows $48.99 and $7.99; no "$49/".
 - Website branch has no `to="/profile"` and uses PLAY_STORE_URL from store-links.
 - Native Continue and Restore buttons still present and still call onContinue / onRestore.
