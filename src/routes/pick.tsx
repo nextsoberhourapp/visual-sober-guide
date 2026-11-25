@@ -196,6 +196,14 @@ function Pick() {
   });
 
   const fallback = useMemo(() => rankedFor(profile, k), [profile, k]);
+  // Visit-only: skipped ideas brought back on request. Saved skips never change,
+  // and the same time/seated/retired rules still apply via rankedFor + fitsBuiltIn.
+  const [showSkipped, setShowSkipped] = useState(false);
+  useEffect(() => setShowSkipped(false), [k]);
+  const skippedBack = useMemo(
+    () => rankedFor({ ...profile, rejected: [] }, k).filter((s) => fitsBuiltIn(s, profile.minutes)),
+    [profile, k],
+  );
 
   const cards: Card[] = useMemo(() => {
     const fromAi = filterRepeats(ai.data?.adventures ?? [], profile.rejected)
@@ -215,7 +223,7 @@ function Pick() {
       minutes: a.minutes,
       ai: true,
     }));
-    const fromList = fallback.filter((s) => fitsBuiltIn(s, profile.minutes)).map((s) => ({
+    const fromList = (showSkipped ? skippedBack : fallback.filter((s) => fitsBuiltIn(s, profile.minutes))).map((s) => ({
       id: s.id,
       title: s.title,
       caption: s.caption,
@@ -225,8 +233,9 @@ function Pick() {
       ...(s.needsDestination ? { needsDestination: true } : {}),
     }));
     // No photo twice in one deck: repeats become the calm teal card.
-    return dedupePhotos(fromAi.length ? [...fromAi, ...fromList] : fromList);
-  }, [ai.data, fallback, profile.rejected, profile.minutes]);
+    return dedupePhotos(buildPickDeck(fromAi, fromList, showSkipped));
+  }, [ai.data, fallback, skippedBack, showSkipped, profile.rejected, profile.minutes]);
+  const canShowSkipped = !showSkipped && skippedBack.length > cards.length;
 
   const current = cards.length ? cards[i % cards.length]! : undefined;
 
@@ -270,6 +279,10 @@ function Pick() {
     .filter((c) => c !== k && !URL_EXCLUDED_PICK_CATEGORIES.includes(c))
     .slice(0, 3);
   const alts = useMemo(() => alternates(cards, i), [cards, i]);
+  const otherTops = others.flatMap((c) => {
+    const top = rankedFor(profile, c).filter((s) => fitsBuiltIn(s, profile.minutes))[0];
+    return top ? [{ c, top }] : [];
+  });
 
   /** Jump to a card from a different lane, so each tap feels genuinely new. */
   const somethingDifferent = () => {
@@ -537,28 +550,29 @@ function Pick() {
       ) : ai.isLoading ? (
         <LoadingMessage />
       ) : (
-        <p className="px-5 text-sm text-muted-foreground">
-          Pick a different kind of thing for this hour.
-        </p>
-
+        <PickFallback
+          minutes={profile.minutes}
+          canShowSkipped={canShowSkipped}
+          onShowSkipped={() => {
+            setI(0);
+            setShowSkipped(true);
+          }}
+        />
       )}
 
-      {!current && !ai.isLoading && (
+      {!current && !ai.isLoading && otherTops.length > 0 && (
         <>
           <SectionTitle>Try one of these instead</SectionTitle>
           <div className="grid grid-cols-3 gap-3 px-5">
-            {others.map((c) => {
-              const top = rankedFor(profile, c).filter((s) => fitsBuiltIn(s, profile.minutes))[0];
-              return top ? (
-                <PhotoCard
-                  key={c}
-                  to="/pick"
-                  search={{ k: c }}
-                  image={top.image}
-                  title={categoryLabels[c]}
-                />
-              ) : null;
-            })}
+            {otherTops.map(({ c, top }) => (
+              <PhotoCard
+                key={c}
+                to="/pick"
+                search={{ k: c }}
+                image={top.image}
+                title={categoryLabels[c]}
+              />
+            ))}
           </div>
         </>
       )}
@@ -573,5 +587,50 @@ function Pick() {
         </Link>
       </div>
     </Screen>
+  );
+}
+
+export const PICK_FALLBACK_HEADING = "Let's try another way.";
+export const PICK_FALLBACK_LINE = "No activity ideas fit right now. You still have options.";
+export const PICK_BREATHING_ACTIVITY = "Box breathing";
+
+/** After "Show ideas I skipped before", built-in only so a late AI answer can't swap the card. */
+export function buildPickDeck<A, B>(fromAi: A[], fromList: B[], showSkipped: boolean): (A | B)[] {
+  if (showSkipped) return fromList;
+  return fromAi.length ? [...fromAi, ...fromList] : fromList;
+}
+
+function PickFallback({
+  minutes,
+  canShowSkipped,
+  onShowSkipped,
+}: {
+  minutes: number;
+  canShowSkipped: boolean;
+  onShowSkipped: () => void;
+}) {
+  const navigate = useNavigate();
+  const btn =
+    "flex min-h-12 w-full items-center justify-center rounded-2xl bg-surface-2 px-4 text-sm font-semibold text-foreground";
+  return (
+    <section data-testid="pick-fallback" className="mx-5 space-y-3 rounded-3xl bg-surface p-5">
+      <h2 className="font-display text-xl font-bold text-foreground">{PICK_FALLBACK_HEADING}</h2>
+      <p className="text-sm text-foreground">{PICK_FALLBACK_LINE}</p>
+      <button
+        type="button"
+        className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl grad-calm px-4 text-sm font-semibold text-primary-foreground"
+        onClick={() => navigate({ to: "/hour", search: { m: minutes, a: PICK_BREATHING_ACTIVITY } })}
+      >
+        <Wind className="size-4" /> Start a breathing timer · {minutes} min
+      </button>
+      <Link to="/support" className={btn}>Talk to someone</Link>
+      <a href="tel:988" className={btn}>Call 988</a>
+      <Link to="/activities" className={btn}>Choose another kind of activity</Link>
+      {canShowSkipped && (
+        <button type="button" className={btn} onClick={onShowSkipped}>
+          Show ideas I skipped before
+        </button>
+      )}
+    </section>
   );
 }
