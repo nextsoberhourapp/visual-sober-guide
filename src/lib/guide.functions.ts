@@ -4,7 +4,7 @@ import { streamText } from "ai";
 import { sanitizeGuideInput, type GuideWire } from "./ai-payload";
 
 const appMap = [
-  "Home (/): pick 15/30/60 minutes to start an hour; cards for Help me stay sober, I need to leave, I can handle this, Game day, Triggers, Faith & quiet, Drink ideas, Dating & confidence, Sober flex, and quick tiles for Voice, Safe ride, Do this, Plan ahead.",
+  "Home (/): pick 15/30/60 minutes to start an hour; cards for Help me stay sober, I need to leave, I can handle this, Game day, Triggers, Faith & quiet, Drink ideas, Dating & confidence, and quick tiles for Voice, Safe ride, Do this, Plan ahead.",
   "The hour (/hour): a guided countdown with breathing, voice support and things to do instead.",
   "Sober companion (/companion): the in-the-moment AI support chat for cravings and hard feelings.",
   "Picked for you (/pick): AI-generated personal activity suggestions with TRY THIS / SOMETHING DIFFERENT.",
@@ -13,8 +13,8 @@ const appMap = [
   "I can handle this (/myself): low-key tools to ride out an urge alone.",
   "Game day (/gameday), Triggers (/triggers), Faith & quiet (/faith), Drink ideas (/mocktails), Dating & confidence (/confidence).",
   "Blueprint (/blueprint): plan ahead for an upcoming event.",
-  "Proof of the hour (/progress) and Sober flex (/flex): hours you protected and a card you can share.",
-  "Sober stories (/stories): short real testimonials.",
+  "Proof of the hour (/progress) and Sober flex (/flex): hours you protected and a card you can share. Reach them from You → My hours won, then Show my flex.",
+  "Sober stories (/stories): short real testimonials. Reach them from You → Real sober stories.",
   "Support (/support): trusted contacts (call/text), safe ride, crisis line.",
   "Profile (/profile): adventure setup (energy, body & movement, time, solo/social, budget, faith), triggers, voice settings (choose voice, autoplay on/off, mute) and trusted contact phone numbers.",
   "Sober Hour Plus (/plus): subscription plans and free trial.",

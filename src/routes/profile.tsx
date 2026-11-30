@@ -9,18 +9,17 @@ import {
   saveProfile,
   readingStyles,
   newContactId,
+  loadWins,
+  winTotals,
   type Profile as ProfileData,
 } from "@/lib/profile";
 import {
   Sparkles,
+  Clock,
   Bell,
-  Church,
-  Trophy,
-  CupSoda,
   Mic,
   Crown,
   Map,
-  Heart,
   PhoneCall,
   Trash2,
   UserPlus,
@@ -35,13 +34,11 @@ import { AiChoiceHost } from "@/components/AiChoiceSheet";
 import { AI_QUERY_KEYS, openAiChoice, turnAiOff, useAiConsent } from "@/lib/ai-consent";
 
 import story from "@/assets/story.jpg";
-import faith from "@/assets/faith.jpg";
-import stayInSeats from "@/assets/gameday/stay-in-the-seats.jpg";
-import sparklingCitrus from "@/assets/drinks/sparkling-citrus.jpg";
-import blueprint from "@/assets/blueprint.jpg";
-import dating from "@/assets/dating.jpg";
+import progressHome from "@/assets/home/progress-home.jpg";
+import storyHome from "@/assets/home/story-home.jpg";
 import {
   LinkButton,
+  ListCard,
   MedicalDisclaimer,
   PhotoCard,
   PhotoPicker,
@@ -110,6 +107,8 @@ function Profile() {
   const [p, setP] = useState<ProfileData>(defaultProfile);
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [hidden, setHidden] = useState(false);
+  const [winHours, setWinHours] = useState(0);
+  useEffect(() => setWinHours(winTotals(loadWins()).hours), []);
   const [confirmWipe, setConfirmWipe] = useState(false);
   const qc = useQueryClient();
   const { consent: aiConsent } = useAiConsent();
@@ -169,7 +168,9 @@ function Profile() {
             onChange={(e) => update({ name: e.target.value })}
             className={`w-full bg-transparent text-lg font-semibold outline-none placeholder:text-muted-foreground ${privacyBlur}`}
           />
-          <p className="text-xs text-muted-foreground">20 hours protected</p>
+          {winHours > 0 && (
+            <p className={`text-xs text-muted-foreground ${privacyBlur}`}>{winHours} hours protected</p>
+          )}
         </div>
         <button
           type="button"
@@ -182,6 +183,17 @@ function Profile() {
 
       </section>
 
+      <div className="grid gap-2.5 px-5 pt-4">
+        <PhotoCard
+          to="/progress"
+          image={progressHome}
+          title="My hours won"
+          caption="Your hours and Sober flex"
+          icon={Clock}
+          scrimClass="scrim-warm"
+        />
+        <ListCard to="/stories" image={storyHome} title="Real sober stories" caption="Real people, one honest line" />
+      </div>
 
       <SectionTitle>Your adventure setup</SectionTitle>
       <div className="grid gap-4">
@@ -356,16 +368,6 @@ function Profile() {
           <UserPlus className="size-4 text-primary" />
           Add contact
         </button>
-      </div>
-
-      <SectionTitle>Show me more of</SectionTitle>
-
-      <div className="grid grid-cols-2 gap-3 px-5">
-        <PhotoCard to="/gameday" image={stayInSeats} title="Game day" icon={Trophy} />
-        <PhotoCard to="/faith" image={faith} title="Faith" icon={Church} />
-        <PhotoCard to="/mocktails" image={sparklingCitrus} title="Drink ideas" icon={CupSoda} />
-        <PhotoCard to="/blueprint" image={blueprint} title="Plan ahead" icon={Map} />
-        <PhotoCard to="/confidence" image={dating} title="Dating & confidence" icon={Heart} />
       </div>
 
       <SectionTitle>Voice</SectionTitle>

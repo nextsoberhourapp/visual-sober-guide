@@ -98,7 +98,26 @@ function Progress() {
         ))}
       </div>
 
-      <SectionTitle>Hours you got through</SectionTitle>
+      <div className="grid gap-2.5 px-5 pt-6">
+        <ActionButton
+          icon={Share2}
+          onClick={() => {
+            const text = totals.count
+              ? `${totals.hours} hours protected, one hour at a time.`
+              : "Protecting one hour at a time.";
+            void shareText({ text }).then((shared) => {
+              if (!shared) navigator.clipboard?.writeText(text);
+            });
+          }}
+        >Share this hour</ActionButton>
+        <LinkButton to="/flex" tone="warm" icon={Flame}>
+          Show my flex
+        </LinkButton>
+        <LinkButton to="/hour" search={{ m: 60, a: "Quiet hour" }} tone="quiet" icon={Clock}>
+          Protect one more hour
+        </LinkButton>
+      </div>
+      <SectionTitle>Ideas for your next hour</SectionTitle>
       <div className="grid grid-cols-3 gap-3 px-5">
         {[
           { img: gameday, label: "Game night" },
@@ -116,23 +135,6 @@ function Progress() {
         ))}
       </div>
 
-      <div className="grid gap-2.5 px-5 pt-6">
-        <ActionButton
-          icon={Share2}
-          onClick={() => {
-            const text = `${totals.hours} hours sober, one hour at a time.`;
-            void shareText({ text }).then((shared) => {
-              if (!shared) navigator.clipboard?.writeText(text);
-            });
-          }}
-        >Share this hour</ActionButton>
-        <LinkButton to="/flex" tone="warm" icon={Flame}>
-          Show my flex
-        </LinkButton>
-        <LinkButton to="/hour" search={{ m: 60, a: "Quiet hour" }} tone="quiet" icon={Clock}>
-          Protect one more hour
-        </LinkButton>
-      </div>
     </Screen>
   );
 }

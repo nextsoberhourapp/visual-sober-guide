@@ -1,4 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { loadWins, winTotals } from "@/lib/profile";
 import { Share2, Flame, Trophy, Clock } from "lucide-react";
 import { shareText } from "@/lib/native";
 import flex from "@/assets/flex.jpg";
@@ -32,6 +34,8 @@ export const Route = createFileRoute("/flex")({
 });
 
 function Flex() {
+  const [totals, setTotals] = useState(() => winTotals([]));
+  useEffect(() => setTotals(winTotals(loadWins())), []);
   return (
     <Screen>
       <TopBar title="Sober flex" back="/progress" />
@@ -48,7 +52,9 @@ function Flex() {
         <div className="absolute inset-0 scrim" />
         <div className="absolute inset-x-0 bottom-0 p-4">
           <p className="font-display text-4xl font-semibold">Hour won.</p>
-          <p className="text-xs text-muted-foreground">20 hours protected</p>
+          {totals.count > 0 && (
+            <p className="text-xs text-muted-foreground">{totals.hours} hours protected</p>
+          )}
         </div>
         <span className="absolute top-3 right-3 flex size-10 items-center justify-center rounded-full bg-background/60 backdrop-blur-sm">
           <Flame className="size-5 text-accent" />
@@ -63,7 +69,9 @@ function Flex() {
         <ActionButton
           icon={Share2}
           onClick={() => {
-            const text = "20 hours sober, one hour at a time.";
+            const text = totals.count
+              ? `${totals.hours} hours protected, one hour at a time.`
+              : "Protecting one hour at a time.";
             void shareText({ text }).then((shared) => {
               if (!shared) navigator.clipboard?.writeText(text);
             });
@@ -82,7 +90,7 @@ function Flex() {
         </div>
       </MoreOptions>
 
-      <SectionTitle>Recent wins</SectionTitle>
+      <SectionTitle>Ideas for your next hour</SectionTitle>
       <div className="grid grid-cols-3 gap-3 px-5">
         {[
           { img: gameday, label: "Game night" },

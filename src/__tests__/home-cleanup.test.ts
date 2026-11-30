@@ -24,8 +24,8 @@ describe("Batch F1 Home cleanup", () => {
 
   it("every page Home linked before is still on Home or the bottom bar", () => {
     const before = ["/support", "/moment", "/blueprint", "/leave", "/myself", "/gameday", "/triggers", "/faith",
-      "/mocktails", "/confidence", "/animals", "/companion", "/pick", "/activities", "/nearby", "/profile",
-      "/progress", "/flex", "/stories", "/plus", "/guide", "/privacy", "/terms"];
+      "/mocktails", "/confidence", "/animals", "/companion", "/pick", "/activities", "/nearby",
+      "/plus", "/guide", "/privacy", "/terms"]; // F2: /profile, /progress, /flex, /stories moved to You
     for (const p of before) expect(links).toContain(p);
   });
 

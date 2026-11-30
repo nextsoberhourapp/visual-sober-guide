@@ -3,7 +3,6 @@ import { HelpButton } from "@/components/HelpButton";
 import {
   DoorOpen,
   Trophy,
-  Clock,
   Sparkles,
   Church,
   CupSoda,
@@ -13,7 +12,6 @@ import {
   Phone,
   MessageSquare,
   BookOpen,
-  User,
   Heart,
   PawPrint,
   Crown,
@@ -27,14 +25,10 @@ import faith from "@/assets/home/faith-home.jpg";
 import mocktails from "@/assets/drinks/berry-basil-fizz.jpg";
 import activities from "@/assets/home/activities-home.jpg";
 import triggers from "@/assets/home/triggers-home.jpg";
-import progress from "@/assets/home/progress-home.jpg";
-import story from "@/assets/home/story-home.jpg";
 import companionImg from "@/assets/companion.jpg";
 import blueprintImg from "@/assets/blueprint.jpg";
 
-import myselfImg from "@/assets/myself.jpg";
 import dating from "@/assets/dating.jpg";
-import flexImg from "@/assets/flex.jpg";
 import animalsImg from "@/assets/animals.jpg";
 import activitiesTile from "@/assets/activities.jpg";
 import { CALM_CARD } from "@/lib/calm-card";
@@ -271,17 +265,6 @@ function Index() {
           <Crown className="size-4 shrink-0 text-primary" />
           <span className="text-sm font-semibold">Sober Hour Plus: see what's included</span>
         </Link>
-      </div>
-
-      {/* Zone 5 — Me */}
-      <SectionTitle>Me</SectionTitle>
-      <div className="grid grid-cols-2 gap-2.5 px-4">
-        <PhotoCard to="/progress" image={progress} title="My hours won" icon={Clock} scrimClass="scrim-warm" />
-        <PhotoCard to="/profile" image={myselfImg} title="My profile" icon={User} scrimClass="scrim-warm" />
-      </div>
-      <div className="grid gap-2.5 px-4 pt-2.5">
-        <ListCard to="/flex" image={flexImg} title="Sober flex" caption="Share my story" />
-        <ListCard to="/stories" image={story} title="Real sober stories" caption="90 seconds each" />
       </div>
 
       {/* Footer — guide + disclaimer */}
