@@ -1,0 +1,47 @@
+# Batch F2 — Move "Me" from Home to You (PLAN ONLY)
+
+## 1. Recap
+- Home is for taking action, so the "Me" section (My hours won, My profile, Sober flex, Real sober stories) moves off Home.
+- You gets My hours won and Real sober stories at the top, and shows the user's real hour total instead of the fixed "20 hours".
+- Fixed example photos get the honest heading "Ideas for your next hour". Real progress wording stays the same.
+- No changes to web addresses, saved data, Plus/billing, crisis row, I NEED HELP NOW, /pick, Nearby or the bottom bar. No made-up numbers.
+- Preview only: no publishing, merging or Android build.
+
+## 2. Planning from
+HEAD 933bd5b ("Save end-of-day notes"). This matches the live commit you named. VERIFIED.
+
+## 3. Files and changes
+- `src/routes/index.tsx`: delete the Zone 5 "Me" block (lines ~276–285) and any imports only it used (`progress`, `flexImg`, `story`/`myselfImg` if they are unused elsewhere, plus `Clock`/`User` icons if unused).
+- `src/routes/profile.tsx`:
+  - Directly under the name/photo row, add `PhotoCard to="/progress"` with the title "My hours won" and the caption "Your hours and Sober flex". Then add `ListCard to="/stories"` with the title "Real sober stories" and the caption "Real people, one honest line".
+  - Line 172: replace "20 hours protected" with `{totals.hours} hours protected`, using `loadWins()` + `winTotals()` loaded in a `useEffect`, the same way as /progress. With zero wins, the line is not shown. It gets the same blur as the name when details are hidden.
+  - Remove the "Show me more of" section (lines ~361–369) and its now-unused imports.
+- `src/routes/progress.tsx`: rename the heading "Hours you got through" to "Ideas for your next hour". Move the button group so it sits directly above that heading and its tiles. The buttons stay unchanged.
+- `src/routes/flex.tsx`: load the real total. Line 51 becomes `{hours} hours protected`, hidden when there are zero wins. The share text becomes `${hours} hours sober, one hour at a time.`, or "Sober, one hour at a time." with zero wins. Rename "Recent wins" to "Ideas for your next hour". The back button to /progress stays.
+- `src/lib/guide.functions.ts`: line 7, remove "Sober flex" from the Home list. Lines 16–17: say they are reached through You → My hours won → Show my flex, and You → Real sober stories.
+- Tests: new `src/__tests__/me-to-you.test.tsx`, and update any existing Home test that expects the Me links.
+
+## 4. Unchanged
+Every other Home section and its order, routes/URLs, storage keys, the database, Plus/Go Plus, the crisis row, I NEED HELP NOW, /pick and its fallback card, Find Nearby, the bottom bar, the /progress week total, total hours and chart, and every other screen.
+
+## 5. Tests
+- Home has no Me section, and every other section is present in the same order.
+- You shows My hours won (→ /progress, caption "Your hours and Sober flex") first under the header, with Real sober stories (→ /stories) directly below.
+- "Show me more of" is gone. /gameday, /faith, /mocktails and /confidence are in Home Explore, and /blueprint is "Before I go in" on Home.
+- /progress, /flex and /stories each have at least one in-app link, and /flex is linked from /progress.
+- On /progress, "Show my flex" comes before "Ideas for your next hour".
+- No screen contains a fixed "20 hours". With zero wins, the flex share text has no number.
+- The /progress real wording is unchanged.
+- Go Plus logic is unchanged, and Delete Everything still clears data.
+- The full suite and the type check pass, including the existing /pick, crisis and I NEED HELP NOW tests.
+
+## 6. Phone check
+Screenshots at 412×915, Light and Dark, of Home, You and My hours won, with zero wins and with a few saved wins.
+
+## 7. Risks / questions
+- VERIFIED: all 5 "Show me more of" destinations are still on Home (index.tsx lines 207 and 257–260).
+- VERIFIED: Home's "My profile" tile goes away. You stays reachable from the bottom bar (ASSUMPTION: the bottom bar has a You tab. I will confirm before building).
+- VERIFIED: the zero-wins check uses the same `loadWins()`/`winTotals()` as /progress, so the numbers match.
+- OPEN QUESTION: with zero wins, the "Share this hour" button on /progress shares "0 hours sober, one hour at a time." Your note covers only /flex. Should /progress use the same no-number text? The default is to leave it unchanged.
+- OPEN QUESTION: on You, should the real total blur along with the name when "Hide my details" is on? The default is yes.
+- ASSUMPTION: "My hours won" on You uses the existing Home photo (progress-home.jpg), and "Real sober stories" uses the existing story image. No new images.
