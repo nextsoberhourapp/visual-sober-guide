@@ -49,3 +49,11 @@ Screenshots at 412×915, Light and Dark, of Home, You and My hours won, with zer
 - ASSUMPTION: a win's minutes are the timer length the person chose when finishing an hour. That counts protected time, not verified sobriety, which is why the wording is "protected".
 - OPEN QUESTION: on You, should the real total blur along with the name when "Hide my details" is on? The default is yes.
 - ASSUMPTION: "My hours won" on You uses the existing Home photo (progress-home.jpg), and "Real sober stories" uses the existing story image. No new images.
+
+## Final decisions (MOE)
+- The /progress share text matches /flex: "{hours} hours protected, one hour at a time." With zero wins it reads "Protecting one hour at a time." The button stays unchanged.
+- The real total on You blurs when "Hide my details" is on.
+- The bottom bar has a You tab that opens /profile (VERIFIED by MOE).
+- The Map icon stays in profile.tsx because My saved plans uses it.
+- Reuse existing images only. All three screens use the same winTotals() formatting.
+- Report: the new commit, the files changed, acceptance and regression tests, the full suite and the type check, with pre-existing failures listed separately. Include 412×915 Light/Dark screenshots of Home, You and My hours won, with zero wins and with recorded wins, plus the four-point review (accuracy, evidence, safety, consistency). Then stop.
