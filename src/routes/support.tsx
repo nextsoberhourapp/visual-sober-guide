@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Car, PhoneCall, MessageSquare, Share2, Users, LifeBuoy, MapPin, Video } from "lucide-react";
-import { defaultProfile, loadProfile, smsHref, telHref, type Contact } from "@/lib/profile";
+import { loadProfile, smsHref, telHref, type Contact } from "@/lib/profile";
 import { shareText } from "@/lib/native";
 import { isMeetingsState, meetingsState } from "@/lib/nav-state";
 
@@ -60,7 +60,7 @@ function Support() {
     void navigate({ to: "/support", search: {}, state: meetingsState(), replace: true });
   }, [to, navigate]);
   const meetingsRef = useRef<HTMLDivElement | null>(null);
-  const [contacts, setContacts] = useState<Contact[]>(defaultProfile.contacts);
+  const [contacts, setContacts] = useState<Contact[]>([]);
   useEffect(() => setContacts(loadProfile().contacts ?? []), []);
 
   useEffect(() => {

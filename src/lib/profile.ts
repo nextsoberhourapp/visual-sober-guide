@@ -74,7 +74,7 @@ export type Profile = {
 export const timeOptions = [5, 10, 15, 20, 30, 60] as const;
 
 export const defaultProfile: Profile = {
-  name: "Alex",
+  name: "",
   interests: ["drink", "outside", "gameday", "faith"],
   mood: "steady",
   energy: "med",
@@ -90,11 +90,7 @@ export const defaultProfile: Profile = {
   triggers: [],
   liked: [],
   rejected: [],
-  contacts: [
-    { id: "c1", name: "Jess", role: "Sister", phone: "" },
-    { id: "c2", name: "Coach Mike", role: "Sponsor", phone: "" },
-    { id: "c3", name: "Pastor Ruiz", role: "Faith", phone: "" },
-  ],
+  contacts: [],
   voice: "Calm",
   autoplay: true,
 };

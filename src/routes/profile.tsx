@@ -161,7 +161,7 @@ function Profile() {
           <input
             type="text"
             value={p.name}
-            placeholder="Your name"
+            placeholder="Add your name"
             aria-label="Your name"
             onChange={(e) => update({ name: e.target.value })}
             className={`w-full bg-transparent text-lg font-semibold outline-none placeholder:text-muted-foreground ${privacyBlur}`}
@@ -350,6 +350,12 @@ function Profile() {
             </div>
           );
         })}
+
+        {(p.contacts ?? []).length === 0 && (
+          <p className="text-sm text-muted-foreground">
+            Add the people you trust. They stay on this phone.
+          </p>
+        )}
 
         <button
           type="button"
