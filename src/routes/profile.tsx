@@ -31,7 +31,6 @@ import { wipeSession } from "@/lib/wipe";
 import { AiChoiceHost } from "@/components/AiChoiceSheet";
 import { AI_QUERY_KEYS, openAiChoice, turnAiOff, useAiConsent } from "@/lib/ai-consent";
 
-import story from "@/assets/story.jpg";
 import progressHome from "@/assets/home/progress-home.jpg";
 import storyHome from "@/assets/home/story-home.jpg";
 import {
@@ -151,7 +150,6 @@ function Profile() {
         <div className={privacyBlur}>
           <PhotoPicker
             photo={p.photo}
-            fallback={story}
             alt="your profile photo"
             onPick={(photo) => update({ photo })}
             onClear={() => update({ photo: "" })}

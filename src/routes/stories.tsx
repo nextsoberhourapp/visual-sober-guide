@@ -1,8 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Pencil, Plus, Trash2, X } from "lucide-react";
+import { Pencil, Plus, Quote, Trash2, UserRound, X } from "lucide-react";
 
-import story from "@/assets/story.jpg";
 import {
   LinkButton,
   PhotoPicker,
@@ -82,7 +81,6 @@ function Stories() {
           <div className="mt-4 flex items-center gap-4">
             <PhotoPicker
               photo={draft.photo}
-              fallback={story}
               alt="story photo"
               onPick={(photo) => setDraft({ ...draft, photo })}
               onClear={() => setDraft({ ...draft, photo: "" })}
@@ -121,13 +119,12 @@ function Stories() {
       {stories.length === 0 ? (
         <>
           <section className="relative mx-5 mt-2 overflow-hidden rounded-3xl">
-            <img
-              src={story}
-              alt="An empty chair by a window, waiting for the first story"
-              loading="lazy"
-              decoding="async"
-              className="h-52 w-full object-cover"
-            />
+            <div
+              aria-hidden="true"
+              className="grad-calm flex h-52 w-full items-center justify-center"
+            >
+              <Quote className="size-12 text-muted-foreground" />
+            </div>
             <div className="absolute inset-0 scrim" />
             <p className="absolute inset-x-0 bottom-0 p-4 text-lg font-semibold">
               No stories yet. Add the first one.
@@ -146,13 +143,22 @@ function Stories() {
                 key={s.id}
                 className="relative overflow-hidden rounded-2xl shadow-soft"
               >
-                <img
-                  src={s.photo || story}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                  className="no-photo-lift h-44 w-full object-cover"
-                />
+                {s.photo ? (
+                  <img
+                    src={s.photo}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="no-photo-lift h-44 w-full object-cover"
+                  />
+                ) : (
+                  <div
+                    aria-hidden="true"
+                    className="grad-calm flex h-44 w-full items-center justify-center"
+                  >
+                    <UserRound className="size-12 text-muted-foreground" />
+                  </div>
+                )}
                 <div className="absolute inset-0 scrim" />
 
                 <div className="absolute top-3 right-3 flex items-center gap-2">

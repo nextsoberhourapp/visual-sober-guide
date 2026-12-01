@@ -8,6 +8,7 @@ import {
   ShieldCheck,
   Sparkles,
   Square,
+  UserRound,
   Users,
   Volume2,
   Zap,
@@ -488,7 +489,7 @@ export function PhotoPicker({
   onClear,
 }: {
   photo?: string | undefined;
-  fallback: string;
+  fallback?: string;
   alt: string;
   size?: string;
   onPick: (dataUrl: string) => void;
@@ -506,13 +507,23 @@ export function PhotoPicker({
         aria-label={`Change ${alt}`}
         className={cn("relative overflow-hidden rounded-full", size)}
       >
-        <img
-          src={photo || fallback}
-          alt={alt}
-          loading="lazy"
-          decoding="async"
-          className="size-full object-cover"
-        />
+        {photo || fallback ? (
+          <img
+            src={photo || fallback}
+            alt={alt}
+            loading="lazy"
+            decoding="async"
+            className="size-full object-cover"
+          />
+        ) : (
+          <span
+            aria-hidden="true"
+            data-testid="photo-picker-placeholder"
+            className="flex size-full items-center justify-center bg-surface-2 text-muted-foreground"
+          >
+            <UserRound className="size-1/2" />
+          </span>
+        )}
         <span className="absolute inset-x-0 bottom-0 flex items-center justify-center bg-background/70 py-1">
           {busy ? (
             <Loader2 className="size-3 animate-spin text-primary" />

@@ -63,6 +63,6 @@ describe("Batch C2", () => {
   it("6. Google place photos and user story photos are not brightened", () => {
     expect(read("src/routes/nearby.tsx")).toMatch(/src=\{p\.photo\}[\s\S]{0,160}className="no-photo-lift /);
     expect(read("src/routes/animals.tsx")).toMatch(/src=\{p\.photo\}[^>]*className="no-photo-lift /);
-    expect(read("src/routes/stories.tsx")).toMatch(/src=\{s\.photo \|\| story\}[\s\S]{0,120}className="no-photo-lift /);
+    expect(read("src/routes/stories.tsx")).toMatch(/src=\{s\.photo\}[\s\S]{0,120}className="no-photo-lift /);
   });
 });
