@@ -3,11 +3,8 @@
 ## Baseline
 - HEAD is bcb7687 and there are no unsaved changes. Confirmed with git.
 
-## One conflict that needs a decision before building
-The test "no source file under src/ (excluding tests) contains Coach Mike" would fail even after this batch. The reason is a code comment in `src/lib/ai-payload.ts` line 232: `// Longest first so "Coach Mike" is replaced before "Mike".` That file is not on the allowed list, so per the instructions I am stopping and reporting. Options:
-- A. Allow a one-word comment edit in ai-payload.ts, for example "Coach Sam". The code does not change.
-- B. Keep the file out of scope and have the test skip comment lines, checking only code text. Recommended.
-- C. Have the test skip ai-payload.ts by name.
+## Decision recorded
+The founder chose a narrower test 2 instead of options A, B or C. src/lib/ai-payload.ts stays completely untouched, including its comment.
 
 ## Edits
 1. `src/lib/profile.ts`, in defaultProfile only:
@@ -35,7 +32,7 @@ The test "no source file under src/ (excluding tests) contains Coach Mike" would
 
 ## Tests (new file `src/__tests__/no-sample-profile-r3t2.test.ts`)
 1. defaultProfile.name is "" and defaultProfile.contacts is [].
-2. No non-test file under src/ contains "Coach Mike", "Pastor Ruiz" or `name: "Alex"`. Comments are handled per the decision above.
+2. src/lib/profile.ts, src/routes/profile.tsx and src/routes/support.tsx do not contain "Coach Mike", "Pastor Ruiz", "Jess" as a sample contact, or `name: "Alex"`. It does not scan any other file.
 3. With a saved profile holding a name and contacts (including Jess, Sister, empty phone), loadProfile returns them unchanged and never calls setItem.
 4. profile.tsx has the "Add your name" placeholder, the empty-contacts line and the "Add contact" button.
 5. Adding and editing a contact, then saving with saveProfile, reads back the same contact through loadProfile.
@@ -49,7 +46,6 @@ None rely on the old sample defaults. Tests that use "Jess" or "Coach Mike" buil
 - src/routes/profile.tsx
 - src/routes/support.tsx
 - src/__tests__/no-sample-profile-r3t2.test.ts (new)
-- src/lib/ai-payload.ts, only if option A is chosen (comment only)
 
 ## Acceptance
 - Only the files above change.
