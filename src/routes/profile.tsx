@@ -16,8 +16,6 @@ import {
 import {
   Sparkles,
   Clock,
-  Bell,
-  Mic,
   Crown,
   Map,
   PhoneCall,
@@ -377,8 +375,6 @@ function Profile() {
       <div className="grid gap-2.5 px-5">
         <AppearanceControl />
         {[
-          { icon: Bell, label: "Remind me later", value: "8:00 PM" },
-          { icon: Mic, label: "Voice support", value: "On" },
           { icon: Crown, label: "Plan", value: androidPlus ? "Plus" : "Free" },
         ].map(({ icon: Icon, label, value }) => (
           <div

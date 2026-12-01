@@ -48,7 +48,7 @@ export const helpSections: { title: string; steps: string[] }[] = [
       "Tap Support at the bottom.",
       "Use Call, Text, Ride or Share.",
       "Under YOUR PEOPLE, tap Add number so they're ready when you need them.",
-      "Tap Share where I am, or pick a GET HOME SAFE option.",
+      "Tap Check in with my person, or pick a GET HOME SAFE option.",
       "Or use Get me a ride, Add a trusted contact or Crisis help line.",
     ],
   },
@@ -57,7 +57,6 @@ export const helpSections: { title: string; steps: string[] }[] = [
     steps: [
       "Under YOUR ADVENTURE SETUP, pick your energy, movement, time, alone or with people, budget, faith ideas and a cause you care about.",
       "Under TRUSTED CONTACTS, add phone numbers or tap Add contact.",
-      "Under SHOW ME MORE OF, choose topics you like.",
       "Under VOICE, pick Calm, Warm or Steady, and turn Autoplay on or off.",
       "Under YOUR PRIVACY: How we handle your info, Delete everything on this device, Privacy and Terms.",
     ],

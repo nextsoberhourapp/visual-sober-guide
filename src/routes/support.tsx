@@ -167,7 +167,7 @@ function Support() {
           icon={Share2}
           onClick={() => {
             const first = contacts.find((c) => c.phone);
-            const text = "I'm heading out — checking in so you know where I am.";
+            const text = "Checking in so you know I'm thinking of you and staying on track.";
             void shareText({ title: "Checking in", text }).then((shared) => {
               if (shared) return;
               if (first) {
@@ -178,7 +178,7 @@ function Support() {
             });
           }}
         >
-          Share where I am
+          Check in with my person
         </ActionButton>
       </div>
 
@@ -251,9 +251,9 @@ function Support() {
       <SectionTitle>Get home safe</SectionTitle>
       <ImageRow
         items={[
-          { image: rideImg, title: "Rideshare", caption: "2 min away", to: "/leave" },
+          { image: rideImg, title: "Rideshare", to: "/leave" },
           { image: support, title: "Call a friend", to: "/companion" },
-          { image: faith, title: "Faith line", caption: "24/7", to: "/faith" },
+          { image: faith, title: "Faith line", to: "/faith" },
         ]}
       />
 
