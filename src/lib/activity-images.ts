@@ -1,4 +1,5 @@
 import coffeeMeetImg from "@/assets/activities/coffee-meet.jpg.asset.json";
+import cozyGamingImg from "@/assets/activities/cozy-gaming.jpg.asset.json";
 import photoWalkImg from "@/assets/activities/photo-walk.jpg.asset.json";
 import gingerLimeFizzImg from "@/assets/activities/ginger-lime-fizz.jpg.asset.json";
 import makeABeatImg from "@/assets/activities/make-a-beat.jpg.asset.json";
@@ -353,7 +354,7 @@ export const suggestions: Suggestion[] = [
     id: "controller-hour",
     title: "Play a game for one hour",
     caption: "60 min · fully absorbing",
-    image: CALM_CARD,
+    image: cozyGamingImg.url,
     cat: "creative",
     minutes: 60,
     energy: "low",
