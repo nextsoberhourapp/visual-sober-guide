@@ -32,6 +32,8 @@ import threeStarsImg from "@/assets/activities/three-stars.jpg.asset.json";
 import learnASongImg from "@/assets/activities/learn-a-song.jpg.asset.json";
 import sparklingFruitImg from "@/assets/activities/sparkling-fruit.jpg.asset.json";
 import moviesAloneImg from "@/assets/activities/movies-alone.jpg.asset.json";
+import movieFriendImg from "@/assets/activities/movie-friend.jpg.asset.json";
+import soundBathImg from "@/assets/activities/sound-bath.jpg.asset.json";
 import tendPlantsImg from "@/assets/activities/tend-plants.jpg.asset.json";
 import fixOneThingImg from "@/assets/activities/fix-one-thing.jpg.asset.json";
 import bakeCookiesImg from "@/assets/activities/bake-cookies.jpg.asset.json";
@@ -68,7 +70,7 @@ export const quietIdeas: Suggestion[] = [
   idea("quiet", "q-puzzle", "Do a puzzle", "Crossword, sudoku or solitaire", 30, "low", "home", "solo", "free", puzzleImg.url),
   idea("quiet", "q-brain-dump", "Write down what's loud in your head", "One page, then close the notebook", 15, "low", "home", "solo", "free", art),
   idea("quiet", "q-nap-reset", "Lie down for twenty minutes", "Timer on, lights low", 30, "low", "home", "solo", "free", breathe),
-  idea("quiet", "q-sound-bath", "Rain or ocean sounds, eyes closed", "Headphones on, volume low", 15, "low", "home", "solo", "free", CALM_CARD),
+  idea("quiet", "q-sound-bath", "Rain or ocean sounds, eyes closed", "Headphones on, volume low", 15, "low", "home", "solo", "free", soundBathImg.url),
   idea("quiet", "q-five-senses", "Name five things you can see", "Then four you can hear, three you can touch", 5, "low", "home", "solo", "free", breathe),
   idea("quiet", "q-movies-alone", "Go to the movies alone", "Pick the showtime first, then go", 60, "low", "out", "solo", "cheap", moviesAloneImg.url),
 ];
@@ -104,7 +106,7 @@ export const socialIdeas: Suggestion[] = [
   idea("social", "s-board-game", "Play a game or puzzle together", "Text one person, set it up", 60, "low", "home", "people", "free", boardGameImg.url),
   idea("social", "s-cook-together", "Cook dinner with someone", "Pick one dish together", 60, "med", "home", "people", "cheap", cookingTogetherImg.url),
   idea("social", "s-video-call", "Video call someone you miss", 'Send "free for 15?"', 15, "low", "home", "people", "free", support),
-  idea("social", "s-movie-friend", "Movie night with a friend", "Pick the film before they arrive", 60, "low", "home", "people", "free", CALM_CARD),
+  idea("social", "s-movie-friend", "Movie night with a friend", "Pick the film before they arrive", 60, "low", "home", "people", "free", movieFriendImg.url),
   idea("social", "s-karaoke-home", "Karaoke in the living room", 'Search "karaoke" plus any song', 30, "med", "home", "people", "free", karaokeHomeImg.url),
   idea("social", "s-mini-golf", "Mini golf", "Pick the place first, then go", 60, "med", "out", "people", "cheap", miniGolfImg.url, D),
   idea("social", "s-class", "Try a beginner class", "Pick the class first: dance, art or cooking", 60, "med", "out", "people", "cheap", CALM_CARD, D),

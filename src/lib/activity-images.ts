@@ -18,6 +18,7 @@ import arcadeRunImg from "@/assets/activities/arcade-run.jpg.asset.json";
 import bowlingNightImg from "@/assets/activities/bowling-night.jpg.asset.json";
 import bikeRideImg from "@/assets/activities/bike-ride.jpg.asset.json";
 import { CALM_CARD } from "./calm-card";
+import shootHoopsImg from "@/assets/activities/shoot-hoops.jpg.asset.json";
 import berryBasil from "@/assets/drinks/berry-basil-fizz.jpg";
 import sparklingCitrus from "@/assets/drinks/sparkling-citrus.jpg";
 import stayInSeats from "@/assets/gameday/stay-in-the-seats.jpg";
@@ -508,7 +509,7 @@ export const suggestions: Suggestion[] = [
     id: "shoot-hoops",
     title: "Shoot hoops",
     caption: "30 min · court or driveway",
-    image: CALM_CARD,
+    image: shootHoopsImg.url,
     cat: "move",
     minutes: 30,
     energy: "high",
