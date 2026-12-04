@@ -1,36 +1,25 @@
-# Batch R4-B1: In-app logo becomes the clock icon mark
+# Replace remaining teal cards with photos (Preview only)
 
-## Baseline (checked read-only)
-- HEAD is 2dc347d, working copy clean (no unsaved changes).
-- src/assets/logo.png today: 256×256 RGBA (full logo with lettering). Only importer: src/components/visual.tsx (AppLogo), unchanged by this batch.
+Baseline: HEAD 46073fc, clean.
 
-## Source file
-- The original 1254×1254 "Glossy_Clockwork_only_Google.png" is NOT available: no uploads are mounted in this session and it is not in Files.
-- Proposed source instead: resources/icon-foreground.png, 1024×1024 RGBA. The visible mark (alpha above 20) spans 573×499 px (box 225,262 to 798,761). The output mark is about 232 px wide, so the source is about 2.5× the output. Read only, never changed.
+## Teal cards still in the app (7)
 
-## Step 1: replace src/assets/logo.png
-- Crop to the mark's bounding box (alpha threshold ignores the faint haze), no change to the artwork itself.
-- Scale evenly (Lanczos) so the longest side is 232 px; center on a 256×256 transparent canvas, about 12 px even margin, so the sparkles and swirl clear the round white chip (rounded-full, p-0.5).
-- Save as 256×256 RGBA PNG at the same path. No code, test or other file changes.
+| Card | Photo | Fit |
+|---|---|---|
+| Movie night with a friend (`s-movie-friend`) | New upload (two friends, popcorn, white cups) | Good. TV shows readable "movie night with a friend" (kept as you chose earlier) |
+| Rain or ocean sounds, eyes closed (`q-sound-bath`) | Rainy_Ocean_Meditation_at_Home | Good |
+| Shoot hoops (`shoot-hoops`) | Sunlit_Park_Court_Showdown | OK — card is solo, photo is a group pickup game |
+| Run snack duty (`gd-snack-duty`) | none | Couch-snacks photo is one woman relaxing, not hosting — stays teal |
+| Play a game for one hour (`controller-hour`) | none uploaded | stays teal |
+| Write your score prediction (`gd-predict`) | none uploaded | stays teal |
+| AI drink ideas fallback (`categoryImages.drink`) | none | stays teal |
 
-## Step 2: Play listing icon (file only)
-- /mnt/documents/next-sober-hour-play-icon-512-clock.png: 512×512, 32-bit RGBA, solid white background, mark centered at about 66% of the width (same safe zone as the launcher master), so nothing important sits in the corners Google rounds off.
-- Not put in the repo, not uploaded.
+## Steps
+1. Shrink each chosen PNG evenly to 1024×768 JPG (no other edits), upload as assets: `movie-friend.jpg`, `sound-bath.jpg`, `shoot-hoops.jpg`.
+2. Change only the photo on those three cards (`src/lib/library/shared.ts`, `src/lib/activity-images.ts`); all wording, times, filters unchanged.
+3. Update built-in image ID list/tests; add one test per card; remove those IDs from any teal-card expectations.
+4. Full tests + typecheck; screenshots phone/desktop Light/Dark with tap directions.
+5. Commit. No publish, merge or Android build.
 
-## Must not change
-Functionality, routes, wording, photos, colors, fonts, 988 / I NEED HELP NOW / Support, billing and Plus, navigation, saved data, favicon, resources/, capacitor.config.ts, codemagic.yaml, the Android 1.0.4 release in review.
-
-## Acceptance criteria
-- git diff file list shows only src/assets/logo.png; new file is 256×256 transparent PNG.
-- Full test suite and type check pass, with real counts.
-- Screenshots at 412×915, Light and Dark: Home, You, In the moment (15 min), one TopBar page. Clock sharp, round, centered, not stretched or clipped, readable on the white chip.
-- The 512×512 Play icon shown for review.
-- NOT VERIFIED: real Android splash screen, Play Store listing, feature graphic, real Samsung.
-
-## Old lettered logo elsewhere (report only)
-- In the code: no share image (og:image / twitter:image) or apple-touch icon was found, so no social preview uses the old logo.
-- In Files: next-sober-hour-play-icon-512.png, -v2.png, -v3.png, android-icon-master-1024.png, logo-check-light.png and logo-check-dark.png, each to be opened during the batch and reported if it shows lettering. nsh-pickleball-logo-free.jpg is unrelated.
-- The Play Store feature graphic and the current store listing icon cannot be seen from here: NOT VERIFIED.
-
-## Rollback
-Revert to 2dc347d. No user data involved.
+## Still needs photos
+Play a game for one hour, Write your score prediction, Run snack duty, AI drink fallback.
