@@ -38,7 +38,7 @@ import movieFriendImg from "@/assets/activities/movie-friend.jpg.asset.json";
 import soundBathImg from "@/assets/activities/sound-bath.jpg.asset.json";
 import scorePredictionImg from "@/assets/activities/score-prediction.jpg.asset.json";
 import tendPlantsImg from "@/assets/activities/tend-plants.jpg.asset.json";
-import fixOneThingImg from "@/assets/activities/fix-one-thing.jpg.asset.json";
+import fixOneThingImg from "@/assets/activities/grill-repair.jpg.asset.json";
 import bakeCookiesImg from "@/assets/activities/bake-cookies.jpg.asset.json";
 import rearrangeShelfImg from "@/assets/activities/rearrange-shelf.jpg.asset.json";
 import icedTea from "@/assets/drinks/iced-tea.jpg";

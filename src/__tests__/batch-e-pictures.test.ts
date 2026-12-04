@@ -63,7 +63,7 @@ import halftimeCoffeeImg from "@/assets/activities/halftime-coffee.jpg.asset.jso
 import sparklingFruitImg from "@/assets/activities/sparkling-fruit.jpg.asset.json";
 import moviesAloneImg from "@/assets/activities/movies-alone.jpg.asset.json";
 import tendPlantsImg from "@/assets/activities/tend-plants.jpg.asset.json";
-import fixOneThingImg from "@/assets/activities/fix-one-thing.jpg.asset.json";
+import fixOneThingImg from "@/assets/activities/grill-repair.jpg.asset.json";
 import bakeCookiesImg from "@/assets/activities/bake-cookies.jpg.asset.json";
 import rearrangeShelfImg from "@/assets/activities/rearrange-shelf.jpg.asset.json";
 import pickupGameImg from "@/assets/activities/pickup-game.jpg.asset.json";
@@ -164,10 +164,10 @@ describe("Batch E pictures", () => {
     expect(libraryIdeas.filter((x) => x.image === tendPlantsImg.url).map((x) => x.id)).toEqual(["o-garden"]);
     expect(tendPlantsImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/tend-plants\.jpg$/);
   });
-  it("fix one thing photo is used by exactly c-fix-thing", () => {
+  it("grill repair photo is used by exactly c-fix-thing", () => {
     expect(suggestions.filter((x) => x.image === fixOneThingImg.url).map((x) => x.id)).toEqual(["c-fix-thing"]);
     expect(libraryIdeas.filter((x) => x.image === fixOneThingImg.url).map((x) => x.id)).toEqual(["c-fix-thing"]);
-    expect(fixOneThingImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/fix-one-thing\.jpg$/);
+    expect(fixOneThingImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/grill-repair\.jpg$/);
   });
   it("halftime coffee photo is used by exactly halftime-coffee", () => {
     expect(suggestions.filter((x) => x.image === halftimeCoffeeImg.url).map((x) => x.id)).toEqual(["halftime-coffee"]);
