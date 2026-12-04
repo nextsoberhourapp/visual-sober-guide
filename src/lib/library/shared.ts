@@ -34,6 +34,7 @@ import sparklingFruitImg from "@/assets/activities/sparkling-fruit.jpg.asset.jso
 import moviesAloneImg from "@/assets/activities/movies-alone.jpg.asset.json";
 import movieFriendImg from "@/assets/activities/movie-friend.jpg.asset.json";
 import soundBathImg from "@/assets/activities/sound-bath.jpg.asset.json";
+import scorePredictionImg from "@/assets/activities/score-prediction.jpg.asset.json";
 import tendPlantsImg from "@/assets/activities/tend-plants.jpg.asset.json";
 import fixOneThingImg from "@/assets/activities/fix-one-thing.jpg.asset.json";
 import bakeCookiesImg from "@/assets/activities/bake-cookies.jpg.asset.json";
@@ -143,7 +144,7 @@ export const drinkIdeas: Suggestion[] = [
 
 export const gamedayIdeas: Suggestion[] = [
   idea("gameday", "gd-snack-duty", "Run snack duty", "You own the food table", 15, "med", "home", "people", "cheap", CALM_CARD),
-  idea("gameday", "gd-predict", "Write your score prediction", "Paper on the fridge, winner picks the next game", 5, "low", "home", "people", "free", CALM_CARD),
+  idea("gameday", "gd-predict", "Write your score prediction", "Paper on the fridge, winner picks the next game", 5, "low", "home", "people", "free", scorePredictionImg.url),
   idea("gameday", "gd-walk-break", "Walk at halftime", "Back by the second half", 15, "med", "out", "solo", "free", halftimeLapImg.url),
   idea("gameday", "gd-highlights", "Watch game highlights", "One recap, then decide what's next", 15, "low", "home", "solo", "free", gameHighlightsImg.url),
 ];
