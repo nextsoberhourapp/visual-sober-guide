@@ -2,7 +2,7 @@ import seatedStretchesImg from "@/assets/activities/seated-stretches.jpg.asset.j
 import videoCallImg from "@/assets/activities/video-call.jpg.asset.json";
 import audiobookImg from "@/assets/activities/audiobook.jpg.asset.json";
 import textGoodThingImg from "@/assets/activities/text-good-thing.jpg.asset.json";
-import skateLoopImg from "@/assets/activities/skate-loop.jpg.asset.json";
+import skateLoopImg from "@/assets/activities/skate-scooter-loop.jpg.asset.json";
 import coffeeMeetImg from "@/assets/activities/coffee-meet.jpg.asset.json";
 import photoWalkImg from "@/assets/activities/photo-walk.jpg.asset.json";
 import gameHighlightsImg from "@/assets/activities/game-highlights.jpg.asset.json";
@@ -487,7 +487,7 @@ describe("Coffee meet photo", () => {
 describe("Skate loop photo", () => {
   it("is used only by m-skate", () => {
     expect(libraryIdeas.filter((x) => x.image === skateLoopImg.url).map((x) => x.id)).toEqual(["m-skate"]);
-    expect(skateLoopImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/skate-loop\.jpg$/);
+    expect(skateLoopImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/skate-scooter-loop\.jpg$/);
   });
 });
 

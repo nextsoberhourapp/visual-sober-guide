@@ -3,7 +3,7 @@ import videoCallImg from "@/assets/activities/video-call.jpg.asset.json";
 import voiceNoteWindowImg from "@/assets/activities/voice-note-window.jpg.asset.json";
 import audiobookImg from "@/assets/activities/audiobook.jpg.asset.json";
 import textGoodThingImg from "@/assets/activities/text-good-thing.jpg.asset.json";
-import skateLoopImg from "@/assets/activities/skate-loop.jpg.asset.json";
+import skateLoopImg from "@/assets/activities/skate-scooter-loop.jpg.asset.json";
 import easyJogImg from "@/assets/activities/easy-jog.jpg.asset.json";
 import privateLetterImg from "@/assets/activities/private-letter.jpg.asset.json";
 import longWalkMusicImg from "@/assets/activities/long-walk-music.jpg.asset.json";
