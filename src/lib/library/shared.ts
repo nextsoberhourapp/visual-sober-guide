@@ -1,5 +1,6 @@
 import seatedStretchesImg from "@/assets/activities/seated-stretches.jpg.asset.json";
 import videoCallImg from "@/assets/activities/video-call.jpg.asset.json";
+import voiceNoteWindowImg from "@/assets/activities/voice-note-window.jpg.asset.json";
 import audiobookImg from "@/assets/activities/audiobook.jpg.asset.json";
 import textGoodThingImg from "@/assets/activities/text-good-thing.jpg.asset.json";
 import skateLoopImg from "@/assets/activities/skate-loop.jpg.asset.json";
@@ -114,7 +115,7 @@ export const socialIdeas: Suggestion[] = [
   idea("social", "s-class", "Try a beginner class", "Pick the class first: dance, art or cooking", 60, "med", "out", "people", "cheap", CALM_CARD, D),
   idea("social", "s-group-walk", "Join a group walk or run", "Look one up, show up", 60, "med", "out", "people", "free", walk, D),
   idea("social", "s-toast-alt", "Say one good thing out loud", "At home, with whoever's there", 5, "low", "home", "people", "free", sayGoodThingImg.url),
-  idea("social", "s-voice-note", "Send someone a voice note", "Thirty seconds, say how you're doing", 5, "low", "home", "people", "free", support),
+  idea("social", "s-voice-note", "Send someone a voice note", "Thirty seconds, say how you're doing", 5, "low", "home", "people", "free", voiceNoteWindowImg.url),
   idea("social", "s-share-win", "Text someone one good thing", "One line about your day", 5, "low", "home", "people", "free", textGoodThingImg.url),
 ];
 
