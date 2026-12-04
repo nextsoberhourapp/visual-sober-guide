@@ -1,4 +1,5 @@
 import seatedStretchesImg from "@/assets/activities/seated-stretches.jpg.asset.json";
+import videoCallImg from "@/assets/activities/video-call.jpg.asset.json";
 import audiobookImg from "@/assets/activities/audiobook.jpg.asset.json";
 import textGoodThingImg from "@/assets/activities/text-good-thing.jpg.asset.json";
 import skateLoopImg from "@/assets/activities/skate-loop.jpg.asset.json";
@@ -106,7 +107,7 @@ export const socialIdeas: Suggestion[] = [
   idea("social", "s-cake-night", "Celebrate with dessert", "Pick a treat, invite one person", 60, "med", "home", "people", "cheap", cakeNightImg.url),
   idea("social", "s-board-game", "Play a game or puzzle together", "Text one person, set it up", 60, "low", "home", "people", "free", boardGameImg.url),
   idea("social", "s-cook-together", "Cook dinner with someone", "Pick one dish together", 60, "med", "home", "people", "cheap", cookingTogetherImg.url),
-  idea("social", "s-video-call", "Video call someone you miss", 'Send "free for 15?"', 15, "low", "home", "people", "free", support),
+  idea("social", "s-video-call", "Video call someone you miss", 'Send "free for 15?"', 15, "low", "home", "people", "free", videoCallImg.url),
   idea("social", "s-movie-friend", "Movie night with a friend", "Pick the film before they arrive", 60, "low", "home", "people", "free", movieFriendImg.url),
   idea("social", "s-karaoke-home", "Karaoke in the living room", 'Search "karaoke" plus any song', 30, "med", "home", "people", "free", karaokeHomeImg.url),
   idea("social", "s-mini-golf", "Mini golf", "Pick the place first, then go", 60, "med", "out", "people", "cheap", miniGolfImg.url, D),

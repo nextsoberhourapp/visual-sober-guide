@@ -1,4 +1,5 @@
 import seatedStretchesImg from "@/assets/activities/seated-stretches.jpg.asset.json";
+import videoCallImg from "@/assets/activities/video-call.jpg.asset.json";
 import audiobookImg from "@/assets/activities/audiobook.jpg.asset.json";
 import textGoodThingImg from "@/assets/activities/text-good-thing.jpg.asset.json";
 import skateLoopImg from "@/assets/activities/skate-loop.jpg.asset.json";
@@ -539,5 +540,13 @@ describe("Pickleball photo", () => {
     const { suggestions } = await import("@/lib/activity-images");
     const ptr = JSON.parse(readFileSync(join(process.cwd(), "src/assets/activities/pickleball-court.jpg.asset.json"), "utf8"));
     expect([...new Set(suggestions.filter((s) => s.image === ptr.url).map((s) => s.id))]).toEqual(["pickleball"]);
+  });
+});
+
+describe("Video call photo", () => {
+  it("is used only by s-video-call, and the voice-note card keeps its own picture", () => {
+    expect(libraryIdeas.filter((x) => x.image === videoCallImg.url).map((x) => x.id)).toEqual(["s-video-call"]);
+    expect(videoCallImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/video-call\.jpg$/);
+    expect(libraryIdeas.find((x) => x.id === "s-voice-note")?.image).not.toBe(videoCallImg.url);
   });
 });
