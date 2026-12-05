@@ -1,6 +1,6 @@
 /** Built-in Game Plan plays added in the library pass. Images resolve in the route. */
 export type PlayGroup = "game" | "home" | "tailgate";
-export type PlayImage = "gameday" | "mocktails" | "support" | "outside" | "bowling" | "activities" | "mintLime" | "calm" | "cooler";
+export type PlayImage = "gameday" | "mocktails" | "support" | "outside" | "bowling" | "activities" | "mintLime" | "calm" | "cooler" | "stadiumFoodRun";
 
 export type LibraryPlay = {
   id: string;
@@ -14,7 +14,7 @@ export type LibraryPlay = {
 export const GP_LIBRARY_PLAYS: LibraryPlay[] = [
   { id: "gp-water-hand", title: "Keep water or soda in hand", firstStep: "Refill when it's half gone", minutes: 5, group: "game", image: "mintLime" },
   { id: "gp-seat-anchor", title: "Stay put for a whole quarter", firstStep: "Eyes on the game till the whistle", minutes: 15, group: "game", image: "gameday" },
-  { id: "gp-food-run", title: "Do the food run", firstStep: "You get the snacks, everyone wins", minutes: 15, group: "game", image: "gameday" },
+  { id: "gp-food-run", title: "Do the food run", firstStep: "You get the snacks, everyone wins", minutes: 15, group: "game", image: "stadiumFoodRun" },
   { id: "gp-scorekeeper", title: "Keep score on paper", firstStep: "Track one stat for fifteen minutes", minutes: 15, group: "game", image: "gameday" },
   { id: "gp-cheer-loud", title: "Be the loudest fan", firstStep: "Voice up, hands busy", minutes: 15, group: "game", image: "bowling" },
   { id: "gp-early-exit", title: "Leave before the last rush", firstStep: "Beat traffic and the late crowd", minutes: 5, group: "game", image: "outside" },
