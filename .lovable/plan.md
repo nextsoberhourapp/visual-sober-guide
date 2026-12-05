@@ -7,7 +7,7 @@
 
 ## 2. New photos
 - Seated side stretches → "Gentle or chair yoga". It shows a blank teal card today because it shares a picture with other cards.
-- Painting class → "Paint or sketch" (replaces that card's current photo).
+- Painting class → "Fill a page with doodles". It shares one art picture with two other cards, so it can show blank teal. "Paint or sketch" keeps its current painting photo.
 - Record shopping together → "Thrift store hunt" (replaces that card's current photo).
 
 No remaining blank teal activity card fits a painting or record photo. The only teal cards left are "Make team-color mocktails", "Near me" and the AI drink-ideas backup, so those two photos go to the closest matching cards above.
