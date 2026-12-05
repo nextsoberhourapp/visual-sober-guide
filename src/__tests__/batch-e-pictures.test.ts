@@ -1,4 +1,5 @@
 import seatedStretchesImg from "@/assets/activities/seated-stretches.jpg.asset.json";
+import oldPhotosImg from "@/assets/activities/old-photos.jpg.asset.json";
 import videoCallImg from "@/assets/activities/video-call.jpg.asset.json";
 import audiobookImg from "@/assets/activities/audiobook.jpg.asset.json";
 import textGoodThingImg from "@/assets/activities/text-good-thing-okay.jpg.asset.json";
@@ -548,5 +549,12 @@ describe("Video call photo", () => {
     expect(libraryIdeas.filter((x) => x.image === videoCallImg.url).map((x) => x.id)).toEqual(["s-video-call"]);
     expect(videoCallImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/video-call\.jpg$/);
     expect(libraryIdeas.find((x) => x.id === "s-voice-note")?.image).not.toBe(videoCallImg.url);
+  });
+});
+
+describe("Old photos picture", () => {
+  it("is used only by c-phone-photos", () => {
+    expect(libraryIdeas.filter((x) => x.image === oldPhotosImg.url).map((x) => x.id)).toEqual(["c-phone-photos"]);
+    expect(oldPhotosImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/old-photos\.jpg$/);
   });
 });

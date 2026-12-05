@@ -34,6 +34,7 @@ import threeStarsImg from "@/assets/activities/three-stars.jpg.asset.json";
 import learnASongImg from "@/assets/activities/learn-a-song.jpg.asset.json";
 import sparklingFruitImg from "@/assets/activities/sparkling-fruit.jpg.asset.json";
 import moviesAloneImg from "@/assets/activities/movies-alone.jpg.asset.json";
+import oldPhotosImg from "@/assets/activities/old-photos.jpg.asset.json";
 import movieFriendImg from "@/assets/activities/movie-friend.jpg.asset.json";
 import soundBathImg from "@/assets/activities/sound-bath.jpg.asset.json";
 import scorePredictionImg from "@/assets/activities/score-prediction.jpg.asset.json";
@@ -100,7 +101,7 @@ export const creativeIdeas: Suggestion[] = [
   idea("creative", "c-bake", "Bake something simple", "Pick a recipe with five ingredients", 60, "med", "home", "solo", "cheap", bakeCookiesImg.url),
   idea("creative", "c-fix-thing", "Fix one broken thing", "That drawer, that button, that hinge", 30, "med", "home", "solo", "free", fixOneThingImg.url),
   idea("creative", "c-lego", "Build something with your hands", "Blocks, a model, or a kit", 60, "low", "home", "solo", "cheap", art),
-  idea("creative", "c-phone-photos", "Look through old photos", "No deleting today; save favorites to an album", 15, "low", "home", "solo", "free", art),
+  idea("creative", "c-phone-photos", "Look through old photos", "No deleting today; save favorites to an album", 15, "low", "home", "solo", "free", oldPhotosImg.url),
   idea("creative", "c-learn-words", "Learn ten words in a new language", "Pick a free app or a video", 15, "low", "home", "solo", "free", spanishLanguageStudyImg.url),
 ];
 
