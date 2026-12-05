@@ -1,4 +1,4 @@
-import seatedStretchesImg from "@/assets/activities/seated-stretches.jpg.asset.json";
+import seatedStretchesImg from "@/assets/activities/seated-stretch-desk.jpg.asset.json";
 import oldPhotosImg from "@/assets/activities/old-photos.jpg.asset.json";
 import videoCallImg from "@/assets/activities/video-call.jpg.asset.json";
 import audiobookImg from "@/assets/activities/audiobook.jpg.asset.json";
@@ -509,7 +509,7 @@ describe("Audiobook photo", () => {
 describe("Seated stretches photo", () => {
   it("is used only by m-chair-moves", () => {
     expect(libraryIdeas.filter((x) => x.image === seatedStretchesImg.url).map((x) => x.id)).toEqual(["m-chair-moves"]);
-    expect(seatedStretchesImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/seated-stretches\.jpg$/);
+    expect(seatedStretchesImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/seated-stretch-desk\.jpg$/);
   });
 });
 

@@ -1,4 +1,4 @@
-import seatedStretchesImg from "@/assets/activities/seated-stretches.jpg.asset.json";
+import seatedStretchesImg from "@/assets/activities/seated-stretch-desk.jpg.asset.json";
 import videoCallImg from "@/assets/activities/video-call.jpg.asset.json";
 import voiceNoteWindowImg from "@/assets/activities/voice-note-window.jpg.asset.json";
 import audiobookImg from "@/assets/activities/audiobook.jpg.asset.json";
