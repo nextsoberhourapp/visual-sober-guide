@@ -34,6 +34,8 @@ import threeStarsImg from "@/assets/activities/three-stars.jpg.asset.json";
 import learnASongImg from "@/assets/activities/learn-a-song.jpg.asset.json";
 import sparklingFruitImg from "@/assets/activities/sparkling-fruit.jpg.asset.json";
 import moviesAloneImg from "@/assets/activities/movies-alone.jpg.asset.json";
+import collageSunflowerImg from "@/assets/activities/collage-sunflower.jpg.asset.json";
+import beginnerClassImg from "@/assets/activities/beginner-class-spanish.jpg.asset.json";
 import coupleGardenImg from "@/assets/activities/couple-garden.jpg.asset.json";
 import frisbeeDogImg from "@/assets/activities/frisbee-dog.jpg.asset.json";
 import oldPhotosImg from "@/assets/activities/old-photos.jpg.asset.json";
@@ -97,7 +99,7 @@ export const creativeIdeas: Suggestion[] = [
   idea("creative", "c-doodle", "Fill a page with doodles", "Any pen, any paper", 15, "low", "home", "solo", "free", art),
   idea("creative", "c-learn-song", "Learn one song", "Play it, sing it, or follow an app or tutorial", 30, "med", "home", "solo", "free", learnASongImg.url),
   idea("creative", "c-rearrange", "Rearrange one shelf or corner", "Small, light things only", 30, "low", "home", "solo", "free", rearrangeShelfImg.url),
-  idea("creative", "c-collage", "Make a collage", "Old magazines, scissors, glue", 30, "low", "home", "solo", "cheap", art),
+  idea("creative", "c-collage", "Make a collage", "Old magazines, scissors, glue", 30, "low", "home", "solo", "cheap", collageSunflowerImg.url),
   idea("creative", "c-letter", "Write a private letter", 'Start with "Here\'s what I want to say"', 15, "low", "home", "solo", "free", privateLetterImg.url),
   idea("creative", "c-bake", "Bake something simple", "Pick a recipe with five ingredients", 60, "med", "home", "solo", "cheap", bakeCookiesImg.url),
   idea("creative", "c-fix-thing", "Fix one broken thing", "That drawer, that button, that hinge", 30, "med", "home", "solo", "free", fixOneThingImg.url),
@@ -114,7 +116,7 @@ export const socialIdeas: Suggestion[] = [
   idea("social", "s-movie-friend", "Movie night with a friend", "Pick the film before they arrive", 60, "low", "home", "people", "free", movieFriendImg.url),
   idea("social", "s-karaoke-home", "Karaoke in the living room", 'Search "karaoke" plus any song', 30, "med", "home", "people", "free", karaokeHomeImg.url),
   idea("social", "s-mini-golf", "Mini golf", "Pick the place first, then go", 60, "med", "out", "people", "cheap", miniGolfImg.url, D),
-  idea("social", "s-class", "Try a beginner class", "Pick the class first: dance, art or cooking", 60, "med", "out", "people", "cheap", CALM_CARD, D),
+  idea("social", "s-class", "Try a beginner class", "Pick the class first: dance, art or cooking", 60, "med", "out", "people", "cheap", beginnerClassImg.url, D),
   idea("social", "s-group-walk", "Join a group walk or run", "Look one up, show up", 60, "med", "out", "people", "free", walk, D),
   idea("social", "s-toast-alt", "Say one good thing out loud", "At home, with whoever's there", 5, "low", "home", "people", "free", sayGoodThingImg.url),
   idea("social", "s-voice-note", "Send someone a voice note", "Thirty seconds, say how you're doing", 5, "low", "home", "people", "free", voiceNoteWindowImg.url),

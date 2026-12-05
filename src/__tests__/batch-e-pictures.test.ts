@@ -1,4 +1,6 @@
 import seatedStretchesImg from "@/assets/activities/seated-stretch-desk.jpg.asset.json";
+import collageSunflowerImg from "@/assets/activities/collage-sunflower.jpg.asset.json";
+import beginnerClassImg from "@/assets/activities/beginner-class-spanish.jpg.asset.json";
 import coupleGardenImg from "@/assets/activities/couple-garden.jpg.asset.json";
 import frisbeeDogImg from "@/assets/activities/frisbee-dog.jpg.asset.json";
 import oldPhotosImg from "@/assets/activities/old-photos.jpg.asset.json";
@@ -566,5 +568,19 @@ describe("Couple gardening photo", () => {
   it("is used only by o-garden", () => {
     expect(libraryIdeas.filter((x) => x.image === coupleGardenImg.url).map((x) => x.id)).toEqual(["o-garden"]);
     expect(coupleGardenImg.url).toMatch(/\/couple-garden\.jpg$/);
+  });
+});
+
+describe("c-collage photo", () => {
+  it("is used only by c-collage", () => {
+    expect(libraryIdeas.filter((x) => x.image === collageSunflowerImg.url).map((x) => x.id)).toEqual(["c-collage"]);
+    expect(collageSunflowerImg.url).toMatch(/\/collage-sunflower\.jpg$/);
+  });
+});
+
+describe("s-class photo", () => {
+  it("is used only by s-class", () => {
+    expect(libraryIdeas.filter((x) => x.image === beginnerClassImg.url).map((x) => x.id)).toEqual(["s-class"]);
+    expect(beginnerClassImg.url).toMatch(/\/beginner-class-spanish\.jpg$/);
   });
 });
