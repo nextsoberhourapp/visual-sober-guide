@@ -34,6 +34,7 @@ import threeStarsImg from "@/assets/activities/three-stars.jpg.asset.json";
 import learnASongImg from "@/assets/activities/learn-a-song.jpg.asset.json";
 import sparklingFruitImg from "@/assets/activities/sparkling-fruit.jpg.asset.json";
 import moviesAloneImg from "@/assets/activities/movies-alone.jpg.asset.json";
+import frisbeeDogImg from "@/assets/activities/frisbee-dog.jpg.asset.json";
 import oldPhotosImg from "@/assets/activities/old-photos.jpg.asset.json";
 import movieFriendImg from "@/assets/activities/movie-friend.jpg.asset.json";
 import soundBathImg from "@/assets/activities/sound-bath.jpg.asset.json";
@@ -126,7 +127,7 @@ export const moveIdeas: Suggestion[] = [
   idea("move", "m-chair-moves", "Seated stretches", "Roll shoulders, reach up, twist", 5, "low", "home", "solo", "free", seatedStretchesImg.url),
   idea("move", "m-jump-rope", "March in place", "Lift your knees to music; jump rope if you like", 15, "med", "home", "solo", "free", gym),
   idea("move", "m-bodyweight", "Chair and wall moves", "Sit-to-stand from a chair, push-ups against the wall", 15, "med", "home", "solo", "free", gym),
-  idea("move", "m-hula", "Toss a frisbee or ball with someone", "Grab whatever's around", 15, "med", "out", "people", "free", outside),
+  idea("move", "m-hula", "Toss a frisbee or ball with someone", "Grab whatever's around", 15, "med", "out", "people", "free", frisbeeDogImg.url),
   idea("move", "m-walk-hour", "Long walk with music", "One ear free, volume low enough to hear traffic", 60, "med", "out", "solo", "free", longWalkMusicImg.url),
   idea("move", "m-skate", "Skate or scooter loop", "Helmet on, smooth path, easy pace", 30, "high", "out", "solo", "free", skateLoopImg.url, A),
   idea("move", "m-yoga-gentle", "Gentle or chair yoga", 'Search "gentle yoga" or "chair yoga"', 15, "low", "home", "solo", "free", stretch),

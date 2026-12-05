@@ -1,4 +1,5 @@
 import seatedStretchesImg from "@/assets/activities/seated-stretch-desk.jpg.asset.json";
+import frisbeeDogImg from "@/assets/activities/frisbee-dog.jpg.asset.json";
 import oldPhotosImg from "@/assets/activities/old-photos.jpg.asset.json";
 import videoCallImg from "@/assets/activities/video-call.jpg.asset.json";
 import audiobookImg from "@/assets/activities/audiobook.jpg.asset.json";
@@ -556,5 +557,12 @@ describe("Old photos picture", () => {
   it("is used only by c-phone-photos", () => {
     expect(libraryIdeas.filter((x) => x.image === oldPhotosImg.url).map((x) => x.id)).toEqual(["c-phone-photos"]);
     expect(oldPhotosImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/old-photos\.jpg$/);
+  });
+});
+
+describe("Frisbee photo", () => {
+  it("is used only by m-hula", () => {
+    expect(libraryIdeas.filter((x) => x.image === frisbeeDogImg.url).map((x) => x.id)).toEqual(["m-hula"]);
+    expect(frisbeeDogImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/frisbee-dog\.jpg$/);
   });
 });
