@@ -44,6 +44,8 @@ import soundBathImg from "@/assets/activities/sound-bath.jpg.asset.json";
 import scorePredictionImg from "@/assets/activities/score-prediction.jpg.asset.json";
 import stadiumFoodRunImg from "@/assets/activities/stadium-food-run.jpg.asset.json";
 import snackDutyTableImg from "@/assets/activities/snack-duty-table.jpg.asset.json";
+import chairYogaSideStretchImg from "@/assets/activities/chair-yoga-side-stretch.jpg.asset.json";
+import paintingClassDoodlesImg from "@/assets/activities/painting-class-doodles.jpg.asset.json";
 import fixOneThingImg from "@/assets/activities/grill-repair.jpg.asset.json";
 import bakeCookiesImg from "@/assets/activities/bake-cookies.jpg.asset.json";
 import rearrangeShelfImg from "@/assets/activities/rearrange-shelf.jpg.asset.json";
@@ -98,7 +100,7 @@ export const outsideIdeas: Suggestion[] = [
 ];
 
 export const creativeIdeas: Suggestion[] = [
-  idea("creative", "c-doodle", "Fill a page with doodles", "Any pen, any paper", 15, "low", "home", "solo", "free", art),
+  idea("creative", "c-doodle", "Fill a page with doodles", "Any pen, any paper", 15, "low", "home", "solo", "free", paintingClassDoodlesImg.url),
   idea("creative", "c-learn-song", "Learn one song", "Play it, sing it, or follow an app or tutorial", 30, "med", "home", "solo", "free", learnASongImg.url),
   idea("creative", "c-rearrange", "Rearrange one shelf or corner", "Small, light things only", 30, "low", "home", "solo", "free", rearrangeShelfImg.url),
   idea("creative", "c-collage", "Make a collage", "Old magazines, scissors, glue", 30, "low", "home", "solo", "cheap", collageSunflowerImg.url),
@@ -134,7 +136,7 @@ export const moveIdeas: Suggestion[] = [
   idea("move", "m-hula", "Toss a frisbee or ball with someone", "Grab whatever's around", 15, "med", "out", "people", "free", frisbeeDogImg.url),
   idea("move", "m-walk-hour", "Long walk with music", "One ear free, volume low enough to hear traffic", 60, "med", "out", "solo", "free", longWalkMusicImg.url),
   idea("move", "m-skate", "Skate or scooter loop", "Helmet on, smooth path, easy pace", 30, "high", "out", "solo", "free", skateLoopImg.url, A),
-  idea("move", "m-yoga-gentle", "Gentle or chair yoga", 'Search "gentle yoga" or "chair yoga"', 15, "low", "home", "solo", "free", stretch),
+  idea("move", "m-yoga-gentle", "Gentle or chair yoga", 'Search "gentle yoga" or "chair yoga"', 15, "low", "home", "solo", "free", chairYogaSideStretchImg.url),
   idea("move", "m-shadowbox", "Shadowbox to music", "Fists loose, light and quick", 15, "high", "home", "solo", "free", shadowboxImg.url),
   idea("move", "m-swim-out", "Swim at a staffed pool", "Pick a pool with a lifeguard first, then go", 60, "med", "out", "solo", "cheap", staffedPoolImg.url, DA),
   idea("move", "m-pickup-game", "Join a pickup game", "Pick the court first, then go", 60, "high", "out", "people", "free", pickupGameImg.url, DA),
@@ -151,11 +153,11 @@ export const drinkIdeas: Suggestion[] = [
 ];
 
 export const gamedayIdeas: Suggestion[] = [
-  idea("gameday", "gd-snack-duty", "Run snack duty", "You own the food table", 15, "med", "home", "people", "cheap", snackDutyTableImg.url),
+  idea("gameday", "gd-snack-duty", "Run snack duty", "You own the food table", 15, "med", "home", "people", "cheap", stadiumFoodRunImg.url),
   idea("gameday", "gd-predict", "Write your score prediction", "Paper on the fridge, winner picks the next game", 5, "low", "home", "people", "free", scorePredictionImg.url),
   idea("gameday", "gd-walk-break", "Walk at halftime", "Back by the second half", 15, "med", "out", "solo", "free", halftimeLapImg.url),
   idea("gameday", "gd-highlights", "Watch game highlights", "One recap, then decide what's next", 15, "low", "home", "solo", "free", gameHighlightsImg.url),
-  idea("gameday", "gd-take-snacks", "Take snacks to your meeting", "Grab chips and water, carry them in", 15, "med", "out", "people", "cheap", stadiumFoodRunImg.url),
+  idea("gameday", "gd-take-snacks", "Take snacks to your meeting", "Grab chips and water, carry them in", 15, "med", "out", "people", "cheap", snackDutyTableImg.url),
 ];
 
 /** Every new shared-pool idea from the library pass. */
