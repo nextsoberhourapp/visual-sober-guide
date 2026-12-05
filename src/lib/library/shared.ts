@@ -34,12 +34,12 @@ import threeStarsImg from "@/assets/activities/three-stars.jpg.asset.json";
 import learnASongImg from "@/assets/activities/learn-a-song.jpg.asset.json";
 import sparklingFruitImg from "@/assets/activities/sparkling-fruit.jpg.asset.json";
 import moviesAloneImg from "@/assets/activities/movies-alone.jpg.asset.json";
+import coupleGardenImg from "@/assets/activities/couple-garden.jpg.asset.json";
 import frisbeeDogImg from "@/assets/activities/frisbee-dog.jpg.asset.json";
 import oldPhotosImg from "@/assets/activities/old-photos.jpg.asset.json";
 import movieFriendImg from "@/assets/activities/movie-friend.jpg.asset.json";
 import soundBathImg from "@/assets/activities/sound-bath.jpg.asset.json";
 import scorePredictionImg from "@/assets/activities/score-prediction.jpg.asset.json";
-import tendPlantsImg from "@/assets/activities/tend-plants.jpg.asset.json";
 import fixOneThingImg from "@/assets/activities/grill-repair.jpg.asset.json";
 import bakeCookiesImg from "@/assets/activities/bake-cookies.jpg.asset.json";
 import rearrangeShelfImg from "@/assets/activities/rearrange-shelf.jpg.asset.json";
@@ -85,7 +85,7 @@ export const outsideIdeas: Suggestion[] = [
   idea("outside", "o-new-street", "Walk a new block nearby", "Stay on a familiar, well-lit, busy route", 30, "med", "out", "solo", "free", steps),
   idea("outside", "o-bench-sit", "Sit on a bench and people-watch", "Find the nearest bench, phone away", 15, "low", "out", "solo", "free", outside),
   idea("outside", "o-stargaze", "Look for three stars", "Step outside after dark, look up", 15, "low", "out", "solo", "free", threeStarsImg.url),
-  idea("outside", "o-garden", "Tend your plants", "Water them or trim dead leaves, seated is fine", 15, "low", "home", "solo", "free", tendPlantsImg.url),
+  idea("outside", "o-garden", "Tend your plants", "Water them or trim dead leaves, seated is fine", 15, "low", "home", "solo", "free", coupleGardenImg.url),
   idea("outside", "o-park-loop", "Walk a loop in a park", "Pick the park first, then go", 30, "med", "out", "solo", "free", walk, D),
   idea("outside", "o-walk-friend", "Walk and talk with someone", 'Text one person: "walk?"', 30, "med", "out", "people", "free", walkAndTalkImg.url),
   idea("outside", "o-jog-easy", "Easy jog, walk when you need", "Shoes on, out the door", 15, "high", "out", "solo", "free", easyJogImg.url, A),

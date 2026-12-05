@@ -1,4 +1,5 @@
 import seatedStretchesImg from "@/assets/activities/seated-stretch-desk.jpg.asset.json";
+import coupleGardenImg from "@/assets/activities/couple-garden.jpg.asset.json";
 import frisbeeDogImg from "@/assets/activities/frisbee-dog.jpg.asset.json";
 import oldPhotosImg from "@/assets/activities/old-photos.jpg.asset.json";
 import videoCallImg from "@/assets/activities/video-call.jpg.asset.json";
@@ -64,7 +65,6 @@ import learnASongImg from "@/assets/activities/learn-a-song.jpg.asset.json";
 import halftimeCoffeeImg from "@/assets/activities/halftime-coffee.jpg.asset.json";
 import sparklingFruitImg from "@/assets/activities/sparkling-fruit.jpg.asset.json";
 import moviesAloneImg from "@/assets/activities/movies-alone.jpg.asset.json";
-import tendPlantsImg from "@/assets/activities/tend-plants.jpg.asset.json";
 import fixOneThingImg from "@/assets/activities/grill-repair.jpg.asset.json";
 import bakeCookiesImg from "@/assets/activities/bake-cookies.jpg.asset.json";
 import rearrangeShelfImg from "@/assets/activities/rearrange-shelf.jpg.asset.json";
@@ -160,11 +160,6 @@ describe("Batch E pictures", () => {
     expect(suggestions.filter((x) => x.image === moviesAloneImg.url).map((x) => x.id)).toEqual(["q-movies-alone"]);
     expect(libraryIdeas.filter((x) => x.image === moviesAloneImg.url).map((x) => x.id)).toEqual(["q-movies-alone"]);
     expect(moviesAloneImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/movies-alone\.jpg$/);
-  });
-  it("tend plants photo is used by exactly o-garden", () => {
-    expect(suggestions.filter((x) => x.image === tendPlantsImg.url).map((x) => x.id)).toEqual(["o-garden"]);
-    expect(libraryIdeas.filter((x) => x.image === tendPlantsImg.url).map((x) => x.id)).toEqual(["o-garden"]);
-    expect(tendPlantsImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/tend-plants\.jpg$/);
   });
   it("grill repair photo is used by exactly c-fix-thing", () => {
     expect(suggestions.filter((x) => x.image === fixOneThingImg.url).map((x) => x.id)).toEqual(["c-fix-thing"]);
@@ -564,5 +559,12 @@ describe("Frisbee photo", () => {
   it("is used only by m-hula", () => {
     expect(libraryIdeas.filter((x) => x.image === frisbeeDogImg.url).map((x) => x.id)).toEqual(["m-hula"]);
     expect(frisbeeDogImg.url).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]+\/frisbee-dog\.jpg$/);
+  });
+});
+
+describe("Couple gardening photo", () => {
+  it("is used only by o-garden", () => {
+    expect(libraryIdeas.filter((x) => x.image === coupleGardenImg.url).map((x) => x.id)).toEqual(["o-garden"]);
+    expect(coupleGardenImg.url).toMatch(/\/couple-garden\.jpg$/);
   });
 });
