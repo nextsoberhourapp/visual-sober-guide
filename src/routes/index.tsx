@@ -31,9 +31,9 @@ import blueprintImg from "@/assets/blueprint.jpg";
 import dating from "@/assets/dating.jpg";
 import animalsImg from "@/assets/animals.jpg";
 import activitiesTile from "@/assets/activities.jpg";
-import { CALM_CARD } from "@/lib/calm-card";
+import nearMeAsset from "@/assets/home/near-me.png.asset.json";
 
-const nearbyImg = CALM_CARD;
+const nearbyImg = nearMeAsset.url;
 import {
   AppLogo,
   DisclaimerButton,
@@ -59,6 +59,8 @@ export const Route = createFileRoute("/")({
         property: "og:description",
         content: "Tap a picture. Start your hour. Find something good.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [{ rel: "preload", as: "image", href: hero }],
   }),
@@ -242,7 +244,9 @@ function Index() {
           className="aspect-[16/9]"
           scrimClass="scrim-warm"
         />
-        <ListCard to="/nearby" image={nearbyImg} title="Near me" icon={Map} />
+        <div className="[&_img]:object-contain [&_img]:filter-none!">
+          <ListCard to="/nearby" image={nearbyImg} title="Near me" icon={Map} />
+        </div>
       </div>
 
       {/* Zone 4 — Explore */}
