@@ -43,7 +43,7 @@ import movieFriendImg from "@/assets/activities/movie-friend.jpg.asset.json";
 import soundBathImg from "@/assets/activities/sound-bath.jpg.asset.json";
 import scorePredictionImg from "@/assets/activities/score-prediction.jpg.asset.json";
 import stadiumFoodRunImg from "@/assets/activities/stadium-food-run.jpg.asset.json";
-import snackDutyTableImg from "@/assets/activities/snack-duty-table.jpg.asset.json";
+import snackDutyTableImg from "@/assets/activities/snack-duty-table-nosign.jpg.asset.json";
 import chairYogaSideStretchImg from "@/assets/activities/chair-yoga-side-stretch.jpg.asset.json";
 import paintingClassDoodlesImg from "@/assets/activities/painting-class-doodles.jpg.asset.json";
 import fixOneThingImg from "@/assets/activities/grill-repair.jpg.asset.json";

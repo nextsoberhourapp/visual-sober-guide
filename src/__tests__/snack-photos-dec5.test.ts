@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { libraryIdeas } from "@/lib/library/shared";
 import { GP_LIBRARY_PLAYS } from "@/lib/library/game-plan";
-import snackDutyTableImg from "@/assets/activities/snack-duty-table.jpg.asset.json";
+import snackDutyTableImg from "@/assets/activities/snack-duty-table-nosign.jpg.asset.json";
+import snackDutyTableOldImg from "@/assets/activities/snack-duty-table.jpg.asset.json";
 import chairImg from "@/assets/activities/chair-yoga-side-stretch.jpg.asset.json";
 import paintImg from "@/assets/activities/painting-class-doodles.jpg.asset.json";
 import stadiumFoodRunImg from "@/assets/activities/stadium-food-run.jpg.asset.json";
@@ -9,6 +10,9 @@ import stadiumFoodRunImg from "@/assets/activities/stadium-food-run.jpg.asset.js
 describe("Dec 5 snack photos", () => {
   it("the snack table photo is on Take snacks to your meeting only", () => {
     expect(libraryIdeas.filter((x) => x.image === snackDutyTableImg.url).map((x) => x.id)).toEqual(["gd-take-snacks"]);
+  });
+  it("the old sign-bearing snack table photo is on no card", () => {
+    expect(libraryIdeas.filter((x) => x.image === snackDutyTableOldImg.url).map((x) => x.id)).toEqual([]);
   });
   it("only Do the food run uses the stadium photo", () => {
     expect(GP_LIBRARY_PLAYS.filter((p) => p.image === "stadiumFoodRun").map((p) => p.id)).toEqual(["gp-food-run"]);
