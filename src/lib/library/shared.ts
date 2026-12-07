@@ -49,6 +49,7 @@ import paintingClassDoodlesImg from "@/assets/activities/painting-class-doodles.
 import fixOneThingImg from "@/assets/activities/grill-repair.jpg.asset.json";
 import bakeCookiesImg from "@/assets/activities/bake-cookies.jpg.asset.json";
 import rearrangeShelfImg from "@/assets/activities/rearrange-shelf.jpg.asset.json";
+import teaMomentImg from "@/assets/activities/tea-moment.jpg.asset.json";
 import icedTea from "@/assets/drinks/iced-tea.jpg";
 import art from "@/assets/art.jpg";
 import support from "@/assets/support.jpg";
@@ -75,7 +76,7 @@ export const quietIdeas: Suggestion[] = [
   idea("quiet", "q-shower-reset", "Warm shower", "Phone in another room, water warm, not hot", 15, "low", "home", "solo", "free", warmShowerImg.url),
   idea("quiet", "q-window-sky", "Watch the sky for five", "Find a window, count clouds or lights", 5, "low", "home", "solo", "free", windowSkyImg.url),
   idea("quiet", "q-floor-stretch", "Put your feet up", "Recline with your feet on a cushion or couch arm", 15, "low", "home", "solo", "free", feetUpImg.url),
-  idea("quiet", "q-tea-ritual", "Make tea and drink it slowly", "Kettle on, no screen until the cup's empty", 15, "low", "home", "solo", "free", coffee),
+  idea("quiet", "q-tea-ritual", "Make tea and drink it slowly", "Kettle on, no screen until the cup's empty", 15, "low", "home", "solo", "free", teaMomentImg.url),
   idea("quiet", "q-audiobook", "Start an audiobook chapter", "Pick one, lie back, just listen", 30, "low", "home", "solo", "free", audiobookImg.url),
   idea("quiet", "q-tidy-one", "Tidy one small surface", "Clear one table, nothing else", 15, "low", "home", "solo", "free", tidySurfaceImg.url),
   idea("quiet", "q-puzzle", "Do a puzzle", "Crossword, sudoku or solitaire", 30, "low", "home", "solo", "free", puzzleImg.url),
