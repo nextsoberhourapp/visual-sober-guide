@@ -15,6 +15,7 @@ import {
   SEARCH_FIELD_MASK,
   SEARCH_FIELD_MASK_NO_PHOTOS,
 } from "@/lib/nearby.functions";
+import * as venueSafety from "@/lib/venue-safety";
 
 function call(fn, data) {
   return runWithStartContext(
@@ -96,6 +97,15 @@ const searchCall = () => calls.find((c) => c.url.includes("places:searchText"))!
 const mediaCount = () => calls.filter((c) => c.url.includes("/media?")).length;
 
 describe("Maps speed pass 1", () => {
+  it("classifies once per candidate and reuses the notice verdict without additional requests", async () => {
+    candidates = [cand(1, { primaryType: "restaurant", types: ["restaurant", "bar"] }), cand(2), blocked(4)];
+    const classify = vi.spyOn(venueSafety, "classifyVenue");
+    const r = await search({ includePhotos: false });
+    expect(classify).toHaveBeenCalledTimes(3);
+    expect(r.places.map((p) => [p.id, p.alcoholNotice])).toEqual([["p1", true], ["p2", false]]);
+    expect(calls).toHaveLength(1);
+    expect(mediaCount()).toBe(0);
+  });
   it("removes blocked places, then applies resultLimit in Google order", async () => {
     const r = await search({ resultLimit: 3 });
     expect(r.status).toBe("ok");

@@ -210,8 +210,8 @@ export const findNearby = createServerFn({ method: "POST" })
     const json = (await res.json()) as { places?: any[] };
     const mode = venueModeFor(data.query);
     const maxMiles = data.maxDistanceMiles;
-    const raw = (json.places ?? []).filter((p) => {
-      if (classifyVenue(p, mode) === "exclude") return false;
+    const raw = (json.places ?? []).map((p) => ({ p, verdict: classifyVenue(p, mode) })).filter(({ p, verdict }) => {
+      if (verdict === "exclude") return false;
       if (maxMiles == null) return true;
       // Hard locality limit: drop far or unlocated places before the limit and photos.
       const lat = p.location?.latitude;
@@ -221,7 +221,7 @@ export const findNearby = createServerFn({ method: "POST" })
     });
 
     const places: NearbyPlace[] = await Promise.all(
-      raw.slice(0, resultLimit).map(async (p) => {
+      raw.slice(0, resultLimit).map(async ({ p, verdict }) => {
         const { photo, photoMeta } = includePhotos
           ? await resolvePhoto(p.photos, k)
           : { photo: null, photoMeta: null };
@@ -243,7 +243,7 @@ export const findNearby = createServerFn({ method: "POST" })
           attributions: readAttributions(p.attributions),
           mapsUri: p.googleMapsUri ?? null,
           website: p.websiteUri ?? null,
-          alcoholNotice: classifyVenue(p, mode) === "notice",
+          alcoholNotice: verdict === "notice",
         };
       }),
     );

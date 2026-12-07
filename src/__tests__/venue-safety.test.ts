@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { classifyVenue, venueModeFor, ALCOHOL_NOTICE_TEXT, MEETING_QUERIES } from "@/lib/venue-safety";
+import { classifyVenue, hasAlcoholName, venueModeFor, ALCOHOL_NOTICE_TEXT, MEETING_QUERIES, RECREATION_ALLOWED, HARD_ALCOHOL } from "@/lib/venue-safety";
 import { SEARCH_FIELD_MASK, SEARCH_FIELD_MASK_NO_PHOTOS } from "@/lib/nearby.functions";
 
 const v = (name: string, primaryType: string | null, types: string[] = [], containingPlaces: unknown[] = []) => ({
@@ -40,7 +40,7 @@ describe("classifyVenue — recreation", () => {
     expect(rec(v("Barnes & Noble", "book_store"))).toBe("allow");
     expect(rec(v("Barbara's Bakery", "bakery"))).toBe("allow");
     expect(rec(v("Winery Road Park", "park"))).toBe("exclude"); // conservative exclusion
-    expect(rec(v("Beerman Family Dental", "dentist"))).toBe("allow");
+    expect(rec(v("Beerman Family Dental", "dentist"))).toBe("exclude"); // Dentist is not a recreation category, not an alcohol-name match.
   });
 });
 
@@ -85,10 +85,59 @@ describe("notice line on every place screen", () => {
   });
   it("meeting queries match the Near me screen's fixed list", () => {
     const src = readFileSync("src/routes/nearby.tsx", "utf8");
-    const list = src.match(/const meetingQueries = (\[[\s\S]*?\]);/)![1]!;
+    const list = src.match(/const meetingQueries = (\[[\s\S]*?\]);/)?.[1];
+    if (!list) throw new Error("Missing fixed meeting queries");
     expect(JSON.parse(list.replace(/,\s*\]/, "]"))).toEqual([...MEETING_QUERIES]);
   });
   it("wording is exact", () => expect(ALCOHOL_NOTICE_TEXT).toBe("Alcohol may be served here."));
+});
+
+describe("final venue safety corrections", () => {
+  it.each(["Bar!", "BAR", "   "])("malformed primary %s excludes in both modes", (primary) => {
+    expect(rec(v("AA Group", primary, ["church"]))).toBe("exclude");
+    expect(meet(v("AA Group", primary, ["church"]))).toBe("exclude");
+  });
+  it.each(["dentist", "tobacco_shop", "unknown_category", "madeuprestaurant"])("unlisted recreation primary %s excludes", (primary) => {
+    expect(rec(v("Ordinary Place", primary))).toBe("exclude");
+  });
+  it.each(["bowling_alley", "video_arcade", "amusement_center"])("hosted %s excludes with either hosting signal", (primary) => {
+    expect(rec(v("Fun Center", primary, [], inside))).toBe("exclude");
+    expect(rec(v("Fun Center at Central Hall", primary))).toBe("exclude");
+    expect(rec(v("Fun Center @ Central Hall", primary))).toBe("exclude");
+  });
+  it("standalone activity-first remains allowed or noticed", () => {
+    expect(rec(v("Strike Lanes", "bowling_alley"))).toBe("allow");
+    expect(rec(v("Fun Center", "amusement_center", ["bar"]))).toBe("notice");
+  });
+  it.each([
+    v("AA Group at Champs", "event_venue"),
+    v("AA Group", "comedy_club"), v("AA Group", "bowling_alley"),
+    v("AA Group at Central Hall", "restaurant"), v("AA Group", "restaurant", [], inside),
+    v("Ordinary Diner", "restaurant"), v("AA Group", "bar"),
+    v("AA Group", "brewery"), v("Tipsy AA Group", "church"),
+  ])("meetings bypass %j excludes", (place) => expect(meet(place)).toBe("exclude"));
+  it("meeting evidence allows hosted church and missing/generic primary, never malformed", () => {
+    expect(meet(v("AA at Central Church", "church", [], inside))).toBe("allow");
+    expect(meet(v("Alcoholics Anonymous Group", null))).toBe("allow");
+    expect(meet(v("Alcoholics Anonymous Group", ""))).toBe("allow");
+    expect(meet(v("AA Group", "establishment"))).toBe("allow");
+    expect(meet(v("Community Room", "church"))).toBe("allow");
+    expect(meet(v("Ordinary Diner", "restaurant", [], inside))).toBe("exclude");
+  });
+  it.each(["recreation", "meetings"] as const)("vineyard overrides every %s exception", (mode) => {
+    expect(classifyVenue(v("AA Group", "vineyard"), mode)).toBe("exclude");
+    expect(classifyVenue(v("AA Group", "church", ["vineyard"], inside), mode)).toBe("exclude");
+    expect(classifyVenue(v("Maple Diner", "restaurant", ["vineyard", "bar"]), mode)).toBe("exclude");
+  });
+  it.each(["Beerman Family Dental", "Barnes & Noble", "Barbara's Bakery"])("%s has no alcohol-name match", (name) => {
+    expect(hasAlcoholName(name)).toBe(false);
+  });
+  it("allowlist has no alcohol or forbidden recreation categories", () => {
+    expect(RECREATION_ALLOWED.some((t) => HARD_ALCOHOL.includes(t))).toBe(false);
+    for (const primary of ["bar", "casino", "tobacco_shop", "vape_shop", "cannabis_store", "adult_entertainment_club"]) {
+      expect(rec(v("Ordinary Place", primary))).toBe("exclude");
+    }
+  });
 });
 
 describe("empty state", () => {
