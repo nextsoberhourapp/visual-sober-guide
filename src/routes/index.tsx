@@ -31,7 +31,7 @@ import blueprintImg from "@/assets/blueprint.jpg";
 import dating from "@/assets/dating.jpg";
 import animalsImg from "@/assets/animals.jpg";
 import activitiesTile from "@/assets/activities.jpg";
-import nearMeAsset from "@/assets/home/near-me.png.asset.json";
+import nearMeAsset from "@/assets/home/near-me.jpg.asset.json";
 
 const nearbyImg = nearMeAsset.url;
 import {

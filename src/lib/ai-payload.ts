@@ -175,7 +175,7 @@ export function triggerTags(list: unknown): string[] {
   const out: string[] = [];
   for (const raw of list) {
     if (typeof raw !== "string") continue;
-    const t: string = (Object.hasOwn(LEGACY_TRIGGER_ALIASES, raw) && LEGACY_TRIGGER_ALIASES[raw]) || raw;
+    const t: string = (Object.prototype.hasOwnProperty.call(LEGACY_TRIGGER_ALIASES, raw) && LEGACY_TRIGGER_ALIASES[raw]) || raw;
     if ((BUILTIN_TRIGGERS as readonly string[]).includes(t) && !out.includes(t)) out.push(t);
   }
   return out.slice(0, 8);

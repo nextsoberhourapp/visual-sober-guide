@@ -1,6 +1,6 @@
 /** Built-in Game Plan plays added in the library pass. Images resolve in the route. */
 export type PlayGroup = "game" | "home" | "tailgate";
-export type PlayImage = "gameday" | "mocktails" | "support" | "outside" | "bowling" | "activities" | "mintLime" | "calm" | "cooler" | "stadiumFoodRun";
+export type PlayImage = "gameday" | "mocktails" | "hostMocktails" | "support" | "outside" | "bowling" | "activities" | "mintLime" | "calm" | "cooler" | "stadiumFoodRun";
 
 export type LibraryPlay = {
   id: string;
@@ -19,7 +19,7 @@ export const GP_LIBRARY_PLAYS: LibraryPlay[] = [
   { id: "gp-cheer-loud", title: "Be the loudest fan", firstStep: "Voice up, hands busy", minutes: 15, group: "game", image: "bowling" },
   { id: "gp-early-exit", title: "Leave before the last rush", firstStep: "Beat traffic and the late crowd", minutes: 5, group: "game", image: "outside" },
   { id: "gp-host-snacks", title: "Host with a snack spread", firstStep: "Make one thing you're proud of", minutes: 30, group: "home", image: "activities" },
-  { id: "gp-mocktail-round", title: "Make team-color mocktails", firstStep: "Juice plus sparkling water", minutes: 15, group: "home", image: "calm" },
+  { id: "gp-mocktail-round", title: "Make team-color mocktails", firstStep: "Juice plus sparkling water", minutes: 15, group: "home", image: "hostMocktails" },
   { id: "gp-commercial-move", title: "Move at every break", firstStep: "Ten squats, a lap of the room, or seated arm raises", minutes: 5, group: "home", image: "activities" },
   { id: "gp-bracket", title: "Pick the winners on paper", firstStep: "Most right picks the snacks next time", minutes: 15, group: "home", image: "support" },
   { id: "gp-call-fan", title: "Call a fellow fan at halftime", firstStep: "Talk the first half", minutes: 15, group: "home", image: "support" },

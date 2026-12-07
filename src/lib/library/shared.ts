@@ -50,6 +50,7 @@ import fixOneThingImg from "@/assets/activities/grill-repair.jpg.asset.json";
 import bakeCookiesImg from "@/assets/activities/bake-cookies.jpg.asset.json";
 import rearrangeShelfImg from "@/assets/activities/rearrange-shelf.jpg.asset.json";
 import teaMomentImg from "@/assets/activities/tea-moment.jpg.asset.json";
+import teaAisleImg from "@/assets/activities/tea-aisle.jpg.asset.json";
 import icedTea from "@/assets/drinks/iced-tea.jpg";
 import art from "@/assets/art.jpg";
 import support from "@/assets/support.jpg";
@@ -148,7 +149,7 @@ export const drinkIdeas: Suggestion[] = [
   idea("drink", "d-hot-cocoa", "Hot cocoa, done properly", "Any milk, slow heat", 5, "low", "home", "solo", "cheap", hotCocoaImg.url),
   idea("drink", "d-smoothie", "Blend a fruit smoothie", "Frozen fruit, splash of juice", 5, "low", "home", "solo", "cheap", smoothieImg.url),
   idea("drink", "d-sparkling-mix", "Sparkling water with fruit", "Slice whatever's in the fridge", 5, "low", "home", "solo", "free", sparklingFruitImg.url),
-  idea("drink", "d-new-tea", "Try a tea you've never had", "Steep it, sip it slow", 5, "low", "home", "solo", "cheap", coffee),
+  idea("drink", "d-new-tea", "Try a tea you've never had", "Steep it, sip it slow", 5, "low", "home", "solo", "cheap", teaAisleImg.url),
   idea("drink", "d-cold-brew", "Make cold brew for tomorrow", "Grounds, water, fridge", 5, "low", "home", "solo", "cheap", coffee),
   idea("drink", "d-host-drinks", "Make mocktails for everyone", "One recipe, enough for the room", 15, "low", "home", "people", "cheap", hostMocktailsImg.url),
 ];

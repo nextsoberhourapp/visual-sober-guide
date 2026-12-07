@@ -1,5 +1,6 @@
 import halftimeLapImg from "@/assets/activities/halftime-lap.jpg.asset.json";
 import stadiumFoodRunImg from "@/assets/activities/stadium-food-run.jpg.asset.json";
+import hostMocktailsImg from "@/assets/activities/host-mocktails.jpg.asset.json";
 import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
@@ -178,6 +179,7 @@ const fallbackPlays = [
 const playImages = {
   gameday: stayInSeatsImg,
   stadiumFoodRun: stadiumFoodRunImg.url,
+  hostMocktails: hostMocktailsImg.url,
   mocktails: CALM_CARD,
   mintLime: mintLimeSodaImg,
   calm: CALM_CARD,
