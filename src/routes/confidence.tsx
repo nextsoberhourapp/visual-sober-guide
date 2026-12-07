@@ -1,3 +1,4 @@
+import { ALCOHOL_NOTICE_TEXT } from "@/lib/venue-safety";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
@@ -595,6 +596,9 @@ function Confidence() {
                           .filter(Boolean)
                           .join(" · ")}
                       </span>
+                      {p.alcoholNotice && (
+                          <span className="block text-xs text-muted-foreground">{ALCOHOL_NOTICE_TEXT}</span>
+                        )}
                     </span>
                   </a>
                   {p.photo ? (

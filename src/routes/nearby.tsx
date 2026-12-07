@@ -1,3 +1,4 @@
+import { ALCOHOL_NOTICE_TEXT } from "@/lib/venue-safety";
 import { createFileRoute, useNavigate, useRouter, useRouterState } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
@@ -116,6 +117,7 @@ function pickQuery(profile: Profile, n: number) {
   return list[n % list.length]!;
 }
 
+// Must stay identical to MEETING_QUERIES in src/lib/venue-safety.ts (checked by a test).
 const meetingQueries = [
   "AA meeting",
   "NA meeting",
@@ -407,6 +409,7 @@ function Nearby() {
                   <p className="mt-1 text-xs text-muted-foreground">{p.address}</p>
                 )}
                 {p.hours && <p className="mt-1 text-xs text-muted-foreground">{p.hours}</p>}
+                {p.alcoholNotice && <p className="mt-1 text-xs text-muted-foreground">{ALCOHOL_NOTICE_TEXT}</p>}
                 <PlaceAttributions items={p.attributions} />
                 <div className="mt-3 grid grid-cols-3 gap-2">
                   <a

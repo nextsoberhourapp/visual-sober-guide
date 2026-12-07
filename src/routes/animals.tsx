@@ -1,3 +1,4 @@
+import { ALCOHOL_NOTICE_TEXT } from "@/lib/venue-safety";
 import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
@@ -617,6 +618,7 @@ function Animals() {
                 </p>
                 {p.address && <p className="mt-1 text-xs text-muted-foreground">{p.address}</p>}
                 {p.hours && <p className="mt-1 text-xs text-muted-foreground">{p.hours}</p>}
+                {p.alcoholNotice && <p className="mt-1 text-xs text-muted-foreground">{ALCOHOL_NOTICE_TEXT}</p>}
                 <div className="mt-3 grid grid-cols-3 gap-2">
                   <a
                     href={

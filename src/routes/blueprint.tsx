@@ -1,3 +1,4 @@
+import { ALCOHOL_NOTICE_TEXT } from "@/lib/venue-safety";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
@@ -326,6 +327,9 @@ function Blueprint() {
                         <span className="block truncate text-xs text-muted-foreground">
                           {p.distanceMiles != null ? `${p.distanceMiles} mi away` : p.address}
                         </span>
+                        {p.alcoholNotice && (
+                          <span className="block text-xs text-muted-foreground">{ALCOHOL_NOTICE_TEXT}</span>
+                        )}
                       </span>
                     </a>
                     <PlaceAttributions items={p.attributions} />

@@ -1,3 +1,4 @@
+import { classifyVenue, venueModeFor } from "./venue-safety";
 import { createServerFn } from "@tanstack/react-start";
 import { checkRateLimit } from "./rate-limit.server";
 import { z } from "zod";
@@ -36,6 +37,8 @@ export type NearbyPlace = {
   attributions: PlaceAttribution[];
   mapsUri: string | null;
   website: string | null;
+  /** True when the venue is activity-first but Google lists a bar. */
+  alcoholNotice: boolean;
 };
 
 const SEARCH_BASE_FIELDS = [
@@ -52,6 +55,8 @@ const SEARCH_BASE_FIELDS = [
   "places.googleMapsUri",
   "places.websiteUri",
   "places.attributions",
+  "places.primaryType",
+  "places.containingPlaces",
 ];
 const SEARCH_PHOTO_FIELDS = [
   "places.photos.name",
@@ -77,16 +82,6 @@ export const DETAILS_FIELD_MASK = [
 
 const GATEWAY = "https://connector-gateway.lovable.dev/google_maps";
 
-const BLOCKED = [
-  "bar",
-  "liquor_store",
-  "wine_bar",
-  "pub",
-  "night_club",
-  "brewery",
-  "winery",
-  "casino",
-];
 
 const COST: Record<string, string> = {
   PRICE_LEVEL_FREE: "Free",
@@ -213,12 +208,10 @@ export const findNearby = createServerFn({ method: "POST" })
     }
 
     const json = (await res.json()) as { places?: any[] };
-    const nameBlocked = /\b(bar|tavern|pub|brewery|brewing|winery|distillery|liquor|spirits|saloon|lounge|cocktail|casino)\b/i;
+    const mode = venueModeFor(data.query);
     const maxMiles = data.maxDistanceMiles;
     const raw = (json.places ?? []).filter((p) => {
-      const types: string[] = p.types ?? [];
-      if (types.some((t) => BLOCKED.includes(t))) return false;
-      if (nameBlocked.test(p.displayName?.text ?? "")) return false;
+      if (classifyVenue(p, mode) === "exclude") return false;
       if (maxMiles == null) return true;
       // Hard locality limit: drop far or unlocated places before the limit and photos.
       const lat = p.location?.latitude;
@@ -250,6 +243,7 @@ export const findNearby = createServerFn({ method: "POST" })
           attributions: readAttributions(p.attributions),
           mapsUri: p.googleMapsUri ?? null,
           website: p.websiteUri ?? null,
+          alcoholNotice: classifyVenue(p, mode) === "notice",
         };
       }),
     );

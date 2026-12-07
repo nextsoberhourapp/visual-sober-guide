@@ -39,6 +39,7 @@ const json = (body: unknown, status = 200) =>
 const cand = (i: number, extra: Record<string, unknown> = {}) => ({
   id: `p${i}`,
   displayName: { text: `Place ${i}` },
+  primaryType: "cafe",
   types: ["cafe"],
   photos: [{ name: `places/p${i}/photos/x` }],
   ...extra,

@@ -52,6 +52,7 @@ beforeEach(() => {
   placeResponse = {
     id: "ChIJ_A",
     displayName: { text: "Blue Bottle" },
+    primaryType: "cafe",
     formattedAddress: "1 Main",
     attributions: [
       { provider: "OpenData Co", providerUri: "https://open.example" },
