@@ -83,6 +83,10 @@ import mocktails from "@/assets/mocktails.jpg";
 import gameday from "@/assets/gameday.jpg";
 
 const bad = /(mocktails|gameday|wedding)\.jpg|mocktails-home|gameday-home/;
+// Founder-approved Game Plan photo. The prohibited-image check looks past this one
+// exact import string only — never a regex on the word "mocktails".
+const APPROVED_MOCKTAILS_IMPORT = 'from "@/assets/activities/host-mocktails.jpg.asset.json"';
+const withoutApprovedImport = (text: string) => text.split(APPROVED_MOCKTAILS_IMPORT).join("");
 const all = [...suggestions, ...libraryIdeas];
 const img = (id: string) => all.find((s) => s.id === id)?.image ?? "missing";
 
@@ -340,7 +344,7 @@ describe("Batch E pictures", () => {
   it("Game Plan never picks pictures by title length", () => {
     const src = readFileSync(join(process.cwd(), "src/routes/game-plan.tsx"), "utf8");
     expect(src).not.toMatch(/title\.length\)?\s*%/);
-    expect(src).not.toMatch(bad);
+    expect(withoutApprovedImport(src)).not.toMatch(bad);
     expect(GP_LIBRARY_PLAYS.find((p) => p.id === "gp-water-hand")?.image).toBe("mintLime");
   });
   it("repeated photos on one screen become the calm card", () => {
@@ -582,5 +586,36 @@ describe("s-class photo", () => {
   it("is used only by s-class", () => {
     expect(libraryIdeas.filter((x) => x.image === beginnerClassImg.url).map((x) => x.id)).toEqual(["s-class"]);
     expect(beginnerClassImg.url).toMatch(/\/beginner-class-spanish\.jpg$/);
+  });
+});
+
+describe("Approved mocktails import exception", () => {
+  const blocked = [
+    'import x from "@/assets/mocktails.jpg";',
+    "gameday.jpg",
+    "wedding.jpg",
+    "mocktails-home",
+    "gameday-home",
+    'from "@/assets/activities/party-mocktails.jpg.asset.json"',
+  ];
+
+  it("text containing only the exact approved import passes", () => {
+    expect(withoutApprovedImport(APPROVED_MOCKTAILS_IMPORT)).not.toMatch(bad);
+    expect(withoutApprovedImport(`import hostMocktailsImg ${APPROVED_MOCKTAILS_IMPORT};`)).not.toMatch(bad);
+  });
+
+  it("every other prohibited name is still blocked", () => {
+    for (const t of blocked) expect(withoutApprovedImport(t), t).toMatch(bad);
+  });
+
+  it("the approved import next to a blocked name is still blocked", () => {
+    const text = `import hostMocktailsImg ${APPROVED_MOCKTAILS_IMPORT};\nimport x from "@/assets/mocktails.jpg";`;
+    expect(withoutApprovedImport(text)).toMatch(bad);
+  });
+
+  it("the Game Plan screen uses the approved import exactly once and nothing else is blocked", () => {
+    const src = readFileSync(join(process.cwd(), "src/routes/game-plan.tsx"), "utf8");
+    expect(src.split(APPROVED_MOCKTAILS_IMPORT).length - 1).toBe(1);
+    expect(withoutApprovedImport(src)).not.toMatch(bad);
   });
 });
