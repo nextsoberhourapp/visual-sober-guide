@@ -1,3 +1,4 @@
+import { ManageSubscription } from "@/components/ManageSubscription";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Check, Crown, Map, RotateCcw } from "lucide-react";
@@ -435,6 +436,9 @@ function Plus() {
                 Restore purchases
               </ActionButton>
             </div>
+            <div className="pt-3">
+              <ManageSubscription />
+            </div>
             {storeError ? (
               <p className="pt-3 text-center text-[11px] text-destructive">{storeError}</p>
             ) : null}
@@ -458,6 +462,9 @@ function Plus() {
               <Crown className="size-5" />
               Get it on Google Play
             </a>
+            <div className="pt-3">
+              <ManageSubscription />
+            </div>
           </>
         )}
         {native === null || isNative ? (

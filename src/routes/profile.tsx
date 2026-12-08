@@ -1,3 +1,4 @@
+import { ManageSubscription } from "@/components/ManageSubscription";
 import { isNativeAndroid, isNativeIOS } from "@/lib/native";
 import { cachedAndroidPlus, checkAndroidEntitlement } from "@/lib/iap-android";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -144,7 +145,9 @@ function Profile() {
           </LinkButton>
         </div>
       )}
-
+      <div className="px-5 pb-4">
+        <ManageSubscription />
+      </div>
 
       <section className="flex items-center gap-4 px-5">
         <div className={privacyBlur}>

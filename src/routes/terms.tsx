@@ -58,9 +58,10 @@ const blocks = [
     icon: Crown,
     title: "Subscription",
     lines: [
-      "Free trial first, then a paid plan.",
-      "Billing and cancellation are handled by your app store, not in the app.",
-      "Cancel anytime — you keep access until the period ends.",
+      "Monthly plan: no free trial. Yearly plan: eligible new subscribers may get 7 days free. The store shows your actual offer at checkout.",
+      "Billing is handled by the store you subscribed through: Google Play or Apple.",
+      "Manage or cancel anytime with the Manage or cancel subscription button on the You and Plus pages, or directly in your Google Play or Apple account. No purchase or support contact is needed.",
+      "After you cancel, access generally continues until the end of the period you already paid for.",
       "Approved beta testers get full access at no charge.",
     ],
   },
