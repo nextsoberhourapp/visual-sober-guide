@@ -67,16 +67,26 @@ describe("manage or cancel subscription", () => {
     expect(calls).toEqual([]);
   });
 
-  it("/profile renders it unconditionally, after Go Plus and before the name input", () => {
+  it("/profile renders it in a Subscription section immediately above Your privacy", () => {
     const you = read("src/routes/profile.tsx");
-    const goPlus = you.indexOf("Go Plus");
+    const title = you.indexOf("<SectionTitle>Subscription</SectionTitle>");
     const manage = you.indexOf("<ManageSubscription />");
-    expect(goPlus).toBeGreaterThan(-1);
-    expect(manage).toBeGreaterThan(goPlus);
-    expect(manage).toBeLessThan(you.indexOf('placeholder="Add your name"'));
-    expect(manage).toBeLessThan(you.indexOf("<PhotoPicker"));
-    // outside the androidPlus conditional
-    expect(you.slice(goPlus, manage)).toMatch(/\)\}\s*<div className="px-5 pb-4">\s*$/);
+    const privacy = you.indexOf("<SectionTitle>Your privacy</SectionTitle>");
+    expect(title).toBeGreaterThan(-1);
+    expect(manage).toBeGreaterThan(-1);
+    expect(privacy).toBeGreaterThan(-1);
+    // Subscription title is immediately followed by the component in a px-5 wrapper
+    expect(you.slice(title, manage)).toMatch(
+      /^<SectionTitle>Subscription<\/SectionTitle>\s*<div className="px-5">\s*$/,
+    );
+    // ...and that block is immediately before the Your privacy section
+    expect(you.slice(manage + "<ManageSubscription />".length, privacy)).toMatch(
+      /^\s*<\/div>\s*$/,
+    );
+    // never conditional on subscription status
+    expect(you.slice(title, privacy)).not.toMatch(/\?|&&|androidPlus|usePlusAccess/);
+    // no longer rendered at the top of the page, above the photo and name
+    expect(manage).toBeGreaterThan(you.indexOf("<PhotoPicker"));
   });
 
   it("/plus renders it after Restore purchases (apps) and after Get it on Google Play (website)", () => {

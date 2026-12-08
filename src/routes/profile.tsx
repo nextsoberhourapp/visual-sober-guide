@@ -145,10 +145,6 @@ function Profile() {
           </LinkButton>
         </div>
       )}
-      <div className="px-5 pb-4">
-        <ManageSubscription />
-      </div>
-
       <section className="flex items-center gap-4 px-5">
         <div className={privacyBlur}>
           <PhotoPicker
@@ -431,6 +427,11 @@ function Profile() {
           </LinkButton>
         </div>
       )}
+
+      <SectionTitle>Subscription</SectionTitle>
+      <div className="px-5">
+        <ManageSubscription />
+      </div>
 
       <SectionTitle>Your privacy</SectionTitle>
 
