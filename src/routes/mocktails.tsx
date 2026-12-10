@@ -1,3 +1,4 @@
+import { PlusRoute } from "@/components/PlusRoute";
 import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Check, CupSoda, Heart, RefreshCw, Sparkles, Wand2 } from "lucide-react";
@@ -43,8 +44,16 @@ export const Route = createFileRoute("/mocktails")({
       },
     ],
   }),
-  component: Mocktails,
+  component: MocktailsRoute,
 });
+
+function MocktailsRoute() {
+  return (
+    <PlusRoute feature="drinks">
+      <Mocktails />
+    </PlusRoute>
+  );
+}
 
 function Mocktails() {
   const navigate = useNavigate();

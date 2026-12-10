@@ -7,9 +7,9 @@ export const PLUS_PREVIEWS: Record<Exclude<PlusFeatureId, "savedPlans">, PlusPre
     title: "Game day, sober",
     line: "Plan your game before you walk in: what to order (soda and lime, frozen lemonade, a halftime coffee run), where to sit, who to text, and when to leave. Then time your hour, get your ride home, and celebrate when you make it.",
   },
-  faith: {
-    title: "Faith & quiet",
-    line: "One calm minute. Short prayers, scripture and reflection matched to how you feel, or a spiritual-not-religious path. Then start a timer for your practice.",
+  dating: {
+    title: "Dating & confidence",
+    line: "Turn borrowed confidence into the real thing. Pick what drinking used to help you do and get a small, doable challenge. Try built-in ideas, sober date ideas and real places near you. With AI ideas on, get quick help with what to say, joining in, flirting or calming your nerves.",
   },
   drinks: {
     title: "Alcohol-free drink ideas",

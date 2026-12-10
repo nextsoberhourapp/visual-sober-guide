@@ -15,7 +15,7 @@ describe("Plus page claims only what Plus unlocks", () => {
   });
   it("lists saved plans and says free tools stay free", () => {
     expect(src).toContain("PLUS_FEATURES");
-    expect(src).toContain("Crisis help and every core tool stay free.");
+    expect(src).toContain("Crisis help is always free. Many tools are free to use.");
   });
   it("never imports the Plus lock", () => {
     expect(src).not.toContain("PlusGate");

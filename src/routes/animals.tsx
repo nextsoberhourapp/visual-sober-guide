@@ -1,3 +1,4 @@
+import { PlusRoute } from "@/components/PlusRoute";
 import { ALCOHOL_NOTICE_TEXT } from "@/lib/venue-safety";
 import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -88,7 +89,7 @@ export const Route = createFileRoute("/animals")({
       },
     ],
   }),
-  component: Animals,
+  component: AnimalsRoute,
 });
 
 type Card = {
@@ -170,6 +171,14 @@ function Chips<T extends string>({
         </button>
       ))}
     </div>
+  );
+}
+
+function AnimalsRoute() {
+  return (
+    <PlusRoute feature="animals">
+      <Animals />
+    </PlusRoute>
   );
 }
 

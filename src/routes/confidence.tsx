@@ -1,3 +1,4 @@
+import { PlusRoute } from "@/components/PlusRoute";
 import { ALCOHOL_NOTICE_TEXT } from "@/lib/venue-safety";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -24,11 +25,9 @@ import {
   Brain,
   HeartHandshake,
   ThumbsDown,
-  ChevronDown,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import dating from "@/assets/dating.jpg";
-import cluesChemistryImg from "@/assets/clues-chemistry.jpg";
 import sparklingCitrus from "@/assets/drinks/sparkling-citrus.jpg";
 import myself from "@/assets/myself.jpg";
 import support from "@/assets/support.jpg";
@@ -96,7 +95,7 @@ export const Route = createFileRoute("/confidence")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: Confidence,
+  component: ConfidenceRoute,
 });
 
 type Goal = { v: string; l: string; icon: LucideIcon };
@@ -216,48 +215,12 @@ function BuiltInDeck({ profile, onChange }: { profile: Profile; onChange: () => 
   );
 }
 
-const CLUES_CHEMISTRY_INFO =
-  "Clues & Chemistry is a coming-soon real-world clue-based adventure inside Next Sober Hour. Follow clues to interesting public places, build sober confidence, and choose whether you want to explore on your own or be open to meeting another adult along the way. No surprise matches. No pressure. Human connection is always optional. This feature is not live yet.";
 
-/** Future feature: informational teaser only. No navigation, matching, location, server calls or saved data. */
-function CluesChemistryTeaser() {
-  const [open, setOpen] = useState(false);
+function ConfidenceRoute() {
   return (
-    <section
-      aria-label="Clues & Chemistry coming soon"
-      className="mx-5 mt-6 overflow-hidden rounded-3xl border border-border bg-surface"
-    >
-      <div className="relative aspect-[4/3] w-full">
-        <img
-          src={cluesChemistryImg}
-          alt="Two adults on a sunny waterfront plaza sharing a discovery on their phones"
-          width={1024}
-          height={768}
-          loading="lazy"
-          decoding="async"
-          className="absolute inset-0 size-full object-cover"
-        />
-        <div className="grad-calm absolute inset-x-0 bottom-[10%] py-2 text-center text-sm font-extrabold tracking-[0.3em] text-primary-foreground shadow-soft">
-          COMING SOON
-        </div>
-      </div>
-      <div className="p-4">
-        <h2 className="text-lg font-semibold">Clues & Chemistry</h2>
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls="clues-chemistry-info"
-          onClick={() => setOpen((v) => !v)}
-          className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-surface-2 px-4 text-sm font-semibold"
-        >
-          What is this?
-          <ChevronDown className={`size-4 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden="true" />
-        </button>
-        <p id="clues-chemistry-info" hidden={!open} className="mt-3 text-sm leading-relaxed text-muted-foreground">
-          {CLUES_CHEMISTRY_INFO}
-        </p>
-      </div>
-    </section>
+    <PlusRoute feature="dating">
+      <Confidence />
+    </PlusRoute>
   );
 }
 
@@ -540,8 +503,6 @@ function Confidence() {
       </MoreOptions>
 
       <BuiltInDeck profile={profile} onChange={() => setProfile(loadProfile())} />
-
-      <CluesChemistryTeaser />
 
       <SectionTitle>Sober date ideas</SectionTitle>
       <ImageRow

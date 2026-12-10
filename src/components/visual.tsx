@@ -225,6 +225,8 @@ export function ListCard({
 
 
 type PhotoCardProps = {
+  /** Router history state, e.g. a scoped free pass. */
+  state?: Record<string, string>;
   to: string;
   search?: Record<string, unknown>;
   image: string;
@@ -241,6 +243,7 @@ type PhotoCardProps = {
 export function PhotoCard({
   to,
   search,
+  state,
   image,
   title,
   caption,
@@ -255,6 +258,7 @@ export function PhotoCard({
       preload="intent"
       to={to as never}
       search={search as never}
+      {...(state ? { state: state as never } : {})}
       className={cn(
         "group relative block overflow-hidden rounded-2xl shadow-soft",
         tall ? "aspect-[3/4]" : "aspect-square",

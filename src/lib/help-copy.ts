@@ -9,10 +9,14 @@ export const welcomeCopy = {
   tagline: "STOP DOOM SCROLLING. GET BACK TO LIVING.",
   tabs: [
     { name: "Now", text: "Support during tempting moments." },
-    { name: "Do", text: "Discover enjoyable real-world activities, even without a craving." },
+    { name: "Do (Plus)", text: "Discover enjoyable real-world activities, even without a craving." },
     { name: "Support", text: "Connect with trusted people, rides, and safety resources." },
     { name: "You", text: "Personalize preferences, contacts, voice, and privacy settings." },
   ],
+  plusApp:
+    "Sober Hour Plus: tap Sober Hour Plus: see what's included on Now to subscribe or Restore purchases. To manage or cancel, go to You → Manage or cancel subscription. Crisis help is always free.",
+  plusWeb:
+    "Sober Hour Plus is available in the Android app. Already subscribed? Go to You → Subscribed on Google Play or Subscribed on Apple to manage or cancel. Crisis help is always free.",
   helpHint: "Questions later? Tap ? at the top of the main screens.",
   needSomeone: "Need someone right now?",
   goSupport: "Go to Support",
@@ -35,6 +39,7 @@ export const helpSections: { title: string; steps: string[] }[] = [
   {
     title: "Do · find something to do, any time",
     steps: [
+      "Do is part of Sober Hour Plus.",
       'Tap Do at the bottom. You\'ll see "What sounds good right now?"',
       "Under HOW LONG?, pick the time you have.",
       "Under WHAT SOUNDS GOOD?, tap Move, Watch, Eat or drink, Outside, Create, Animals, Quiet or Social.",
@@ -66,7 +71,7 @@ export const helpSections: { title: string; steps: string[] }[] = [
 export const helpFaqs: { q: string; a: string }[] = [
   {
     q: "Now or Do: which should I use?",
-    a: "Use Now when a craving or tempting moment hits. Use Do any time you want something enjoyable to do, no craving needed.",
+    a: "Use Now when a craving or tempting moment hits. Use Do any time you want something enjoyable to do, no craving needed. Do is part of Sober Hour Plus. Crisis help is always free.",
   },
   {
     q: "How do I add a number for my people?",

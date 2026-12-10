@@ -1,4 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { PlusRoute } from "@/components/PlusRoute";
+import { createFileRoute, useLocation } from "@tanstack/react-router";
+import { freePassState, hasFreePass } from "@/lib/free-pass";
 import { useEffect, useState } from "react";
 import {
   Dumbbell,
@@ -49,10 +51,20 @@ export const Route = createFileRoute("/activities")({
       { property: "og:description", content: "One hour. One choice. Something different." },
     ],
   }),
-  component: Activities,
+  component: ActivitiesRoute,
 });
 
+function ActivitiesRoute() {
+  return (
+    <PlusRoute feature="activities">
+      <Activities />
+    </PlusRoute>
+  );
+}
+
 function Activities() {
+  const location = useLocation();
+  const pass = hasFreePass(location.pathname, location.state);
   const [profile, setProfile] = useState<Profile>(defaultProfile);
 
   useEffect(() => {
@@ -119,6 +131,7 @@ function Activities() {
         />
         <PhotoCard
           to="/mocktails"
+          {...(pass ? { state: freePassState("/mocktails") } : {})}
           image={sparklingCitrus}
           title="Eat or drink"
           icon={Utensils}
@@ -139,6 +152,7 @@ function Activities() {
         />
         <PhotoCard
           to="/animals"
+          {...(pass ? { state: freePassState("/animals") } : {})}
           image={animalsImg}
           title="Animals"
           icon={PawPrint}

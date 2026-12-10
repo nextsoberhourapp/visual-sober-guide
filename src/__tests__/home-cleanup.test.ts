@@ -24,8 +24,8 @@ describe("Batch F1 Home cleanup", () => {
 
   it("every page Home linked before is still on Home or the bottom bar", () => {
     const before = ["/support", "/moment", "/blueprint", "/leave", "/myself", "/gameday", "/triggers", "/faith",
-      "/mocktails", "/confidence", "/animals", "/companion", "/pick", "/activities", "/nearby",
-      "/plus", "/guide", "/privacy", "/terms"]; // F2: /profile, /progress, /flex, /stories moved to You
+      "/mocktails", "/animals", "/companion", "/find-something", "/activities", "/nearby",
+      "/plus", "/guide", "/privacy", "/terms"]; // F2: /profile, /progress, /flex, /stories moved to You; /confidence lives in HomeFeaturedPair
     for (const p of before) expect(links).toContain(p);
   });
 
@@ -90,10 +90,12 @@ describe("Batch F1 Home cleanup", () => {
   });
   it("Plus batch B: Support → Near me → Plus bar → Find me something to do → Explore", () => {
     const order = ['title="Talk me through this moment"', 'title="Near me"', "Sober Hour Plus: see what's included",
-      'title="Find me something to do"', "data-explore-grid"].map((t) => body.indexOf(t));
+      "Find me something to do</p>", "<HomeFeaturedPair />", "data-explore-grid"].map((t) => body.indexOf(t));
     for (const [n, i] of order.entries()) { expect(i).toBeGreaterThan(-1); if (n) expect(i).toBeGreaterThan(order[n - 1]!); }
   });
-  it("only the Game day tile carries the fixed PLUS label", () => {
-    expect(body.match(/<ExploreTile[^>]*\bplus\b/g)).toEqual([expect.stringContaining('to="/gameday"')]);
+  it("Explore: 5 tiles in order, Faith free, the rest PLUS; no Dating tile", () => {
+    const tiles = body.match(/<ExploreTile[^>]*\/>/g) ?? [];
+    expect(tiles.map((t) => /to="([^"]+)"/.exec(t)?.[1])).toEqual(["/gameday", "/faith", "/mocktails", "/animals", "/activities"]);
+    expect(tiles.map((t) => /\bplus\b/.test(t))).toEqual([true, false, true, true, true]);
   });
 });

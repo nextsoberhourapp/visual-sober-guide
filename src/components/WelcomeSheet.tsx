@@ -1,6 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
+import { isNativeAndroid, isNativeIOS } from "@/lib/native";
 import { MAIN_TAB_PATHS, WELCOME_SEEN_KEY, welcomeCopy as c } from "@/lib/help-copy";
 
 export function shouldShowWelcome(storage: Pick<Storage, "getItem"> | null, path: string) {
@@ -33,6 +34,9 @@ export function showWelcomeAgain() {
 export function WelcomeSheet() {
   const path = useRouterState({ select: (s) => s.location.pathname });
   const [open, setOpen] = useState(false);
+  // Platform resolved after mount; website wording until known.
+  const [native, setNative] = useState(false);
+  useEffect(() => setNative(isNativeAndroid() || isNativeIOS()), []);
 
   useEffect(() => {
     if (open) return;
@@ -79,7 +83,8 @@ export function WelcomeSheet() {
             </li>
           ))}
         </ul>
-        <p className="pt-4 text-sm text-muted-foreground">{c.helpHint}</p>
+        <p className="pt-4 text-sm">{native ? c.plusApp : c.plusWeb}</p>
+        <p className="pt-3 text-sm text-muted-foreground">{c.helpHint}</p>
         <p className="pt-3 text-sm font-semibold">{c.needSomeone}</p>
         <Link
           to="/support"

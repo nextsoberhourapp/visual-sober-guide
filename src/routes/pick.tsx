@@ -1,3 +1,4 @@
+import { freePassState } from "@/lib/free-pass";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { cn } from "@/lib/utils";
 import { useServerFn } from "@tanstack/react-start";
@@ -633,7 +634,7 @@ function PickFallback({
       </button>
       <Link to="/support" className={btn}>Talk to someone</Link>
       <a href="tel:988" className={btn}>Call 988</a>
-      <Link to="/activities" className={btn}>Choose another kind of activity</Link>
+      <Link to="/activities" state={freePassState("/activities") as never} className={btn}>Choose another kind of activity</Link>
       {canShowSkipped && (
         <button type="button" className={btn} onClick={onShowSkipped}>
           Show ideas I skipped before

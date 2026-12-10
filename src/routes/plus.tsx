@@ -41,6 +41,8 @@ import {
   TopBar,
 } from "@/components/visual";
 
+const FREE_TO_USE = ["Faith & quiet", "I NEED HELP NOW", "Support", "Triggers", "Before I go in", "I need to leave", "I can handle this", "Near me", "Talk me through this moment"];
+
 export const Route = createFileRoute("/plus")({
   head: () => ({
     meta: [
@@ -48,10 +50,10 @@ export const Route = createFileRoute("/plus")({
       {
         name: "description",
         content:
-          "Save and reuse your plans. Crisis help and core tools stay free.",
+          "Sober Hour Plus. Crisis help is always free.",
       },
       { property: "og:title", content: "Sober Hour Plus" },
-      { property: "og:description", content: "Save and reuse your plans. Crisis help and core tools stay free." },
+      { property: "og:description", content: "Sober Hour Plus. Crisis help is always free." },
     ],
   }),
   component: Plus,
@@ -367,8 +369,18 @@ function Plus() {
         ))}
       </div>
       <p className="px-5 pt-3 text-xs text-muted-foreground">
-        Crisis help and every core tool stay free. Plus adds saved plans on top.
+        Crisis help is always free. Many tools are free to use.
       </p>
+
+      <SectionTitle>Free to use</SectionTitle>
+      <ul className="grid gap-2 px-5 text-sm">
+        {FREE_TO_USE.map((label) => (
+          <li key={label} className="flex items-center gap-3 rounded-2xl bg-surface p-3">
+            <Check className="size-4 shrink-0 text-accent" />
+            <span>{label}</span>
+          </li>
+        ))}
+      </ul>
 
       <SectionTitle>Pick a plan</SectionTitle>
       <div className="grid grid-cols-2 gap-3 px-5">

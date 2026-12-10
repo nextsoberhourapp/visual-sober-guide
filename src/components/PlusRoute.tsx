@@ -8,7 +8,7 @@ import { isNativeAndroid, isNativeIOS } from "@/lib/native";
 import { PLUS_PREVIEWS } from "@/lib/plus-previews";
 import { PLAY_STORE_URL } from "@/lib/store-links";
 
-export const PLUS_CHECK_TIMEOUT_MS = 20_000;
+export const PLUS_CHECK_TIMEOUT_MS = 8_000;
 type Feature = keyof typeof PLUS_PREVIEWS;
 
 /** Real check; if it errors or takes longer than the timeout, the last confirmed status. */

@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { HelpButton } from "@/components/HelpButton";
+import { HomeFeaturedPair } from "@/components/HomeFeaturedPair";
 import {
   DoorOpen,
   Trophy,
@@ -12,7 +13,6 @@ import {
   Phone,
   MessageSquare,
   BookOpen,
-  Heart,
   PawPrint,
   Crown,
   type LucideIcon,
@@ -28,7 +28,6 @@ import triggers from "@/assets/home/triggers-home.jpg";
 import companionImg from "@/assets/companion.jpg";
 import blueprintImg from "@/assets/blueprint.jpg";
 
-import dating from "@/assets/dating.jpg";
 import animalsImg from "@/assets/animals.jpg";
 import activitiesTile from "@/assets/activities.jpg";
 import nearMeAsset from "@/assets/home/near-me.jpg.asset.json";
@@ -261,27 +260,37 @@ function Index() {
         </Link>
       </div>
 
-      <div className="grid gap-2.5 px-4 pt-2.5">
-        <PhotoCard
-          to="/pick"
-          image={activities}
-          title="Find me something to do"
-          caption="A mini-adventure for the next hour"
-          icon={Sparkles}
-          className="aspect-[16/9]"
-          scrimClass="scrim-warm"
-        />
+      {/* Find me something to do — fixed PLUS label; gated entry, /pick stays free */}
+      <div className="px-4 pt-2.5">
+        <Link
+          to="/find-something"
+          className="relative block overflow-hidden rounded-2xl bg-surface shadow-soft"
+        >
+          <div className="relative aspect-[16/9]">
+            <Pic src={activities} icon={Sparkles} className="photo-lift absolute inset-0 size-full object-cover" />
+            <div className="scrim-warm absolute inset-0" />
+            <span className="absolute top-2 left-2 rounded-full bg-background/90 px-2 py-0.5 text-xs font-bold tracking-wide text-primary">
+              PLUS
+            </span>
+            <div className="absolute inset-x-0 bottom-0 p-4 text-white">
+              <p className="text-lg font-semibold">Find me something to do</p>
+              <p className="text-sm opacity-90">A mini-adventure for the next hour</p>
+            </div>
+          </div>
+          <span className="block py-2 text-center text-xs text-muted-foreground underline">What's this?</span>
+        </Link>
       </div>
+
+      <HomeFeaturedPair />
 
       {/* Zone 4 — Explore */}
       <SectionTitle>Explore</SectionTitle>
       <div className="grid grid-cols-3 gap-2.5 px-4" data-explore-grid="">
         <ExploreTile to="/gameday" image={gameday} label="Game day" icon={Trophy} plus />
         <ExploreTile to="/faith" image={faith} label="Faith & quiet" icon={Church} />
-        <ExploreTile to="/mocktails" image={mocktails} label="Drink ideas" icon={CupSoda} />
-        <ExploreTile to="/confidence" image={dating} label="Dating & confidence" icon={Heart} />
-        <ExploreTile to="/animals" image={animalsImg} label="Animal lovers" icon={PawPrint} />
-        <ExploreTile to="/activities" image={activitiesTile} label="Activities" icon={Sparkles} />
+        <ExploreTile to="/mocktails" image={mocktails} label="Drink ideas" icon={CupSoda} plus />
+        <ExploreTile to="/animals" image={animalsImg} label="Animal lovers" icon={PawPrint} plus />
+        <ExploreTile to="/activities" image={activitiesTile} label="Activities" icon={Sparkles} plus />
       </div>
 
       {/* Footer — guide + disclaimer */}

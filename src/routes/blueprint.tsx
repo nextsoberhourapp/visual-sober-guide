@@ -1,3 +1,4 @@
+import { freePassState } from "@/lib/free-pass";
 import { ALCOHOL_NOTICE_TEXT } from "@/lib/venue-safety";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -282,6 +283,7 @@ function Blueprint() {
               {drink ? (
                 <PhotoCard
                   to="/mocktails"
+                  state={freePassState("/mocktails")}
                   image={drink.image}
                   title={drink.name}
                   caption={drink.build}
@@ -387,7 +389,7 @@ function Blueprint() {
 
       <SectionTitle>Your four choices</SectionTitle>
       <div className="grid grid-cols-2 gap-3 px-5">
-        <PhotoCard to="/mocktails" image={sparklingCitrus} title="My drink" icon={CupSoda} />
+        <PhotoCard to="/mocktails" state={freePassState("/mocktails")} image={sparklingCitrus} title="My drink" icon={CupSoda} />
         <PhotoCard to="/support" image={support} title="My person" icon={Users} />
         <PhotoCard to="/leave" image={exitlineImg} title="My exit line" icon={MessageSquare} />
         <PhotoCard to="/support" image={rideImg} title="My ride" icon={Car} />

@@ -18,7 +18,8 @@ describe("F2: Me moves from Home to You", () => {
   });
 
   it("Home still links every page the old 'Show me more of' had", () => {
-    for (const p of ["/gameday", "/faith", "/mocktails", "/confidence", "/blueprint"]) expect(home).toContain(`to="${p}"`);
+    for (const p of ["/gameday", "/faith", "/mocktails", "/blueprint"]) expect(home).toContain(`to="${p}"`);
+    expect(readFileSync("src/components/HomeFeaturedPair.tsx", "utf8")).toContain(`to="/confidence"`);
   });
 
   it("You shows My hours won then Real sober stories right under the header", () => {

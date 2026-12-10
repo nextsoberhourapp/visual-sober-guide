@@ -8,6 +8,7 @@ const { SAVED } = vi.hoisted(() => ({ SAVED: ["Stress", "Lonely", "Court or lega
 
 // The Confidence page reads `defaultProfile` on its first render (loadProfile runs in an effect,
 // which a server render never runs), so the saved triggers are placed there for test 8.
+vi.mock("@/components/PlusRoute", () => ({ PlusRoute: ({ children }: { children: unknown }) => children }));
 vi.mock("@/lib/profile", async (orig) => {
   const real = await orig<typeof import("@/lib/profile")>();
   return { ...real, defaultProfile: { ...real.defaultProfile, triggers: SAVED } };

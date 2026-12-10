@@ -18,6 +18,7 @@ import { Route as BlueprintRouteImport } from './routes/blueprint'
 import { Route as CompanionRouteImport } from './routes/companion'
 import { Route as ConfidenceRouteImport } from './routes/confidence'
 import { Route as FaithRouteImport } from './routes/faith'
+import { Route as FindSomethingRouteImport } from './routes/find-something'
 import { Route as FlexRouteImport } from './routes/flex'
 import { Route as FoundingSupporterRouteImport } from './routes/founding-supporter'
 import { Route as GamePlanRouteImport } from './routes/game-plan'
@@ -87,6 +88,11 @@ const ConfidenceRoute = ConfidenceRouteImport.update({
 const FaithRoute = FaithRouteImport.update({
   id: '/faith',
   path: '/faith',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FindSomethingRoute = FindSomethingRouteImport.update({
+  id: '/find-something',
+  path: '/find-something',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FlexRoute = FlexRouteImport.update({
@@ -225,6 +231,7 @@ export interface FileRoutesByFullPath {
   '/companion': typeof CompanionRoute
   '/confidence': typeof ConfidenceRoute
   '/faith': typeof FaithRoute
+  '/find-something': typeof FindSomethingRoute
   '/flex': typeof FlexRoute
   '/founding-supporter': typeof FoundingSupporterRoute
   '/game-plan': typeof GamePlanRoute
@@ -261,6 +268,7 @@ export interface FileRoutesByTo {
   '/companion': typeof CompanionRoute
   '/confidence': typeof ConfidenceRoute
   '/faith': typeof FaithRoute
+  '/find-something': typeof FindSomethingRoute
   '/flex': typeof FlexRoute
   '/founding-supporter': typeof FoundingSupporterRoute
   '/game-plan': typeof GamePlanRoute
@@ -298,6 +306,7 @@ export interface FileRoutesById {
   '/companion': typeof CompanionRoute
   '/confidence': typeof ConfidenceRoute
   '/faith': typeof FaithRoute
+  '/find-something': typeof FindSomethingRoute
   '/flex': typeof FlexRoute
   '/founding-supporter': typeof FoundingSupporterRoute
   '/game-plan': typeof GamePlanRoute
@@ -336,6 +345,7 @@ export interface FileRouteTypes {
     | '/companion'
     | '/confidence'
     | '/faith'
+    | '/find-something'
     | '/flex'
     | '/founding-supporter'
     | '/game-plan'
@@ -372,6 +382,7 @@ export interface FileRouteTypes {
     | '/companion'
     | '/confidence'
     | '/faith'
+    | '/find-something'
     | '/flex'
     | '/founding-supporter'
     | '/game-plan'
@@ -408,6 +419,7 @@ export interface FileRouteTypes {
     | '/companion'
     | '/confidence'
     | '/faith'
+    | '/find-something'
     | '/flex'
     | '/founding-supporter'
     | '/game-plan'
@@ -445,6 +457,7 @@ export interface RootRouteChildren {
   CompanionRoute: typeof CompanionRoute
   ConfidenceRoute: typeof ConfidenceRoute
   FaithRoute: typeof FaithRoute
+  FindSomethingRoute: typeof FindSomethingRoute
   FlexRoute: typeof FlexRoute
   FoundingSupporterRoute: typeof FoundingSupporterRoute
   GamePlanRoute: typeof GamePlanRoute
@@ -535,6 +548,13 @@ declare module '@tanstack/react-router' {
       path: '/faith'
       fullPath: '/faith'
       preLoaderRoute: typeof FaithRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/find-something': {
+      id: '/find-something'
+      path: '/find-something'
+      fullPath: '/find-something'
+      preLoaderRoute: typeof FindSomethingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/flex': {
@@ -725,6 +745,7 @@ const rootRouteChildren: RootRouteChildren = {
   CompanionRoute: CompanionRoute,
   ConfidenceRoute: ConfidenceRoute,
   FaithRoute: FaithRoute,
+  FindSomethingRoute: FindSomethingRoute,
   FlexRoute: FlexRoute,
   FoundingSupporterRoute: FoundingSupporterRoute,
   GamePlanRoute: GamePlanRoute,

@@ -7,6 +7,7 @@ import { classifyVenue } from "@/lib/venue-safety";
 // Render the actual screens with synthetic query results and explicit post-location state.
 // No provider calls, participant data, additional app routes or production UI changes.
 const m = vi.hoisted(() => ({ index: 0, overrides: new Map<number, unknown>(), places: [] as unknown[] }));
+vi.mock("@/components/PlusRoute", () => ({ PlusRoute: ({ children }: { children: unknown }) => children }));
 vi.mock("react", async (original) => {
   const actual = await original<typeof import("react")>();
   return { ...actual, useState: (initial: unknown) => {
