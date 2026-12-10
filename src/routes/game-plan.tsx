@@ -1,3 +1,4 @@
+import { PlusRoute } from "@/components/PlusRoute";
 import halftimeLapImg from "@/assets/activities/halftime-lap.jpg.asset.json";
 import stadiumFoodRunImg from "@/assets/activities/stadium-food-run.jpg.asset.json";
 import hostMocktailsImg from "@/assets/activities/host-mocktails.jpg.asset.json";
@@ -74,7 +75,7 @@ export const Route = createFileRoute("/game-plan")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: GamePlan,
+  component: GamePlanRoute,
 });
 
 type Option = {
@@ -204,6 +205,14 @@ function fallbackPlaysFor(place: string | null, minutes: number) {
   const all = [...fallbackPlays, ...lib].filter((p) => !isRetired(p.id));
   const fit = all.filter((p) => p.minutes <= minutes);
   return fit.length ? fit : all;
+}
+
+function GamePlanRoute() {
+  return (
+    <PlusRoute feature="gameday">
+      <GamePlan />
+    </PlusRoute>
+  );
 }
 
 function GamePlan() {

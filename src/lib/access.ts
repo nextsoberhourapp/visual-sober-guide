@@ -65,7 +65,7 @@ export async function checkAccess(): Promise<AccessState> {
     if (p === "ios" && (await checkEntitlement())) return plus("ios");
     if (await testerAccess()) return plus("tester");
   } catch {
-    return FREE;
+    return cachedAccess(); // check could not complete: keep the last confirmed status
   }
   return FREE;
 }

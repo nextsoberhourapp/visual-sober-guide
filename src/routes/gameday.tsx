@@ -1,3 +1,4 @@
+import { PlusRoute } from "@/components/PlusRoute";
 import coffeeImg from "@/assets/coffee.jpg";
 import leaveAtTheFourthImg from "@/assets/gameday/leave-at-the-4th.jpg";
 import { createFileRoute } from "@tanstack/react-router";
@@ -31,8 +32,16 @@ export const Route = createFileRoute("/gameday")({
       { property: "og:description", content: "Enjoy the game. Keep the hour." },
     ],
   }),
-  component: GameDay,
+  component: GameDayRoute,
 });
+
+function GameDayRoute() {
+  return (
+    <PlusRoute feature="gameday">
+      <GameDay />
+    </PlusRoute>
+  );
+}
 
 function GameDay() {
   return (

@@ -88,4 +88,12 @@ describe("Batch F1 Home cleanup", () => {
       expect(row.slice(i, row.indexOf(">", i))).toContain("min-h-12");
     }
   });
+  it("Plus batch B: Support → Near me → Plus bar → Find me something to do → Explore", () => {
+    const order = ['title="Talk me through this moment"', 'title="Near me"', "Sober Hour Plus: see what's included",
+      'title="Find me something to do"', "data-explore-grid"].map((t) => body.indexOf(t));
+    for (const [n, i] of order.entries()) { expect(i).toBeGreaterThan(-1); if (n) expect(i).toBeGreaterThan(order[n - 1]!); }
+  });
+  it("only the Game day tile carries the fixed PLUS label", () => {
+    expect(body.match(/<ExploreTile[^>]*\bplus\b/g)).toEqual([expect.stringContaining('to="/gameday"')]);
+  });
 });

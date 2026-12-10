@@ -112,4 +112,9 @@ describe("access", () => {
     m.beta = TESTER;
     expect(cachedAccess()).toEqual({ level: "free", source: null, checking: false });
   });
+  it("check throws unexpectedly: last confirmed status, not Free", async () => {
+    m.android = true; m.cachedAndroid = true;
+    m.checkAndroid.mockRejectedValue(new Error("boom"));
+    expect(await checkAccess()).toMatchObject({ level: "plus", source: "android" });
+  });
 });

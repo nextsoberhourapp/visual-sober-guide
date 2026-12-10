@@ -75,22 +75,32 @@ function ExploreTile({
   image,
   label,
   icon,
+  plus,
 }: {
   to: string;
   image: string;
   label: string;
   icon: LucideIcon;
+  plus?: boolean;
 }) {
   return (
     <Link
       preload="intent"
       to={to as never}
-      className="flex flex-col overflow-hidden rounded-2xl bg-surface transition-transform duration-200 active:scale-[0.99]"
+      className="relative flex flex-col overflow-hidden rounded-2xl bg-surface transition-transform duration-200 active:scale-[0.99]"
     >
       <Pic src={image} icon={icon} className="photo-lift aspect-[4/3] w-full object-cover" />
       <span className="flex min-h-11 items-center justify-center px-1.5 py-1.5 text-center text-sm leading-tight font-semibold break-words">
         {label}
       </span>
+      {plus ? (
+        <>
+          <span className="absolute top-1.5 left-1.5 rounded-full bg-background/90 px-1.5 py-0.5 text-[0.65rem] font-bold tracking-wide text-primary">
+            PLUS
+          </span>
+          <span className="-mt-1 pb-1.5 text-center text-xs text-muted-foreground underline">What's this?</span>
+        </>
+      ) : null}
     </Link>
   );
 }
@@ -235,6 +245,23 @@ function Index() {
           className="aspect-[16/9]"
           scrimClass="scrim-warm"
         />
+        <div className="[&_img]:object-contain [&_img]:filter-none!">
+          <ListCard to="/nearby" image={nearbyImg} title="Near me" icon={Map} />
+        </div>
+      </div>
+
+      {/* Plus bar — fixed wording, no Plus status */}
+      <div className="px-4 pt-2.5">
+        <Link
+          to="/plus"
+          className="flex min-h-12 items-center gap-2.5 rounded-2xl bg-surface px-4 py-3"
+        >
+          <Crown className="size-4 shrink-0 text-primary" />
+          <span className="text-sm font-semibold">Sober Hour Plus: see what's included</span>
+        </Link>
+      </div>
+
+      <div className="grid gap-2.5 px-4 pt-2.5">
         <PhotoCard
           to="/pick"
           image={activities}
@@ -244,31 +271,17 @@ function Index() {
           className="aspect-[16/9]"
           scrimClass="scrim-warm"
         />
-        <div className="[&_img]:object-contain [&_img]:filter-none!">
-          <ListCard to="/nearby" image={nearbyImg} title="Near me" icon={Map} />
-        </div>
       </div>
 
       {/* Zone 4 — Explore */}
       <SectionTitle>Explore</SectionTitle>
       <div className="grid grid-cols-3 gap-2.5 px-4" data-explore-grid="">
-        <ExploreTile to="/gameday" image={gameday} label="Game day" icon={Trophy} />
+        <ExploreTile to="/gameday" image={gameday} label="Game day" icon={Trophy} plus />
         <ExploreTile to="/faith" image={faith} label="Faith & quiet" icon={Church} />
         <ExploreTile to="/mocktails" image={mocktails} label="Drink ideas" icon={CupSoda} />
         <ExploreTile to="/confidence" image={dating} label="Dating & confidence" icon={Heart} />
         <ExploreTile to="/animals" image={animalsImg} label="Animal lovers" icon={PawPrint} />
         <ExploreTile to="/activities" image={activitiesTile} label="Activities" icon={Sparkles} />
-      </div>
-
-      {/* Plus bar — fixed wording, no Plus status */}
-      <div className="px-4 pt-6">
-        <Link
-          to="/plus"
-          className="flex min-h-12 items-center gap-2.5 rounded-2xl bg-surface px-4 py-3"
-        >
-          <Crown className="size-4 shrink-0 text-primary" />
-          <span className="text-sm font-semibold">Sober Hour Plus: see what's included</span>
-        </Link>
       </div>
 
       {/* Footer — guide + disclaimer */}
