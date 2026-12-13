@@ -219,7 +219,6 @@ function Mocktails() {
           </div>
           <section className="relative mx-5 overflow-hidden rounded-3xl">
             <Pic src={current?.image ?? CALM_CARD} className="h-56 w-full object-cover" />
-            <div className="absolute inset-0 scrim" />
             {current && (
               <button
                 type="button"
@@ -240,9 +239,9 @@ function Mocktails() {
                 />
               </button>
             )}
-            <div className="absolute inset-x-0 bottom-0 p-4">
-              <p className="text-xl font-semibold">{current?.name}</p>
-              <p className="mt-0.5 text-xs text-muted-foreground">
+            <div className="bg-surface p-4">
+              <p className="text-lg font-semibold">{current?.name}</p>
+              <p className="mt-1 text-sm text-foreground">
                 {current?.build}
               </p>
             </div>
@@ -257,11 +256,11 @@ function Mocktails() {
                 className="relative overflow-hidden rounded-2xl text-left"
               >
                 <Pic src={d.image} className="aspect-square w-full object-cover" />
-                <div className="absolute inset-0 scrim" />
-                <span className="absolute inset-x-0 bottom-0 line-clamp-2 p-2 text-sm font-semibold">
-                  {d.name}
-
-                </span>
+                <div className="bg-surface p-2">
+                  <span className="line-clamp-2 text-sm font-semibold text-foreground">
+                    {d.name}
+                  </span>
+                </div>
               </button>
             ))}
           </div>
@@ -278,11 +277,11 @@ function Mocktails() {
                     className="relative w-32 shrink-0 overflow-hidden rounded-2xl text-left"
                   >
                     <Pic src={d.image} className="aspect-square w-full object-cover" />
-                    <div className="absolute inset-0 scrim" />
-                    <span className="absolute inset-x-0 bottom-0 line-clamp-2 p-2 text-sm font-semibold">
-                      {d.name}
-
-                    </span>
+                    <div className="bg-surface p-2">
+                      <span className="line-clamp-2 text-sm font-semibold text-foreground">
+                        {d.name}
+                      </span>
+                    </div>
                   </button>
                 ))}
               </div>
