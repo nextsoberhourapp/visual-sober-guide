@@ -215,10 +215,9 @@ function Blueprint() {
           loading="lazy" decoding="async"
           className="h-52 w-full object-cover"
         />
-        <div className="absolute inset-0 scrim" />
-        <div className="absolute inset-x-0 bottom-0 flex items-center gap-2 p-4">
+        <div className="flex items-center gap-2 bg-surface p-4">
           <Map className="size-5 text-primary" />
-          <p className="text-lg font-semibold">Decide now, not there.</p>
+          <p className="text-lg font-semibold text-foreground">Decide now, not there.</p>
         </div>
       </section>
 
@@ -269,9 +268,10 @@ function Blueprint() {
             >
               Your plan
             </SectionTitle>
-            <div className="grid grid-cols-2 gap-3 px-5">
+            <div className="grid grid-cols-2 items-stretch gap-3 px-5">
               {doIdeas.map((d) => (
                 <PhotoCard
+                  captionBelow
                   key={d.id}
                   to="/pick"
                   image={d.image}
@@ -282,6 +282,7 @@ function Blueprint() {
               ))}
               {drink ? (
                 <PhotoCard
+                  captionBelow
                   to="/mocktails"
                   state={freePassState("/mocktails")}
                   image={drink.image}
@@ -291,6 +292,7 @@ function Blueprint() {
                 />
               ) : null}
               <PhotoCard
+                  captionBelow
                 to="/support"
                 image={support}
                 title={person ? `Text ${person.name}` : "Pick my person"}
@@ -388,11 +390,11 @@ function Blueprint() {
       ) : null}
 
       <SectionTitle>Your four choices</SectionTitle>
-      <div className="grid grid-cols-2 gap-3 px-5">
-        <PhotoCard to="/mocktails" state={freePassState("/mocktails")} image={sparklingCitrus} title="My drink" icon={CupSoda} />
-        <PhotoCard to="/support" image={support} title="My person" icon={Users} />
-        <PhotoCard to="/leave" image={exitlineImg} title="My exit line" icon={MessageSquare} />
-        <PhotoCard to="/support" image={rideImg} title="My ride" icon={Car} />
+      <div className="grid grid-cols-2 items-stretch gap-3 px-5">
+        <PhotoCard captionBelow to="/mocktails" state={freePassState("/mocktails")} image={sparklingCitrus} title="My drink" icon={CupSoda} />
+        <PhotoCard captionBelow to="/support" image={support} title="My person" icon={Users} />
+        <PhotoCard captionBelow to="/leave" image={exitlineImg} title="My exit line" icon={MessageSquare} />
+        <PhotoCard captionBelow to="/support" image={rideImg} title="My ride" icon={Car} />
       </div>
 
       <div className="px-5 pt-6">

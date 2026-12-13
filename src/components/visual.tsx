@@ -238,6 +238,8 @@ type PhotoCardProps = {
   scrimClass?: string;
   /** Set on the first above-the-fold card so it isn't deferred. */
   priority?: boolean;
+  /** Put title and caption on a solid strip below the photo (no scrim). */
+  captionBelow?: boolean;
 };
 
 export function PhotoCard({
@@ -252,7 +254,41 @@ export function PhotoCard({
   className,
   scrimClass = "scrim",
   priority,
+  captionBelow = false,
 }: PhotoCardProps) {
+  if (captionBelow) {
+    return (
+      <Link
+        preload="intent"
+        to={to as never}
+        search={search as never}
+        {...(state ? { state: state as never } : {})}
+        className={cn(
+          "group flex h-full flex-col overflow-hidden rounded-2xl bg-surface shadow-soft",
+          className,
+        )}
+      >
+        <div className={cn("relative w-full overflow-hidden", tall ? "aspect-[3/4]" : "aspect-square")}>
+          <Pic
+            src={image}
+            icon={Icon}
+            loading={priority ? "eager" : "lazy"}
+            fetchPriority={priority ? "high" : "auto"}
+            className="absolute inset-0 size-full object-cover transition-transform duration-500 group-active:scale-[1.02]"
+          />
+          {Icon ? (
+            <span className="absolute top-3 left-3 flex size-11 items-center justify-center rounded-full bg-background/55 backdrop-blur-sm">
+              <Icon className="size-5 text-primary" />
+            </span>
+          ) : null}
+        </div>
+        <div className="flex-1 bg-surface p-3.5">
+          <p className="text-base leading-snug font-semibold text-foreground">{title}</p>
+          {caption ? <p className="mt-1 text-sm leading-snug text-muted-foreground">{caption}</p> : null}
+        </div>
+      </Link>
+    );
+  }
   return (
     <Link
       preload="intent"
