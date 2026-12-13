@@ -25,6 +25,9 @@ export type Drink = {
   /** Short line the user can show a bartender or server. */
   server: string;
   image: string;
+  /** Optional home recipe; older saved favorites may have neither field. */
+  ingredients?: string[];
+  steps?: string[];
   /** True when it looks/feels like a traditional alcoholic drink. */
   drinkLike: boolean;
 };
@@ -35,6 +38,8 @@ const hotCocoa: Drink = {
   name: "Hot cocoa",
   build: "Any milk, slow heat",
   server: "A hot cocoa, please.",
+  ingredients: ["1 cup milk of your choice", "1 tbsp unsweetened cocoa powder", "1–2 tsp sugar"],
+  steps: ["Whisk the milk, cocoa and sugar in a small saucepan.", "Warm over low heat, stirring; do not boil. Pour into a mug."],
   image: hotCocoaImg.url,
   drinkLike: false,
 };
@@ -46,6 +51,8 @@ export const drinks: Drink[] = [
     build: "Ginger ale or lemon-lime soda + grenadine + lime",
     server:
       "Ginger ale or lemon-lime soda + a splash of grenadine + fresh lime. No alcohol, please.",
+    ingredients: ["4 oz ginger ale or lemon-lime soda", "1/2 oz grenadine", "1 lime wedge", "ice"],
+    steps: ["Fill a glass with ice.", "Add the soda and grenadine; stir gently.", "Squeeze in the lime wedge."],
     image: drinkShirleyTempleImage,
     drinkLike: true,
   },
@@ -54,6 +61,8 @@ export const drinks: Drink[] = [
     name: "Arnold Palmer",
     build: "Half iced tea + half lemonade",
     server: "Half iced tea, half lemonade, over ice. No alcohol, please.",
+    ingredients: ["3 oz cooled brewed tea", "3 oz lemonade", "ice"],
+    steps: ["Pour the tea and lemonade over ice; stir."],
     image: drinkArnoldPalmerImage,
     drinkLike: false,
   },
@@ -63,6 +72,8 @@ export const drinks: Drink[] = [
     build: "Cranberry juice + orange juice + club soda",
     server:
       "Cranberry juice + orange juice + fresh lime + club soda. No alcohol, please.",
+    ingredients: ["2 oz cranberry juice", "2 oz orange juice", "2 oz club soda", "1 lime wedge", "ice"],
+    steps: ["Fill a glass with ice; add both juices.", "Squeeze in the lime and top with club soda; stir gently."],
     image: drinkCranberryOrangeImage,
     drinkLike: true,
   },
@@ -72,6 +83,8 @@ export const drinks: Drink[] = [
     build: "Cucumber + mint + lime + club soda",
     server:
       "Cucumber, fresh mint, lime and club soda over ice. No alcohol, please.",
+    ingredients: ["3 cucumber slices", "4 mint leaves", "1/2 oz lime juice", "6 oz club soda", "ice"],
+    steps: ["Gently press the cucumber and mint in a glass with a spoon.", "Add lime juice and ice; top with club soda and stir gently."],
     image: drinkCucumberMintImage,
     drinkLike: false,
   },
@@ -81,6 +94,8 @@ export const drinks: Drink[] = [
     build: "Rosemary + sparkling ginger soda + lime",
     server:
       "Sparkling ginger soda with lime and a fresh rosemary sprig. No alcohol, please.",
+    ingredients: ["6 oz sparkling ginger soda", "1 lime wedge", "1 fresh rosemary sprig", "ice"],
+    steps: ["Pour the sparkling ginger soda over ice and squeeze in the lime.", "Gently clap the rosemary sprig between your palms and add it."],
     image: drinkRosemaryGingerImage,
     drinkLike: true,
   },
@@ -90,6 +105,8 @@ export const drinks: Drink[] = [
     build: "Pineapple + sparkling ginger soda + lime",
     server:
       "Pineapple juice, sparkling ginger soda and lime over ice. No alcohol, please.",
+    ingredients: ["3 oz pineapple juice", "3 oz sparkling ginger soda", "1 lime wedge", "ice"],
+    steps: ["Pour pineapple juice over ice; squeeze in the lime.", "Top with sparkling ginger soda and stir gently."],
     image: drinkPineappleGingerImage,
     drinkLike: true,
   },
@@ -99,6 +116,8 @@ export const drinks: Drink[] = [
     build: "Grapefruit + rosemary + club soda",
     server:
       "Grapefruit juice, club soda and a fresh rosemary sprig. No alcohol, please.",
+    ingredients: ["3 oz grapefruit juice", "3 oz club soda", "1 fresh rosemary sprig", "ice"],
+    steps: ["Pour grapefruit juice over ice and top with club soda.", "Gently clap the rosemary sprig between your palms and add it."],
     image: drinkGrapefruitRosemaryImage,
     drinkLike: true,
   },
@@ -107,6 +126,8 @@ export const drinks: Drink[] = [
     name: "Mint lime soda",
     build: "Mint + lime + club soda",
     server: "Fresh mint, lime and club soda over ice. No alcohol, please.",
+    ingredients: ["4 mint leaves", "1/2 oz lime juice", "6 oz club soda", "ice"],
+    steps: ["Gently press the mint in a glass with a spoon; add lime juice.", "Add ice and club soda; stir gently."],
     image: drinkMintLimeImage,
     drinkLike: false,
   },
@@ -116,6 +137,8 @@ export const drinks: Drink[] = [
     build: "Berry juice + basil + lime + club soda",
     server:
       "Berry juice, fresh basil, lime and club soda. No alcohol, please.",
+    ingredients: ["3 oz berry juice", "3 oz club soda", "2 fresh basil leaves", "1 lime wedge", "ice"],
+    steps: ["Gently press the basil in a glass with a spoon.", "Add berry juice and ice; squeeze in the lime.", "Top with club soda and stir gently."],
     image: drinkBerryBasilImage,
     drinkLike: true,
   },
@@ -129,6 +152,8 @@ export const simpleDrinks: Drink[] = [
     name: "Iced tea",
     build: "Fresh brewed, over ice",
     server: "Iced tea, no alcohol, please.",
+    ingredients: ["6 oz cooled brewed tea", "ice"],
+    steps: ["Pour the cooled tea over ice."],
     image: drinkIcedTeaImage,
     drinkLike: false,
   },
@@ -137,6 +162,8 @@ export const simpleDrinks: Drink[] = [
     name: "Lemonade",
     build: "Cold, sharp, simple",
     server: "Lemonade over ice, no alcohol, please.",
+    ingredients: ["1 oz lemon juice", "5 oz cold water", "1 tbsp sugar", "ice"],
+    steps: ["Stir the lemon juice, water and sugar until the sugar dissolves; add ice."],
     image: drinkLemonadeImage,
     drinkLike: false,
   },
@@ -145,6 +172,8 @@ export const simpleDrinks: Drink[] = [
     name: "Sparkling water + citrus",
     build: "Club soda + lemon or lime",
     server: "Sparkling water with lemon and lime. No alcohol, please.",
+    ingredients: ["6 oz club soda", "1 lemon or lime wedge"],
+    steps: ["Pour the club soda into a glass and squeeze in the citrus."],
     image: drinkSparklingCitrusImage,
     drinkLike: false,
   },
@@ -153,6 +182,8 @@ export const simpleDrinks: Drink[] = [
     name: "Cranberry + soda",
     build: "Cranberry juice + club soda",
     server: "Cranberry juice topped with club soda. No alcohol, please.",
+    ingredients: ["3 oz cranberry juice", "3 oz club soda", "ice"],
+    steps: ["Pour cranberry juice over ice; top with club soda and stir gently."],
     image: drinkCranberrySodaImage,
     drinkLike: false,
   },
@@ -161,6 +192,8 @@ export const simpleDrinks: Drink[] = [
     name: "Pineapple + soda",
     build: "Pineapple juice + club soda",
     server: "Pineapple juice topped with club soda. No alcohol, please.",
+    ingredients: ["3 oz pineapple juice", "3 oz club soda", "ice"],
+    steps: ["Pour pineapple juice over ice; top with club soda and stir gently."],
     image: drinkPineappleSodaImage,
     drinkLike: false,
   },
@@ -169,6 +202,7 @@ export const simpleDrinks: Drink[] = [
     name: "Coffee",
     build: "Hot or iced",
     server: "A coffee, please.",
+    ingredients: ["1 cup prepared coffee"],
     image: drinkCoffeeImage,
     drinkLike: false,
   },
@@ -177,6 +211,8 @@ export const simpleDrinks: Drink[] = [
     name: "Tea",
     build: "Hot, slow sips",
     server: "A hot tea, please.",
+    ingredients: ["1 tea bag", "1 cup hot water"],
+    steps: ["Steep the tea bag in hot water for the time shown on the package; remove it."],
     image: drinkTeaImage,
     drinkLike: false,
   },
@@ -186,6 +222,7 @@ export const simpleDrinks: Drink[] = [
     name: "Fresh juice",
     build: "Whatever they squeeze today",
     server: "A fresh juice, no alcohol, please.",
+    ingredients: ["1 cup fresh fruit or vegetable juice"],
     image: drinkFreshJuiceImage,
     drinkLike: false,
   },
@@ -254,6 +291,18 @@ export function buildDrink(base: string, fresh: string, finish: string): Drink {
     server: `${parts.join(" + ")} over ice. No alcohol, please.`,
     image: CALM_CARD,
     drinkLike: false,
+    ingredients: ["ice", `4 oz ${base.toLowerCase()}`, fresh.toLowerCase(), ...(finish === "No sweetener" ? [] : [finish.toLowerCase()])],
+    steps: [
+      "Fill a glass with ice.",
+      `Add 4 oz ${base.toLowerCase()}.`,
+      buildAroma(fresh),
+      ...(finish === "No sweetener" ? [] : [
+        finish === "Extra citrus" ? "Squeeze in a lemon or lime wedge." :
+        finish === "Small amount of grenadine" ? "Add 1 tsp grenadine and stir gently." :
+        finish === "Simple syrup" ? "Add 1 tsp simple syrup and stir gently." :
+        `Top with 2 oz ${finish.toLowerCase()} and stir gently.`,
+      ]),
+    ],
   };
 }
 

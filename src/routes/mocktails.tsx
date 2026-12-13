@@ -10,7 +10,6 @@ import {
   TopBar, Pic } from "@/components/visual";
 import {
   bases,
-  buildAroma,
   buildDrink,
   drinks,
   finishes,
@@ -42,6 +41,8 @@ export const Route = createFileRoute("/mocktails")({
         property: "og:description",
         content: "Something cold in your hand, fast.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: MocktailsRoute,
@@ -110,7 +111,9 @@ function Mocktails() {
 
   return (
     <Screen>
-      <TopBar title="Alcohol-free drink ideas" />
+      <div className="contents [&_h1]:overflow-visible [&_h1]:whitespace-normal [&_h1]:text-clip [&_h1]:leading-snug [&_header>a]:shrink-0">
+        <TopBar title="Alcohol-free drink ideas" />
+      </div>
 
       {server ? (
         <>
@@ -121,6 +124,7 @@ function Mocktails() {
             <p className="mt-3 text-2xl leading-snug font-semibold">
               {server.server}
             </p>
+            <DrinkRecipe drink={server} />
           </section>
           <div className="mt-4 grid gap-2.5 px-5">
             <ActionButton icon={Check} onClick={() => tryThis(server)}>
@@ -155,9 +159,7 @@ function Mocktails() {
                 <p className="mt-1 text-sm text-muted-foreground">
                   {custom.build}
                 </p>
-                <p className="mt-2 text-xs text-muted-foreground">
-                  {buildAroma(fresh!)}
-                </p>
+                <DrinkRecipe drink={custom} />
               </div>
             </section>
           )}
@@ -244,6 +246,7 @@ function Mocktails() {
               <p className="mt-1 text-sm text-foreground">
                 {current?.build}
               </p>
+              {current && <DrinkRecipe drink={current} />}
             </div>
           </section>
 
@@ -253,11 +256,11 @@ function Mocktails() {
                 key={d.id}
                 type="button"
                 onClick={() => setSel(n)}
-                className="relative overflow-hidden rounded-2xl text-left"
+                className="relative flex min-w-0 flex-col overflow-hidden rounded-2xl text-left"
               >
                 <Pic src={d.image} className="aspect-square w-full object-cover" />
-                <div className="bg-surface p-2">
-                  <span className="line-clamp-2 text-sm font-semibold text-foreground">
+                <div className="w-full flex-1 bg-surface px-1 py-2">
+                  <span className="line-clamp-2 min-h-8 text-xs leading-4 font-semibold text-foreground">
                     {d.name}
                   </span>
                 </div>
@@ -274,11 +277,11 @@ function Mocktails() {
                     key={drinkKey(d)}
                     type="button"
                     onClick={() => setServer(d)}
-                    className="relative w-32 shrink-0 overflow-hidden rounded-2xl text-left"
+                    className="relative flex w-32 shrink-0 flex-col overflow-hidden rounded-2xl text-left"
                   >
                     <Pic src={d.image} className="aspect-square w-full object-cover" />
-                    <div className="bg-surface p-2">
-                      <span className="line-clamp-2 text-sm font-semibold text-foreground">
+                    <div className="w-full flex-1 bg-surface px-1 py-2">
+                      <span className="line-clamp-2 min-h-8 text-xs leading-4 font-semibold text-foreground">
                         {d.name}
                       </span>
                     </div>
@@ -319,6 +322,25 @@ function Mocktails() {
         </>
       )}
     </Screen>
+  );
+}
+
+function DrinkRecipe({ drink }: { drink: Drink }) {
+  if (!drink.ingredients?.length && !drink.steps?.length) return null;
+  return (
+    <section aria-label={`Recipe for ${drink.name}`} className="mt-4 text-sm leading-relaxed text-foreground">
+      <h2 className="font-semibold">Recipe</h2>
+      {!!drink.ingredients?.length && (
+        <ul className="mt-2 list-disc space-y-1 pl-5">
+          {drink.ingredients.map((ingredient, index) => <li key={index}>{ingredient}</li>)}
+        </ul>
+      )}
+      {!!drink.steps?.length && (
+        <ol className="mt-3 list-decimal space-y-1 pl-5">
+          {drink.steps.map((step, index) => <li key={index}>{step}</li>)}
+        </ol>
+      )}
+    </section>
   );
 }
 
