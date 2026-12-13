@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { freePassState } from "@/lib/free-pass";
 import { CloudLightning, Users, Frown, Clock3, PartyPopper } from "lucide-react";
 import triggers from "@/assets/triggers.jpg";
 import gameday from "@/assets/gameday/stay-in-the-seats.jpg";
@@ -56,7 +57,7 @@ function Triggers() {
       <div className="grid grid-cols-2 gap-3 px-5">
         <PhotoCard to="/pick" search={{ k: "quiet" }} image={triggers} title="Stress" icon={CloudLightning} />
         <PhotoCard to="/support" image={lonelyImg} title="Loneliness" icon={Frown} />
-        <PhotoCard to="/gameday" image={gameday} title="Crowd" icon={Users} />
+        <PhotoCard to="/gameday" state={freePassState("/gameday")} image={gameday} title="Crowd" icon={Users} />
         <PhotoCard to="/pick" search={{ k: "social" }} image={celebrateImg} title="Celebration" icon={PartyPopper} />
         <PhotoCard to="/pick" search={{ k: "creative" }} image={boredImg} title="Boredom" icon={Clock3} />
         <PhotoCard to="/pick" search={{ k: "outside" }} image={walkImg} title="End of day" icon={Clock3} />
