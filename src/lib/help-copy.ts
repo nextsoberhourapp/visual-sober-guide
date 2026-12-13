@@ -16,7 +16,7 @@ export const welcomeCopy = {
     { name: "Now", text: "Support during tempting moments." },
     { name: "Do (Plus)", text: "Discover enjoyable real-world activities, even without a craving." },
     { name: "Support", text: "Connect with trusted people, rides, and safety resources." },
-    { name: "You", text: "Fill out your profile for a more personal experience: your name, trusted contacts, preferences, voice and privacy." },
+    { name: "You", text: "Fill out your profile for a more personalized experience: your name, trusted contacts, preferences, voice and privacy." },
   ],
   plusApp:
     "Sober Hour Plus: tap Sober Hour Plus: see what's included on Now to subscribe or Restore purchases. To manage or cancel, go to You → Manage or cancel subscription. Crisis help is always free.",

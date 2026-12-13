@@ -68,7 +68,7 @@ describe("Welcome Call 988 and You wording", () => {
   });
   it("You tab uses the approved wording", () => {
     expect(welcomeCopy.tabs.find((t) => t.name === "You")?.text).toBe(
-      "Fill out your profile for a more personal experience: your name, trusted contacts, preferences, voice and privacy.",
+      "Fill out your profile for a more personalized experience: your name, trusted contacts, preferences, voice and privacy.",
     );
   });
 });
