@@ -1,17 +1,46 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeEach } from "vitest";
 import { readFileSync } from "node:fs";
-import { shouldShowWelcome, markWelcomeSeen } from "@/components/WelcomeSheet";
-import { WELCOME_SEEN_KEY, helpFaqs, helpSections, welcomeCopy } from "@/lib/help-copy";
+import { shouldShowWelcome, hideWelcomeForever, showWelcomeAgain, clearLegacyWelcomeKey, _resetWelcomeLoadForTests } from "@/components/WelcomeSheet";
+import { WELCOME_HIDDEN_KEY, LEGACY_WELCOME_SEEN_KEY, helpFaqs, helpSections, welcomeCopy } from "@/lib/help-copy";
 
-const mem = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v) }; };
+const mem = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) }; };
 
 describe("Welcome", () => {
-  it("shows once on a main tab, then never again", () => {
+  beforeEach(() => _resetWelcomeLoadForTests());
+  it("shows on first open", () => {
+    expect(shouldShowWelcome(mem(), "/", false)).toBe(true);
+  });
+  it("plain close saves nothing, so the next open shows it again", () => {
     const s = mem();
+    expect(shouldShowWelcome(s, "/", false)).toBe(true);
+    expect(s.getItem(WELCOME_HIDDEN_KEY)).toBeNull();
+    expect(shouldShowWelcome(s, "/", false)).toBe(true);
+  });
+  it("only once per load", () => {
+    expect(shouldShowWelcome(mem(), "/", true)).toBe(false);
+  });
+  it("Don't show this again hides it on later opens", () => {
+    const s = mem();
+    hideWelcomeForever(s);
+    expect(s.getItem(WELCOME_HIDDEN_KEY)).toBe("1");
+    expect(shouldShowWelcome(s, "/", false)).toBe(false);
+  });
+  it("Show the Welcome again clears the opt-out", () => {
+    const s = mem();
+    hideWelcomeForever(s);
+    showWelcomeAgain(s);
     expect(shouldShowWelcome(s, "/")).toBe(true);
-    markWelcomeSeen(s);
-    expect(s.getItem(WELCOME_SEEN_KEY)).toBe("1");
-    expect(shouldShowWelcome(s, "/")).toBe(false);
+  });
+  it("old seen key does not hide it", () => {
+    const s = mem();
+    s.setItem(LEGACY_WELCOME_SEEN_KEY, "1");
+    expect(shouldShowWelcome(s, "/", false)).toBe(true);
+    clearLegacyWelcomeKey(s);
+    expect(s.getItem(LEGACY_WELCOME_SEEN_KEY)).toBeNull();
+  });
+  it("blocked storage still shows it", () => {
+    const bad = { getItem: () => { throw new Error("x"); } };
+    expect(shouldShowWelcome(bad, "/", false)).toBe(true);
   });
   it("does not show off the main tabs", () => {
     expect(shouldShowWelcome(mem(), "/pick")).toBe(false);
@@ -22,7 +51,7 @@ describe("Welcome", () => {
     expect(welcomeCopy.helpHint).not.toContain("any screen");
   });
   it("key is under nsh.* so Delete Everything clears it", () => {
-    expect(WELCOME_SEEN_KEY.startsWith("nsh.")).toBe(true);
+    expect(WELCOME_HIDDEN_KEY.startsWith("nsh.")).toBe(true);
   });
 });
 

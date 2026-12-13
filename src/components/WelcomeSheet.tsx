@@ -2,33 +2,52 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { isNativeAndroid, isNativeIOS } from "@/lib/native";
-import { MAIN_TAB_PATHS, WELCOME_SEEN_KEY, welcomeCopy as c } from "@/lib/help-copy";
+import { MAIN_TAB_PATHS, WELCOME_HIDDEN_KEY, LEGACY_WELCOME_SEEN_KEY, welcomeCopy as c } from "@/lib/help-copy";
 
-export function shouldShowWelcome(storage: Pick<Storage, "getItem"> | null, path: string) {
-  if (!storage) return false;
+type Store = Pick<Storage, "getItem">;
+
+/** Shown at most once per app load (cold launch or refresh), never after Back or tab switches. */
+let shownThisLoad = false;
+
+export function shouldShowWelcome(storage: Store | null, path: string, alreadyShown = shownThisLoad) {
+  if (alreadyShown) return false;
   if (!(MAIN_TAB_PATHS as readonly string[]).includes(path)) return false;
   try {
-    return storage.getItem(WELCOME_SEEN_KEY) !== "1";
+    return storage?.getItem(WELCOME_HIDDEN_KEY) !== "1";
   } catch {
-    return false;
+    return true;
   }
 }
 
-/** Mark seen as soon as it appears, so Android Back never makes it return. */
-export function markWelcomeSeen(storage: Pick<Storage, "setItem"> | null) {
+/** Only the "Don't show this again" button calls this. */
+export function hideWelcomeForever(storage: Pick<Storage, "setItem"> | null) {
   try {
-    storage?.setItem(WELCOME_SEEN_KEY, "1");
+    storage?.setItem(WELCOME_HIDDEN_KEY, "1");
   } catch {
     /* ignore */
   }
 }
 
-export function showWelcomeAgain() {
+export function clearLegacyWelcomeKey(storage: Pick<Storage, "removeItem"> | null) {
   try {
-    window.localStorage.removeItem(WELCOME_SEEN_KEY);
+    storage?.removeItem(LEGACY_WELCOME_SEEN_KEY);
   } catch {
     /* ignore */
   }
+}
+
+/** Help → "Show the Welcome again": clears the opt-out and lets it show now. */
+export function showWelcomeAgain(storage: Pick<Storage, "removeItem"> | null = typeof window === "undefined" ? null : window.localStorage) {
+  try {
+    storage?.removeItem(WELCOME_HIDDEN_KEY);
+  } catch {
+    /* ignore */
+  }
+  shownThisLoad = false;
+}
+
+export function _resetWelcomeLoadForTests() {
+  shownThisLoad = false;
 }
 
 export function WelcomeSheet() {
@@ -41,14 +60,19 @@ export function WelcomeSheet() {
   useEffect(() => {
     if (open) return;
     const ls = typeof window === "undefined" ? null : window.localStorage;
+    clearLegacyWelcomeKey(ls);
     if (shouldShowWelcome(ls, path)) {
-      markWelcomeSeen(ls);
+      shownThisLoad = true;
       setOpen(true);
     }
   }, [path, open]);
 
   if (!open) return null;
   const close = () => setOpen(false);
+  const dontShow = () => {
+    hideWelcomeForever(typeof window === "undefined" ? null : window.localStorage);
+    setOpen(false);
+  };
 
   return (
     <div
@@ -107,6 +131,13 @@ export function WelcomeSheet() {
             className="grad-calm min-h-12 rounded-full px-5 font-semibold text-primary-foreground"
           >
             {c.start}
+          </button>
+          <button
+            type="button"
+            onClick={dontShow}
+            className="min-h-12 rounded-full px-5 text-sm font-semibold text-muted-foreground underline"
+          >
+            {c.dontShow}
           </button>
         </div>
       </div>

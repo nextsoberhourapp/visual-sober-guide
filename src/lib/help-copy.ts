@@ -1,8 +1,12 @@
 /** Approved Welcome + Help wording (Stage 4 / Stage 5, with approved edits). */
 
-export const WELCOME_SEEN_KEY = "nsh.welcome-seen";
+/** Saved only when the person taps "Don't show this again". */
+export const WELCOME_HIDDEN_KEY = "nsh.welcome-hidden";
+/** Old key, saved for everyone who merely saw Welcome; removed on open. */
+export const LEGACY_WELCOME_SEEN_KEY = "nsh.welcome-seen";
 
 export const welcomeCopy = {
+  dontShow: "Don't show this again",
   label: "NEW",
   title: "Welcome to Next Sober Hour",
   lead: "Don't lose your power for one tempting hour.",
