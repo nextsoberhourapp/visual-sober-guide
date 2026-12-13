@@ -20,6 +20,7 @@ import {
 import { VoiceBar } from "@/components/VoiceBar";
 import { timeOptions } from "@/lib/profile";
 import { hapticLight, hapticSuccess } from "@/lib/native";
+import { TimerDrinkRecipe } from "@/components/TimerDrinkRecipe";
 
 export const Route = createFileRoute("/hour")({
   validateSearch: (search: Record<string, unknown>) =>
@@ -39,6 +40,8 @@ export const Route = createFileRoute("/hour")({
       },
       { property: "og:title", content: "Your Sober Hour" },
       { property: "og:description", content: "See where this sober hour takes you." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Hour,
@@ -147,6 +150,8 @@ function Hour() {
           />
         </div>
       </div>
+
+      <TimerDrinkRecipe activity={a} />
 
       <div className="mt-4 px-5">
         <p className="text-xs font-semibold tracking-[0.18em] text-muted-foreground uppercase">

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { bases, buildAroma, buildDrink, drinks, finishes, freshAdds, loadFavoriteDrinks, simpleDrinks, toggleFavoriteDrink } from "@/lib/drinks";
+import { bases, buildAroma, buildDrink, drinkKey, drinks, finishes, freshAdds, loadFavoriteDrinks, simpleDrinks, toggleFavoriteDrink } from "@/lib/drinks";
 
 // Whole words: banning "gin" must not accidentally ban "ginger".
 const banned = /\b(?:bitters|extracts?|kombucha|beer|wine|rum|brandy|liqueur|vodka|gin|whisk(?:e)?y|tequila|non[- ]alcoholic|alcohol[- ]free spirit)\b/i;
@@ -15,6 +15,20 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("alcohol-free home recipes", () => {
+  it.each(["Cranberry", "Orange", "Pineapple", "Grapefruit"])("%s uses juice wording only in recipe fields", base => {
+    const drink = buildDrink(base, "Mint", "Club soda");
+    expect(drink.ingredients).toContain(`4 oz ${base.toLowerCase()} juice`);
+    expect(drink.steps).toContain(`Add 4 oz ${base.toLowerCase()} juice.`);
+    expect(drink.name).toBe(`${base} + mint`);
+    expect(drink.build).toBe(`${base} + Mint + Club soda over ice`);
+    expect(drink.server).toBe(`${base} + Mint + Club soda over ice. No alcohol, please.`);
+    expect(drinkKey(drink)).toBe(`custom:${base.toLowerCase()} + mint + club soda over ice`);
+  });
+  it.each(["Lemonade", "Iced tea", "Ginger ale", "Sparkling ginger soda", "Club soda"])("%s keeps its recipe base wording", base => {
+    const drink = buildDrink(base, "Mint", "Club soda");
+    expect(drink.ingredients).toContain(`4 oz ${base.toLowerCase()}`);
+    expect(drink.steps).toContain(`Add 4 oz ${base.toLowerCase()}.`);
+  });
   it.each(catalog)("$name has ingredients without prohibited alcohol terms", drink => {
     expect(drink.ingredients?.length).toBeGreaterThan(0);
     for (const ingredient of drink.ingredients ?? []) expect(ingredient).not.toMatch(banned);

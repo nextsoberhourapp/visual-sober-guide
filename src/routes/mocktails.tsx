@@ -26,6 +26,7 @@ import {
   type Drink,
 } from "@/lib/drinks";
 import { loadProfile } from "@/lib/profile";
+import { saveTimerDrink } from "@/lib/timer-drink";
 
 export const Route = createFileRoute("/mocktails")({
   head: () => ({
@@ -103,6 +104,7 @@ function Mocktails() {
 
   const tryThis = (drink: Drink | null | undefined) => {
     if (!drink) return;
+    saveTimerDrink(drink);
     navigate({
       to: "/hour",
       search: hourSearchForDrink(drink, loadProfile().minutes),

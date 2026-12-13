@@ -281,6 +281,9 @@ export const finishes = [
 ] as const;
 
 export function buildDrink(base: string, fresh: string, finish: string): Drink {
+  const recipeBase = ["Cranberry", "Orange", "Pineapple", "Grapefruit"].includes(base)
+    ? `${base.toLowerCase()} juice`
+    : base.toLowerCase();
   const parts = [base, fresh, finish === "No sweetener" ? "" : finish].filter(
     Boolean,
   );
@@ -291,10 +294,10 @@ export function buildDrink(base: string, fresh: string, finish: string): Drink {
     server: `${parts.join(" + ")} over ice. No alcohol, please.`,
     image: CALM_CARD,
     drinkLike: false,
-    ingredients: ["ice", `4 oz ${base.toLowerCase()}`, fresh.toLowerCase(), ...(finish === "No sweetener" ? [] : [finish.toLowerCase()])],
+    ingredients: ["ice", `4 oz ${recipeBase}`, fresh.toLowerCase(), ...(finish === "No sweetener" ? [] : [finish.toLowerCase()])],
     steps: [
       "Fill a glass with ice.",
-      `Add 4 oz ${base.toLowerCase()}.`,
+      `Add 4 oz ${recipeBase}.`,
       buildAroma(fresh),
       ...(finish === "No sweetener" ? [] : [
         finish === "Extra citrus" ? "Squeeze in a lemon or lime wedge." :

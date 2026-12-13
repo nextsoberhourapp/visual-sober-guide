@@ -6,3 +6,7 @@
 - [x] Verify eight Home browser previews at 360/412, Light/Dark, Free/Plus
 - [x] Phase 1: aligned two-line drink captions and verified full title at 360/412px in Light/Dark (no screenshots)
 - [x] Phase 2: added safe practical recipes; legacy/custom favorites and simple-only menu checked; all 997 tests pass and preview type check reports build OK
+- [x] Fixed custom juice-base recipe wording; names/build/server/favorite keys unchanged
+- [x] Phase 3: session-only exact-name recipe, collapsed 48px toggle, cleanup on real exit/pagehide; catalog/saved/custom and Change time checked
+- [x] Phase 4: Blueprint and Game day inspected unchanged; photo-overlay readability risks reported with line references and estimates
+- [x] All 1017 tests pass; preview type check build OK; eight 360/412px Light/Dark screenshots captured and reviewed
