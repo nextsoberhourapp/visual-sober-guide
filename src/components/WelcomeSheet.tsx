@@ -94,6 +94,12 @@ export function WelcomeSheet() {
             {c.skip} <X className="size-4" />
           </button>
         </div>
+        <a
+          href="tel:988"
+          className="mt-3 flex min-h-12 w-full items-center justify-center gap-1.5 rounded-full bg-destructive/15 px-4 py-2.5 text-sm font-semibold text-destructive"
+        >
+          <span className="size-2 rounded-full bg-destructive" /> {c.call988}
+        </a>
         <h2 id="welcome-title" className="pt-3 text-2xl font-semibold">
           {c.title}
         </h2>

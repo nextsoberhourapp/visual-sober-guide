@@ -55,6 +55,24 @@ describe("Welcome", () => {
   });
 });
 
+describe("Welcome Call 988 and You wording", () => {
+  const src = readFileSync("src/components/WelcomeSheet.tsx", "utf8");
+  it("has a Call 988 link before the title, tall enough, with no onClick", () => {
+    const i = src.indexOf('href="tel:988"');
+    expect(i).toBeGreaterThan(-1);
+    expect(i).toBeLessThan(src.indexOf('id="welcome-title"'));
+    const tag = src.slice(src.lastIndexOf("<a", i), src.indexOf(">", i) + 1);
+    expect(tag).toContain("min-h-12");
+    expect(tag).not.toContain("onClick");
+    expect(welcomeCopy.call988).toBe("Call 988");
+  });
+  it("You tab uses the approved wording", () => {
+    expect(welcomeCopy.tabs.find((t) => t.name === "You")?.text).toBe(
+      "Fill out your profile for a more personal experience: your name, trusted contacts, preferences, voice and privacy.",
+    );
+  });
+});
+
 describe("Help", () => {
   const all = JSON.stringify([helpSections, helpFaqs]);
   it("drops unapproved lines", () => {
