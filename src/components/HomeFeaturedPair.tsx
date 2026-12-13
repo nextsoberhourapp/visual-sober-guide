@@ -1,17 +1,19 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import dating from "@/assets/dating.jpg";
 import { CLUES_CHEMISTRY_INFO, cluesChemistryImg } from "@/lib/clues-chemistry";
 import { PLUS_PREVIEWS } from "@/lib/plus-previews";
+import { HomePlusContext } from "@/lib/home-plus";
 
 type Key = "dating" | "clues";
 
 /** Home pair: Dating & confidence (Plus) and Clues & Chemistry (coming soon).
  * The Clues card is informational only: no matching, location, server calls or saved data. */
 export function HomeFeaturedPair() {
+  const plus = useContext(HomePlusContext);
   const [open, setOpen] = useState<Key | null>(null);
   const toggle = (k: Key) => setOpen((v) => (v === k ? null : k));
-  const tile = (k: Key, img: string, label: string, badge: string) => (
+  const tile = (k: Key, img: string, label: string, badge: string | null) => (
     <button
       type="button"
       aria-expanded={open === k}
@@ -20,9 +22,11 @@ export function HomeFeaturedPair() {
       className={`relative flex flex-col overflow-hidden rounded-2xl bg-surface text-left transition-transform duration-200 active:scale-[0.99] motion-reduce:transition-none ${open === k ? "ring-2 ring-primary" : ""}`}
     >
       <img src={img} alt="" width={1024} height={768} loading="lazy" decoding="async" className="photo-lift aspect-[4/3] w-full object-cover" />
-      <span className="absolute top-1.5 left-1.5 rounded-full bg-background/90 px-1.5 py-0.5 text-[0.65rem] font-bold tracking-wide text-primary">
-        {badge}
-      </span>
+      {badge ? (
+        <span className="absolute top-1.5 left-1.5 rounded-full bg-background/90 px-1.5 py-0.5 text-[0.65rem] font-bold tracking-wide text-primary">
+          {badge}
+        </span>
+      ) : null}
       <span className="flex min-h-11 items-center justify-center px-1.5 py-1.5 text-center text-sm leading-tight font-semibold">
         {label}
       </span>
@@ -31,7 +35,7 @@ export function HomeFeaturedPair() {
   return (
     <div className="px-4 pt-2.5" data-featured-pair="">
       <div className="grid grid-cols-2 gap-2.5">
-        {tile("dating", dating, "Dating & confidence", "PLUS")}
+        {tile("dating", dating, "Dating & confidence", plus === "free" ? "PLUS" : null)}
         {tile("clues", cluesChemistryImg, "Clues & Chemistry", "COMING SOON")}
       </div>
       <section

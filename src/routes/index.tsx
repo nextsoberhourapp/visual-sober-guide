@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { HelpButton } from "@/components/HelpButton";
 import { HomeFeaturedPair } from "@/components/HomeFeaturedPair";
+import { HomePlusContext, useHomePlusDisplay, type HomePlusDisplay } from "@/lib/home-plus";
 import {
   DoorOpen,
   Trophy,
@@ -80,7 +81,7 @@ function ExploreTile({
   image: string;
   label: string;
   icon: LucideIcon;
-  plus?: boolean;
+  plus?: HomePlusDisplay;
 }) {
   return (
     <Link
@@ -94,10 +95,18 @@ function ExploreTile({
       </span>
       {plus ? (
         <>
-          <span className="absolute top-1.5 left-1.5 rounded-full bg-background/90 px-1.5 py-0.5 text-[0.65rem] font-bold tracking-wide text-primary">
-            PLUS
+          {plus === "free" ? (
+            <span className="absolute top-1.5 left-1.5 rounded-full bg-background/90 px-1.5 py-0.5 text-[0.65rem] font-bold tracking-wide text-primary">
+              PLUS
+            </span>
+          ) : null}
+          {/* Space stays reserved so tiles never jump when the check resolves */}
+          <span
+            aria-hidden={plus !== "free"}
+            className={`-mt-1 pb-1.5 text-center text-xs text-muted-foreground underline ${plus === "free" ? "" : "invisible"}`}
+          >
+            What's this?
           </span>
-          <span className="-mt-1 pb-1.5 text-center text-xs text-muted-foreground underline">What's this?</span>
         </>
       ) : null}
     </Link>
@@ -105,11 +114,20 @@ function ExploreTile({
 }
 
 function Index() {
+  const display = useHomePlusDisplay();
   return (
     <Screen>
       <header className="flex items-center gap-2.5 px-5 pt-4">
         <AppLogo />
-        <span className="text-base font-semibold">Next Sober Hour</span>
+        <span className="min-w-0 truncate text-base font-semibold">Next Sober Hour</span>
+        <span
+          data-plus-indicator={display}
+          aria-hidden={display !== "plus"}
+          className={`flex shrink-0 items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[0.7rem] font-semibold whitespace-nowrap text-primary ${display === "plus" ? "" : "invisible"}`}
+        >
+          <Crown className="size-3" aria-hidden />
+          <span className="sr-only min-[400px]:not-sr-only">Sober Hour </span>Plus
+        </span>
         <HelpButton />
       </header>
 
@@ -249,14 +267,16 @@ function Index() {
         </div>
       </div>
 
-      {/* Plus bar — fixed wording, no Plus status */}
+      {/* Plus bar — neutral while checking, member wording only once confirmed */}
       <div className="px-4 pt-2.5">
         <Link
           to="/plus"
           className="flex min-h-12 items-center gap-2.5 rounded-2xl bg-surface px-4 py-3"
         >
-          <Crown className="size-4 shrink-0 text-primary" />
-          <span className="text-sm font-semibold">Sober Hour Plus: see what's included</span>
+          <Crown className={`size-4 shrink-0 text-primary ${display === "neutral" ? "invisible" : ""}`} />
+          <span className="text-sm font-semibold">
+            {display === "free" ? "Sober Hour Plus: see what's included" : display === "plus" ? "You have Sober Hour Plus" : "Sober Hour Plus"}
+          </span>
         </Link>
       </div>
 
@@ -269,28 +289,37 @@ function Index() {
           <div className="relative aspect-[16/9]">
             <Pic src={activities} icon={Sparkles} className="photo-lift absolute inset-0 size-full object-cover" />
             <div className="scrim-warm absolute inset-0" />
-            <span className="absolute top-2 left-2 rounded-full bg-background/90 px-2 py-0.5 text-xs font-bold tracking-wide text-primary">
-              PLUS
-            </span>
+            {display === "free" ? (
+              <span className="absolute top-2 left-2 rounded-full bg-background/90 px-2 py-0.5 text-xs font-bold tracking-wide text-primary">
+                PLUS
+              </span>
+            ) : null}
             <div className="absolute inset-x-0 bottom-0 p-4 text-white">
               <p className="text-lg font-semibold">Find me something to do</p>
               <p className="text-sm opacity-90">A mini-adventure for the next hour</p>
             </div>
           </div>
-          <span className="block py-2 text-center text-xs text-muted-foreground underline">What's this?</span>
+          <span
+            aria-hidden={display !== "free"}
+            className={`block py-2 text-center text-xs text-muted-foreground underline ${display === "free" ? "" : "invisible"}`}
+          >
+            What's this?
+          </span>
         </Link>
       </div>
 
-      <HomeFeaturedPair />
+      <HomePlusContext.Provider value={display}>
+        <HomeFeaturedPair />
+      </HomePlusContext.Provider>
 
       {/* Zone 4 — Explore */}
       <SectionTitle>Explore</SectionTitle>
       <div className="grid grid-cols-3 gap-2.5 px-4" data-explore-grid="">
-        <ExploreTile to="/gameday" image={gameday} label="Game day" icon={Trophy} plus />
+        <ExploreTile to="/gameday" image={gameday} label="Game day" icon={Trophy} plus={display} />
         <ExploreTile to="/faith" image={faith} label="Faith & quiet" icon={Church} />
-        <ExploreTile to="/mocktails" image={mocktails} label="Drink ideas" icon={CupSoda} plus />
-        <ExploreTile to="/animals" image={animalsImg} label="Animal lovers" icon={PawPrint} plus />
-        <ExploreTile to="/activities" image={activitiesTile} label="Activities" icon={Sparkles} plus />
+        <ExploreTile to="/mocktails" image={mocktails} label="Drink ideas" icon={CupSoda} plus={display} />
+        <ExploreTile to="/animals" image={animalsImg} label="Animal lovers" icon={PawPrint} plus={display} />
+        <ExploreTile to="/activities" image={activitiesTile} label="Activities" icon={Sparkles} plus={display} />
       </div>
 
       {/* Footer — guide + disclaimer */}

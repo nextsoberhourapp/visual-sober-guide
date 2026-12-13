@@ -40,9 +40,11 @@ describe("Batch F1 Home cleanup", () => {
     expect(body).not.toMatch(/My Plus|Go Plus/);
   });
 
-  it("Home and You never read the shared Plus check", () => {
+  it("Home reads the shared Plus check once via useHomePlusDisplay; You never reads it", () => {
     const you = readFileSync("src/routes/profile.tsx", "utf8");
-    for (const f of [home, you]) expect(f).not.toMatch(/usePlusAccess|lib\/access/);
+    expect(you).not.toMatch(/usePlusAccess|lib\/access|home-plus/);
+    expect(home).not.toMatch(/usePlusAccess|lib\/access/);
+    expect(home.match(/useHomePlusDisplay\(\)/g)?.length).toBe(1);
   });
 
   it("/myself still links to Find a meeting with the meetings state", () => {
