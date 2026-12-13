@@ -126,7 +126,7 @@ function Index() {
           className={`flex shrink-0 items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[0.7rem] font-semibold whitespace-nowrap text-primary ${display === "plus" ? "" : "invisible"}`}
         >
           <Crown className="size-3" aria-hidden />
-          <span className="sr-only min-[400px]:not-sr-only">Sober Hour </span>Plus
+          Plus
         </span>
         <HelpButton />
       </header>
